@@ -1,8 +1,12 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 
+using Hexalith.Commons.UniqueIds;
+using Hexalith.EventStore.Client.Subscriptions;
 using Hexalith.Tenants.Client.Projections;
 using Hexalith.Tenants.Contracts.Enums;
+using Hexalith.Tenants.Contracts.Events;
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -15,6 +19,63 @@ namespace Hexalith.Tenants.Sample.Tests.Registration;
 
 public sealed class SampleSubscriptionHostTests
 {
+    [Theory]
+    [InlineData("pubsub", HttpStatusCode.OK, true)]
+    [InlineData("other-component", HttpStatusCode.ServiceUnavailable, false)]
+    public async Task SubscriptionUsesTheComponentFromTheAuthenticatedCloudEvent(
+        string component,
+        HttpStatusCode expected,
+        bool memberAdded)
+    {
+        const string channelToken = "sample-test-channel-token";
+        const string tenantId = "sample-tenant";
+        const string memberId = "reader";
+
+        await using var factory = new WebApplicationFactory<global::Program>()
+            .WithWebHostBuilder(builder => builder.UseEnvironment("Development")
+                .ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
+                    new Dictionary<string, string?> { ["APP_API_TOKEN"] = channelToken })));
+        using HttpClient client = factory.CreateClient();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        ITenantProjectionStore store = factory.Services.GetRequiredService<ITenantProjectionStore>();
+        await store.SaveAsync(new TenantLocalState { TenantId = tenantId, Status = TenantStatus.Active }, cancellationToken);
+
+        var payload = new UserAddedToTenant(tenantId, memberId, TenantRole.TenantReader);
+        string messageId = UniqueIdHelper.GenerateSortableUniqueStringId();
+        var envelope = new EventStoreDomainEventEnvelope(
+            messageId, tenantId, "system", typeof(UserAddedToTenant).FullName!, 1,
+            DateTimeOffset.UtcNow, messageId, "json", JsonSerializer.SerializeToUtf8Bytes(payload))
+        {
+            Domain = "tenants",
+        };
+        var cloudEvent = new
+        {
+            id = messageId,
+            source = "hexalith-eventstore/system/tenants",
+            topic = "tenants.events",
+            pubsubname = component,
+            type = envelope.EventTypeName,
+            specversion = "1.0",
+            datacontenttype = "application/json",
+            data = envelope,
+        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/tenants/events")
+        {
+            Content = new StringContent(
+                JsonSerializer.Serialize(cloudEvent, new JsonSerializerOptions(JsonSerializerDefaults.Web)),
+                Encoding.UTF8,
+                "application/cloudevents+json"),
+        };
+        request.Headers.TryAddWithoutValidation("dapr-api-token", channelToken).ShouldBeTrue();
+        request.Headers.TryAddWithoutValidation("cloudevent.pubsubname", "pubsub").ShouldBeTrue();
+
+        using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
+
+        response.StatusCode.ShouldBe(expected);
+        TenantLocalState projection = (await store.GetAsync(tenantId, cancellationToken)).ShouldNotBeNull();
+        projection.Members.ContainsKey(memberId).ShouldBe(memberAdded);
+    }
+
     [Theory]
     [InlineData("Development", HttpStatusCode.OK)]
     [InlineData("Staging", HttpStatusCode.NotFound)]

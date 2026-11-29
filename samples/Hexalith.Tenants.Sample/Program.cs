@@ -3,6 +3,7 @@ using Hexalith.EventStore.DomainService;
 using Hexalith.EventStore.ServiceDefaults.Authentication;
 using Hexalith.Tenants.Client.Registration;
 using Hexalith.Tenants.Contracts.Events;
+using Hexalith.Tenants.Sample;
 using Hexalith.Tenants.Sample.Endpoints;
 using Hexalith.Tenants.Sample.Handlers;
 
@@ -31,8 +32,13 @@ WebApplication app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// 3. Enable CloudEvents middleware (required for DAPR pub/sub)
-app.UseCloudEvents();
+// 3. Preserve the broker metadata EventStore validates before dispatch.
+app.Use(TenantEventCloudEvents.ForwardPubSubNameAsync);
+app.UseCloudEvents(new Dapr.CloudEventsMiddlewareOptions
+{
+    ForwardCloudEventPropertiesAsHeaders = true,
+    IncludedCloudEventPropertiesAsHeaders = ["id", "source", "topic", "type", "specversion"],
+});
 
 // 4. Map DAPR subscription handler (discovers subscriptions)
 app.MapSubscribeHandler().RequireEventStoreSidecarChannel();
