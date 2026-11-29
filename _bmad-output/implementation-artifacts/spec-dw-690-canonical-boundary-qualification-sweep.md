@@ -6,6 +6,7 @@ status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: '5511006e0b691de5f6fca33823b0a06c0ec08ec1'
+gitlink_audit_ref: 'c592718348533f585573699259dcff55196ec833'
 context: ['{project-root}/AGENTS.md']
 ---
 

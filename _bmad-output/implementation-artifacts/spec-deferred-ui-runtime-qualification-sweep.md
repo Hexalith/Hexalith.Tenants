@@ -6,6 +6,7 @@ status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: '15c0a1e9daeceb5f27bec3695eb759400e2fc297'
+gitlink_audit_ref: 'b5cce6f814e692f41c7c91ff6adbe6626d19fb38'
 context: ['{project-root}/AGENTS.md', '{project-root}/docs/tenants-ui-deferred-at-handoff.md']
 ---
 
@@ -80,3 +81,31 @@ Commit verified items separately with their DW IDs and pinned commitlint. Keep a
 
 - Run the focused native Create matrix, standalone administrator/grant and held-grid checks, and owning FrontComposer browser tests for the items attempted. Validate the exact build, runtime and browser identities before claiming acceptance.
 - Verify each implementation diff and commit message. After ten implementations, build `Hexalith.Tenants.slnx` and run individual test projects and maintained product suites through repository entry points before closing the ledger and pushing.
+
+## File List
+
+- `references/Hexalith.AI.Tools`
+- `references/Hexalith.Builds`
+- `references/Hexalith.CiCd`
+- `references/Hexalith.Commons`
+- `references/Hexalith.EventStore`
+- `references/Hexalith.FrontComposer`
+- `references/Hexalith.McpCli`
+- `references/Hexalith.Memories`
+- `references/Hexalith.Platform`
+- `references/Hexalith.PolymorphicSerializations`
+
+## Completion Notes List
+
+The commit that recorded this sweep also synchronized the workspace references. FrontComposer carries the DW-696 runtime qualification. The other pointer changes belong to the workspace synchronization and are recorded here as part of the historical audit range.
+
+- `references/Hexalith.AI.Tools` 8c75bcccb4c592d749e2898ca1dbbedf61577474 -> 3d74d4ccdf4c7433b8fb9b5df83cb1e7e7a1b072
+- `references/Hexalith.Builds` 120a71fa750b8194648c204d1d4ab187712bc82a -> ebf333f3c9a4503c74ea9cdd09b7fa9820101204
+- `references/Hexalith.CiCd` 6803c761d5979b0c7639b3b762f3a0d53fdbff9e -> 3a8a088942347709ffe626b340879cd3fb21e89e
+- `references/Hexalith.Commons` c4a74445c0d0aaf0d1f102a06af204d6e7834ee0 -> 7899d7286a0c7a7304bd108e5d82c741ec2bff1a
+- `references/Hexalith.EventStore` 5484fae6c284cd8fe70b51bf921c5b31509b6c27 -> 0a224fb7536472439b6647e282061f2a3a352c71
+- `references/Hexalith.FrontComposer` e87f649d3b9af50740106ab67524737d128e7b9d -> 2b65259e4ef70e47d0191b7558691a8fa751069c
+- `references/Hexalith.McpCli` 033121facc0d6d5eaa1c55a41cf2608688f75561 -> 56176163c74f685982887ac8b369a1aff7de6811
+- `references/Hexalith.Memories` 8eeb3017c4813a42343807ca911812c32ef200f3 -> 81a5008fcc701b4bec09ef7378729c67128b4a0f
+- `references/Hexalith.Platform` f87f1593ca07ce617df50afb745a1995fde4b1e0 -> a670a4c51d76f63f3142e38f02542a246e1926fb
+- `references/Hexalith.PolymorphicSerializations` 12d0a2ca4004a6f2ec22866a68d271837c3d1a42 -> 39d6cda44bc8cc8a823f5dcacbfb5814935753b8
