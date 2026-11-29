@@ -58,7 +58,9 @@ public class SampleConsumingServiceWalkthroughDocumentationTests {
         walkthrough.ShouldContain("AddEventStoreDomainEventHandler<UserAddedToTenant, SampleLoggingEventHandler>()");
         walkthrough.ShouldContain("AddEventStoreDomainEventHandler<UserRemovedFromTenant, SampleLoggingEventHandler>()");
         walkthrough.ShouldContain("AddEventStoreDomainEventHandler<TenantDisabled, SampleLoggingEventHandler>()");
-        walkthrough.ShouldContain("UseCloudEvents()");
+        walkthrough.ShouldContain("UseCloudEvents(new Dapr.CloudEventsMiddlewareOptions");
+        walkthrough.ShouldContain("ForwardCloudEventPropertiesAsHeaders = true");
+        walkthrough.ShouldContain("TenantEventCloudEvents.ForwardPubSubNameAsync");
         walkthrough.ShouldContain("MapSubscribeHandler()");
         walkthrough.ShouldContain("MapEventStoreDomainEvents()");
         walkthrough.ShouldContain("EventStoreDomainEventsOptions");

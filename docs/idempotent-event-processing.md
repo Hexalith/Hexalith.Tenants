@@ -8,6 +8,8 @@ Without idempotency protection, duplicate events cause incorrect state: a user a
 
 With EventStore 5.7.1, `MapEventStoreDomainEvents()` acknowledges completed deliveries and duplicates. An intentional skip requires the corresponding policy in the committed route catalog. Failed deliveries remain retryable unless the subscriber's configured poison sink retains them.
 
+When a handler throws after dispatch starts, EventStore keeps the marker pending because the handler may already have changed state. Redelivery of the same event alone does not rerun the handler or acknowledge completion.
+
 For the larger timing window around command status, publication, subscriber delivery, and local projection lag, see [Cross-Aggregate Timing](cross-aggregate-timing.md).
 
 ## How Hexalith.Tenants.Client Handles It

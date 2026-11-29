@@ -56,7 +56,7 @@ public sealed class TenantProjectionEventConsumerProductionPathTests {
     }
 
     [Fact]
-    public async Task Processor_ReleasesMarkerAfterSaveFailureAndCompletesOnlyAfterRetryPersists() {
+    public async Task Processor_KeepsDeliveryPendingWhenAHandlerSaveFails() {
         var store = new FailOnceTenantProjectionStore();
         using ServiceProvider provider = CreateProvider(store);
         EventStoreDomainEventProcessor processor = provider.GetRequiredService<EventStoreDomainEventProcessor>();
@@ -70,14 +70,12 @@ public sealed class TenantProjectionEventConsumerProductionPathTests {
         _ = await Should.ThrowAsync<InvalidOperationException>(
             () => processor.ProcessAsync(envelope)).ConfigureAwait(true);
         (await processor.ProcessAsync(envelope).ConfigureAwait(true))
-            .ShouldBe(EventStoreDomainEventProcessingResult.Processed);
+            .ShouldBe(EventStoreDomainEventProcessingResult.RetryableInProgress);
         (await processor.ProcessAsync(envelope).ConfigureAwait(true))
-            .ShouldBe(EventStoreDomainEventProcessingResult.Duplicate);
+            .ShouldBe(EventStoreDomainEventProcessingResult.RetryableInProgress);
 
-        store.SaveAttempts.ShouldBe(2);
-        TenantLocalState? state = await store.GetAsync("tenant-retry").ConfigureAwait(true);
-        state.ShouldNotBeNull().Name.ShouldBe("Recovered Tenant");
-        state.LastEvent.ShouldNotBeNull().LastSequenceNumber.ShouldBe(1);
+        store.SaveAttempts.ShouldBe(1);
+        (await store.GetAsync("tenant-retry").ConfigureAwait(true)).ShouldBeNull();
     }
 
     private static ServiceProvider CreateProvider(ITenantProjectionStore store) {
