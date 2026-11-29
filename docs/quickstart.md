@@ -80,7 +80,7 @@ Expected: each line starts with a commit hash or a leading space. A leading `-` 
 
 Hexalith.Tenants stores its existing tenant histories in EventStore's shared `system` partition. The public catalog uses `platform:tenants` for tenant commands and cross-tenant reads and `platform:global-administrators` for administrator handoff and membership reads. Single-tenant reads use the canonical tenant ID in the route. The gateway maps authorized requests to retained storage after checking the catalog and the caller's permission.
 
-Use this checkout with the coordinated EventStore `5.6.0` and Hexalith.McpCli.Abstractions `3.0.0` packages. The walkthrough requires an active routing catalog and local IdP credentials authorized for the operations below. The [development routing catalog profile](development-route-catalog.md#retained-backend-and-key-custody) describes the AppHost's opt-in and the custody settings to supply for your selected backend.
+Use this checkout with the coordinated EventStore `5.7.1` and Hexalith.McpCli.Abstractions `5.0.0` packages. The walkthrough requires an active routing catalog and local IdP credentials authorized for the operations below. The [development routing catalog profile](development-route-catalog.md#retained-backend-and-key-custody) describes the AppHost's opt-in and the custody settings to supply for your selected backend.
 
 The shipped Keycloak realm's public password-grant client does not issue a UI-surface credential. Before starting a fresh walkthrough, arrange the approved local IdP mappings in [Get an Access Token](#get-an-access-token) and access to tokens from an authorized interactive client. AppHost generates the service administrator's login for each fresh realm unless you supply the secret parameters below.
 
@@ -102,7 +102,7 @@ Verify the build:
 
 ```bash
 catalog_packages=(-p:UseHexalithProjectReferences=false -p:UseNuGetDeps=true
-  -p:HexalithEventStoreVersion=5.6.0 -p:HexalithMcpCliVersion=3.0.0)
+  -p:HexalithEventStoreVersion=5.7.1 -p:HexalithMcpCliVersion=5.0.0)
 dotnet build Hexalith.Tenants.slnx --configuration Release "${catalog_packages[@]}"
 ```
 
