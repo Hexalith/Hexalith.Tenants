@@ -1,6 +1,6 @@
 # Deferred Work
 
-**Current status (2026-12-01).** The ledger contains 715 done and 2 open numbered entries. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
+**Current status (2026-12-01).** The ledger contains 716 done and 1 open numbered entry (DW-677). The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
 
 **Verification reconciliation (2026-11-27).** DW-669 closes with passing bootstrap tests for catalog root matching and cancellation. DW-712 and DW-713 close with successful hosted runs on the scanner repair and the EventStore revision pinned by Tenants. The active ledger has 666 done and 49 open entries. [Verification details](spec-reconcile-deferred-work-evidence.md)
 
@@ -5643,7 +5643,8 @@ evidence: Root commit d99b7f63feb81f74cee75c3976894c02d173b373 preserves all sev
 origin: migrated from legacy ledger ("Deferred from: merged-main CI repair independent review (2026-11-01)"), 2026-11-16
 location: historical 2026-11-13 source-migration evidence reports
 reason: Retain sanitized raw reports for the historical 2026-11-13 source-migration evidence.
-status: open
+status: done 2026-12-01
+resolution: The user accepted the loss of the 14 original raw reports. The recovery scan found zero matching digests among 84,272 candidate XML and TRX files. The tracked summaries and recorded digests retain the available historical evidence. Reopen only if the exact original bytes are recovered. Fresh qualification produces evidence for its own execution. [Historical verification summary](evidence/dotnet-11-source-graph-2026-11-13/verification.md) · [Recorded digests](evidence/dotnet-11-source-graph-2026-11-13/verification.json)
 review: No copy of the original November 13 scratch reports has been located. Those reports can only be retained if their original bytes are recovered. See [qualification record](spec-dw-690-canonical-boundary-qualification-sweep.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: Retain sanitized raw reports for the historical 2026-11-13 source-migration evidence.
