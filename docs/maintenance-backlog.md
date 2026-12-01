@@ -1,6 +1,6 @@
 # Maintenance backlog
 
-**Current count (2026-11-27).** The ledger has 49 open entries after closing DW-669, DW-712 and DW-713. This page records the older maintenance index. The November migration added 58 numbered entries to the ledger. [Deferred-work ledger](../_bmad-output/implementation-artifacts/deferred-work.md) · [November migration](../_bmad-output/implementation-artifacts/deferred-work-migration-2026-11-16.json)
+**Current count (2026-12-01).** The ledger has nine open numbered entries and one unnumbered follow-up. The final NVDA qualification closes DW-446 and DW-459. The older index below records their previous disposition and the work that led to closure. [Deferred-work ledger](../_bmad-output/implementation-artifacts/deferred-work.md) · [Runtime qualification](../_bmad-output/implementation-artifacts/spec-deferred-ui-runtime-qualification-sweep.md)
 
 **Resumed native assessment (2026-10-30):** Only DW-116 closes for its independently accepted 16 EN/FR Search queued-notice windows on NVDA/Chrome and NVDA/Firefox. Repeated dismiss labels, English dismiss labels in FR and audible-completion/localization limits remain. DW-446/DW-459 stay open for duplicated first-Unavailable and same-state Refresh output, with cause unassigned and an approved fix/requalification required. All 657 IDs remain: 655 done/2 open across two maintenance rows. The grant history and external grid follow-ups remain open. [Independent assessment and evidence](../_bmad-output/implementation-artifacts/five-remaining-speech-and-browser-resumed-validation-evidence.md).
 

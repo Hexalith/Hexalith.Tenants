@@ -1,5 +1,7 @@
 # Deferred Work
 
+**Current reconciliation (2026-12-01).** The ledger contains 707 done and 9 open numbered entries, plus one unnumbered MCP loader follow-up. Seventeen entries close on existing implementations and verification. DW-660, DW-677, and DW-678 remain open for historical reproduction, governed qualification, or recovery of the original evidence. DW-671, DW-697, DW-698, DW-706, DW-711, DW-714, and the MCP loader follow-up have verified local commits awaiting integration in their owning repositories.
+
 **Verification reconciliation (2026-11-27).** DW-669 closes with passing bootstrap tests for catalog root matching and cancellation. DW-712 and DW-713 close with successful hosted runs on the scanner repair and the EventStore revision pinned by Tenants. The active ledger has 666 done and 49 open entries. [Verification details](spec-reconcile-deferred-work-evidence.md)
 
 **Native-speech run and approved dispositions (2026-10-30):** DW-137 closes as an accepted contract limitation: reversible-identifier support is withdrawn and current refusals remain. DW-466 closes as an accepted unresolved historical incident, with its missing method/root-cause evidence and reopening conditions retained. These are user-approved dispositions, with no implemented route feature or causal fix. DW-116/DW-446/DW-459 remain open pending independently accepted native speech evidence. All 657 IDs remain: 654 done/3 open across three maintenance rows. See [execution evidence](five-deferred-native-speech-validation-evidence.md).
@@ -3486,7 +3488,8 @@ location: src/Hexalith.Tenants.UI/Components/Tenants/CreateTenantFlow.razor; src
 source_spec: `/home/administrator/projects/hexalith/tenants/_bmad-output/implementation-artifacts/spec-5-4-understand-audit-availability-and-recovery.md`
 reason: Original finding and any prior resolutions are preserved losslessly in legacy-detail; current disposition is recorded in verification.
 legacy-detail: "- source_spec: `/home/administrator/projects/hexalith/tenants/_bmad-output/implementation-artifacts/spec-5-4-understand-audit-availability-and-recovery.md`\n  summary: Confirm that a screen reader announces the first audit availability state when the shared control mounts.\n  evidence: Unverified (maybe-false); medium if true. The flows mount `AuditAvailabilityState` on the NotStarted → Pending/Unavailable transition, so its `aria-live` container is inserted together with its first content, the same pattern as the baseline control. Some screen readers skip content inserted with a new live region. The flows keep their own lifecycle live regions. Settle with an NVDA and browser check of a Create command reaching events-stored; if it is silent, keep the live container mounted empty while the state is NotStarted."
-status: open
+status: done 2026-12-01
+resolution: The Create audit speech fix is on Tenants main at `420bc97d47257add2814eba60a4cc1e74327c7cc`. The final independently reviewed NVDA matrix passed all 32 English and French windows in Chrome and Firefox. See [runtime qualification](spec-deferred-ui-runtime-qualification-sweep.md).
 disposition: uncertain
 verification-date: 2026-10-12
 verification: CreateTenantFlow.razor mounts AuditAvailabilityState only when AuditState != NotStarted, and AuditAvailabilityState.razor inserts its aria-live container with initial content. Flows still retain separate lifecycle live regions, so static markup cannot prove the first availability message is missed. Missing evidence is an NVDA/supported-browser announcement trace at NotStarted-to-Pending/Unavailable.
@@ -3635,7 +3638,8 @@ location: src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditAvailabilityStat
 source_spec: `/home/administrator/projects/hexalith/tenants/_bmad-output/implementation-artifacts/5-4-audit-availability-state-recovery.md`
 reason: Original finding and any prior resolutions are preserved losslessly in legacy-detail; current disposition is recorded in verification.
 legacy-detail: "- source_spec: `/home/administrator/projects/hexalith/tenants/_bmad-output/implementation-artifacts/5-4-audit-availability-state-recovery.md`\n  summary: Confirm that the first mounted availability state is announced by assistive technology.\n  evidence: Unverified and medium if true. `AuditAvailabilityState` inserts its `aria-live` container together with the first `Pending` or `Unavailable` content. Settle with an NVDA/VoiceOver browser check of a `NotStarted` transition; if silent, keep the live container mounted empty before the first state."
-status: open
+status: done 2026-12-01
+resolution: Duplicate of DW-446. The same fix and full native speech matrix qualify the first availability announcement and Refresh behavior. See [runtime qualification](spec-deferred-ui-runtime-qualification-sweep.md).
 disposition: uncertain
 verification-date: 2026-10-12
 verification: src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditAvailabilityState.razor:7-21 still mounts its aria-live container together with the first state. Source and Chromium DOM fixtures cannot establish first-insertion announcements; no NVDA/VoiceOver NotStarted-to-Pending/Unavailable trace was found.
@@ -5457,6 +5461,7 @@ origin: migrated from legacy ledger ("Deferred from: UI runtime qualification ve
 location: administrator-grant Escape focus restoration
 reason: Unverified medium; isolate one administrator-grant Escape focus timeout before changing production restoration behavior.
 status: open
+review: The current and historical headed runs with held and unheld subscriptions restored launcher focus in all eight attempts. The archived pass and failure also share the same assembly, browser and validator identities. The failure records body focus after detachment without an interop or foreground trace, and the historical Aspire process and realm inputs are unavailable. See [runtime qualification](spec-deferred-ui-runtime-qualification-sweep.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-dw-268-328-391-434-489-ui-runtime-qualification.md`
 summary: Unverified medium; isolate one administrator-grant Escape focus timeout before changing production restoration behavior.
 evidence: A frozen-source normal Chromium run detached the grant dialog but observed body focus instead of the enabled launcher for twenty seconds (`dw-391-final-grant-focus-unavailable.json`). A separate instrumented three-case run found enabled launcher focus calls connected, outside inert, and immediately active; the final standalone normal run passed all nine cases. The cause is unproven: no production focus defect or browser-concurrency cause is claimed. Reproduce with controlled foreground and held subscription/render ordering, then identify whether renderer ownership or the browser driver lost focus. The diagnostic source, trace and limits are retained in `dw-391-focus-diagnostic.json` and its archive. This unnumbered qualification follow-up does not change the five numbered closures or the existing runtime/release holds.
@@ -5483,7 +5488,8 @@ archived: 2026-11-27
 origin: migrated from legacy ledger ("Deferred from: five UI safety items independent review (2026-10-25)"), 2026-11-16
 location: FluentDataGrid.UpdateColumnInteractionsAsync / OnAfterRenderAsync
 reason: Medium — route a pinned Fluent UI 5.0.1 grid continuation that uses a disposed JavaScript module during navigation to the component owner.
-status: open
+status: done 2026-12-01
+resolution: Tenants `5511006e0b691de5f6fca33823b0a06c0ec08ec1` qualifies the Fluent 5.1.0 grid fix. Detached initialization stopped its controller once, both Back paths worked, and the authenticated browser run recorded zero circuit errors. See [runtime qualification](spec-deferred-ui-runtime-qualification-sweep.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-dw-194-201-221-267-609-ui-safety.md`
 summary: Medium — route a pinned Fluent UI 5.0.1 grid continuation that uses a disposed JavaScript module during navigation to the component owner.
 evidence: One full authenticated browser run failed during create recovery with ObjectDisposedException in FluentDataGrid.UpdateColumnInteractionsAsync/OnAfterRenderAsync and one circuit error; its packet, log and sanitized stack are preserved in the batch evidence diagnostics. The existing pinned grid awaits initialization before later module use without a disposal recheck. Later labelled checks did not reproduce the circuit fault, so the exact focus checkpoint remains unproven and no local workaround is claimed. Reproduce with controlled grid initialization/disposal across detail navigation and Back, then qualify the owning component fix; retain zero-circuit-error acceptance.
@@ -5540,7 +5546,8 @@ archived: 2026-11-27
 origin: migrated from legacy ledger ("Deferred from: resumed speech review incoming coverage (2026-10-30)"), 2026-11-16
 location: src/Hexalith.Tenants/Program.cs:82; tests/Hexalith.Tenants.IntegrationTests/AuthenticatedTenantsRouteTests.cs:105
 reason: Unverified medium, pre-existing incoming coverage gap: qualify granting and post-removal revocation through the registered bound metadata transport.
-status: open
+status: done 2026-12-01
+resolution: Current authenticated integration tests check the production-registered bound metadata transport, including grant proof and refusal after removal with a retained granting projection. The original live regression was added in `22644726ac816865263943739914d9589af32051`. See [canonical boundary qualification](spec-dw-686-qualification-and-tooling-batches.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-five-remaining-speech-and-browser-followups.md`
 summary: Unverified medium, pre-existing incoming coverage gap: qualify granting and post-removal revocation through the registered bound metadata transport.
 evidence: Incoming a16d897 src/Hexalith.Tenants/Program.cs:82 registers GatewayNativeSourceMetadataReader through TenantOwnerSourceGateway, while tests/Hexalith.Tenants.IntegrationTests/AuthenticatedTenantsRouteTests.cs:105 still constructs DaprNativeSourceMetadataReader directly. Those existing route tests do not establish equivalent coverage through the registered bound transport.
@@ -5570,6 +5577,7 @@ origin: migrated from legacy ledger ("Deferred from: merged-main CI repair indep
 location: release-passed.json / synthetic Source readiness Dapr metadata
 reason: Hexalith.Builds should reconcile pre-existing synthetic Source readiness Dapr metadata with its manifest and assess that profile's explicit pin-binding contract.
 status: open
+local-implementation: Builds `c77bdf41ab87002d5d116134e254e1b4c39b17db` on `fix/deferred-work-december`. All 65 focused readiness cases pass; restoring the wrong Dapr pin fails its regression.
 source_spec: `_bmad-output/implementation-artifacts/spec-fix-builds-sdk-cohort-fixtures.md`
 summary: Hexalith.Builds should reconcile pre-existing synthetic Source readiness Dapr metadata with its manifest and assess that profile's explicit pin-binding contract.
 evidence: The unchanged baseline positive release-passed.json reports Dapr runtime 1.18.0 while its bound manifest selects 1.18.7; full G4 acceptance separately checks all supported pins. This is not a regression or a failed CI assertion from the EventStore 4.0.2 refresh.
@@ -5579,7 +5587,8 @@ evidence: The unchanged baseline positive release-passed.json reports Dapr runti
 origin: migrated from legacy ledger ("Deferred from: merged-main CI repair independent review (2026-11-01)"), 2026-11-16
 location: validate-authenticated-live-routes.mjs; validate-status-filter-label-browser.mjs; validate-authenticated-administrator-dialogs.mjs; validate-authenticated-navigation-focus.mjs; validate-authenticated-detail-audit-return.mjs; validate-authenticated-audit-layout.mjs; validate-authenticated-workspace-focus.mjs
 reason: Complete the later .NET 11 migration across browser binary paths and the FrontComposer/Memories build cohort.
-status: open
+status: done 2026-12-01
+resolution: Tenants `d99b7f63feb81f74cee75c3976894c02d173b373` fixes the seven validator paths. The current FrontComposer and Memories gitlinks contain their source-framework migration commits. See [source graph verification](evidence/dotnet-11-source-graph-2026-11-13/verification.md) and DW-677 for remaining qualification scope.
 source_spec: `_bmad-output/implementation-artifacts/spec-align-native-read-timeout-budgets.md`
 summary: Complete the later .NET 11 migration across browser binary paths and the FrontComposer/Memories build cohort.
 evidence: Resumed review at 401d926eb7d51bdf332696ed3f0fe39a812b3501 confirms net10.0 output paths in validate-authenticated-live-routes.mjs, validate-status-filter-label-browser.mjs, validate-authenticated-administrator-dialogs.mjs, validate-authenticated-navigation-focus.mjs, validate-authenticated-detail-audit-return.mjs, validate-authenticated-audit-layout.mjs and validate-authenticated-workspace-focus.mjs. Migration dc33fda90beea8ee9352b15cb061bf01dbf5f178 changed Tenants to net11.0; source integration restore now fails NU1201/NU1202 against net10.0 FrontComposer/Memories projects, while serialized package fallback fails CS0618 in generated CreateTenantCommand validation. Exact commands and logs are retained in this spec's verification artifact; no dependency or warning gate was weakened.
@@ -5610,7 +5619,8 @@ archived: 2026-11-27
 origin: migrated from legacy ledger ("Deferred from: merged-main CI repair independent review (2026-11-01)"), 2026-11-16
 location: McpCli candidate checker / remaining-census-followup.json / source-context-comparison.json
 reason: Complete the remaining McpCli census source classifications and exact-source hosted qualification after specific owning-maintainer approval.
-status: open
+status: done 2026-12-01
+resolution: McpCli amendment 1.0.9 covers the original eight allowance drifts and four inspection errors. Current exact-source hosted census verifies all eight allowances and the renewed four exclusions with zero errors or stale entries. All eight native live vectors passed. [Hosted job and evidence](https://github.com/Hexalith/Hexalith.McpCli/actions/runs/46590525360/job/142446965380)
 source_spec: `_bmad-output/implementation-artifacts/spec-repair-current-mcpcli-published-cohort-ci.md`
 summary: Complete the remaining McpCli census source classifications and exact-source hosted qualification after specific owning-maintainer approval.
 evidence: The unchanged candidate checker still refuses eight earlier allowance source drifts and four inspection errors at the recorded McpCli source pins. The packet evidence/mcpcli-current-ci-2026-11-14/remaining-census-followup.json and source-context-comparison.json bind all observed paths, old/current digests and newer Platform closure differences. Amendment 1.0.8 authorizes only the two new EventStore identities; all other decisions and committed/hosted/native acceptance remain pending.
@@ -5621,6 +5631,7 @@ origin: migrated from legacy ledger ("Deferred from: merged-main CI repair indep
 location: FrontComposer/Memories source-framework repairs / .NET 11 browser validator paths
 reason: Source-only resolution of the earlier .NET 11 framework and browser-path deferral; package and governance qualification remain independent.
 status: open
+review: The current Tenants source, package and release lanes passed, and DW-676 clears the census prerequisite. At the pinned owner revisions, FrontComposer Quality was cancelled before library ApiCompat and live provider verification, and Memories CI was cancelled before real release-package validation. The owner CI provenance steps were skipped. Later results apply to different revisions. [FrontComposer Quality](https://github.com/Hexalith/Hexalith.FrontComposer/actions/runs/46625898160) · [Memories CI](https://github.com/Hexalith/Hexalith.Memories/actions/runs/46624100137)
 source_spec: `_bmad-output/implementation-artifacts/spec-complete-dotnet-11-source-graph.md`
 summary: Source-only resolution of the earlier .NET 11 framework and browser-path deferral; package and governance qualification remain independent.
 evidence: Root commit d99b7f63feb81f74cee75c3976894c02d173b373 preserves all seven corrected browser validator paths and the migration evidence at evidence/dotnet-11-source-graph-2026-11-13/verification.md and verification.json. FrontComposer migration a79714385319439296c79263ce2bc50f81821d79 and Memories migration 2c2e9b58990638ededf22e8e67ff5c12de75b434 preserve the owning source-framework repairs. This resolves the source-framework/browser-path portion of the earlier native-timeout review entry only. The historical failure text and evidence remain unchanged; published package compatibility, exact committed-source hosted acceptance, governed execution identities and McpCli census authority retain their separate outstanding obligations.
@@ -5631,6 +5642,7 @@ origin: migrated from legacy ledger ("Deferred from: merged-main CI repair indep
 location: historical 2026-11-13 source-migration evidence reports
 reason: Retain sanitized raw reports for the historical 2026-11-13 source-migration evidence.
 status: open
+review: No copy of the original November 13 scratch reports has been located. Those reports can only be retained if their original bytes are recovered. See [qualification record](spec-dw-690-canonical-boundary-qualification-sweep.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: Retain sanitized raw reports for the historical 2026-11-13 source-migration evidence.
 evidence: Review B5 confirmed that the historical summaries retain original temporary/ignored report paths. This is pre-existing evidence debt; current release qualification must use fresh exact-source hosted reports and may not retroactively attribute those reports to the historical run.
@@ -5640,7 +5652,8 @@ evidence: Review B5 confirmed that the historical summaries retain original temp
 origin: migrated from legacy ledger ("Deferred from: merged-main CI repair independent review (2026-11-01)"), 2026-11-16
 location: validate-authenticated-workspace-focus.mjs
 reason: Bind the standalone workspace-focus validator endpoint to its measured running assembly identity.
-status: open
+status: done 2026-12-01
+resolution: Tenants `15c0a1e9daeceb5f27bec3695eb759400e2fc297` binds workspace-focus evidence to the live Aspire origin, process and mapped UI assembly. The maintained stale-host regression passed again. See [runtime qualification](spec-deferred-ui-runtime-qualification-sweep.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: Bind the standalone workspace-focus validator endpoint to its measured running assembly identity.
 evidence: Review B7 confirmed that validate-authenticated-workspace-focus.mjs records a local assembly digest while accepting an independently supplied endpoint. The framework edit changes only its output path. Preserve existing caller/topology ownership checks and add a distinguishing stale-host control before expanding this standalone proof claim.
@@ -5692,7 +5705,8 @@ archived: 2026-11-27
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: docs/quickstart.md
 reason: Qualify current quickstart command examples against the canonical platform-scope boundary.
-status: open
+status: done 2026-12-01
+resolution: Tenants `15c0a1e9daeceb5f27bec3695eb759400e2fc297` corrects the executable quickstart scope and `793d805d7220fc0e40f8d4bedcd371bd480e9927` aligns the published cohort. The maintained documentation shell tests passed 22 cases against this checkout. See [canonical boundary qualification](spec-dw-686-qualification-and-tooling-batches.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-ci-repair-2026-11-01.md`
 summary: Qualify current quickstart command examples against the canonical platform-scope boundary.
 evidence: Medium, pre-existing later-story issue (BH-8). docs/quickstart.md explicitly labels later system-scoped request/claim examples legacy, but its advertised first-command path still uses them against the current checkout. Replace and qualify the executable path with the coordinated package cohort and required scope headers without changing retained system storage or administrator authorization.
@@ -5734,7 +5748,8 @@ evidence: Medium, unverified (R1): later tenant-access recovery uses ProjectionS
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: net10 package consumer Program.cs / approved-route-ids.txt
 reason: Bind the retained net10 package-consumer mode to its historical route and adapter inventory.
-status: open
+status: done 2026-12-01
+resolution: Tenants `15c0a1e9daeceb5f27bec3695eb759400e2fc297` binds the retained net10 verification mode to its own 23 routes and 12 adapters. Three retained published versions passed in the earlier run. See [package consumer qualification](spec-dw-686-qualification-and-tooling-batches.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-complete-dotnet-11-source-graph.md`
 summary: Bind the retained net10 package-consumer mode to its historical route and adapter inventory.
 evidence: Medium, pre-existing later-story issue (R2): the current consumer copies recovery-inclusive Program.cs and approved-route-ids.txt with 24 routes and 13 adapters, while older retained archives precede that independent command.
@@ -5765,7 +5780,8 @@ archived: 2026-11-27
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: private Stryker preparation / verify_build
 reason: Make private Stryker preparation retryable after interrupted or failed cache creation.
-status: open
+status: done 2026-12-01
+resolution: FrontComposer `31cd7c30acf3146e9cd31b0ae05ca1e164a61dd4` publishes private Stryker caches from owned staging with atomic no-replace semantics. All 22 focused Python tests passed again.
 source_spec: `_bmad-output/implementation-artifacts/spec-complete-dotnet-11-source-graph.md`
 summary: Make private Stryker preparation retryable after interrupted or failed cache creation.
 evidence: Medium, independently added tooling issue (R8): prepare creates its deterministic directory before download/build and verify_build rejects that incomplete directory on subsequent calls. Use owned staging and atomic completion, or bounded joined cleanup, with failed-download/build/cancellation retry controls.
@@ -5775,7 +5791,8 @@ evidence: Medium, independently added tooling issue (R8): prepare creates its de
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: Fluent native time editor / generated-field browser control
 reason: Qualify actual Fluent native time-editor parsing for the later typed-field mapping.
-status: open
+status: done 2026-12-01
+resolution: The pinned FrontComposer main contains `2b65259e4ef70e47d0191b7558691a8fa751069c`. The generated native control was qualified with nine Chromium, Firefox and WebKit cases covering invalid text, clearing and exact seconds. See [runtime qualification](spec-deferred-ui-runtime-qualification-sweep.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-complete-dotnet-11-source-graph.md`
 summary: Qualify actual Fluent native time-editor parsing for the later typed-field mapping.
 evidence: Medium, unverified (R9): current generated-field tests inspect component parameters and invoke callbacks; a rendered browser control must establish invalid-input, clearing and seconds-preservation behavior before claiming a parsing defect.
@@ -5786,6 +5803,7 @@ origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resume
 location: release-passed.json synthetic Source readiness module topology
 reason: Reconcile pre-existing synthetic Source readiness module topology labels with the manifest they cite.
 status: open
+local-implementation: Builds `54e0e358eac59e4edf372ad199344f209ccc3c80` on `fix/deferred-work-december`. All 66 focused readiness cases pass; restoring the generic topology labels fails its regression.
 source_spec: `_bmad-output/implementation-artifacts/spec-fix-builds-sdk-cohort-fixtures.md`
 summary: Reconcile pre-existing synthetic Source readiness module topology labels with the manifest they cite.
 evidence: Resumed blind review 2; both Builds baseline 10163c3e4ffd84ddb9b2831dea767a04da04f2ef and repair 70850b18e0d0b80facd2df0809974020dd935732 describe module-a/module-b in release-passed.json while the bound manifest declares p0-fixture-orders/p0-fixture-inventory. This is descriptive synthetic metadata; current command/manifest/profile/filter/fixture binding and separate G4 acceptance checks pass. No runtime qualification is claimed.
@@ -5796,6 +5814,7 @@ origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resume
 location: binding-mismatch.yaml / down-run.json
 reason: Isolate the pre-existing Source readiness non-test-command negative from its other deliberately invalid bindings.
 status: open
+local-implementation: Builds `4d8fa0eb69cccca7c2e80ad023b5574e3e71decc` on `fix/deferred-work-december`. The repaired fixture changes only the command. All 193 evidence tests pass at this commit.
 source_spec: `_bmad-output/implementation-artifacts/spec-fix-builds-sdk-cohort-fixtures.md`
 summary: Isolate the pre-existing Source readiness non-test-command negative from its other deliberately invalid bindings.
 evidence: Resumed blind review 4; baseline binding-mismatch.yaml and down-run.json combine a non-test command, null profile/filter and an all-A manifest hash, so that single fixture does not independently distinguish command rejection. Improve the control separately while retaining exact negative oracles and avoiding changes to production validation.
@@ -5833,7 +5852,8 @@ archived: 2026-11-27
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: fix-firefox-route-focus-ci-2026-11-15/verify.sh
 reason: Concurrent Firefox evidence driver labels a longer poll loop as thirty seconds.
-status: open
+status: done 2026-12-01
+resolution: Tenants `8aa6f169b3e27f0a831ad6425c4bc1278ca2c445` gives the Firefox driver a monotonic elapsed deadline with bounded HTTP requests and sleeps. See [runtime qualification](spec-deferred-ui-runtime-qualification-sweep.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-align-native-read-timeout-budgets.md`
 summary: Concurrent Firefox evidence driver labels a longer poll loop as thirty seconds.
 evidence: 2026-11-15 resumed review B7, low; The unrelated untracked fix-firefox-route-focus-ci-2026-11-15/verify.sh loops 120 times with a one-second HTTP timeout plus a 250ms pause. That is not a thirty-second elapsed-time bound. Preserve this other workstream and its evidence; no historical evidence file is edited.
@@ -5850,7 +5870,8 @@ archived: 2026-11-27
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: RefreshTenantAccess / authenticated route suite
 reason: New recovery operation lacks a full delivery/convergence regression.
-status: open
+status: done 2026-12-01
+resolution: The authenticated live recovery regression introduced in Tenants `8aa6f169b3e27f0a831ad6425c4bc1278ca2c445` verifies exact persisted snapshots and both projection and registered consumer convergence. See [canonical boundary qualification](spec-dw-686-qualification-and-tooling-batches.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-align-native-read-timeout-budgets.md`
 summary: New recovery operation lacks a full delivery/convergence regression.
 evidence: 2026-11-15 resumed review B10, medium; Searches find RefreshTenantAccess in structural/generated-controller and aggregate tests, but no command-gateway live delivery test in the authenticated route suite. Add persisted-event and consumer-convergence coverage in the separate recovery feature from 6fcff842a8e48fc843d7b2df942d369f99f92b6b; this timeout intent excludes business-runtime launches.
@@ -5861,6 +5882,7 @@ origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resume
 location: EventStore offline source-mode component fixtures / Platform Directory.Build.targets
 reason: EventStore offline source-mode component fixtures remove CI and can avoid the Platform Release/package guard when a CI caller omits explicit interop settings.
 status: open
+local-implementation: EventStore `9d210d52d4b7f7dd6aee48b77522a2fd72d5a666` on `fix/deferred-work-december`. Six policy tests pass. With CI interop settings omitted, the actual component fixtures report 29 passes and one existing source-only skip.
 source_spec: `_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: EventStore offline source-mode component fixtures remove CI and can avoid the Platform Release/package guard when a CI caller omits explicit interop settings.
 evidence: The six pre-existing source-mode setups scrub CI before building; frozen Platform00ed0607 Directory.Build.targets validates only when CI is true. The maintained payload workflow explicitly supplies Release/false and the repaired package branch preserves CI, so this is unchanged source-default debt rather than current hosted acceptance.
@@ -5870,7 +5892,8 @@ evidence: The six pre-existing source-mode setups scrub CI before building; froz
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: FrontComposer AttributeParser / nested projection emitter references
 reason: FrontComposer nested projection generation loses the containing type in generated references.
-status: open
+status: done 2026-12-01
+resolution: FrontComposer `31cd7c30acf3146e9cd31b0ae05ca1e164a61dd4` carries nested projection identity through emission and compiles the nested and conflicting-name controls. See [SourceTools qualification](spec-dw-686-qualification-and-tooling-batches.md).
 source_spec: `/home/administrator/projects/hexalith/tenants/_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: FrontComposer nested projection generation loses the containing type in generated references.
 evidence: The independent CS0246 probe agrees with unchanged b34 AttributeParser using typeSymbol.Name and emitter consumers; parser acceptance does not qualify generated compilation. Track a source/generator compatibility fix with full nested compilation.
@@ -5880,7 +5903,8 @@ evidence: The independent CS0246 probe agrees with unchanged b34 AttributeParser
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: CreateSkillCorpusResourcePayload
 reason: FrontComposer skill-corpus canonicalization loses collection-element boundaries containing a pipe.
-status: open
+status: done 2026-12-01
+resolution: FrontComposer `31cd7c30acf3146e9cd31b0ae05ca1e164a61dd4` frames ambiguous source-generator collection elements with a versioned encoding and preserves unambiguous fingerprints. The ledger tail tracks the separate MCP loader. See [SourceTools qualification](spec-dw-686-qualification-and-tooling-batches.md).
 source_spec: `/home/administrator/projects/hexalith/tenants/_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: FrontComposer skill-corpus canonicalization loses collection-element boundaries containing a pipe.
 evidence: Unchanged CreateSkillCorpusResourcePayload joins sorted values before canonical escaping; the reviewed two distinct partitions collide. No tracked production call site was found; qualify inputs and versioned fingerprint compatibility before a wire-format fix.
@@ -5890,7 +5914,8 @@ evidence: Unchanged CreateSkillCorpusResourcePayload joins sorted values before 
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: ValidateDefaultValueType / partial declaration diagnostic coordinates
 reason: FrontComposer HFC1012 diagnostics use the command file path for default attributes in another partial declaration.
-status: open
+status: done 2026-12-01
+resolution: FrontComposer `31cd7c30acf3146e9cd31b0ae05ca1e164a61dd4` reports HFC1012 at the default attribute location in the other partial declaration and includes cross-file diagnostic tests. See [SourceTools qualification](spec-dw-686-qualification-and-tooling-batches.md).
 source_spec: `/home/administrator/projects/hexalith/tenants/_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: FrontComposer HFC1012 diagnostics use the command file path for default attributes in another partial declaration.
 evidence: Unchanged ValidateDefaultValueType combines the root filePath with attribute syntax coordinates. The independent two-file probe reports Test0.cs for the Test1.cs attribute; add a focused cross-file diagnostic fix separately.
@@ -5912,6 +5937,7 @@ origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resume
 location: epic-16-context.md:199 / approved-change EVT-XFER-1
 reason: FrontComposer's upstream16.2 reopening procedure must also reopen approved-change EVT-XFER-1 tracking.
 status: open
+local-implementation: FrontComposer `2ae1193f59fcc0c7803c9f0b8732d18897825890` and `78f9df0852023852a76d295d8e03b11912912cd2` on `fix/deferred-work-december`. The procedure reopens both trackers for every eligible tuple, including after a prior completed transfer. Both prior dispositions were checked against the actual sprint tracker keys. The global story artifact validator passes.
 source_spec: `_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: FrontComposer's upstream16.2 reopening procedure must also reopen approved-change EVT-XFER-1 tracking.
 evidence: Current upstream epic-16-context.md:199 reopens the16.2 story row and requires the full transfer path, but approved-change EVT-XFER-1 remains not-required from its closure. Blind and edge reviewers independently identify this future operator-tracking inconsistency. It predates the current enum/catalog repairs; preserve original decision receipts and let the owning planning work correct its future reopening instruction.
@@ -5936,6 +5962,7 @@ origin: migrated from legacy ledger ("Deferred from: pragmatic release completio
 location: PublicDevelopmentTransportAuthenticatesPeersAndPersistsActorsAcrossNativeRestart / owned control-plane port allocation
 reason: EventStore Development transport can select the same ephemeral port for two owned control-plane endpoints.
 status: open
+local-implementation: EventStore `1336015808feb7bb1cf99e40e90ffe821464655b` on `fix/deferred-work-december`. All eight allocator cases and the live authenticated Dapr 1.19.1 restart and persistence case pass.
 source_spec: `_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: EventStore Development transport can select the same ephemeral port for two owned control-plane endpoints.
 evidence: On8b6d5bee5217b3f4bbd8fd689ad887aca863961b, integration run43862075310/job133281459500 failed PublicDevelopmentTransportAuthenticatesPeersAndPersistsActorsAcrossNativeRestart with "Owned control-plane endpoints must be distinct" (329 passed, one failed, four configured skips across334 cases). Separate bind/release TcpListener allocations can return the same port; production transport and test bytes are unchanged from the previously qualified981fabaa source. Retrying only the failed job on identical source passed as job133318826521/attempt2. The retry does not fix the allocator: reserve distinct endpoints in a separate EventStore owner repair. Existing guards and original failure remain preserved.
@@ -5945,7 +5972,8 @@ evidence: On8b6d5bee5217b3f4bbd8fd689ad887aca863961b, integration run43862075310
 origin: migrated from legacy ledger ("Deferred from: pragmatic release completion (2026-11-16)"), 2026-11-16
 location: sprint-change-proposal-2026-11-16-pragmatic-release-policy.md sections 4B/4C
 reason: Apply the approved shared release policy and CiCd-adoption condition in a separate maintainer change; keep pipeline modernization outside this release.
-status: open
+status: done 2026-12-01
+resolution: The pinned AI.Tools main contains `736687b79c1e4fa8beabdab75c4675bb76c466b9`, which applies the release-scope policy and makes shared validation conditional on CiCd adoption. Module adoption remains a separate pipeline track.
 source_spec: `_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: Apply the approved shared release policy and CiCd-adoption condition in a separate maintainer change; keep pipeline modernization outside this release.
 evidence: Approved sprint-change-proposal-2026-11-16-pragmatic-release-policy.md sections4B/4C assign AI.Tools policy changes to its maintainer and CiCd adoption to the pipeline track. The release-scoped checker exception ends with completion bookkeeping. The new Dapr evidence-only workflow step was deferred under4A; its existing regression test and the original release gates are retained. No shared policy edit or CiCd adoption is claimed by the completed8.0.1 release.
@@ -5962,3 +5990,4 @@ archived: 2026-11-27
 - source_spec: `_bmad-output/implementation-artifacts/spec-dw-686-qualification-and-tooling-batches.md`
   summary: Preserve collection element boundaries in FrontComposer MCP skill-corpus loader fingerprints.
   evidence: `SkillCorpusParser.WithFingerprint` separately joins parsed reference and sample arrays with a pipe. The loader incorporates a body digest and flags in its existing fingerprint contract. Qualify framing in that runtime contract independently of the SourceTools helper.
+  local-implementation: FrontComposer `f3acbf96a467d00589fe03384b1665100df44bb1` on `fix/deferred-work-december`. All 59 focused MCP skill-corpus tests passed, including digest compatibility and framed reference and sample entries.
