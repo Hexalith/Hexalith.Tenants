@@ -1,6 +1,6 @@
 # Deferred Work
 
-**Current status (2026-12-01).** The ledger contains 711 done and 5 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
+**Current status (2026-12-01).** The ledger contains 712 done and 4 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
 
 **Verification reconciliation (2026-11-27).** DW-669 closes with passing bootstrap tests for catalog root matching and cancellation. DW-712 and DW-713 close with successful hosted runs on the scanner repair and the EventStore revision pinned by Tenants. The active ledger has 666 done and 49 open entries. [Verification details](spec-reconcile-deferred-work-evidence.md)
 
@@ -5940,7 +5940,8 @@ evidence: The refresh producer preserves existing authoritative data while audit
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: epic-16-context.md:199 / approved-change EVT-XFER-1
 reason: FrontComposer's upstream16.2 reopening procedure must also reopen approved-change EVT-XFER-1 tracking.
-status: open
+status: done 2026-12-01
+resolution: FrontComposer main requires both the Story 16.2 and EVT-XFER-1 trackers to reopen for every eligible tuple, including after a prior not-required disposition or completed transfer. Both cases were checked against the actual tracker fields. [Initial correction](https://github.com/Hexalith/Hexalith.FrontComposer/commit/2ae1193f59fcc0c7803c9f0b8732d18897825890) · [Completed-transfer correction](https://github.com/Hexalith/Hexalith.FrontComposer/commit/78f9df0852023852a76d295d8e03b11912912cd2)
 local-implementation: FrontComposer `2ae1193f59fcc0c7803c9f0b8732d18897825890` and `78f9df0852023852a76d295d8e03b11912912cd2` on `fix/deferred-work-december`. The procedure reopens both trackers for every eligible tuple, including after a prior completed transfer. Both prior dispositions were checked against the actual sprint tracker keys. The global story artifact validator passes.
 source_spec: `_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: FrontComposer's upstream16.2 reopening procedure must also reopen approved-change EVT-XFER-1 tracking.
