@@ -1,6 +1,6 @@
 # Deferred Work
 
-**Current status (2026-12-01).** The ledger contains 710 done and 6 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
+**Current status (2026-12-01).** The ledger contains 711 done and 5 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
 
 **Verification reconciliation (2026-11-27).** DW-669 closes with passing bootstrap tests for catalog root matching and cancellation. DW-712 and DW-713 close with successful hosted runs on the scanner repair and the EventStore revision pinned by Tenants. The active ledger has 666 done and 49 open entries. [Verification details](spec-reconcile-deferred-work-evidence.md)
 
@@ -5884,7 +5884,8 @@ evidence: 2026-11-15 resumed review B10, medium; Searches find RefreshTenantAcce
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: EventStore offline source-mode component fixtures / Platform Directory.Build.targets
 reason: EventStore offline source-mode component fixtures remove CI and can avoid the Platform Release/package guard when a CI caller omits explicit interop settings.
-status: open
+status: done 2026-12-01
+resolution: EventStore main enforces Release and package references for offline component fixtures in CI, including when interop settings are omitted. All eight fixture policy tests passed on the integrated implementation. [EventStore correction](https://github.com/Hexalith/Hexalith.EventStore/commit/a536b0062ec34b5872cd8b812b8c61c745319b9c)
 local-implementation: EventStore `9d210d52d4b7f7dd6aee48b77522a2fd72d5a666` on `fix/deferred-work-december`. Six policy tests pass. With CI interop settings omitted, the actual component fixtures report 29 passes and one existing source-only skip.
 source_spec: `_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: EventStore offline source-mode component fixtures remove CI and can avoid the Platform Release/package guard when a CI caller omits explicit interop settings.
