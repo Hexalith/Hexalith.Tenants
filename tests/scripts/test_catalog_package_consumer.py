@@ -39,6 +39,7 @@ class CatalogPackageMetadataTests(unittest.TestCase):
         profiles = (
             ('net11.0', '5.6.0', '3.0.0', 'approved-route-ids.txt', 25),
             ('net11.0', '5.7.1', '5.0.0', 'approved-route-ids.txt', 25),
+            ('net11.0', '5.8.0', '5.0.2', 'approved-route-ids.txt', 25),
             ('net10.0', '4.0.4', '2.0.0', 'approved-route-ids-net10.txt', 23),
             ('net10.0', '4.1.0', '2.0.0', 'approved-route-ids-net10.txt', 23),
             ('net10.0', '4.2.0', '2.0.1', 'approved-route-ids-net10.txt', 23),
@@ -129,7 +130,7 @@ class CatalogPackageMetadataTests(unittest.TestCase):
                 self.reject(server={'sdk': sdk}, message='qualified stable cohort')
 
     def test_every_qualified_sdk_and_alias_reaches_only_its_normalized_restore(self):
-        for sdk in ('3.129.0', '3.129.1', '3.130.0', '3.130.1', '3.130.2', '3.131.0', '3.132.0', '3.132.1', '3.132.2', '3.133.0', '4.0.0', '4.0.1', '4.0.2', '4.0.3', '4.0.4', '4.1.0', '4.2.0', '5.0.1', '5.1.0', '5.1.1', '5.2.0', '5.3.0', '5.3.1', '5.4.0', '5.5.1', '5.5.2', '5.6.0', '5.7.1'):
+        for sdk in ('3.129.0', '3.129.1', '3.130.0', '3.130.1', '3.130.2', '3.131.0', '3.132.0', '3.132.1', '3.132.2', '3.133.0', '4.0.0', '4.0.1', '4.0.2', '4.0.3', '4.0.4', '4.1.0', '4.2.0', '5.0.1', '5.1.0', '5.1.1', '5.2.0', '5.3.0', '5.3.1', '5.4.0', '5.5.1', '5.5.2', '5.6.0', '5.7.1', '5.8.0'):
             for alias in (sdk, sdk + '.0', sdk + '+metadata-with-dash', sdk + '.0+metadata.1'):
                 with self.subTest(sdk=sdk, alias=alias), tempfile.TemporaryDirectory(prefix='tenants-catalog-metadata-') as temporary:
                     root = Path(temporary)
@@ -155,13 +156,13 @@ class CatalogPackageMetadataTests(unittest.TestCase):
         self.reject(server={'include_dependency': False}, message='required SDK dependency')
 
     def test_missing_or_old_mcpcli_dependency_refuses_before_restore(self):
-        self.reject(server={'include_mcp': False}, message='coordinated McpCli 3.0.0 or 5.0.0')
+        self.reject(server={'include_mcp': False}, message='coordinated McpCli 3.0.0 or 5.0.0 or 5.0.2')
         for mcp in ('1.1.0', '2.0.0', '2.0.1', '2.0.2', '3.0.1', '3.0.0-preview.1', '5.0.1', '5.0.0-preview.1'):
             with self.subTest(mcp=mcp):
-                self.reject(server={'mcp': mcp}, message='coordinated McpCli 3.0.0 or 5.0.0')
+                self.reject(server={'mcp': mcp}, message='coordinated McpCli 3.0.0 or 5.0.0 or 5.0.2')
 
     def test_refreshed_mcpcli_cohort_reaches_restore(self):
-        for mcp, upper in (('3.0.0', '4.0.0'), ('5.0.0', '6.0.0')):
+        for mcp, upper in (('3.0.0', '4.0.0'), ('5.0.0', '6.0.0'), ('5.0.2', '6.0.0')):
             for dependency_range in (mcp, '[' + mcp + ']', '[' + mcp + ', )', '[' + mcp + ', ' + upper + ')'):
                 with self.subTest(mcp=mcp, dependency_range=dependency_range), tempfile.TemporaryDirectory(prefix='tenants-catalog-metadata-') as temporary:
                     root = Path(temporary)
@@ -264,9 +265,9 @@ class CatalogPackageMetadataTests(unittest.TestCase):
                             run.assert_called_once()
 
     def test_mixed_mcpcli_cohort_refuses_before_restore(self):
-        self.reject(server={'mcp': '2.0.1'}, message='coordinated McpCli 3.0.0 or 5.0.0')
-        self.reject(contracts={'mcp': '3.0.0'}, server={'mcp': '2.0.1'}, message='coordinated McpCli 3.0.0 or 5.0.0')
-        self.reject(contracts={'mcp': '3.0.0'}, server={'mcp': '5.0.0'}, message='coordinated McpCli 3.0.0 or 5.0.0')
+        self.reject(server={'mcp': '2.0.1'}, message='coordinated McpCli 3.0.0 or 5.0.0 or 5.0.2')
+        self.reject(contracts={'mcp': '3.0.0'}, server={'mcp': '2.0.1'}, message='coordinated McpCli 3.0.0 or 5.0.0 or 5.0.2')
+        self.reject(contracts={'mcp': '3.0.0'}, server={'mcp': '5.0.0'}, message='coordinated McpCli 3.0.0 or 5.0.0 or 5.0.2')
 
     def test_mixed_sdk_cohort_refuses_before_restore(self):
         for sdk in ('3.129.1', '3.130.2', '3.131.0', '3.132.0', '3.132.1', '3.132.2', '3.133.0'):

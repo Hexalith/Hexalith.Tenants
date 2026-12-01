@@ -6,7 +6,7 @@ DAPR pub/sub guarantees **at-least-once delivery**, not exactly-once. Network re
 
 Without idempotency protection, duplicate events cause incorrect state: a user added twice, a counter incremented twice, or a notification sent twice.
 
-With EventStore 5.7.1, `MapEventStoreDomainEvents()` acknowledges completed deliveries and duplicates. An intentional skip requires the corresponding policy in the committed route catalog. Failed deliveries remain retryable unless the subscriber's configured poison sink retains them.
+With EventStore 5.8.0, `MapEventStoreDomainEvents()` acknowledges completed deliveries and duplicates. An intentional skip requires the corresponding policy in the committed route catalog. Failed deliveries remain retryable unless the subscriber's configured poison sink retains them.
 
 When a handler throws after dispatch starts, EventStore keeps the marker pending because the handler may already have changed state. Redelivery of the same event alone does not rerun the handler or acknowledge completion.
 

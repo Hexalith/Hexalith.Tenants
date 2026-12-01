@@ -93,7 +93,7 @@ Reusable package setup:
 - `AddEventStoreDomainEventHandler<TEvent, THandler>()` registers custom typed handlers
   for event payloads your service cares about.
 - `UseCloudEvents(...)` unwraps Dapr pub/sub events and preserves the delivery
-  metadata EventStore 5.7.1 checks before dispatch. The sample's
+  metadata EventStore 5.8.0 checks before dispatch. The sample's
   `TenantEventCloudEvents` middleware supplies `pubsubname` from the structured
   event because Dapr excludes that attribute from header forwarding.
 - `MapSubscribeHandler().RequireEventStoreSidecarChannel()` exposes DAPR's subscription discovery endpoint to the authenticated sidecar channel. Register the sidecar-channel scheme and workload policy before building the app, then run authentication and authorization middleware before mapping the endpoint.

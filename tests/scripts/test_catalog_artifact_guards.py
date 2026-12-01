@@ -79,8 +79,8 @@ class CatalogArtifactPackTests(unittest.TestCase):
             self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
             stale = {package: binary(package).read_bytes() for package in ('Contracts', 'Server')}
             for property_name, version, diagnostic in (
-                    ('HexalithEventStoreVersion', '3.128.4', 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0 or 5.7.1'),
-                    ('HexalithEventStoreVersion', '3.133.0', 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0 or 5.7.1'),
+                    ('HexalithEventStoreVersion', '3.128.4', 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'),
+                    ('HexalithEventStoreVersion', '3.133.0', 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'),
                     ('HexalithEventStoreVersion', '4.2.0-preview.1', "Catalog SDK selection '4.2.0-preview.1' is not qualified"),
                     ('HexalithEventStoreVersion', '4.2.1', "Catalog SDK selection '4.2.1' is not qualified"),
                     ('HexalithEventStoreVersion', '4.3.0', "Catalog SDK selection '4.3.0' is not qualified"),
@@ -90,15 +90,15 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     ('HexalithEventStoreVersion', '5.1.2', "Catalog SDK selection '5.1.2' is not qualified"),
                     ('HexalithEventStoreVersion', '5.1.1-preview.1', "Catalog SDK selection '5.1.1-preview.1' is not qualified"),
                     ('HexalithEventStoreVersion', '5.1.0-preview.1', "Catalog SDK selection '5.1.0-preview.1' is not qualified"),
-                    ('HexalithMcpCliVersion', '1.1.0', 'Canonical Tenants packages require McpCli.Abstractions 5.0.0'),
-                    ('HexalithMcpCliVersion', '2.0.1', 'Canonical Tenants packages require McpCli.Abstractions 5.0.0')):
+                    ('HexalithMcpCliVersion', '1.1.0', 'Canonical Tenants packages require McpCli.Abstractions 5.0.2'),
+                    ('HexalithMcpCliVersion', '2.0.1', 'Canonical Tenants packages require McpCli.Abstractions 5.0.2')):
                 with self.subTest(canonical_guard=property_name):
                     rejected = run('build', project('Contracts'), '--no-restore', *common,
                                    f'-p:{property_name}={version}')
                     self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
                     self.assertIn(diagnostic, rejected.stdout + rejected.stderr)
             # Only snapshot-capable current production cohorts may build current packages.
-            for sdk in ('5.3.0', '5.3.1', '5.4.0', '5.5.1', '5.5.2', '5.6.0', '5.7.1'):
+            for sdk in ('5.3.0', '5.3.1', '5.4.0', '5.5.1', '5.5.2', '5.6.0', '5.7.1', '5.8.0'):
                 with self.subTest(canonical_sdk=sdk):
                     compatible = run('build', 'PackFixtures.slnx', *common, '-warnaserror',
                                      '-p:HexalithEventStoreVersion=' + sdk)
@@ -106,14 +106,14 @@ class CatalogArtifactPackTests(unittest.TestCase):
             # The ordinary default remains the current public SDK.
             selected = run('msbuild', project('Contracts'), '-nologo', '-getProperty:HexalithEventStoreVersion')
             self.assertEqual(selected.returncode, 0, selected.stdout + selected.stderr)
-            self.assertEqual(selected.stdout.strip(), '5.7.1')
+            self.assertEqual(selected.stdout.strip(), '5.8.0')
             for package in PACKAGES:
                 with self.subTest(old_mcpcli_current_package=package):
                     output = parent / ('old-mcpcli-rejected-' + package)
                     packed = run('pack', project(package), '--no-build', '--no-restore', *common,
                                  '-p:HexalithMcpCliVersion=1.1.0', '--output', str(output))
                     self.assertNotEqual(packed.returncode, 0, packed.stdout + packed.stderr)
-                    self.assertIn('Canonical Tenants packages require McpCli.Abstractions 5.0.0', packed.stdout + packed.stderr)
+                    self.assertIn('Canonical Tenants packages require McpCli.Abstractions 5.0.2', packed.stdout + packed.stderr)
                     self.assertFalse(list(output.glob('*.nupkg')))
                 for sdk in ('3.128.4', '3.133.0', '4.0.4', '4.1.0', '4.2.0', '5.0.1', '5.1.1', '5.2.0'):
                     with self.subTest(old_sdk_current_package=package, sdk=sdk):
@@ -122,13 +122,13 @@ class CatalogArtifactPackTests(unittest.TestCase):
                         packed = run('pack', project(package), '--no-build', '--no-restore', *common,
                                      '-p:HexalithEventStoreVersion=' + sdk, '--output', str(output))
                         self.assertNotEqual(packed.returncode, 0, packed.stdout + packed.stderr)
-                        self.assertIn('Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0 or 5.7.1', packed.stdout + packed.stderr)
+                        self.assertIn('Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0', packed.stdout + packed.stderr)
                         self.assertFalse(list(output.glob('*.nupkg')))
                         for entry in ('CollectPackageReferences', 'PrepareForBuild'):
                             rejected = run('msbuild', project(package), '-nologo', '-target:' + entry,
                                            '-p:HexalithEventStoreFromSource=false', '-p:HexalithEventStoreVersion=' + sdk)
                             self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
-                            self.assertIn('Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0 or 5.7.1', rejected.stdout + rejected.stderr)
+                            self.assertIn('Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0', rejected.stdout + rejected.stderr)
 
             for package, namespace, attribute, declaration, members in (
                     ('Contracts', 'Hexalith.EventStore.Contracts.Routing', 'RouteCatalogDeclarationSource',
@@ -220,8 +220,8 @@ class CatalogArtifactPackTests(unittest.TestCase):
                 environment.pop(key, None)
 
             host_project = 'src/Hexalith.Tenants/Hexalith.Tenants.csproj'
-            cohort_diagnostic = 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0 or 5.7.1'
-            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 5.0.0'
+            cohort_diagnostic = 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'
+            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 5.0.2'
 
             def evaluate(entry, sdk, use_published_sdk, *extra_args):
                 return subprocess.run(
@@ -253,9 +253,9 @@ class CatalogArtifactPackTests(unittest.TestCase):
                         self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
                         self.assertIn(mcp_diagnostic, rejected.stdout + rejected.stderr)
 
-            for sdk in ('5.3.0', '5.3.1', '5.4.0', '5.5.1', '5.5.2', '5.6.0', '5.7.1'):
-                entries = ('CollectPackageReferences', 'PrepareForBuild') if sdk in ('5.3.0', '5.7.1') else ('CollectPackageReferences',)
-                hosted_modes = ('false', 'true') if sdk in ('5.3.0', '5.7.1') else ('false',)
+            for sdk in ('5.3.0', '5.3.1', '5.4.0', '5.5.1', '5.5.2', '5.6.0', '5.7.1', '5.8.0'):
+                entries = ('CollectPackageReferences', 'PrepareForBuild') if sdk in ('5.3.0', '5.8.0') else ('CollectPackageReferences',)
+                hosted_modes = ('false', 'true') if sdk in ('5.3.0', '5.8.0') else ('false',)
                 for use_published_sdk in hosted_modes:
                     for entry in entries:
                         with self.subTest(accepted_host_sdk=sdk, entry=entry, use_published_sdk=use_published_sdk):
@@ -291,9 +291,9 @@ class CatalogArtifactPackTests(unittest.TestCase):
                         'CustomAfterDirectoryBuildTargets', 'AfterMicrosoftNETSdkTargets', 'HEXALITH_SOURCE_MAPPING_HASH'):
                 environment.pop(key, None)
 
-            eventstore_diagnostic = 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0 or 5.7.1'
+            eventstore_diagnostic = 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'
             exact_semver_diagnostic = 'exact 3-part canonical SemVer'
-            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 5.0.0'
+            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 5.0.2'
 
             def evaluate(project_path, target, sdk, *extra_args):
                 return subprocess.run(
@@ -332,7 +332,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     self.assertNotEqual(rejected_published.returncode, 0, rejected_published.stdout + rejected_published.stderr)
                     self.assertIn('Published Tenants packages require the qualified EventStore', rejected_published.stdout + rejected_published.stderr)
 
-            # ValidateCanonicalBoundaryPackageCohort accepts only exact 3-part canonical 5.3.0..5.7.1
+            # ValidateCanonicalBoundaryPackageCohort accepts only exact 3-part canonical 5.3.0..5.8.0
             # and rejects aliases, historical cohorts/aliases, and malformed versions across all 5 packages + host.
             rejected_versions = (
                 '5.3.0.0', '5.6.0+sha', '5.6.0.0+sha',
@@ -341,7 +341,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
                 '5.3.0.1', '5.6.0-rc.1', '5.6.0+',
             )
             for name, project_path in projects.items():
-                for sdk in ('5.3.0', '5.7.1'):
+                for sdk in ('5.3.0', '5.8.0'):
                     with self.subTest(project=name, canonical_sdk=sdk):
                         accepted = evaluate(project_path, 'ValidateCanonicalBoundaryPackageCohort', sdk)
                         self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
@@ -352,10 +352,10 @@ class CatalogArtifactPackTests(unittest.TestCase):
                         output = rejected.stdout + rejected.stderr
                         self.assertIn(eventstore_diagnostic, output)
                         self.assertIn(exact_semver_diagnostic, output)
-                for mcp_alias in ('5.0.0.0', '5.0.0+sha', '5.0.0.0+sha'):
-                    with self.subTest(project=name, rejected_mcp_alias=mcp_alias):
+                for mcp_override in ('5.0.0', '5.0.1', '5.0.2.0', '5.0.2+sha', '5.0.2.0+sha'):
+                    with self.subTest(project=name, rejected_mcp_override=mcp_override):
                         rejected = evaluate(project_path, 'ValidateCanonicalBoundaryPackageCohort', '5.6.0',
-                                            '-p:HexalithMcpCliVersion=' + mcp_alias)
+                                            '-p:HexalithMcpCliVersion=' + mcp_override)
                         self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
                         output = rejected.stdout + rejected.stderr
                         self.assertIn(mcp_diagnostic, output)
