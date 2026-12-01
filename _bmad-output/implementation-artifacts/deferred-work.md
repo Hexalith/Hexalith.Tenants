@@ -1,6 +1,6 @@
 # Deferred Work
 
-**Current status (2026-12-01).** The ledger contains 712 done and 4 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
+**Current status (2026-12-01).** The ledger contains 713 done and 3 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
 
 **Verification reconciliation (2026-11-27).** DW-669 closes with passing bootstrap tests for catalog root matching and cancellation. DW-712 and DW-713 close with successful hosted runs on the scanner repair and the EventStore revision pinned by Tenants. The active ledger has 666 done and 49 open entries. [Verification details](spec-reconcile-deferred-work-evidence.md)
 
@@ -5966,7 +5966,8 @@ archived: 2026-11-27
 origin: migrated from legacy ledger ("Deferred from: pragmatic release completion (2026-11-16)"), 2026-11-16
 location: PublicDevelopmentTransportAuthenticatesPeersAndPersistsActorsAcrossNativeRestart / owned control-plane port allocation
 reason: EventStore Development transport can select the same ephemeral port for two owned control-plane endpoints.
-status: open
+status: done 2026-12-01
+resolution: EventStore main reserves distinct ports for the owned Development transport control-plane endpoints. All seven allocator unit tests passed on the integrated implementation. The recorded native Dapr restart and persistence result applies to the earlier owner branch. [EventStore correction](https://github.com/Hexalith/Hexalith.EventStore/commit/a613898ec66b7a6b3901125edbe07ff403e45dc6)
 local-implementation: EventStore `1336015808feb7bb1cf99e40e90ffe821464655b` on `fix/deferred-work-december`. All eight allocator cases and the live authenticated Dapr 1.19.1 restart and persistence case pass.
 source_spec: `_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md`
 summary: EventStore Development transport can select the same ephemeral port for two owned control-plane endpoints.
