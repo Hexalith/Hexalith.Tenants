@@ -1,6 +1,6 @@
 # Deferred Work
 
-**Current reconciliation (2026-12-01).** The ledger contains 707 done and 9 open numbered entries, plus one unnumbered MCP loader follow-up. Seventeen entries close on existing implementations and verification. DW-660, DW-677, and DW-678 remain open for historical reproduction, governed qualification, or recovery of the original evidence. DW-671, DW-697, DW-698, DW-706, DW-711, DW-714, and the MCP loader follow-up have verified local commits awaiting integration in their owning repositories.
+**Current status (2026-12-01).** The ledger contains 708 done and 8 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
 
 **Verification reconciliation (2026-11-27).** DW-669 closes with passing bootstrap tests for catalog root matching and cancellation. DW-712 and DW-713 close with successful hosted runs on the scanner repair and the EventStore revision pinned by Tenants. The active ledger has 666 done and 49 open entries. [Verification details](spec-reconcile-deferred-work-evidence.md)
 
@@ -5576,7 +5576,8 @@ archived: 2026-11-27
 origin: migrated from legacy ledger ("Deferred from: merged-main CI repair independent review (2026-11-01)"), 2026-11-16
 location: release-passed.json / synthetic Source readiness Dapr metadata
 reason: Hexalith.Builds should reconcile pre-existing synthetic Source readiness Dapr metadata with its manifest and assess that profile's explicit pin-binding contract.
-status: open
+status: done 2026-12-01
+resolution: Builds main aligns the synthetic Source readiness artifact's platform pins with the bound manifest and documents the role of the separate G-4 check. The artifact and manifest hash bindings match. All 198 evidence tests passed at Builds integration commit `8cfb90324f1226b72de701472b74594bc8f2d9af`. [Builds correction](https://github.com/Hexalith/Hexalith.Builds/commit/c77bdf41ab87002d5d116134e254e1b4c39b17db)
 local-implementation: Builds `c77bdf41ab87002d5d116134e254e1b4c39b17db` on `fix/deferred-work-december`. All 65 focused readiness cases pass; restoring the wrong Dapr pin fails its regression.
 source_spec: `_bmad-output/implementation-artifacts/spec-fix-builds-sdk-cohort-fixtures.md`
 summary: Hexalith.Builds should reconcile pre-existing synthetic Source readiness Dapr metadata with its manifest and assess that profile's explicit pin-binding contract.
