@@ -1,6 +1,6 @@
 # Deferred Work
 
-**Current status (2026-12-01).** The ledger contains 714 done and 3 open numbered entries. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
+**Current status (2026-12-01).** The ledger contains 715 done and 2 open numbered entries. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
 
 **Verification reconciliation (2026-11-27).** DW-669 closes with passing bootstrap tests for catalog root matching and cancellation. DW-712 and DW-713 close with successful hosted runs on the scanner repair and the EventStore revision pinned by Tenants. The active ledger has 666 done and 49 open entries. [Verification details](spec-reconcile-deferred-work-evidence.md)
 
@@ -5460,7 +5460,8 @@ archived: 2026-11-27
 origin: migrated from legacy ledger ("Deferred from: UI runtime qualification verification (2026-10-24)"), 2026-11-16
 location: administrator-grant Escape focus restoration
 reason: Unverified medium; isolate one administrator-grant Escape focus timeout before changing production restoration behavior.
-status: open
+status: done 2026-12-01
+resolution: The user approved closure as an unresolved historical incident. All eight authenticated, headed replays restored launcher focus on current and historical source with held and unheld subscriptions. The original timeout remains unexplained. Reopen on causal reproduction or a trace identifying the failed focus attempt. [Runtime qualification](spec-deferred-ui-runtime-qualification-sweep.md)
 review: The current and historical headed runs with held and unheld subscriptions restored launcher focus in all eight attempts. The archived pass and failure also share the same assembly, browser and validator identities. The failure records body focus after detachment without an interop or foreground trace, and the historical Aspire process and realm inputs are unavailable. See [runtime qualification](spec-deferred-ui-runtime-qualification-sweep.md).
 source_spec: `_bmad-output/implementation-artifacts/spec-dw-268-328-391-434-489-ui-runtime-qualification.md`
 summary: Unverified medium; isolate one administrator-grant Escape focus timeout before changing production restoration behavior.
