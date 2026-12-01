@@ -1,6 +1,6 @@
 # Deferred Work
 
-**Current status (2026-12-01).** The ledger contains 709 done and 7 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
+**Current status (2026-12-01).** The ledger contains 710 done and 6 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
 
 **Verification reconciliation (2026-11-27).** DW-669 closes with passing bootstrap tests for catalog root matching and cancellation. DW-712 and DW-713 close with successful hosted runs on the scanner repair and the EventStore revision pinned by Tenants. The active ledger has 666 done and 49 open entries. [Verification details](spec-reconcile-deferred-work-evidence.md)
 
@@ -5815,7 +5815,8 @@ evidence: Resumed blind review 2; both Builds baseline 10163c3e4ffd84ddb9b2831de
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: binding-mismatch.yaml / down-run.json
 reason: Isolate the pre-existing Source readiness non-test-command negative from its other deliberately invalid bindings.
-status: open
+status: done 2026-12-01
+resolution: On Builds main, the negative artifact differs from its passing control only in the invocation verb. It retains the manifest, profile, filter, fixture and artifact hash bindings and emits only `HXE152`. All 198 evidence tests passed at Builds integration commit `8cfb90324f1226b72de701472b74594bc8f2d9af`. [Builds correction](https://github.com/Hexalith/Hexalith.Builds/commit/4d8fa0eb69cccca7c2e80ad023b5574e3e71decc)
 local-implementation: Builds `4d8fa0eb69cccca7c2e80ad023b5574e3e71decc` on `fix/deferred-work-december`. The repaired fixture changes only the command. All 193 evidence tests pass at this commit.
 source_spec: `_bmad-output/implementation-artifacts/spec-fix-builds-sdk-cohort-fixtures.md`
 summary: Isolate the pre-existing Source readiness non-test-command negative from its other deliberately invalid bindings.
