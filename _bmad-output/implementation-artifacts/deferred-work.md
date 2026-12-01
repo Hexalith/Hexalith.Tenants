@@ -1,6 +1,6 @@
 # Deferred Work
 
-**Current status (2026-12-01).** The ledger contains 713 done and 3 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
+**Current status (2026-12-01).** The ledger contains 714 done and 3 open numbered entries. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
 
 **Verification reconciliation (2026-11-27).** DW-669 closes with passing bootstrap tests for catalog root matching and cancellation. DW-712 and DW-713 close with successful hosted runs on the scanner repair and the EventStore revision pinned by Tenants. The active ledger has 666 done and 49 open entries. [Verification details](spec-reconcile-deferred-work-evidence.md)
 
@@ -5993,7 +5993,14 @@ severity: medium
 archived: 2026-11-27
 
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-dw-686-qualification-and-tooling-batches.md`
-  summary: Preserve collection element boundaries in FrontComposer MCP skill-corpus loader fingerprints.
-  evidence: `SkillCorpusParser.WithFingerprint` separately joins parsed reference and sample arrays with a pipe. The loader incorporates a body digest and flags in its existing fingerprint contract. Qualify framing in that runtime contract independently of the SourceTools helper.
-  local-implementation: FrontComposer `f3acbf96a467d00589fe03384b1665100df44bb1` on `fix/deferred-work-december`. All 59 focused MCP skill-corpus tests passed, including digest compatibility and framed reference and sample entries.
+### DW-717: Preserve collection element boundaries in FrontComposer MCP skill-corpus loader fingerprints.
+
+origin: migrated from the legacy MCP follow-up, 2026-12-01
+location: `SkillCorpusParser.WithFingerprint`
+source_spec: `_bmad-output/implementation-artifacts/spec-dw-686-qualification-and-tooling-batches.md`
+reason: The loader's pipe joins lost collection element boundaries. Its fingerprint required separate qualification under the body-digest and flags contract.
+status: done 2026-12-01
+resolution: FrontComposer main frames each reference and sample entry in the skill-corpus loader fingerprint while preserving digest compatibility. The owner implementation passed 59 focused MCP skill-corpus cases. [FrontComposer correction](https://github.com/Hexalith/Hexalith.FrontComposer/commit/f3acbf96a467d00589fe03384b1665100df44bb1)
+summary: Preserve collection element boundaries in FrontComposer MCP skill-corpus loader fingerprints.
+evidence: `SkillCorpusParser.WithFingerprint` separately joins parsed reference and sample arrays with a pipe. The loader incorporates a body digest and flags in its existing fingerprint contract. Qualify framing in that runtime contract independently of the SourceTools helper.
+local-implementation: FrontComposer `f3acbf96a467d00589fe03384b1665100df44bb1` on `fix/deferred-work-december`. All 59 focused MCP skill-corpus tests passed, including digest compatibility and framed reference and sample entries.
