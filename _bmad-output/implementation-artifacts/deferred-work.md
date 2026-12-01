@@ -1,6 +1,6 @@
 # Deferred Work
 
-**Current status (2026-12-01).** The ledger contains 708 done and 8 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
+**Current status (2026-12-01).** The ledger contains 709 done and 7 open numbered entries and one unnumbered MCP loader follow-up. The initial December 1 reconciliation closed seventeen entries on existing implementations and verification.
 
 **Verification reconciliation (2026-11-27).** DW-669 closes with passing bootstrap tests for catalog root matching and cancellation. DW-712 and DW-713 close with successful hosted runs on the scanner repair and the EventStore revision pinned by Tenants. The active ledger has 666 done and 49 open entries. [Verification details](spec-reconcile-deferred-work-evidence.md)
 
@@ -5803,7 +5803,8 @@ evidence: Medium, unverified (R9): current generated-field tests inspect compone
 origin: migrated from legacy ledger ("Deferred from: November 1 CI repair resumed review (2026-11-15)"), 2026-11-16
 location: release-passed.json synthetic Source readiness module topology
 reason: Reconcile pre-existing synthetic Source readiness module topology labels with the manifest they cite.
-status: open
+status: done 2026-12-01
+resolution: Builds main makes both synthetic module identities match the bound manifest, including domains, application and resource IDs, and descriptor paths. All 198 evidence tests passed at Builds integration commit `8cfb90324f1226b72de701472b74594bc8f2d9af`. [Builds correction](https://github.com/Hexalith/Hexalith.Builds/commit/54e0e358eac59e4edf372ad199344f209ccc3c80)
 local-implementation: Builds `54e0e358eac59e4edf372ad199344f209ccc3c80` on `fix/deferred-work-december`. All 66 focused readiness cases pass; restoring the generic topology labels fails its regression.
 source_spec: `_bmad-output/implementation-artifacts/spec-fix-builds-sdk-cohort-fixtures.md`
 summary: Reconcile pre-existing synthetic Source readiness module topology labels with the manifest they cite.
