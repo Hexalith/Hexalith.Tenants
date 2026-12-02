@@ -33,7 +33,7 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
         raise ValueError("The catalog consumer framework is not qualified.")
     retained = target_framework == 'net10.0'
     # Retain the McpCli versions used by earlier published net11 archives.
-    allowed_mcp = ('2.0.0', '2.0.1') if retained else ('3.0.0', '5.0.0', '5.0.2')
+    allowed_mcp = ('2.0.0', '2.0.1') if retained else ('3.0.0', '5.0.0', '5.0.2', '5.0.3')
     archives = {}
     version = None
     sdk = None

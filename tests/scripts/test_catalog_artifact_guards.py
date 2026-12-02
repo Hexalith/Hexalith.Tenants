@@ -90,8 +90,8 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     ('HexalithEventStoreVersion', '5.1.2', "Catalog SDK selection '5.1.2' is not qualified"),
                     ('HexalithEventStoreVersion', '5.1.1-preview.1', "Catalog SDK selection '5.1.1-preview.1' is not qualified"),
                     ('HexalithEventStoreVersion', '5.1.0-preview.1', "Catalog SDK selection '5.1.0-preview.1' is not qualified"),
-                    ('HexalithMcpCliVersion', '1.1.0', 'Canonical Tenants packages require McpCli.Abstractions 5.0.2'),
-                    ('HexalithMcpCliVersion', '2.0.1', 'Canonical Tenants packages require McpCli.Abstractions 5.0.2')):
+                    ('HexalithMcpCliVersion', '1.1.0', 'Canonical Tenants packages require McpCli.Abstractions 5.0.3'),
+                    ('HexalithMcpCliVersion', '2.0.1', 'Canonical Tenants packages require McpCli.Abstractions 5.0.3')):
                 with self.subTest(canonical_guard=property_name):
                     rejected = run('build', project('Contracts'), '--no-restore', *common,
                                    f'-p:{property_name}={version}')
@@ -113,7 +113,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     packed = run('pack', project(package), '--no-build', '--no-restore', *common,
                                  '-p:HexalithMcpCliVersion=1.1.0', '--output', str(output))
                     self.assertNotEqual(packed.returncode, 0, packed.stdout + packed.stderr)
-                    self.assertIn('Canonical Tenants packages require McpCli.Abstractions 5.0.2', packed.stdout + packed.stderr)
+                    self.assertIn('Canonical Tenants packages require McpCli.Abstractions 5.0.3', packed.stdout + packed.stderr)
                     self.assertFalse(list(output.glob('*.nupkg')))
                 for sdk in ('3.128.4', '3.133.0', '4.0.4', '4.1.0', '4.2.0', '5.0.1', '5.1.1', '5.2.0'):
                     with self.subTest(old_sdk_current_package=package, sdk=sdk):
@@ -221,7 +221,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
 
             host_project = 'src/Hexalith.Tenants/Hexalith.Tenants.csproj'
             cohort_diagnostic = 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'
-            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 5.0.2'
+            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 5.0.3'
 
             def evaluate(entry, sdk, use_published_sdk, *extra_args):
                 return subprocess.run(
@@ -293,7 +293,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
 
             eventstore_diagnostic = 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'
             exact_semver_diagnostic = 'exact 3-part canonical SemVer'
-            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 5.0.2'
+            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 5.0.3'
 
             def evaluate(project_path, target, sdk, *extra_args):
                 return subprocess.run(
@@ -352,7 +352,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
                         output = rejected.stdout + rejected.stderr
                         self.assertIn(eventstore_diagnostic, output)
                         self.assertIn(exact_semver_diagnostic, output)
-                for mcp_override in ('5.0.0', '5.0.1', '5.0.2.0', '5.0.2+sha', '5.0.2.0+sha'):
+                for mcp_override in ('5.0.0', '5.0.1', '5.0.2', '5.0.3.0', '5.0.3+sha', '5.0.3.0+sha'):
                     with self.subTest(project=name, rejected_mcp_override=mcp_override):
                         rejected = evaluate(project_path, 'ValidateCanonicalBoundaryPackageCohort', '5.6.0',
                                             '-p:HexalithMcpCliVersion=' + mcp_override)

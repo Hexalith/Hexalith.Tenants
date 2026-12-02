@@ -44,14 +44,14 @@
   <!-- Every current Tenants archive and the domain host must retain the coordinated major-version cohort,
        including packing without a build against a DLL produced with different global properties.
        Canonical package production requires exact 3-part canonical SemVer literals (no .0 fourth-revision
-       or +metadata aliases), aligning with Directory.Build.props, McpCli.Abstractions 5.0.2, and
+       or +metadata aliases), aligning with Directory.Build.props, McpCli.Abstractions 5.0.3, and
        Hexalith.Builds ValidateHexalithEventStoreReferences. -->
   <Target Name="ValidateCanonicalBoundaryPackageCohort" BeforeTargets="CollectPackageReferences;PrepareForBuild;GenerateNuspec;BuildOnlySettings;Publish;ComputeContainerBaseImage;ComputeContainerConfig;PublishContainer"
           Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Contracts' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Server' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Client' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Testing' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Aspire'">
     <Error Condition="!('$(HexalithEventStoreVersion)' != '' and '$(HexalithEventStoreVersion)' == '$(HexalithCatalogEventStoreVersion)') and '$(HexalithEventStoreFromSource)' != 'true' and '$(HexalithEventStoreVersion)' != '5.3.0' and '$(HexalithEventStoreVersion)' != '5.3.1' and '$(HexalithEventStoreVersion)' != '5.4.0' and '$(HexalithEventStoreVersion)' != '5.5.1' and '$(HexalithEventStoreVersion)' != '5.5.2' and '$(HexalithEventStoreVersion)' != '5.6.0' and '$(HexalithEventStoreVersion)' != '5.7.1' and '$(HexalithEventStoreVersion)' != '5.8.0'"
            Text="Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0 as an exact 3-part canonical SemVer literal in package mode for tenant-access recovery (.0 fourth-revision and +metadata aliases are rejected). Historical archive admission does not qualify current package production." />
-    <Error Condition="'$(HexalithMcpCliFromSource)' != 'true' and '$(HexalithMcpCliVersion)' != '5.0.2'"
-           Text="Canonical Tenants packages require McpCli.Abstractions 5.0.2 as an exact 3-part canonical SemVer literal in package mode (.0 fourth-revision and +metadata aliases are rejected)." />
+    <Error Condition="'$(HexalithMcpCliFromSource)' != 'true' and '$(HexalithMcpCliVersion)' != '5.0.3'"
+           Text="Canonical Tenants packages require McpCli.Abstractions 5.0.3 as an exact 3-part canonical SemVer literal in package mode (.0 fourth-revision and +metadata aliases are rejected)." />
   </Target>
 
   <!-- Foreign repositories can inherit this targets file while generating their own packages. -->

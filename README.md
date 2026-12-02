@@ -47,7 +47,7 @@ Watch reactive cross-service access revocation in action: add a user to a tenant
 | [`Hexalith.Tenants.Testing`](https://www.nuget.org/packages/Hexalith.Tenants.Testing) | In-memory fakes and test helpers with production-parity domain logic |
 | [`Hexalith.Tenants.Aspire`](https://www.nuget.org/packages/Hexalith.Tenants.Aspire) | .NET Aspire hosting extensions for consuming AppHosts |
 
-Normal package builds use EventStore 5.8.0 and McpCli.Abstractions 5.0.2. Tenant-access
+Normal package builds use EventStore 5.8.0 and McpCli.Abstractions 5.0.3. Tenant-access
 recovery requires the EventStore 5.3 snapshot-budget API. Historical archive
 admission retains the qualified 4.x, 5.0.1, 5.1.x, 5.2.0, 5.3.x and 5.4.0 cohorts.
 The retained catalog compatibility set includes stable 3.129.0, 3.129.1,
