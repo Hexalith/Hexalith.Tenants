@@ -863,6 +863,21 @@ public partial class TenantProjectionHandlerTests {
             .ProjectionVersion.ShouldStartWith("tenant-index:sha256:");
     }
 
+    [Fact]
+    public async Task ProjectAsync_ConfigurationKeyRequiredRejectionAdvancesCompleteAuditWithoutAddingRowAsync()
+    {
+        ProjectionEventDto[] history = CanonicalAuditHistory();
+        ProjectionEventDto rejection = CreateEvent(new ConfigurationKeyRequiredRejection("tenant-1"),
+            "evt-empty-key", ProjectionTime.AddMinutes(4), sequenceNumber: 4);
+        var store = AuditAuthorityStore();
+
+        _ = await CreateHandler(store).ProjectAsync(new("tenant-1", "tenants", "tenant-1", [.. history, rejection]));
+
+        TenantAuditReadModel audit = SavedAudit(store);
+        audit.ProjectionVersion.ShouldBe("tenant-sequence:4");
+        audit.Entries.Select(row => row.EventId).ShouldBe(["evt-created", "evt-owner", "evt-reader"]);
+    }
+
     [Theory]
     [InlineData("valid", true)]
     [InlineData("disabled", true)]

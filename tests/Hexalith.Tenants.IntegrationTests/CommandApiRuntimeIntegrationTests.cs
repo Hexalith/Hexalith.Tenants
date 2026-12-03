@@ -506,6 +506,7 @@ public partial class CommandApiRuntimeIntegrationTests {
         yield return [typeof(InsufficientPermissionsRejection), HttpStatusCode.UnprocessableEntity, "insufficient-permissions-rejection"];
         yield return [typeof(RoleEscalationRejection), HttpStatusCode.UnprocessableEntity, "role-escalation-rejection"];
         yield return [typeof(ConfigurationLimitExceededRejection), HttpStatusCode.UnprocessableEntity, "configuration-limit-exceeded-rejection"];
+        yield return [typeof(ConfigurationKeyRequiredRejection), HttpStatusCode.UnprocessableEntity, "configuration-key-required-rejection"];
         yield return [typeof(TenantAccessSnapshotLimitExceededRejection), HttpStatusCode.UnprocessableEntity, "tenant-access-snapshot-limit-exceeded-rejection"];
         yield return [typeof(TenantAccessStateMalformedRejection), HttpStatusCode.UnprocessableEntity, "tenant-access-state-malformed-rejection"];
         yield return [typeof(ConfigurationKeyNotFoundRejection), HttpStatusCode.NotFound, "configuration-key-not-found-rejection"];
