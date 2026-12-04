@@ -2,7 +2,7 @@
 
 # Compensating Commands
 
-Compensating commands are deliberate follow-up commands that correct current tenant state while preserving the original event history. Submit them through the EventStore command gateway at `POST /api/v1/commands`, then verify the command outcome with `GET /api/v1/commands/status/{correlationId}`.
+Compensating commands are deliberate follow-up commands that correct current tenant state while preserving the original event history. Submit them through the EventStore command gateway at `POST /api/v1/commands`, then verify the command outcome with `GET /api/v1/commands/status/{messageId}`.
 
 Compensation is not hidden undo, event deletion, event mutation, projection editing, direct state-store repair, rollback, or a shortcut around normal authorization. A corrective command is handled by the same aggregate rules as any other command. If it succeeds, a new event is appended. If it is rejected, EventStore records the rejected command outcome, but the tenant audit projection does not show a successful corrective audit event.
 

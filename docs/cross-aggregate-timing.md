@@ -20,7 +20,7 @@ Source anchors for this guide:
 
 | Stage | What happened | Authoritative state at this point |
 |-------|---------------|------------------------------------|
-| Command submission | The client sends `POST /api/v1/commands` to the EventStore command gateway. The HTTP response is `202 Accepted` with a status location. | The command is accepted for processing, not proven complete. Poll `GET /api/v1/commands/status/{correlationId}` for outcome. |
+| Command submission | The client sends `POST /api/v1/commands` to the EventStore command gateway. The HTTP response is `202 Accepted` with a status location. | The command is accepted for processing, not proven complete. Poll `GET /api/v1/commands/status/{messageId}` for outcome. |
 | Aggregate/domain result | `MediatR/SubmitCommandHandler` routes through the `AggregateActor`; the actor rehydrates state and calls the Tenants domain processor. | The aggregate decides success, rejection, or no-op from the current event-sourced state. Domain rejections are valid outcomes, not subscriber decisions. |
 | Persisted event stream | EventStore writes resulting events to the EventStore state store and checkpoints `EventsStored`. | EventStore events are the source-of-truth write history. Persisted events are not rolled back because a subscriber is slow or unavailable. |
 | EventStore command status | Status can move through `Received`, `Processing`, `EventsStored`, `EventsPublished`, and terminal states such as `Completed`, `Rejected`, `PublishFailed`, or `TimedOut`. | The command status proves command pipeline progress. `Completed` means EventStore persisted and published to pub/sub; it does not mean every subscriber projection has updated. |
@@ -62,7 +62,7 @@ sequenceDiagram
     Handler-->>Gateway: accepted result payload
     Gateway-->>Client: 202 Accepted + Location
 
-    Client->>Status: GET /api/v1/commands/status/{correlationId}
+    Client->>Status: GET /api/v1/commands/status/{messageId}
     Status-->>Client: EventsStored, EventsPublished, Completed, Rejected, PublishFailed
 
     Note over PubSub,ProjectionStore: eventual-consistency window

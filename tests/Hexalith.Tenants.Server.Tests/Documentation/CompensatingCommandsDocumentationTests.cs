@@ -89,7 +89,7 @@ public class CompensatingCommandsDocumentationTests {
         commandsController.ShouldContain("[Route(\"api/v1/commands\")]");
         commandStatusController.ShouldContain("[Route(\"api/v1/commands/status\")]");
         guide.ShouldContain("POST /api/v1/commands");
-        guide.ShouldContain("GET /api/v1/commands/status/{correlationId}");
+        guide.ShouldContain("GET /api/v1/commands/status/{messageId}");
         guide.ShouldNotContain("POST /api/commands");
         guide.ShouldNotContain("GET /api/commands/status");
     }

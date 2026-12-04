@@ -125,6 +125,7 @@ public sealed class TenantProjectionTransitionTests {
             new TenantConfigurationSet(Tenant, "k", "v"),
             new TenantConfigurationRemoved(Tenant, "k"),
             new ConfigurationKeyNotFoundRejection(Tenant, "k"),
+            new ConfigurationKeyRequiredRejection(Tenant),
             new ConfigurationLimitExceededRejection(Tenant, "keys", 101, 100),
             new InsufficientPermissionsRejection(Tenant, "user-1", TenantRole.TenantReader, "UpdateTenant"),
             new RoleEscalationRejection(Tenant, "user-1", TenantRole.TenantOwner),
