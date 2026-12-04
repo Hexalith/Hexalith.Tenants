@@ -66,9 +66,9 @@ internal static class SourceCatalogBootstrapEvidence
                         || receipt.PrincipalId != AuthenticatedRouteState.CallerId || receipt.Phase != "accepted"
                         || receipt.HttpStatus != (int)HttpStatusCode.Accepted)
                         return (null, "bootstrap-owned-receipt-invalid");
-                    var status = await AspireTopologyTests.WaitForTerminalStatusAsync(commandApi, receipt.CorrelationId, humanToken,
+                    var status = await AspireTopologyTests.WaitForTerminalStatusAsync(commandApi, receipt.MessageId, humanToken,
                         "platform:global-administrators", token);
-                    if (status.CorrelationId != receipt.CorrelationId || status.MessageId is not null && status.MessageId != receipt.MessageId
+                    if (status.CorrelationId != receipt.CorrelationId || status.MessageId != receipt.MessageId
                         || status.Domain is not null && status.Domain != TenantIdentity.GlobalAdministratorsDomain || status.AggregateId != TenantIdentity.GlobalAdministratorsAggregateId
                         || status.Status != "Completed" || status.StatusCode != (int)Hexalith.EventStore.Contracts.Commands.CommandStatus.Completed || status.EventCount != 1 || status.CommittedEventSequence is not > 0)
                         return (null, "bootstrap-owned-terminal-invalid");

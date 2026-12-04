@@ -338,6 +338,33 @@ public sealed class AspireTopologyBootstrapTests
             client, "credential-sentinel", UnexpectedReadAsync, () => ValueTask.CompletedTask, false, TestContext.Current.CancellationToken));
     }
 
+    [Theory]
+    [InlineData("accepted-message")]
+    [InlineData(null)]
+    public async Task LiveCommandTracksTheMessageIdWithoutUsingTheTraceCorrelation(string? acceptedMessageId)
+    {
+        var command = AspireTopologyTests.CreateCommand("global-administrators", "global-administrators",
+            "BootstrapGlobalAdmin", new { });
+        string statusKey = acceptedMessageId ?? command.MessageId;
+        using HttpClient client = Client((request, _) =>
+        {
+            request.Headers.GetValues("X-Hexalith-Scope").ShouldBe([command.Tenant]);
+            request.Headers.Authorization?.Parameter.ShouldBe("credential-sentinel");
+            if (request.Method == HttpMethod.Post)
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Accepted)
+                { Content = JsonContent.Create(new { correlationId = "bootstrap-correlation", messageId = acceptedMessageId }) });
+
+            request.Method.ShouldBe(HttpMethod.Get);
+            request.RequestUri!.AbsolutePath.ShouldBe($"/api/v1/commands/status/{statusKey}");
+            return Task.FromResult(Terminal(statusKey, "Completed", 1));
+        });
+
+        var status = await AspireTopologyTests.SubmitAndWaitForTerminalStatusAsync(
+            client, command, "credential-sentinel", TestContext.Current.CancellationToken);
+        status.CorrelationId.ShouldBe("bootstrap-correlation");
+        status.MessageId.ShouldBe(statusKey);
+    }
+
     [Fact]
     public async Task ProjectedAuthorityCannotPrecedeTheActualSuccessfulCommit()
     {
@@ -528,7 +555,7 @@ public sealed class AspireTopologyBootstrapTests
         {
             if (request.Method == HttpMethod.Get)
             {
-                request.RequestUri!.AbsolutePath.ShouldBe("/api/v1/commands/status/bootstrap-correlation");
+                request.RequestUri!.AbsolutePath.ShouldBe($"/api/v1/commands/status/{messageId}");
                 request.Headers.Authorization?.Parameter.ShouldBe("credential-sentinel");
                 return terminal(messageId!);
             }

@@ -551,8 +551,10 @@ public class AspireTopologyTests : IDisposable {
         _ = accepted.ShouldNotBeNull();
         accepted.CorrelationId.ShouldNotBeNullOrWhiteSpace();
 
-        CommandStatusResponse status = await WaitForTerminalStatusAsync(client, accepted.CorrelationId, token, request.Tenant, cancellationToken);
+        string messageId = accepted.MessageId ?? request.MessageId;
+        CommandStatusResponse status = await WaitForTerminalStatusAsync(client, messageId, token, request.Tenant, cancellationToken);
         status.CorrelationId.ShouldBe(accepted.CorrelationId);
+        if (accepted.MessageId is not null || status.MessageId is not null) status.MessageId.ShouldBe(messageId);
         return status;
     }
 
@@ -632,10 +634,10 @@ public class AspireTopologyTests : IDisposable {
         }
     }
 
-    /// <summary>Reads the real gateway status route until a command reaches its terminal outcome.</summary>
+    /// <summary>Reads the real gateway status route by message ID until a command reaches its terminal outcome.</summary>
     internal static async Task<CommandStatusResponse> WaitForTerminalStatusAsync(
         HttpClient client,
-        string correlationId,
+        string messageId,
         string token,
         string scope,
         CancellationToken cancellationToken) {
@@ -643,7 +645,7 @@ public class AspireTopologyTests : IDisposable {
         CommandStatusResponse? lastStatus = null;
 
         while (DateTimeOffset.UtcNow <= deadline) {
-            using var message = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/commands/status/{correlationId}");
+            using var message = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/commands/status/{Uri.EscapeDataString(messageId)}");
             message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             message.Headers.Add("X-Hexalith-Scope", scope);
 
@@ -666,7 +668,7 @@ public class AspireTopologyTests : IDisposable {
         }
 
         throw new TimeoutException(
-            $"Command {correlationId} did not reach a terminal status within {CommandStatusTimeout}. Last status: {lastStatus?.Status ?? "not found"}.");
+            $"Command {messageId} did not reach a terminal status within {CommandStatusTimeout}. Last status: {lastStatus?.Status ?? "not found"}.");
     }
 
     private async Task<JsonElement> WaitForAccessAsync(

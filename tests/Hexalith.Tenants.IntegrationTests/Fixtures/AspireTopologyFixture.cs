@@ -388,7 +388,7 @@ public class AspireTopologyFixture : TenantsAspireHarness<Projects.Hexalith_Tena
                         return (null, "bootstrap-command-acceptance-invalid");
 
                     Hexalith.EventStore.Models.CommandStatusResponse status = await AspireTopologyTests.WaitForTerminalStatusAsync(
-                        commandApi, accepted.CorrelationId, token, "platform:global-administrators", cancellationToken);
+                        commandApi, command.MessageId, token, "platform:global-administrators", cancellationToken);
                     if (status.CorrelationId != accepted.CorrelationId
                         || status.MessageId is not null && status.MessageId != command.MessageId
                         || status.AggregateId != command.AggregateId
