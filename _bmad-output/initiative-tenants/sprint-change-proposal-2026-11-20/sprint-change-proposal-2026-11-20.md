@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint change proposal for the Tenants technical audit"
+created: "2026-11-20"
+---
+
 # Sprint change proposal for the Tenants technical audit
 
 Approved on 20 November 2026. The product owner requested “Apply the fixes and update the sprint plan.” The audit examined commit `1806474afe48`.
@@ -61,4 +67,4 @@ The working tree applies the corrections to main at `1806474afe48`. All ten root
 | Wider release-tool regression run | `python3 -m unittest discover -s tests/scripts` passed 164 of 165 on its first run. The existing offline NuGet v2 recovery fixture exhausted its zero-second polling allowance under concurrent test load. `python3 tests/scripts/test_partial_release_recovery.py PartialReleaseRecoveryTests.test_official_v2_packages_are_existing_and_never_pushed_again -v` passed in isolation. The Contracts suite also passed its wrapper for the full recovery module. The failure remains a timing-sensitive test limitation. |
 | Index cost and compatibility | The fixed canonical fixture retained its original SHA-256 digest. Three interleaved pairs of Release benchmark runs used the same CPU, fixture and binaries from before and after the change. Each run warmed up three times and recorded 15 samples. At 10,000 tenants and 50,000 memberships, median allocation fell from 31.4 to 27.2 MiB (13.4%). Per-run median hash time spanned 51.0–53.8 ms before and 49.4–50.2 ms after. These are single-process fingerprint costs. Deployment write contention and end-to-end latency still need measurement. |
 
-The [sprint tracker](../implementation-artifacts/sprint-status.yaml) records the four external checks. The hosted profile requires a GitHub Actions job identity and its own newly initialized Dapr backend. This checkout has Docker and the Dapr CLI, with no local Dapr runtime. The first real enforcement consumer must demonstrate its history permissions, shared state and recovery. The deployment owner verifies the real issuer, ingress and key rotation and measures the index under representative load.
+The [sprint tracker](../archive-v6/sprint-status.yaml) records the four external checks. The hosted profile requires a GitHub Actions job identity and its own newly initialized Dapr backend. This checkout has Docker and the Dapr CLI, with no local Dapr runtime. The first real enforcement consumer must demonstrate its history permissions, shared state and recovery. The deployment owner verifies the real issuer, ingress and key rotation and measures the index under representative load.

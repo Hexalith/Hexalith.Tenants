@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — CI Build Mutualization (Phase 1)"
+created: "2026-06-30"
+---
+
 # Sprint Change Proposal — CI Build Mutualization (Phase 1)
 
 - **Date:** 2026-06-30

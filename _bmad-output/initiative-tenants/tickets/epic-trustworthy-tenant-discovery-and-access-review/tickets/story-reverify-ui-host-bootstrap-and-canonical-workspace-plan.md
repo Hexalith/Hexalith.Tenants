@@ -1,13 +1,19 @@
 ---
+ticket: 1
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/1-1-reverify-ui-host-bootstrap-and-canonical-workspace.md
+baseline_revision: 088232a7255698e20105594d9e0ef12a0f09c73e
 created: 2026-07-19T20:59:28+02:00
 baseline_commit: 088232a7255698e20105594d9e0ef12a0f09c73e
 frontcomposer_source_commit: d3761fa08ce2f4bf004e8adc7f500822d04276f8
 builds_source_commit: 9ec0a032d785dd0abdc14276e8784d6fdd826fd0
 frontcomposer_package_baseline: 4.0.1
 fluent_ui_pin: 5.0.0-rc.4-26180.1
-historical_story_evidence: _bmad-output/implementation-artifacts/1-1-tenants-ui-host-bootstrap.md
-prerequisite_evidence: _bmad-output/implementation-artifacts/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md
+historical_story_evidence: _bmad-output/initiative-tenants/archive-v6/1-1-tenants-ui-host-bootstrap.md
+prerequisite_evidence: _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md
 ---
+
 
 # Story 1.1: Reverify UI Host Bootstrap and Canonical Workspace
 
@@ -46,7 +52,7 @@ so that I can reach authorized tenant-management capabilities through a consiste
 ## Tasks / Subtasks
 
 - [x] Establish the immutable reverification baseline and evidence record. (AC: 1-10)
-  - [x] Preserve `_bmad-output/implementation-artifacts/1-1-tenants-ui-host-bootstrap.md` as historical evidence; do not overwrite it or restore its obsolete placeholder-only assumptions.
+  - [x] Preserve `_bmad-output/initiative-tenants/archive-v6/1-1-tenants-ui-host-bootstrap.md` as historical evidence; do not overwrite it or restore its obsolete placeholder-only assumptions.
   - [x] Create a dated Story 1.1 evidence report under `_bmad-output/implementation-artifacts/` that records the root commit, FrontComposer/Builds source commits, FrontComposer package baseline, exact Fluent pin, resolved UI packages, commands, exit codes, pass counts, and environment blockers.
   - [x] Classify each acceptance criterion as `verified`, `changed`, or `blocked`. A historical `[x]`, current source shape, or broad green suite is evidence to inspect, not automatic proof.
   - [x] Record the pre-existing dirty worktree before implementation and preserve unrelated planning, sprint, deferred-work, and submodule-pointer changes.
@@ -101,9 +107,9 @@ so that I can reach authorized tenant-management capabilities through a consiste
 
 ### Scope And Epic Context
 
-Epic 1 delivers the complete read-only tenant discovery/access-review product (FR1-FR9 and FR18). Story 1.1 owns only the existing host, one shell entry, canonical workspace state, trust/localization/responsive boundaries, and its evidence. Story 1.2 owns list/cursor behavior; 1.3 detail/return context; 1.4 My Tenants; 1.5 Users lookup; 1.6 configuration; 1.7 member review/action availability; 1.8 safe copy/read evidence; 1.9 Memories search; 1.10 direct reads/freshness; and 1.11 global-administrator review. Preserve those implemented surfaces while fixing Story 1.1 foundations; do not rebuild or absorb them. [Source: `_bmad-output/planning-artifacts/epics.md#Epic 1: Trustworthy Tenant Discovery and Access Review`; `_bmad-output/planning-artifacts/epics.md#Story 1.1: Reverify UI Host Bootstrap and Canonical Workspace`]
+Epic 1 delivers the complete read-only tenant discovery/access-review product (FR1-FR9 and FR18). Story 1.1 owns only the existing host, one shell entry, canonical workspace state, trust/localization/responsive boundaries, and its evidence. Story 1.2 owns list/cursor behavior; 1.3 detail/return context; 1.4 My Tenants; 1.5 Users lookup; 1.6 configuration; 1.7 member review/action availability; 1.8 safe copy/read evidence; 1.9 Memories search; 1.10 direct reads/freshness; and 1.11 global-administrator review. Preserve those implemented surfaces while fixing Story 1.1 foundations; do not rebuild or absorb them. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 1: Trustworthy Tenant Discovery and Access Review`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.1: Reverify UI Host Bootstrap and Canonical Workspace`]
 
-The authoritative shared NFR10 gate still applies: readiness/completion needs applicable accessibility, localization, responsive, documentation/reference, and focused-test evidence, or the exact Product/UX-approved fallback record. Story 1.1's focused lanes do not narrow this gate. [Source: `_bmad-output/planning-artifacts/epics.md#NonFunctional Requirements`; `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-19-v2.md#CC-1 — Make the shared NFR10 evidence gate authoritative`]
+The authoritative shared NFR10 gate still applies: readiness/completion needs applicable accessibility, localization, responsive, documentation/reference, and focused-test evidence, or the exact Product/UX-approved fallback record. Story 1.1's focused lanes do not narrow this gate. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#NonFunctional Requirements`; `_bmad-output/initiative-tenants/sprint-change-proposal-2026-07-19-v2/sprint-change-proposal-2026-07-19-v2.md#CC-1 — Make the shared NFR10 evidence gate authoritative`]
 
 ### Current Implementation: Change Versus Preserve
 
@@ -139,13 +145,13 @@ The authoritative shared NFR10 gate still applies: readiness/completion needs ap
 - **AD-5:** injected server-side BFF/gateways are the only backend egress; browser tokens/direct backend calls are forbidden.
 - **AD-9:** Tenants owns whole-string domain copy and support safety; FrontComposer owns shell chrome.
 - **AD-11:** route, localization, selector, support-safety, and Fluent conformance tests are architectural guards.
-- **AD-13/AD-14:** the UI app/container is domain-owned; orchestration/production operations are platform-owned. Keep the transitional AppHost from accumulating shared plumbing and keep InteractiveServer at one replica until DataProtection/session/cursor prerequisites are proven. [Source: `_bmad-output/planning-artifacts/architecture.md#Canonical Architecture Spine`]
+- **AD-13/AD-14:** the UI app/container is domain-owned; orchestration/production operations are platform-owned. Keep the transitional AppHost from accumulating shared plumbing and keep InteractiveServer at one replica until DataProtection/session/cursor prerequisites are proven. [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Canonical Architecture Spine`]
 
 ### Library And Framework Requirements
 
 - SDK `10.0.302`, `rollForward=latestPatch`, target `net10.0`. Interactive Server executes UI interaction on the server over a circuit; preserve `AddInteractiveServerComponents`/`AddInteractiveServerRenderMode` and the current global render-mode composition. [Source: `global.json`; `src/Hexalith.Tenants.UI/Program.cs`; `src/Hexalith.Tenants.UI/Components/App.razor`; https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes?view=aspnetcore-10.0]
 - FrontComposer package baseline `4.0.1`; current source evidence commit `d3761fa08ce2f4bf004e8adc7f500822d04276f8`. Preserve source/package distinction and do not modify the submodule under this story.
-- Fluent UI Blazor components/icons `5.0.0-rc.4-26180.1`. This deliberate v5 prerelease pin is authoritative even though upstream stable releases use a different major line; do not upgrade or substitute rc.3 assumptions. [Source: `references/Hexalith.Builds/Props/Directory.Packages.props`; `_bmad-output/implementation-artifacts/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`; https://www.nuget.org/packages/Microsoft.FluentUI.AspNetCore.Components/5.0.0-rc.4-26180.1]
+- Fluent UI Blazor components/icons `5.0.0-rc.4-26180.1`. This deliberate v5 prerelease pin is authoritative even though upstream stable releases use a different major line; do not upgrade or substitute rc.3 assumptions. [Source: `references/Hexalith.Builds/Props/Directory.Packages.props`; `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`; https://www.nuget.org/packages/Microsoft.FluentUI.AspNetCore.Components/5.0.0-rc.4-26180.1]
 - Aspire AppHost SDK `13.4.6` is local orchestration only. Preserve project-resource relationships and keep platform ownership explicit. [Source: `src/Hexalith.Tenants.AppHost/Hexalith.Tenants.AppHost.csproj`; https://aspire.dev/get-started/app-host/]
 - SDK container publishing must stay Dockerfile-free; `ContainerRepository` controls the image name and `Directory.Build.targets` supplies the non-root `app` default. [Source: `src/Hexalith.Tenants.UI/Hexalith.Tenants.UI.csproj`; `Directory.Build.targets`; https://learn.microsoft.com/en-us/dotnet/core/containers/sdk-publish; https://learn.microsoft.com/en-us/dotnet/core/containers/publish-configuration]
 - Keep access tokens server-side. Microsoft explicitly warns against sending tokens to client components and recommends the server/BFF pattern. [Source: https://learn.microsoft.com/en-us/aspnet/core/blazor/security/additional-scenarios?view=aspnetcore-10.0]
@@ -198,13 +204,13 @@ Use Aspire CLI/resource discovery and the existing route-smoke path for runtime 
 
 ### Story 1.0 Intelligence
 
-Story 1.0 verified shell bootstrap/order, one-entry navigation, full-width/constrained FrontComposer layout, `FC-A11Y`, `FC-L10N`, `FC-DOC`, approved audit/preview fallbacks, and exact Fluent rc.4 APIs. Its full Tenants UI baseline reported 904/904 tests passing. Reuse those demonstrated contracts, then rerun Story 1.1 evidence after changes. [Source: `_bmad-output/implementation-artifacts/1-0-reverify-frontcomposer-shell-and-fluent-contracts.md`; `_bmad-output/implementation-artifacts/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`]
+Story 1.0 verified shell bootstrap/order, one-entry navigation, full-width/constrained FrontComposer layout, `FC-A11Y`, `FC-L10N`, `FC-DOC`, approved audit/preview fallbacks, and exact Fluent rc.4 APIs. Its full Tenants UI baseline reported 904/904 tests passing. Reuse those demonstrated contracts, then rerun Story 1.1 evidence after changes. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-reverify-frontcomposer-shell-and-fluent-contracts-plan.md`; `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`]
 
 Do not overclaim Story 1.0's blocked/changed contracts: `FC-CMD` and `FC-CNC` remain blocked, shared `FC-TBL` is offset-based/partial, and `FC-TOK` is partial. These do not block shell/workspace reverification, but Story 1.1 must not present command lifecycle as a nav area or claim complete generic grid/token behavior.
 
 ### Historical Story 1.1 Intelligence
 
-The old Story 1.1 implemented the UI host, shell composition, minimal domain manifest, BFF seams, resources, AppHost resource, container properties, and initial tests. Its premise that no tenant reads existed is obsolete; later read, command, and audit surfaces now share this host. Preserve those surfaces and use the old completion record only as a checklist of evidence to reverify. Old rc.3 package references, earlier authentication assumptions, placeholder-state scope, and permissive AppHost expansion do not override the current architecture. [Source: `_bmad-output/implementation-artifacts/1-1-tenants-ui-host-bootstrap.md`]
+The old Story 1.1 implemented the UI host, shell composition, minimal domain manifest, BFF seams, resources, AppHost resource, container properties, and initial tests. Its premise that no tenant reads existed is obsolete; later read, command, and audit surfaces now share this host. Preserve those surfaces and use the old completion record only as a checklist of evidence to reverify. Old rc.3 package references, earlier authentication assumptions, placeholder-state scope, and permissive AppHost expansion do not override the current architecture. [Source: `_bmad-output/initiative-tenants/archive-v6/1-1-tenants-ui-host-bootstrap.md`]
 
 ### Git Intelligence
 
@@ -227,17 +233,17 @@ Follow `_bmad-output/project-context.md` and the root `AGENTS.md`/Hexalith basel
 
 ### References
 
-- [Source: `_bmad-output/planning-artifacts/epics.md#Story 1.1: Reverify UI Host Bootstrap and Canonical Workspace`]
-- [Source: `_bmad-output/planning-artifacts/epics.md#Additional Requirements`]
-- [Source: `_bmad-output/planning-artifacts/architecture.md#Canonical Architecture Spine`]
-- [Source: `_bmad-output/planning-artifacts/architecture.md#Project Structure & Boundaries`]
-- [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#5.1 Operations Shell`]
-- [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md#D. Mechanism decisions`]
-- [Source: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#Information Architecture`]
-- [Source: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#Responsive & Platform`]
-- [Source: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md#Layout & Spacing`]
-- [Source: `_bmad-output/implementation-artifacts/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`]
-- [Source: `_bmad-output/implementation-artifacts/1-1-tenants-ui-host-bootstrap.md`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.1: Reverify UI Host Bootstrap and Canonical Workspace`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Additional Requirements`]
+- [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Canonical Architecture Spine`]
+- [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Project Structure & Boundaries`]
+- [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#5.1 Operations Shell`]
+- [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md#D. Mechanism decisions`]
+- [Source: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#Information Architecture`]
+- [Source: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#Responsive & Platform`]
+- [Source: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md#Layout & Spacing`]
+- [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/1-1-tenants-ui-host-bootstrap.md`]
 - [Source: `src/Hexalith.Tenants.UI/Program.cs`; `src/Hexalith.Tenants.UI/Composition/TenantsFrontComposerRegistration.cs`; `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`]
 - [Source: `tests/Hexalith.Tenants.UI.Tests/TenantsWorkspaceTests.cs`; `tests/Hexalith.Tenants.UI.Tests/TenantsUiCompositionTests.cs`; `tests/Hexalith.Tenants.UI.Tests/DomainUiFluentConformanceTests.cs`]
 
@@ -274,11 +280,11 @@ GPT-5 Codex
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/1-1-reverify-ui-host-bootstrap-and-canonical-workspace.md`
-- `_bmad-output/implementation-artifacts/story-1-1-ui-host-bootstrap-and-canonical-workspace-evidence-2026-07-19.md`
-- `_bmad-output/implementation-artifacts/story-1-1-browser-evidence-2026-07-20/authenticated-workspace-en-2026-07-20.yml`
-- `_bmad-output/implementation-artifacts/story-1-1-browser-evidence-2026-07-20/authenticated-workspace-fr-2026-07-20.yml`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-reverify-ui-host-bootstrap-and-canonical-workspace-plan.md`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-1-ui-host-bootstrap-and-canonical-workspace-evidence-2026-07-19.md`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-1-browser-evidence-2026-07-20/authenticated-workspace-en-2026-07-20.yml`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-1-browser-evidence-2026-07-20/authenticated-workspace-fr-2026-07-20.yml`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - `src/Hexalith.Tenants.UI/Components/App.razor`
 - `src/Hexalith.Tenants.UI/Components/Pages/MyTenantsPage.razor`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`
@@ -317,12 +323,12 @@ GPT-5 Codex
 - [x] [Review][Patch] Workspace state invents a forbidden 256-character user-id limit [src/Hexalith.Tenants.UI/State/TenantList/TenantWorkspaceState.cs:35]
 - [x] [Review][Patch] Canonical sort state cannot restore the grid's active sort presentation [src/Hexalith.Tenants.UI/Components/Tenants/TenantDataGrid.razor:5]
 - [x] [Review][Patch] A second Tenants-route serializer duplicates the active navigation helper [src/Hexalith.Tenants.UI/State/TenantList/TenantWorkspaceState.cs:197]
-- [x] [Review][Patch] AC7 and AC10 are overclaimed and browser evidence is not reproducible [_bmad-output/implementation-artifacts/story-1-1-ui-host-bootstrap-and-canonical-workspace-evidence-2026-07-19.md:79]
+- [x] [Review][Patch] AC7 and AC10 are overclaimed and browser evidence is not reproducible [_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-1-ui-host-bootstrap-and-canonical-workspace-evidence-2026-07-19.md:79]
 - [x] [Review][Patch] Direction-safety coverage misses valid physical-position declarations [tests/Hexalith.Tenants.UI.Tests/Components/TenantListSurfaceTests.cs:365]
 - [x] [Review][Patch] Release ownership tests can pass on an unrelated string occurrence [tests/Hexalith.Tenants.Contracts.Tests/PackageGovernanceTests.cs:305]
 - [x] [Review][Defer] Reusable release caller already omits required publication-authority inputs [.github/workflows/release.yml:29] — deferred, pre-existing
 - [x] [Review][Defer] Pre-existing submodule pointer upgrades require their own review [references/Hexalith.Builds] — deferred, pre-existing
-- [x] [Review][Defer] Epic 1 aggregate status is inconsistent with its child stories [_bmad-output/implementation-artifacts/sprint-status.yaml:52] — deferred, pre-existing
+- [x] [Review][Defer] Epic 1 aggregate status is inconsistent with its child stories [_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml:52] — deferred, pre-existing
 
 #### Review rerun — 2026-07-19
 
@@ -340,8 +346,87 @@ GPT-5 Codex
 - [x] [Review][Patch] Extend direction-safety coverage to asymmetric physical CSS shorthands [tests/Hexalith.Tenants.UI.Tests/Components/TenantListSurfaceTests.cs:508]
 - [x] [Review][Patch] Add explicit cursor-reset tests for user-id and sort-direction-only transitions [tests/Hexalith.Tenants.UI.Tests/State/TenantWorkspaceStateTests.cs:72]
 - [x] [Review][Patch] Parse the release container map instead of rejecting only one exact UI mapping string [tests/Hexalith.Tenants.Contracts.Tests/PackageGovernanceTests.cs:308]
-- [x] [Review][Patch] Record the HTTP 414 request-target gap for intentionally unbounded canonical text values [_bmad-output/implementation-artifacts/story-1-1-ui-host-bootstrap-and-canonical-workspace-evidence-2026-07-19.md:121]
-- [x] [Review][Patch] Record resolved UI package output and explicit exit codes in the checked evidence report [_bmad-output/implementation-artifacts/story-1-1-ui-host-bootstrap-and-canonical-workspace-evidence-2026-07-19.md:65]
+- [x] [Review][Patch] Record the HTTP 414 request-target gap for intentionally unbounded canonical text values [_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-1-ui-host-bootstrap-and-canonical-workspace-evidence-2026-07-19.md:121]
+- [x] [Review][Patch] Record resolved UI package output and explicit exit codes in the checked evidence report [_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-1-ui-host-bootstrap-and-canonical-workspace-evidence-2026-07-19.md:65]
 - [x] [Review][Patch] Align the hosted Users compatibility-route smoke assertion with canonical omission of the default tenant sort [tests/Hexalith.Tenants.IntegrationTests/TenantsUiRouteSmokeTests.cs:136]
 
 - [x] [Review][Decision] Post-patch runtime rerun resolved AC7/AC10: authenticated EN/FR Playwright assertions passed, `/tenants` returned 200, and hosted route smoke passed 6/6. AC9 remains platform-deferred; all review findings are resolved and the story is `done`.
+
+
+## Accepted scope from the v6 epic
+
+As an authenticated Tenants user,
+I want a single, stable Tenants workspace inside the platform shell,
+So that I can reach authorized tenant-management capabilities through a consistent and support-safe entry point.
+
+**Acceptance Criteria:**
+
+**Given** the existing `src/Hexalith.Tenants.UI` project
+**When** the application is built and started
+**Then** it runs as a .NET 10 Blazor `InteractiveServer` application composed through FrontComposer and Fluent UI Blazor V5
+**And** it remains registered in `Hexalith.Tenants.slnx` as an application/container rather than a NuGet package.
+
+**Given** an authenticated user opens the platform shell
+**When** the domain navigation is rendered
+**Then** exactly one Tenants module entry targets `/tenants`
+**And** All Tenants, My Tenants, Users, Global Administrators, Audit, and command lifecycle do not register additional Tenants shell entries.
+
+**Given** the user opens `/tenants`
+**When** workspace navigation is displayed
+**Then** page-local `Tenants` and lookup-backed `Users` tabs are available through FrontComposer/Fluent components
+**And** the Users tab is not represented as an exhaustive all-users inventory.
+
+**Given** canonical workspace parameters `tab`, `scope`, `userId`, `search`, `status`, `sort`, `desc`, and `cursor`
+**When** valid or invalid combinations are loaded
+**Then** valid state is represented consistently, invalid state normalizes fail-safe, and tab/scope/filter/sort changes reset the cursor
+**And** `/tenants/my` and `/tenants/users` remain renderable compatibility routes while generated navigation uses canonical `/tenants` state.
+
+**Given** the InteractiveServer trust boundary
+**When** a component needs backend data or command behavior
+**Then** it can depend only on injected server-side BFF gateway/composition contracts
+**And** no browser-side component holds a backend bearer token or directly calls Tenants, EventStore, or Memories.
+
+**Given** shell chrome and Tenants domain copy
+**When** the workspace renders in English or French
+**Then** shell-owned text comes from FrontComposer resources and Tenants-owned text comes from parity-checked whole-string `.resx` resources
+**And** no sentence is assembled from localized fragments.
+
+**Given** desktop, tablet, and mobile viewport widths
+**When** the workspace shell is rendered
+**Then** navigation and layout use FrontComposer/Fluent primitives, tablet navigation can collapse, and mobile remains a safe read-oriented shell
+**And** no raw interactive HTML controls, duplicate page chrome, route-level `PageTitle`, page-root `<main>`, theme redefinition, or unsupported layout CSS is introduced.
+
+**Given** workspace layout, spacing, alignment, overflow, or directional controls are authored
+**When** the shell is rendered in any supported left-to-right culture
+**Then** FrontComposer/Fluent primitives and logical start/end behavior are used without hard-coded left/right assumptions that would prevent future bidirectional layout
+**And** the story makes no claim that RTL verification or shipping is complete while that work remains explicitly deferred.
+
+**Given** the UI deployment boundary
+**When** publish configuration is inspected
+**Then** the app uses .NET SDK container support with `ContainerRepository=tenants-ui`, shared non-root defaults, externalized configuration, and no Dockerfile
+**And** the transitional repository AppHost is not expanded with shared orchestration, ServiceDefaults, health, telemetry, configuration, or secrets infrastructure.
+
+**Given** the bootstrap and workspace composition
+**When** focused route, shell, localization-parity, support-safety, Fluent-conformance, and responsive checks run
+**Then** stable `data-testid="tenants-{surface}-{element}"` contracts are available where interaction begins
+**And** exact commands/results and any external `PLATFORM-OPS-1` blockers are recorded without weakening the story's local checks.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/1-1-reverify-ui-host-bootstrap-and-canonical-workspace.md)
+
+## Prior builds
+
+### 1-1-tenants-ui-host-bootstrap.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/1-1-tenants-ui-host-bootstrap.md)
+
+## Acceptance Criteria
+
+1. Given Story 1.0 has confirmed the minimum FrontComposer shell composition path in `story-1-0-spike-note-2026-06-05.md`, when the Tenants UI host is created, then `src/Hexalith.Tenants.UI` exists as a .NET 10 Blazor InteractiveServer web project using `Microsoft.NET.Sdk.Web`, and it is added to `Hexalith.Tenants.slnx` without creating a `.sln` file.
+2. Given the UI must compose through shared Hexalith shell infrastructure, when the application starts, then the root Tenants workspace renders through the FrontComposer shell and Fluent UI Blazor v5 conventions, and no generic shell, DI, serialization, or event-store boilerplate is duplicated inside Hexalith.Tenants.
+3. Given the browser must not call backend services directly, when the UI host is configured, then it contains server-side composition points for future BFF query and command gateways, and the browser has no backend access token storage and no direct backend API client.
+4. Given the Tenants UI must run in local Aspire development, when the existing `Hexalith.Tenants.AppHost` is started after the project is added, then the UI host is registered as a resource with the existing Tenants service dependencies and auth configuration path, and `EnableKeycloak=false` remains compatible with the existing symmetric-key JWT development mode.
+5. Given the UI host must be package/release compatible, when the project is built for container output, then it uses .NET SDK container support with `ContainerRepository=tenants-ui`, and no Dockerfile is added.
+6. Given no tenant read story has been implemented yet, when an authorized or unauthenticated user reaches the Tenants workspace route, then the page shows an honest unavailable/not-yet-connected state rather than mock tenant data or fabricated success, and the state uses Tenants-owned `.resx` copy, accessible semantics, visible focus, forced-colors-safe styling, and stable selectors such as `data-testid="tenants-shell-status"`.
+7. Given the bootstrap is complete, when tests run for the UI project, then component or smoke tests verify shell rendering, the no-mock-data unavailable state, key selectors, and localization resource lookup, and the story identifies any Playwright smoke coverage needed to verify the route in Aspire once the UI host is discoverable.

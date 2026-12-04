@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal: Configuration Preview Scope"
+created: "2026-06-29"
+---
+
 # Sprint Change Proposal: Configuration Preview Scope
 
 Date: 2026-06-29

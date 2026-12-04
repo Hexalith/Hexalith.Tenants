@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-06-29"
 title: "Sprint Change Proposal - Epic 3 Projection Actor and FR15 Drift Audit"
 date: 2026-06-29T16:58:15+02:00
 status: approved-applied
@@ -11,7 +13,7 @@ scope: minor-documentation-correction
 
 ## 1. Issue Summary
 
-The trigger is action item 6 from `_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md`: audit Epic 3 planning and evidence docs for stale retired projection-actor language and FR15 hard-delete drift.
+The trigger is action item 6 from `_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md`: audit Epic 3 planning and evidence docs for stale retired projection-actor language and FR15 hard-delete drift.
 
 Two corrections are already canonical:
 
@@ -68,20 +70,20 @@ The impact is interpretive: stale text can cause a future agent to route reads t
 
 Current aligned artifacts:
 
-- `_bmad-output/planning-artifacts/epics.md` lines 147 and 1095-1098 correctly state FR15 is reversible lifecycle soft-delete / availability control and hard deletion is out of scope.
-- `_bmad-output/implementation-artifacts/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md` consistently scopes Story 3.2 to reversible lifecycle control and excludes hard delete.
-- `_bmad-output/implementation-artifacts/3-5-tenant-query-gateway-rest-routing.md` correctly records the retired actor failure and REST-backed replacement.
-- `_bmad-output/planning-artifacts/architecture.md` lines 335-340 correctly prohibit `POST /api/v1/queries` / generic query routing for Tenants UI reads.
+- `_bmad-output/initiative-tenants/archive-v6/epics.md` lines 147 and 1095-1098 correctly state FR15 is reversible lifecycle soft-delete / availability control and hard deletion is out of scope.
+- `_bmad-output/initiative-tenants/archive-v6/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md` consistently scopes Story 3.2 to reversible lifecycle control and excludes hard delete.
+- `_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-tenant-query-gateway-rest-routing-plan.md` correctly records the retired actor failure and REST-backed replacement.
+- `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md` lines 335-340 correctly prohibit `POST /api/v1/queries` / generic query routing for Tenants UI reads.
 
 Drift requiring edits:
 
-- `_bmad-output/implementation-artifacts/3-1-tenant-lifecycle-command-availability-and-blocked-state-guardrail.md` line 79 still says Story 3.2 remains gated.
-- `_bmad-output/implementation-artifacts/3-3-set-tenant-configuration-key-value-with-consequence-preview.md` line 84 still says FR15 remains categorically blocked.
+- `_bmad-output/initiative-tenants/archive-v6/3-1-tenant-lifecycle-command-availability-and-blocked-state-guardrail.md` line 79 still says Story 3.2 remains gated.
+- `_bmad-output/initiative-tenants/archive-v6/3-3-set-tenant-configuration-key-value-with-consequence-preview.md` line 84 still says FR15 remains categorically blocked.
 - `_bmad-output/implementation-artifacts/tests/test-summary.md` line 235 understates the projection-routing guard as UI + Contracts only, while the actual test scans `src/Hexalith.Tenants.Contracts`, `src/Hexalith.Tenants.UI`, and `src/Hexalith.Tenants`.
-- `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md` line 65 still says freshness comes via the caching projection actor.
+- `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md` line 65 still says freshness comes via the caching projection actor.
 - `docs/tenants-ui-operations-shell-spec.md`, `docs/tenants-ui-truth-state-and-action-availability-spec.md`, `docs/tenants-ui-remove-user-from-tenant-journey-spec.md`, and `docs/tenants-ui-audit-evidence-and-compensating-recovery-spec.md` still name `CachingProjectionActor`.
 - `docs/event-contract-reference.md` line 784 still says query endpoints dispatch to the projection actor.
-- `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-audit-recovery.md` lines 70 and 72 are historical process notes that repeat the old projection-actor freshness source; either update or mark superseded if the file is still treated as active guidance.
+- `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-audit-recovery.md` lines 70 and 72 are historical process notes that repeat the old projection-actor freshness source; either update or mark superseded if the file is still treated as active guidance.
 
 ### Technical Impact
 
@@ -108,20 +110,20 @@ MVP impact: None.
 
 ### Story 3.1 Evidence
 
-Artifact: `_bmad-output/implementation-artifacts/3-1-tenant-lifecycle-command-availability-and-blocked-state-guardrail.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/3-1-tenant-lifecycle-command-availability-and-blocked-state-guardrail.md`
 
 Section: Dev Notes / Story Source And Epic Context
 
 OLD:
 
 ```markdown
-- Implementation readiness explicitly states that platform-wide destructive actions remain categorically blocked pending governance/contract confirmation; Story 3.1 is buildable because it renders the readiness/blocked state, while Story 3.2 remains gated. [Source: `_bmad-output/planning-artifacts/implementation-readiness-report-2026-06-05-v2.md#External Build-Start Gates`]
+- Implementation readiness explicitly states that platform-wide destructive actions remain categorically blocked pending governance/contract confirmation; Story 3.1 is buildable because it renders the readiness/blocked state, while Story 3.2 remains gated. [Source: `_bmad-output/initiative-tenants/implementation-readiness-report-2026-06-05-v2/implementation-readiness-report-2026-06-05-v2.md#External Build-Start Gates`]
 ```
 
 NEW:
 
 ```markdown
-- Historical note: at Story 3.1 creation time, implementation readiness treated platform-wide destructive actions as categorically blocked pending governance/contract confirmation, so Story 3.1 rendered the honest readiness/blocked state while Story 3.2 remained gated. This was later superseded by the approved 2026-06-06 FR15 correction: disable/enable is reversible lifecycle soft-delete / availability control, not hard destructive tenant deletion. [Source: `_bmad-output/planning-artifacts/implementation-readiness-report-2026-06-05-v2.md#External Build-Start Gates`; `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-06.md`]
+- Historical note: at Story 3.1 creation time, implementation readiness treated platform-wide destructive actions as categorically blocked pending governance/contract confirmation, so Story 3.1 rendered the honest readiness/blocked state while Story 3.2 remained gated. This was later superseded by the approved 2026-06-06 FR15 correction: disable/enable is reversible lifecycle soft-delete / availability control, not hard destructive tenant deletion. [Source: `_bmad-output/initiative-tenants/implementation-readiness-report-2026-06-05-v2/implementation-readiness-report-2026-06-05-v2.md#External Build-Start Gates`; `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-06/sprint-change-proposal-2026-06-06.md`]
 ```
 
 Optional nearby clarification for line 87:
@@ -134,20 +136,20 @@ Rationale: Preserve the historical reason for Story 3.1 without implying the cur
 
 ### Story 3.3 Evidence
 
-Artifact: `_bmad-output/implementation-artifacts/3-3-set-tenant-configuration-key-value-with-consequence-preview.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/3-3-set-tenant-configuration-key-value-with-consequence-preview.md`
 
 Section: Dev Notes / Story Source And Epic Context
 
 OLD:
 
 ```markdown
-- Tenant-scoped destructive/configuration flows are fallback-eligible. The Product/UX-approved `FC-CNS` inline consequence fallback applies to FR16/FR17; FR15 lifecycle disable/enable remains categorically blocked and should not be used as a reason to block Story 3.3. [Source: `_bmad-output/planning-artifacts/fallback-approval-record-2026-06-03.md#The three approved fallbacks`; `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-03.md#Section 2 - Impact Analysis`; `_bmad-output/implementation-artifacts/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md`]
+- Tenant-scoped destructive/configuration flows are fallback-eligible. The Product/UX-approved `FC-CNS` inline consequence fallback applies to FR16/FR17; FR15 lifecycle disable/enable remains categorically blocked and should not be used as a reason to block Story 3.3. [Source: `_bmad-output/initiative-tenants/fallback-approval-record-2026-06-03.md#The three approved fallbacks`; `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-03/sprint-change-proposal-2026-06-03.md#Section 2 - Impact Analysis`; `_bmad-output/initiative-tenants/archive-v6/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md`]
 ```
 
 NEW:
 
 ```markdown
-- Tenant-scoped destructive/configuration flows are fallback-eligible. The Product/UX-approved `FC-CNS` inline consequence fallback applies to FR16/FR17. Earlier planning treated FR15 lifecycle disable/enable as categorically blocked, but the approved 2026-06-06 correction later reclassified FR15 as reversible lifecycle soft-delete / availability control eligible under approved fallbacks; that correction does not change Story 3.3's configuration-specific safeguards or imply hard-delete UI scope. [Source: `_bmad-output/planning-artifacts/fallback-approval-record-2026-06-03.md#The three approved fallbacks`; `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-06.md`; `_bmad-output/implementation-artifacts/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md`]
+- Tenant-scoped destructive/configuration flows are fallback-eligible. The Product/UX-approved `FC-CNS` inline consequence fallback applies to FR16/FR17. Earlier planning treated FR15 lifecycle disable/enable as categorically blocked, but the approved 2026-06-06 correction later reclassified FR15 as reversible lifecycle soft-delete / availability control eligible under approved fallbacks; that correction does not change Story 3.3's configuration-specific safeguards or imply hard-delete UI scope. [Source: `_bmad-output/initiative-tenants/fallback-approval-record-2026-06-03.md#The three approved fallbacks`; `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-06/sprint-change-proposal-2026-06-06.md`; `_bmad-output/initiative-tenants/archive-v6/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md`]
 ```
 
 Rationale: Remove the direct contradiction with the file's later "Previous Story Intelligence" section.
@@ -174,7 +176,7 @@ Rationale: Match the actual guard test roots in `Tenant_ui_contracts_and_host_do
 
 ### PRD Addendum Freshness Primitive
 
-Artifact: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md`
+Artifact: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md`
 
 Section: D. Mechanism decisions, rejection/NoOp matrix and rationale
 
@@ -233,7 +235,7 @@ Rationale: Remove the retired projection-actor implication from the public contr
 
 ### Historical PRD Reconciliation Note
 
-Artifact: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-audit-recovery.md`
+Artifact: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-audit-recovery.md`
 
 Sections: lines 70 and 72
 
@@ -247,7 +249,7 @@ Rationale: This is a process artifact, but the current stale wording can be copi
 
 ### Sprint Status Action Item
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 After the approved edits above are applied, update:
 
@@ -281,12 +283,12 @@ Approved by Administrator on 2026-06-29 and applied as a minor documentation cor
 
 Applied artifacts:
 
-- `_bmad-output/implementation-artifacts/3-1-tenant-lifecycle-command-availability-and-blocked-state-guardrail.md`
-- `_bmad-output/implementation-artifacts/3-3-set-tenant-configuration-key-value-with-consequence-preview.md`
+- `_bmad-output/initiative-tenants/archive-v6/3-1-tenant-lifecycle-command-availability-and-blocked-state-guardrail.md`
+- `_bmad-output/initiative-tenants/archive-v6/3-3-set-tenant-configuration-key-value-with-consequence-preview.md`
 - `_bmad-output/implementation-artifacts/tests/test-summary.md`
-- `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md`
-- `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-audit-recovery.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md`
+- `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-audit-recovery.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - `docs/tenants-ui-operations-shell-spec.md`
 - `docs/tenants-ui-truth-state-and-action-availability-spec.md`
 - `docs/tenants-ui-remove-user-from-tenant-journey-spec.md`

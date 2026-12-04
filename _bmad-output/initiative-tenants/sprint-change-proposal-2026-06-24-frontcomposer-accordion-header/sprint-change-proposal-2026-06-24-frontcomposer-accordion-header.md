@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — 2026-06-24 (FrontComposer accordion headers missing)"
+created: "2026-06-24"
+---
+
 # Sprint Change Proposal — 2026-06-24 (FrontComposer accordion headers missing)
 
 **Trigger:** "Il manque les titres sur les accordéons." The "Paramètres" (Settings) dialog renders its

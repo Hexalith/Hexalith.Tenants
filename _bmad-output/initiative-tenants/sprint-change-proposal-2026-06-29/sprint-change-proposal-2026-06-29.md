@@ -1,9 +1,11 @@
 ---
+type: "change-proposal"
+created: "2026-06-29"
 title: "Sprint Change Proposal - Epic 3 Retrospective Course Correction"
 date: "2026-06-29"
 project_name: "Hexalith.Tenants"
 author: "Correct Course workflow"
-trigger: "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md"
+trigger: "_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md"
 mode: "Batch"
 scope_classification: "Moderate"
 status: "APPROVED"
@@ -21,7 +23,7 @@ approval:
 The Epic 3 retrospective found that Epic 3 is story-complete, but the implementation ledger and
 planning artifacts do not fully reflect the work and lessons from the epic.
 
-The trigger is `_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md`. It identifies six
+The trigger is `_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md`. It identifies six
 follow-up items:
 
 1. Reconcile Epic 3 tracking with completed Story 3.5.
@@ -114,7 +116,7 @@ Timeline impact:
 
 ### 4.1 Sprint Status: Track Story 3.5 Under Epic 3
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 OLD:
 
@@ -153,7 +155,7 @@ Follow-up after applying this edit is complete:
 
 ### 4.2 Epics: Add Explicit Defect-Fix Record To Epic 3
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 OLD:
 
@@ -181,7 +183,7 @@ to downstream planning and retrospective readers.
 
 ### 4.3 PRD: Strengthen Acceptance Evidence For Repeated Epic 3 Safety Failures
 
-Artifact: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md`
+Artifact: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md`
 
 OLD:
 
@@ -200,7 +202,7 @@ reason mapping. These should be definition-of-done evidence, not review-only les
 
 ### 4.4 PRD: Make Configuration Preview Scope Decisionable
 
-Artifact: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md`
+Artifact: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md`
 
 OLD:
 
@@ -219,7 +221,7 @@ decision record to produce.
 
 ### 4.5 Architecture: Promote Command-Flow Safety Gates
 
-Artifact: `_bmad-output/planning-artifacts/architecture.md`
+Artifact: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md`
 
 OLD:
 
@@ -259,7 +261,7 @@ Freshness is bound to read-model evidence only: a timestamp, a projection versio
 NEW:
 
 ```markdown
-Freshness is bound to read-model evidence only: a timestamp, a projection version, or an ETag. The freshness primitive is `If-None-Match` -> `304 Not Modified`, served by the REST-backed Tenants read endpoints through in-process query handlers and read-model metadata. If none of these can be measured, the freshness state is `unknown`. [Source: `_bmad-output/project-context.md#Domain, Eventing & Framework Rules`; `_bmad-output/planning-artifacts/architecture.md#API & Communication Patterns`; `docs/tenants-ui-operations-shell-spec.md#Truth-State Vocabulary (referenced, not redefined)`]
+Freshness is bound to read-model evidence only: a timestamp, a projection version, or an ETag. The freshness primitive is `If-None-Match` -> `304 Not Modified`, served by the REST-backed Tenants read endpoints through in-process query handlers and read-model metadata. If none of these can be measured, the freshness state is `unknown`. [Source: `_bmad-output/project-context.md#Domain, Eventing & Framework Rules`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#API & Communication Patterns`; `docs/tenants-ui-operations-shell-spec.md#Truth-State Vocabulary (referenced, not redefined)`]
 ```
 
 Rationale: Avoids preserving `CachingProjectionActor` or projection-actor terminology after Story 3.5
@@ -278,7 +280,7 @@ OLD:
 NEW:
 
 ```markdown
-- Audit evidence comes only from the existing read endpoint `GET /api/tenants/{tenantId}/audit` (`GetTenantAuditQuery`, rows = `TenantAuditEntry`). Cursor-based pagination only; cursors are signed, opaque, and scope-bound, never offset/limit. ETag `If-None-Match` -> `304` is the freshness primitive served by the REST-backed Tenants audit read path and read-model metadata. **No new audit/receipt/consequence endpoint.** [Source: `_bmad-output/project-context.md#Domain, Eventing & Framework Rules`; `_bmad-output/planning-artifacts/architecture.md#API & Communication Patterns`]
+- Audit evidence comes only from the existing read endpoint `GET /api/tenants/{tenantId}/audit` (`GetTenantAuditQuery`, rows = `TenantAuditEntry`). Cursor-based pagination only; cursors are signed, opaque, and scope-bound, never offset/limit. ETag `If-None-Match` -> `304` is the freshness primitive served by the REST-backed Tenants audit read path and read-model metadata. **No new audit/receipt/consequence endpoint.** [Source: `_bmad-output/project-context.md#Domain, Eventing & Framework Rules`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#API & Communication Patterns`]
 ```
 
 Rationale: Keeps audit/recovery docs aligned with the current read architecture and prevents future

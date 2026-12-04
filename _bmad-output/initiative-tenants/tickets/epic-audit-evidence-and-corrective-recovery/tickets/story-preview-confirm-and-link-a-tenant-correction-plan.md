@@ -1,16 +1,20 @@
 ---
+ticket: 6
+status: done
+type: chore
+migrated_from: _bmad-output/implementation-artifacts/spec-5-6-preview-confirm-and-link-a-tenant-correction-3.md
+baseline_revision: 032573384d3df4bc7a5bc0e69945ecca4e00967f
 title: 'Reverify tenant correction at the current dependency revisions'
-type: 'chore'
 created: '2026-10-08'
-status: 'done'
 route: 'oneshot'
 review_loop_iteration: 0
 baseline_commit: 032573384d3df4bc7a5bc0e69945ecca4e00967f
 context:
   - _bmad-output/project-context.md
-  - _bmad-output/implementation-artifacts/epic-5-context.md
-  - _bmad-output/implementation-artifacts/spec-5-6-preview-confirm-and-link-a-tenant-correction.md
+  - _bmad-output/initiative-tenants/archive-v6/epic-5-context.md
+  - _bmad-output/initiative-tenants/archive-v6/spec-5-6-preview-confirm-and-link-a-tenant-correction.md
 ---
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -61,3 +65,141 @@ Both evidence omissions were corrected; four archive-reuse findings were rejecte
 - references/Hexalith.Platform d103ab8cdd3e523ca42ded8135cf7fdb0eeb792b -> f5a0d72f9b72e88008562147a7085da0607d55f7
 - The final evidence capture initially stopped because the original-story gitlink guard detected the four concurrent moves. That failure prevented packaging stale current-head claims. The original Completion Notes now explicitly reconcile those targets. Because EventStore executable source changed, the maintained behavioral lanes are rerun at the new checkouts rather than treating first-pass results as current. Closeout preservation checks use a new measured root/index/checkout baseline and include a before/after raw-content fingerprint for 613 protected root files.
 - Fresh closeout at root `57ee33ef2511eebdf15a401dc19787423696039e`: both source-mode restore/build lanes exit 0 with zero warnings/errors; complete UI tests pass 3,986, and the five-class EventStore command-proof lane passes 165, with zero failed/skipped. The rendered EN/FR browser harness passes with its existing fixture/static-helper scope. Evaluated source roots/references, four restored asset hashes and resolved package/project lists, SDK 10.0.401, original frozen text/baselines and equal closeout root/submodule HEAD/index/package/content fingerprints are preserved in `story-5-6-closeout-2026-10-08.json` and `story-5-6-closeout-raw-logs-2026-10-08.zip`. These separate artifacts complete the review evidence additions without overwriting the committed first-pass report/archive. Both current story guards and `git diff --check` pass. This workflow performs no Git mutation; sprint remains review. Pass 17 subsequently found that unchanged frozen text and passing tests did not prove the global-administrator read-only acceptance boundary: this closeout included the re-enabled branch and an inverted guard test. The dated option-(a) remediation is owned by the original Story 5.6 spec, not these historical archive bytes.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized tenant operator,
+I want to preview a membership correction against current state and link its proof to the original evidence,
+So that recovery is deliberate, projection-confirmed, and auditable without rewriting history.
+
+**Acceptance Criteria:**
+
+**Given** Story 5.5 has produced an eligible non-submitting tenant correction intent
+**When** the correction preview opens
+**Then** the BFF presents all ten required items: original audit reference, tenant identity, target UserId, current membership/role, intended forward command/role and access/owner-count impact, authoritative freshness/provenance, authorization/aggregate-admission readiness, recovery path, audit/proof expectation, and known consequences versus known unknowns
+**And** any missing, stale, unauthorized, unsafe, unsupported, or conflicting item blocks confirmation with a visible canonical reason.
+
+**Given** preview data is assembled
+**When** current projection differs from the historical evidence or Story 5.5 baseline
+**Then** the preview explains the current-state conflict and re-derives, blocks, or requires an explicit supported path based on current truth
+**And** historical outcome, role, or target state never overrides the authoritative re-query.
+
+**Given** the target is absent for an add/restore intent or present for a role-change intent
+**When** preview eligibility is evaluated
+**Then** the intended explicit non-Unknown role and expected postcondition remain clear and valid for the selected command
+**And** target-present add conflict switches to an explicit role-change path, target-absent role-change blocks, and exact current intended role reports `already applied` without dispatch.
+
+**Given** the tenant is disabled, lifecycle is unknown, permission is lost, escalation is unsafe, the aggregate is locked, or the viewport cannot preserve complete correction context
+**When** confirmation availability is calculated
+**Then** the flow fails closed with refresh, choose-supported-path, continue read-only, request permission, inspect audit, or escalation recovery
+**And** the complete original receipt remains visible or directly reachable.
+
+**Given** the complete preview is displayed
+**When** the user reviews, changes the explicit intended role, cancels, presses Escape, or deliberately confirms
+**Then** any changed role triggers current-state re-evaluation, cancel/Escape dispatch nothing, focus remains complete and returns to the launching receipt/row, and confirmation cannot occur accidentally
+**And** no control or copy calls the correction `undo`, `rollback`, `hidden edit`, or historical replacement.
+
+**Given** preview data remains current and the user confirms an eligible restore or role correction
+**When** the server-side gateway submits
+**Then** it dispatches the existing `AddUserToTenant(TenantId, UserId, Role)` or `ChangeUserRole(TenantId, UserId, Role)` through fixed `POST /api/v1/commands` with the retained ULID attempt id in the tenant aggregate scope
+**And** no correction/preview/proof endpoint, browser backend call, contract reshape, event edit, projection edit, or state-store mutation is introduced.
+
+**Given** the correction command is active
+**When** aggregate admission is enforced
+**Then** membership, metadata, lifecycle, and configuration commands for that tenant remain unavailable through terminal evidence while unrelated aggregates may proceed
+**And** refresh, reconnect, retry, duplicate click, or rerender cannot double-dispatch or create a second logical attempt.
+
+**Given** the domain returns `UserAlreadyInTenant`, `RoleEscalation`, an unchanged-role NoOp, `TenantDisabled`, `InsufficientPermissions`, or another rejection
+**When** the BFF maps the result
+**Then** the exact support-safe rejection or `already applied` state appears with an appropriate current-state/alternate-path recovery and the original evidence remains unchanged
+**And** no rejection/NoOp is styled or announced as a completed correction.
+
+**Given** the forward command is accepted
+**When** status polling or SignalR produces a nudge
+**Then** submitted, accepted, and projection-pending remain distinct while one authoritative tenant projection refresh is scheduled for that correction refresh cycle
+**And** command status, SignalR, correction intent, or optimistic membership changes cannot confirm recovery.
+
+**Given** a correction status refresh requires projection evidence
+**When** the page/panel refreshes current state
+**Then** exactly one authoritative refreshed tenant projection snapshot is reused for conflict evaluation, expected-postcondition confirmation, and subsequent proof-search eligibility in that cycle
+**And** no parent-callback-plus-second-direct-query duplication occurs and deduplication never weakens freshness, failure, or unable-to-verify behavior.
+
+**Given** authoritative tenant projection is re-queried after submission
+**When** correction reconciliation evaluates the result
+**Then** add/restore confirms only when the target has the explicit intended role, role correction confirms only when the target's role matches, and both require projection-version advancement or safe command-specific audit provenance beyond the pre-submit baseline
+**And** a pre-existing intended state becomes `already applied`, unrelated projection changes cannot confirm, and missing provenance becomes `unable to verify`.
+
+**Given** projection confirmation occurs before corrective audit evidence
+**When** lifecycle feedback renders
+**Then** the correction remains projection-confirmed with `audit pending`, `audit delayed`, `audit unavailable`, or `missing implementation support` shown separately as applicable
+**And** the original event remains immutable/visible and audit delay cannot retroactively turn projection truth into failure or full proof.
+
+**Given** the existing authorized tenant-audit path returns a potential corrective row
+**When** proof association is evaluated
+**Then** the row must match the correction attempt through safe command-specific provenance plus expected event, tenant, target, and post-submit baseline constraints
+**And** matching only target, role, event type, timestamp proximity, list position, or unrelated projection activity is insufficient.
+
+**Given** deterministic corrective audit association is proven
+**When** the original or corrective receipt is viewed
+**Then** the BFF assembles a paired support-safe proof view exposing bidirectional navigation between original and corrective audit references with absolute timestamps and projection markers
+**And** the UI link does not mutate either audit record and uses only redacted structured narrative/approved command-audit references.
+
+**Given** deterministic association cannot be re-derived from existing authorized evidence
+**When** proof link availability is evaluated
+**Then** the flow shows the actual pending, delayed, unavailable, or missing-support state with retry, inspect-audit, continue-read-only, or escalation recovery
+**And** it never persists or fabricates a bidirectional relationship from in-memory target/time coincidence alone.
+
+**Given** correction state survives refresh, rerender, or circuit reconnect
+**When** the panel is reconstructed
+**Then** support-safe original reference, preview baseline, explicit role, attempt identity, aggregate lock, last-confirmed projection, lifecycle, and proven link state are restored without rearming a terminal submit
+**And** raw tracking identifiers, payloads, narrative, tokens, claims, ETags, cursors, metadata, or stack traces are not rendered, copied, announced, logged, or serialized into unsafe component output.
+
+**Given** desktop, tablet, mobile, keyboard, screen-reader, forced-colors, high-contrast, and reduced-motion use
+**When** preview, confirmation, lifecycle, proof states, links, and recovery render
+**Then** supported layouts preserve all ten preview items, original evidence access, focus trap/return, lifecycle-region terminal focus, no-color-only meaning, absolute timestamps, and dedicated live-region intent while mobile/unsafe widths fail closed visibly
+**And** progress/confirmation is polite while conflicts, rejection, failure, degraded, and unable-to-verify are appropriately assertive.
+
+**Given** English and French cultures
+**When** preview, role choice, consequences, conflicts, confirmation, lifecycle, proof link/state, absolute timestamps, and recovery copy render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware formatting
+**And** stable selectors identify preview, all ten items, role, confirm/cancel, lock, lifecycle, original/corrective links, audit state, and recoveries without depending on identity text or color.
+
+**Given** historical Story 5.6 evidence plus former pre-restructure Story 5.8 evidence now folded into current Story 5.6
+**When** this corrected Story 5.6 contract is verified
+**Then** the existing preview/confirmation snapshot, membership gateway reuse, projection truth gate, proof-link UI, single-refresh provider, focus handling, localization, and tests are retained where they satisfy the current contract
+**And** historical completion does not waive complete preview, provenance-qualified confirmation/linking, terminal-state reconnect safety, support-safety, accessibility, or current evidence requirements.
+
+**Given** the completed tenant correction slice
+**When** focused preview-completeness, current-state conflict, add/role selection, already-applied/rejection, idempotency, aggregate-lock, single authoritative refresh, projection-provenance, deterministic proof association, bidirectional receipt navigation, reconnect, immutable-history, localization, accessibility, responsive, support-safety, and E2E tests run
+**Then** eligible correction, safe refusal, duplicate, degraded, unconfirmable, audit-delayed, and linked-proof scenarios pass with exact commands/results recorded
+**And** no test accepts stale history, partial preview, command acceptance, optimistic state, duplicate projection queries, target/time coincidence, or in-memory-only association as completed linked correction proof.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-5-6-preview-confirm-and-link-a-tenant-correction-3.md)
+
+## Prior builds
+
+### spec-5-6-preview-confirm-and-link-a-tenant-correction-2.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/spec-5-6-preview-confirm-and-link-a-tenant-correction-2.md)
+
+### spec-5-6-preview-confirm-and-link-a-tenant-correction.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/spec-5-6-preview-confirm-and-link-a-tenant-correction.md)
+
+### 5-6-preview-and-confirm-correction-with-linked-proof.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/5-6-preview-and-confirm-correction-with-linked-proof.md)
+
+## Acceptance Criteria
+
+1. Given a correction flow has been started from audit evidence, when the correction preview opens, then the UI shows original evidence reference, current projection state, intended forward command, known consequences, known unknowns, audit/evidence expectation, and recovery path, and submission is blocked if any required preview item is unavailable.
+2. Given current projection state conflicts with the original evidence or intended correction, when preview data is evaluated, then the UI shows the conflict with localized safe text and unavailable or warning state as appropriate, and it does not submit a stale correction based only on historical evidence.
+3. Given the user confirms an eligible tenant-domain correction, when the command is submitted, then the reusable command gateway sends the forward command through the existing command endpoint, enforces one-at-a-time locking, tracks status and SignalR nudges, and re-queries the authoritative projection, and correction success is shown only after projection confirmation.
+4. Given the correction is accepted, pending, rejected, failed, degraded, unable to verify, audit pending, delayed, unavailable, or missing support, when the lifecycle and evidence surfaces render, then each state remains distinct and accessible, and the UI never rewrites, deletes, hides, or relabels the original event as undone.
+5. Given correction proof becomes available, when the user views the original or corrective receipt, then both records are linked with support-safe references and absolute timestamps, and the link uses structured narrative metadata and command/audit references rather than raw payloads.
+6. Given the correction flow completes, fails, or is cancelled, when focus and feedback are handled, then focus returns to the launching receipt or audit row, live-region politeness matches state severity, and copy remains support-safe, and stable selectors such as `data-testid="tenants-correction-preview"` and `data-testid="tenants-correction-proof-link"` are present.
+7. Given this story is complete, when verification is run, then unit/component tests cover preview completeness, current-state conflict blocking, forward command submission, projection-confirmed correction, rejection/unknown/audit-unavailable states, original/corrective record linking, and no history rewrite.
+8. Given accessibility or E2E verification is run, then destructive/corrective confirmation focus behavior, keyboard complete-or-exit, live-region politeness, forced-colors status rendering, support-safe proof links, and stable selectors are verified.

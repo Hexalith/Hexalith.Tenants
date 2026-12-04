@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Per-Module Aspire Hosting Helpers for Memories & Tenants"
+created: "2026-06-22"
+---
+
 # Sprint Change Proposal — Per-Module Aspire Hosting Helpers for Memories & Tenants
 
 Date: 2026-06-22

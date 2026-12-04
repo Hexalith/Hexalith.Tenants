@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Adopt EventStore Read-Model Freshness Metadata in Tenants"
+created: "2026-06-25"
+---
+
 # Sprint Change Proposal — Adopt EventStore Read-Model Freshness Metadata in Tenants
 
 - **Date:** 2026-06-25
@@ -148,7 +154,7 @@ type: 'correct-course-hardening'
 created: '2026-06-25'
 status: 'ready-for-dev'
 sprint_key: 'cc-2026-06-25-tenant-read-model-freshness-adoption'
-source_proposal: '_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-25-tenant-read-model-freshness-adoption.md'
+source_proposal: '_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-25-tenant-read-model-freshness-adoption/sprint-change-proposal-2026-06-25-tenant-read-model-freshness-adoption.md'
 approval: 'Administrator approved 2026-06-25 (Server-side, 3-state option)'
 context:
   - '{project-root}/references/Hexalith.AI.Tools/hexalith-llm-instructions.md'

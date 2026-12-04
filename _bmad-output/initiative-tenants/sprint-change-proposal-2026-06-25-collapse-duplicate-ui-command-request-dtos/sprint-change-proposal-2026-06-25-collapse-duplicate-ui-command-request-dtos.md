@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Collapse Duplicate UI Command-Request DTOs"
+created: "2026-06-25"
+---
+
 # Sprint Change Proposal — Collapse Duplicate UI Command-Request DTOs
 
 - **Date:** 2026-06-25

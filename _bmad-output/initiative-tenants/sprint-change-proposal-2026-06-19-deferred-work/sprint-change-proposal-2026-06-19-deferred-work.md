@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal - Deferred Work Triage"
+created: "2026-06-19"
+---
+
 # Sprint Change Proposal - Deferred Work Triage
 
 Date: 2026-06-19
@@ -5,7 +11,7 @@ Workflow: bmad-correct-course
 Mode: Batch
 Status: Approved - routed for implementation
 Owner: Administrator
-Trigger: `_bmad-output/implementation-artifacts/deferred-work.md`
+Trigger: `_bmad-output/initiative-tenants/deferred-work.md`
 Approval: Administrator approved on 2026-06-19.
 
 ## 1. Issue Summary
@@ -253,7 +259,7 @@ Affected files:
 - `src/Hexalith.Tenants.AppHost/DaprComponents/pubsub.yaml`
 - `docs/cross-aggregate-timing.md`
 - `tests/Hexalith.Tenants.Server.Tests/Documentation/CrossAggregateTimingDocumentationTests.cs`
-- `_bmad-output/implementation-artifacts/deferred-work.md`
+- `_bmad-output/initiative-tenants/deferred-work.md`
 
 Rationale: this keeps deployment evidence and future-agent context accurate without reopening UI conformance stories.
 

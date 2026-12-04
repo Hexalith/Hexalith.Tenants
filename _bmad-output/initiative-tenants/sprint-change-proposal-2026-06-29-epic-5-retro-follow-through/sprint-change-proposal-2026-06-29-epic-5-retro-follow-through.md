@@ -1,10 +1,16 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal: Epic 5 Retro Follow-through Reconciliation"
+created: "2026-06-29"
+---
+
 # Sprint Change Proposal: Epic 5 Retro Follow-through Reconciliation
 
 Date: 2026-06-29
 Project: tenants
 Mode: Batch
 Status: Approved by Administrator for implementation
-Trigger: `_bmad-output/implementation-artifacts/epic-5-retro-2026-06-29.md`
+Trigger: `_bmad-output/initiative-tenants/archive-v6/epic-5-retro-2026-06-29.md`
 Approval: 2026-06-29
 
 ## 1. Issue Summary
@@ -22,15 +28,15 @@ The key triggering issue is not a broad Epic 5 reopen. It is a reconciliation pr
 
 Evidence reviewed:
 
-- `_bmad-output/implementation-artifacts/epic-5-retro-2026-06-29.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
-- `_bmad-output/planning-artifacts/epics.md`
-- `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md`
-- `_bmad-output/planning-artifacts/architecture.md`
-- `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md`
-- `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-global-administrator-correction-verification.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-terminal-correction-focus.md`
+- `_bmad-output/initiative-tenants/archive-v6/epic-5-retro-2026-06-29.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/archive-v6/epics.md`
+- `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md`
+- `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md`
+- `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md`
+- `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-global-administrator-correction-verification/sprint-change-proposal-2026-06-29-global-administrator-correction-verification.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-terminal-correction-focus/sprint-change-proposal-2026-06-29-terminal-correction-focus.md`
 - `src/Hexalith.Tenants.UI/Components/Tenants/Audit/CorrectionStartPanel.razor`
 - `src/Hexalith.Tenants.UI/State/TenantAudit/TenantCorrectionPreviewSnapshot.cs`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantAuditPage.razor`
@@ -117,7 +123,7 @@ Timeline impact: Adds one small technical follow-up story after or alongside Sto
 
 ### Proposal A: Keep Story 5.7 as the Global-Administrator Correction Gate
 
-Artifact: `_bmad-output/implementation-artifacts/5-7-global-administrator-correction-verification.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/5-7-global-administrator-correction-verification.md`
 
 OLD:
 
@@ -137,7 +143,7 @@ Rationale: Tenant-domain correction success is not evidence that global-administ
 
 ### Proposal B: Add Story 5.8 for Redundant Correction Projection Refresh Cleanup
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 OLD:
 
@@ -182,7 +188,7 @@ Rationale: The current `CorrectionStartPanel.RefreshStatusAsync` calls `OnProjec
 
 ### Proposal C: Update Sprint Tracking Only After Approval
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 OLD:
 

@@ -1,4 +1,7 @@
 ---
+type: "readiness"
+title: "Implementation Readiness Assessment Report"
+created: "2026-07-15"
 stepsCompleted:
   - step-01-document-discovery
   - step-02-prd-analysis
@@ -7,12 +10,12 @@ stepsCompleted:
   - step-05-epic-quality-review
   - step-06-final-assessment
 inputDocuments:
-  - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md
-  - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md
-  - _bmad-output/planning-artifacts/architecture.md
-  - _bmad-output/planning-artifacts/epics.md
-  - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md
-  - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md
+  - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md
+  - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md
+  - _bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md
+  - _bmad-output/initiative-tenants/archive-v6/epics.md
+  - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md
+  - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md
 documentSelectionStatus: confirmed
 ---
 

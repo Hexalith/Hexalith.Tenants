@@ -1,6 +1,12 @@
 ---
+ticket: 2
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/2-2-add-user-to-tenant-with-explicit-role.md
+baseline_revision: 7c5523101727b24cd989765c5d8e06c9a8704d19
 baseline_commit: 7c5523101727b24cd989765c5d8e06c9a8704d19
 ---
+
 
 # Story 2.2: Add User to Tenant with Explicit Role
 
@@ -83,10 +89,10 @@ so that tenant access can be granted without invitation or pending-member ambigu
 
 ### Story Source And Epic Context
 
-- Story source is Epic 2 Story 2.2. Epic 2 introduces tenant/member mutation flows over the Epic 1 read foundation and Story 2.1 command foundation. [Source: `_bmad-output/planning-artifacts/epics.md#Story 2.2: Add User to Tenant with Explicit Role`]
-- FR10 requires a direct add by caller-supplied user id with an explicit role. There is no invitation, pending-member, email-link, or bulk-add step in v1. [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#FR-10`; `_bmad-output/planning-artifacts/epics.md#Story 2.2: Add User to Tenant with Explicit Role`]
-- Adding an existing member is a business rejection (`UserAlreadyInTenantRejection`), not a NoOp. `ChangeUserRole` handles same-role NoOp in Story 2.3; do not import that behavior into add-member. [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#FR-10`; `src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs`]
-- Story 2.2 should reuse Story 2.1's command gateway/lifecycle foundation. The command story sizing guardrail allows this story to remain a single story because Story 2.1 implemented command gateway, lifecycle model, one-at-a-time/fail-closed behavior, projection re-query confirmation, localization, and ready-gate evidence patterns. [Source: `_bmad-output/planning-artifacts/epics.md#Command Story Sizing Guardrail`; `_bmad-output/implementation-artifacts/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md`]
+- Story source is Epic 2 Story 2.2. Epic 2 introduces tenant/member mutation flows over the Epic 1 read foundation and Story 2.1 command foundation. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 2.2: Add User to Tenant with Explicit Role`]
+- FR10 requires a direct add by caller-supplied user id with an explicit role. There is no invitation, pending-member, email-link, or bulk-add step in v1. [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#FR-10`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 2.2: Add User to Tenant with Explicit Role`]
+- Adding an existing member is a business rejection (`UserAlreadyInTenantRejection`), not a NoOp. `ChangeUserRole` handles same-role NoOp in Story 2.3; do not import that behavior into add-member. [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#FR-10`; `src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs`]
+- Story 2.2 should reuse Story 2.1's command gateway/lifecycle foundation. The command story sizing guardrail allows this story to remain a single story because Story 2.1 implemented command gateway, lifecycle model, one-at-a-time/fail-closed behavior, projection re-query confirmation, localization, and ready-gate evidence patterns. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Command Story Sizing Guardrail`; `_bmad-output/initiative-tenants/archive-v6/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md`]
 
 ### Command Contract Details
 
@@ -100,11 +106,11 @@ so that tenant access can be granted without invitation or pending-member ambigu
 
 ### Architecture And Boundary Requirements
 
-- Tenants UI is Blazor InteractiveServer with a server-side BFF. The browser must not call backend services directly and must not hold backend access tokens. [Source: `_bmad-output/planning-artifacts/architecture.md#Core Architectural Decisions`; `src/Hexalith.Tenants.UI/Program.cs`]
+- Tenants UI is Blazor InteractiveServer with a server-side BFF. The browser must not call backend services directly and must not hold backend access tokens. [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Core Architectural Decisions`; `src/Hexalith.Tenants.UI/Program.cs`]
 - All backend command egress goes through `ITenantCommandGateway` / `TenantCommandGateway`, which currently implements create-tenant using `IEventStoreGatewayClient.SubmitCommandAsync` and status lookup at `api/v1/commands/status/{correlationId}`. Extend this path; do not add a browser `HttpClient`, endpoint controller, or generic command infrastructure in Tenants. [Source: `src/Hexalith.Tenants.UI/Services/Gateways/ITenantCommandGateway.cs`; `src/Hexalith.Tenants.UI/Services/Gateways/TenantCommandGateway.cs`; `AGENTS.md#Domain Implementation Boundary`]
-- Projection truth is authoritative. Status `Completed` or `EventsPublished` is not proof that the member table changed; confirmation requires a tenant detail/member projection re-query that shows the literal target user id with the requested role. [Source: `_bmad-output/planning-artifacts/architecture.md#Communication Patterns`; `docs/tenants-ui-truth-state-and-action-availability-spec.md#5. Layered Feedback State Set (AC4)`]
+- Projection truth is authoritative. Status `Completed` or `EventsPublished` is not proof that the member table changed; confirmation requires a tenant detail/member projection re-query that shows the literal target user id with the requested role. [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Communication Patterns`; `docs/tenants-ui-truth-state-and-action-availability-spec.md#5. Layered Feedback State Set (AC4)`]
 - SignalR projection notifications are freshness nudges only. A nudge can trigger re-query/refresh but cannot set `confirmed`, `audit available`, or success. [Source: `docs/tenants-ui-truth-state-and-action-availability-spec.md#3.4 SignalR is a freshness nudge only`]
-- Keep one-at-a-time command policy. Story 2.1 already implemented the narrow Tenants command unavailable/in-flight behavior; Story 2.2 must not introduce toast batching, concurrent command submission, or optimistic success. [Source: `_bmad-output/implementation-artifacts/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md#Senior Developer Review (AI)`; `_bmad-output/planning-artifacts/architecture.md#Process Patterns`]
+- Keep one-at-a-time command policy. Story 2.1 already implemented the narrow Tenants command unavailable/in-flight behavior; Story 2.2 must not introduce toast batching, concurrent command submission, or optimistic success. [Source: `_bmad-output/initiative-tenants/archive-v6/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md#Senior Developer Review (AI)`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Process Patterns`]
 - The command lifecycle belongs near the affected tenant/member context. Do not turn command lifecycle into navigation and do not use global message bars for row/form-level feedback. [Source: `docs/tenants-ui-truth-state-and-action-availability-spec.md#6. Feedback Placement and Degradation Scope (AC5)`]
 
 ### Existing Files To Update And Preserve
@@ -130,12 +136,12 @@ so that tenant access can be granted without invitation or pending-member ambigu
 
 ### Previous Story Intelligence
 
-- Story 2.1 implemented the first Tenants command gateway and lifecycle foundation. Reuse `IEventStoreGatewayClient.SubmitCommandAsync`, `IUlidFactory.NewUlid()`, correlation-id status lookup, safe exception mapping, resource parity, focus recovery, and xUnit v3 component/gateway test patterns. [Source: `_bmad-output/implementation-artifacts/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md`]
-- Story 2.1 senior review fixed a state-collapse issue: a projection re-query with no evidence must not turn every accepted state into projection pending. Preserve that distinction for add-member. [Source: `_bmad-output/implementation-artifacts/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md#Senior Developer Review (AI)`]
-- Story 2.1 intentionally has no automatic command-status polling / SignalR subscription; lifecycle progresses on refresh/manual trigger while modelling SignalR as nudge-only. Story 2.2 may continue that narrow pattern unless a shared FrontComposer realtime command integration is already available. [Source: `_bmad-output/implementation-artifacts/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md#Senior Developer Review (AI)`]
-- Story 1.7 established member table semantics, owner count/status/freshness context, and visible unavailable action reasons. Story 2.2 must turn only add-member into an actionable flow and preserve the read-only safety context around other member actions. [Source: `_bmad-output/implementation-artifacts/1-7-tenant-member-table-and-action-availability.md`; `src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor`]
-- Story 1.8 established support-safe copy behavior and the rule that visible/copyable identifiers must never expose payloads, tokens, stack traces, EventStore metadata, cursor values, or unsafe support references. Apply the same posture to command references. [Source: `_bmad-output/implementation-artifacts/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md`; `src/Hexalith.Tenants.UI/Services/SupportSafety/SupportSafeCopyClassifier.cs`]
-- Current verification pattern: run Release builds and per-project tests. If `dotnet test` hits the known .NET 10 Microsoft.Testing.Platform/VSTest incompatibility, use the xUnit v3 in-process executable fallback and record broader unrelated Server/AppHost failures as out-of-scope only when they are genuinely unrelated. [Source: `_bmad-output/implementation-artifacts/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md#Debug Log References`]
+- Story 2.1 implemented the first Tenants command gateway and lifecycle foundation. Reuse `IEventStoreGatewayClient.SubmitCommandAsync`, `IUlidFactory.NewUlid()`, correlation-id status lookup, safe exception mapping, resource parity, focus recovery, and xUnit v3 component/gateway test patterns. [Source: `_bmad-output/initiative-tenants/archive-v6/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md`]
+- Story 2.1 senior review fixed a state-collapse issue: a projection re-query with no evidence must not turn every accepted state into projection pending. Preserve that distinction for add-member. [Source: `_bmad-output/initiative-tenants/archive-v6/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md#Senior Developer Review (AI)`]
+- Story 2.1 intentionally has no automatic command-status polling / SignalR subscription; lifecycle progresses on refresh/manual trigger while modelling SignalR as nudge-only. Story 2.2 may continue that narrow pattern unless a shared FrontComposer realtime command integration is already available. [Source: `_bmad-output/initiative-tenants/archive-v6/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md#Senior Developer Review (AI)`]
+- Story 1.7 established member table semantics, owner count/status/freshness context, and visible unavailable action reasons. Story 2.2 must turn only add-member into an actionable flow and preserve the read-only safety context around other member actions. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-member-table-and-action-availability-plan.md`; `src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor`]
+- Story 1.8 established support-safe copy behavior and the rule that visible/copyable identifiers must never expose payloads, tokens, stack traces, EventStore metadata, cursor values, or unsafe support references. Apply the same posture to command references. [Source: `_bmad-output/initiative-tenants/archive-v6/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md`; `src/Hexalith.Tenants.UI/Services/SupportSafety/SupportSafeCopyClassifier.cs`]
+- Current verification pattern: run Release builds and per-project tests. If `dotnet test` hits the known .NET 10 Microsoft.Testing.Platform/VSTest incompatibility, use the xUnit v3 in-process executable fallback and record broader unrelated Server/AppHost failures as out-of-scope only when they are genuinely unrelated. [Source: `_bmad-output/initiative-tenants/archive-v6/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md#Debug Log References`]
 
 ### Git Intelligence
 
@@ -144,7 +150,7 @@ so that tenant access can be granted without invitation or pending-member ambigu
 
 ### Latest Technical Information
 
-- Use the repo-pinned local stack and contracts: .NET 10 SDK/package pins from `global.json` and `Directory.Packages.props`, Fluent UI Blazor v5 RC inherited by the UI project, FrontComposer command/fallback contracts, EventStore command contracts, xUnit v3, Shouldly, bUnit, and NSubstitute. Do not introduce package versions or new libraries for Story 2.2. [Source: `_bmad-output/project-context.md#Technology Stack & Versions`; `_bmad-output/planning-artifacts/architecture.md#Technology Stack & Versions`]
+- Use the repo-pinned local stack and contracts: .NET 10 SDK/package pins from `global.json` and `Directory.Packages.props`, Fluent UI Blazor v5 RC inherited by the UI project, FrontComposer command/fallback contracts, EventStore command contracts, xUnit v3, Shouldly, bUnit, and NSubstitute. Do not introduce package versions or new libraries for Story 2.2. [Source: `_bmad-output/project-context.md#Technology Stack & Versions`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Technology Stack & Versions`]
 - No external API or package research is required for implementation beyond the pinned local contracts; the risk is contract reuse and truth-state correctness, not selecting a new library.
 
 ### Project Structure Notes
@@ -155,14 +161,14 @@ so that tenant access can be granted without invitation or pending-member ambigu
 
 ### References
 
-- Story source: `_bmad-output/planning-artifacts/epics.md#Story 2.2: Add User to Tenant with Explicit Role`
-- Epic context and command sizing: `_bmad-output/planning-artifacts/epics.md#Epic 2: Tenant Membership and Tenant Record Management`; `_bmad-output/planning-artifacts/epics.md#Command Story Sizing Guardrail`
-- PRD: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#FR-10`; `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#Cross-Cutting Interaction Principles`
-- Architecture: `_bmad-output/planning-artifacts/architecture.md#Core Architectural Decisions`; `_bmad-output/planning-artifacts/architecture.md#Communication Patterns`; `_bmad-output/planning-artifacts/architecture.md#Process Patterns`; `_bmad-output/planning-artifacts/architecture.md#Requirements to Structure Mapping`
+- Story source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 2.2: Add User to Tenant with Explicit Role`
+- Epic context and command sizing: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 2: Tenant Membership and Tenant Record Management`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Command Story Sizing Guardrail`
+- PRD: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#FR-10`; `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#Cross-Cutting Interaction Principles`
+- Architecture: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Core Architectural Decisions`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Communication Patterns`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Process Patterns`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Requirements to Structure Mapping`
 - Truth-state and evidence specs: `docs/tenants-ui-truth-state-and-action-availability-spec.md#3.4 SignalR is a freshness nudge only`; `docs/tenants-ui-truth-state-and-action-availability-spec.md#5. Layered Feedback State Set (AC4)`; `docs/tenants-ui-accessibility-localization-and-acceptance-evidence-spec.md`
 - Command/auth contracts: `src/Hexalith.Tenants.Contracts/Commands/AddUserToTenant.cs`; `src/Hexalith.Tenants.Contracts/Enums/TenantRole.cs`; `src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs`; `src/Hexalith.Tenants.Server/Validators/AddUserToTenantValidator.cs`; `docs/production-auth-claim-contract.md#Identifier Casing Contract`
 - Existing UI implementation: `src/Hexalith.Tenants.UI/Services/Gateways/TenantCommandGateway.cs`; `src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs`; `src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor`; `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`
-- Prior story evidence: `_bmad-output/implementation-artifacts/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md`; `_bmad-output/implementation-artifacts/1-7-tenant-member-table-and-action-availability.md`; `_bmad-output/implementation-artifacts/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md`
+- Prior story evidence: `_bmad-output/initiative-tenants/archive-v6/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md`; `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-member-table-and-action-availability-plan.md`; `_bmad-output/initiative-tenants/archive-v6/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md`
 - Project rules: `_bmad-output/project-context.md`; `AGENTS.md`
 
 ## Dev Agent Record
@@ -212,8 +218,8 @@ GPT-5 Codex
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/2-2-add-user-to-tenant-with-explicit-role.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-add-user-to-tenant-with-explicit-role-plan.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`
 - `src/Hexalith.Tenants.UI/Components/Tenants/Members/AddTenantMemberFlow.razor`
 - `src/Hexalith.Tenants.UI/Components/Tenants/Members/AddTenantMemberFlow.razor.css`
@@ -267,3 +273,76 @@ Adversarial validation of every Acceptance Criterion and every `[x]` task agains
 
 - `IsCommandSurfaceAvailable` is not wired from `ITenantsBffComposition.IsCommandSurfaceConnected` in `TenantDetailPage`/`MemberAccessReview` (defaults `true`). This mirrors the existing Story 2.1 `CreateTenantFlow` wiring in `TenantsWorkspace.razor`; the flow still fails closed at submit time when the gateway is the `UnavailableTenantCommandGateway`. Changing only add-member would diverge from the create-tenant baseline, so this is left as a shared follow-up for a future story.
 - Each member row still renders an `AddMember` action slot as "Unavailable" alongside the now-actionable `AddTenantMemberFlow`. This is a deliberate Story 1.7 preservation explicitly asserted by `TenantDetailSurfaceTests` (6 action slots for a 2-member table); not changed.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized tenant owner or operator,
+I want to add a user directly to a tenant with an explicit role,
+So that the user receives intended access without an unsupported invitation workflow.
+
+**Acceptance Criteria:**
+
+**Given** an authorized user opens the add-member flow from an eligible tenant member surface
+**When** the form renders
+**Then** Fluent controls collect the literal caller-supplied UserId and an explicit valid `TenantRole`
+**And** no email invitation, invitation link, pending-member state, raw interactive control, or generated CRUD form is presented.
+
+**Given** UserId is empty/whitespace, exceeds the supported boundary, contains valid Unicode/reserved characters, or the selected role is `Unknown`
+**When** validation runs before dispatch
+**Then** invalid values receive localized field guidance and no command is sent, while valid meaningful identifier strings are preserved without GUID/ULID parsing
+**And** validation, freshness, authorization, and lifecycle eligibility fail closed with an inline reason.
+
+**Given** valid eligible input
+**When** the user submits
+**Then** the server-side gateway dispatches `AddUserToTenant(TenantId, UserId, Role)` in the tenant aggregate scope with an idempotent attempt id
+**And** the aggregate-scoped lock prevents overlapping commands for that tenant while unrelated aggregates remain usable.
+
+**Given** the tenant has no remaining membership history and the caller is using the supported bootstrap/recovery path
+**When** a first owner is added
+**Then** the flow permits the domain-supported owner bootstrap and reflects the explicit intended role
+**And** it does not invent a separate tenant-initialization or invitation contract.
+
+**Given** the target user is already a tenant member
+**When** the domain returns `UserAlreadyInTenant`
+**Then** the lifecycle shows a safe localized rejection with an appropriate inspect/continue recovery
+**And** it is never represented as `already applied`, success, duplicate confirmation, or a NoOp.
+
+**Given** the tenant is disabled, authorization is lost, role escalation is refused, or another domain rejection occurs
+**When** the response is mapped
+**Then** the exact safe rejection category is shown without raw Problem Details or internal data
+**And** confirmed tenant membership data remains unchanged with a named refresh, request-permission, or escalation path.
+
+**Given** the command is accepted
+**When** status or SignalR produces a nudge
+**Then** the inline lifecycle remains accepted/projection-pending until an authoritative tenant-members re-query shows the target user with the explicit role and qualifying new provenance
+**And** unrelated row changes or the pre-existing membership state cannot confirm the attempt.
+
+**Given** the same logical add attempt is replayed or deduplicated after its accepted result may already have materialized, or qualifying confirmation cannot be established
+**When** reconciliation completes
+**Then** same-attempt idempotent evidence may support `already applied` or duplicate, and missing qualifying evidence produces `unable to verify`, without false success
+**And** membership that authoritatively pre-existed this logical attempt remains the `UserAlreadyInTenant` rejection defined above—never `already applied`—with inspect audit, retry status lookup, refresh, continue read-only, or escalation offered as appropriate.
+
+**Given** the flow is cancelled, fails validation, loses permission, encounters rejection, or completes
+**When** focus handling runs
+**Then** focus returns to the launching member control and announcements use the correct polite/assertive intent
+**And** success is announced only after projection confirmation.
+
+**Given** desktop, tablet, mobile, keyboard, screen-reader, forced-colors, and reduced-motion use
+**When** the add-member flow is presented
+**Then** mobile or any width lacking safe command context shows an inline unavailable reason, while supported widths provide complete labels, errors, focus order, lock state, and lifecycle semantics
+**And** status never depends on color or animation.
+
+**Given** English and French resources
+**When** labels, roles, validation, lifecycle, rejection, unavailable-reason, and recovery copy render
+**Then** whole-string parity and culture-aware formatting hold
+**And** stable selectors identify fields, trigger, submit, lock, states, and recovery without depending on UserId text or color.
+
+**Given** the completed add-member flow
+**When** focused validation, authorization, bootstrap, disabled-tenant, existing-member, role, idempotency, aggregate-lock, lifecycle, projection-confirmation, reconnect, localization, accessibility, responsive, support-safety, and E2E tests run
+**Then** every success and refusal path passes with exact commands/results recorded
+**And** no test accepts command acceptance alone as success.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/2-2-add-user-to-tenant-with-explicit-role.md)

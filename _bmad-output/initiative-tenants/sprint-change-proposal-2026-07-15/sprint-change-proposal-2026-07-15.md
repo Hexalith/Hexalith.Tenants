@@ -1,8 +1,10 @@
 ---
+type: "change-proposal"
+created: "2026-07-15"
 title: "Sprint Change Proposal — Readiness Contract and Backlog Correction"
 date: 2026-07-15
 status: approved-for-implementation
-trigger: "_bmad-output/planning-artifacts/implementation-readiness-report-2026-07-15.md"
+trigger: "_bmad-output/initiative-tenants/implementation-readiness-report-2026-07-15/implementation-readiness-report-2026-07-15.md"
 workflow: bmad-correct-course
 mode: incremental-with-standing-approval
 scope: moderate-coordinated-correction

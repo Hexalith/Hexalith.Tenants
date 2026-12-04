@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal - Global Administrators Navigation and Accordion Conformance Follow-up"
+created: "2026-06-17"
+---
+
 # Sprint Change Proposal - Global Administrators Navigation and Accordion Conformance Follow-up
 
 Date: 2026-06-17

@@ -1,6 +1,12 @@
 ---
+ticket: 3
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/1-3-tenant-detail-navigation-and-overview.md
+baseline_revision: 3967f4061c045f0cfe5ff8aa394439fd5267b7a8
 baseline_commit: 3967f4061c045f0cfe5ff8aa394439fd5267b7a8
 ---
+
 
 # Story 1.3: Tenant Detail Navigation and Overview
 
@@ -67,12 +73,12 @@ so that I can inspect a tenant while preserving my triage workflow.
 
 ## Dev Notes
 
-Story 1.3 delivers the read-only tenant detail navigation and overview slice. It may add the detail route/surface, detail query gateway method, detail state models, list-context preservation, localization, styling, and tests required for tenant detail overview. It must not implement full configuration table behavior, member-table management, lifecycle/metadata/configuration commands, audit grids, copy-to-clipboard feedback, consequence previews, create/edit/disable tenant flows, or any mock tenant data. [Source: `_bmad-output/planning-artifacts/epics.md#Story 1.3: Tenant Detail Navigation and Overview`]
+Story 1.3 delivers the read-only tenant detail navigation and overview slice. It may add the detail route/surface, detail query gateway method, detail state models, list-context preservation, localization, styling, and tests required for tenant detail overview. It must not implement full configuration table behavior, member-table management, lifecycle/metadata/configuration commands, audit grids, copy-to-clipboard feedback, consequence previews, create/edit/disable tenant flows, or any mock tenant data. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.3: Tenant Detail Navigation and Overview`]
 
 ### Existing Implementation Context
 
-- Story 1.1 created the Blazor InteractiveServer UI host, FrontComposer shell composition, Tenants manifest, AppHost registration, localization resources, and UI test project. Do not recreate the host, shell, or AppHost foundations. [Source: `_bmad-output/implementation-artifacts/1-1-tenants-ui-host-bootstrap.md#Completion Notes List`]
-- Story 1.2 replaced the bootstrap placeholder with the read-only tenant list surface, query gateway, row state model, list components, localization, and focused UI/gateway tests. Build on those files; do not introduce a parallel UI access pattern. [Source: `_bmad-output/implementation-artifacts/1-2-tenant-list-triage.md#Completion Notes List`]
+- Story 1.1 created the Blazor InteractiveServer UI host, FrontComposer shell composition, Tenants manifest, AppHost registration, localization resources, and UI test project. Do not recreate the host, shell, or AppHost foundations. [Source: `_bmad-output/initiative-tenants/archive-v6/1-1-tenants-ui-host-bootstrap.md#Completion Notes List`]
+- Story 1.2 replaced the bootstrap placeholder with the read-only tenant list surface, query gateway, row state model, list components, localization, and focused UI/gateway tests. Build on those files; do not introduce a parallel UI access pattern. [Source: `_bmad-output/initiative-tenants/archive-v6/1-2-tenant-list-triage.md#Completion Notes List`]
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor` currently owns `/` and `/tenants`, local search/filter/sort state, cursor history, refresh/reset, and the `TenantDataGrid`. Detail navigation must preserve those semantics. [Source: `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`]
 - `src/Hexalith.Tenants.UI/Components/Tenants/TenantDataGrid.razor` currently renders identity, status, member count, owner count, pending, and freshness. Extend it to expose a detail launch affordance only if the launch preserves safety-critical columns and selectors. [Source: `src/Hexalith.Tenants.UI/Components/Tenants/TenantDataGrid.razor`]
 - `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs` already calls `GetTenantQuery` privately to enrich list counts. Story 1.3 should promote/reuse that detail read path instead of adding another transport style. [Source: `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs`]
@@ -83,29 +89,29 @@ Story 1.3 delivers the read-only tenant detail navigation and overview slice. It
 
 - `GetTenantQuery` is the detail contract: `QueryType = "get-tenant"`, `Domain = "tenants"`, `ProjectionType = "tenants"`. [Source: `src/Hexalith.Tenants.Contracts/Queries/GetTenantQuery.cs`]
 - `TenantDetail` contains `TenantId`, `Name`, `Description`, `Status`, `Members`, `Configuration`, and `CreatedAt`. It does not currently expose ETag, projection timestamp, projection version, separate lifecycle, pending command state, or support-safe reference. Do not extend this contract casually for UI convenience and do not fabricate missing values. [Source: `src/Hexalith.Tenants.Contracts/Queries/TenantDetail.cs`; `_bmad-output/project-context.md#C# Language & Contract Rules`]
-- Tenant query endpoints are protected REST adapters over EventStore `SubmitQuery`; controllers validate route/query input, derive authenticated user from JWT `sub`, validate opaque cursors, and dispatch to the projection actor. UI authorization is reflective only; server query/projection handling is authoritative. [Source: `docs/event-contract-reference.md#Query API Reference`; `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#8. Cross-Cutting Non-Functional Requirements`]
-- Reads use conditional request semantics where supported. `If-None-Match` to `304 Not Modified` is the freshness primitive; unmeasurable freshness is `unknown`, not current. [Source: `docs/tenants-ui-truth-state-and-action-availability-spec.md#8. Backend and Data Boundaries`; `_bmad-output/planning-artifacts/epics.md#Story 1.3: Tenant Detail Navigation and Overview`]
-- Runtime is Blazor InteractiveServer with a server-side BFF. Browser code must not hold backend access tokens or call Tenants/EventStore APIs directly. [Source: `_bmad-output/planning-artifacts/architecture.md#Frontend Architecture`; `_bmad-output/planning-artifacts/architecture.md#API & Communication Patterns`]
+- Tenant query endpoints are protected REST adapters over EventStore `SubmitQuery`; controllers validate route/query input, derive authenticated user from JWT `sub`, validate opaque cursors, and dispatch to the projection actor. UI authorization is reflective only; server query/projection handling is authoritative. [Source: `docs/event-contract-reference.md#Query API Reference`; `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#8. Cross-Cutting Non-Functional Requirements`]
+- Reads use conditional request semantics where supported. `If-None-Match` to `304 Not Modified` is the freshness primitive; unmeasurable freshness is `unknown`, not current. [Source: `docs/tenants-ui-truth-state-and-action-availability-spec.md#8. Backend and Data Boundaries`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.3: Tenant Detail Navigation and Overview`]
+- Runtime is Blazor InteractiveServer with a server-side BFF. Browser code must not hold backend access tokens or call Tenants/EventStore APIs directly. [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Frontend Architecture`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#API & Communication Patterns`]
 
 ### UX, Accessibility, And Safety Requirements
 
 - The Tenants workspace is an operational console. Keep dense, scannable layouts; avoid marketing heroes, decorative card dashboards, and oversized type inside the detail surface. [Source: `docs/tenants-ui-responsive-layout-and-visual-system-spec.md#2. Typography and Layout for Dense Operational Screens`]
-- Status, lifecycle, freshness, degraded, stale, unauthorized, and unavailable states must be perceivable without color alone. Pair text with icon/shape/semantic label and preserve forced-colors behavior. [Source: `_bmad-output/planning-artifacts/epics.md#UX Design Requirements`; `docs/tenants-ui-responsive-layout-and-visual-system-spec.md#1.2 No-color-only invariant`]
-- Preserve selection, filters, and scroll across navigation, especially tenant list to detail and back. [Source: `_bmad-output/planning-artifacts/epics.md#UX Design Requirements`; `docs/tenants-ui-operations-shell-spec.md#3.2 Context preservation (both directions)`]
-- Full identifiers must remain available through accessible text when visually truncated. Story 1.8 owns full copy-control implementation; this story must not add unsafe copy behavior or expose sensitive backend references. [Source: `_bmad-output/planning-artifacts/epics.md#Story 1.3: Tenant Detail Navigation and Overview`; `_bmad-output/planning-artifacts/epics.md#Story 1.8: Support-Safe Identifier Copy and Epic 1 Readiness Evidence`]
-- The reconciled navigation model is Tenants, Global Administrators, Audit as primary navigation, with Users contextual rather than a co-equal tab. Do not follow older operations-shell text that listed Users as primary navigation. [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#6. User Journeys & Navigation`; `_bmad-output/planning-artifacts/architecture.md#Frontend Architecture`; `_bmad-output/planning-artifacts/epics.md#UX Design Requirements`]
+- Status, lifecycle, freshness, degraded, stale, unauthorized, and unavailable states must be perceivable without color alone. Pair text with icon/shape/semantic label and preserve forced-colors behavior. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#UX Design Requirements`; `docs/tenants-ui-responsive-layout-and-visual-system-spec.md#1.2 No-color-only invariant`]
+- Preserve selection, filters, and scroll across navigation, especially tenant list to detail and back. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#UX Design Requirements`; `docs/tenants-ui-operations-shell-spec.md#3.2 Context preservation (both directions)`]
+- Full identifiers must remain available through accessible text when visually truncated. Story 1.8 owns full copy-control implementation; this story must not add unsafe copy behavior or expose sensitive backend references. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.3: Tenant Detail Navigation and Overview`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.8: Support-Safe Identifier Copy and Epic 1 Readiness Evidence`]
+- The reconciled navigation model is Tenants, Global Administrators, Audit as primary navigation, with Users contextual rather than a co-equal tab. Do not follow older operations-shell text that listed Users as primary navigation. [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#6. User Journeys & Navigation`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Frontend Architecture`; `_bmad-output/initiative-tenants/archive-v6/epics.md#UX Design Requirements`]
 
 ### Scope Boundaries
 
 - Do not add backend query endpoints, domain-contract annotations, generated FrontComposer artifacts, shared UI infrastructure in Tenants, or generic test harness helpers. If a generic capability is missing, use the established Tenants-local pattern for this story and record a FrontComposer/shared-module follow-up. [Source: `AGENTS.md#Domain Implementation Boundary`; `docs/tenants-ui-truth-state-and-action-availability-spec.md#8. Backend and Data Boundaries`]
-- Do not add command behavior. Story 1.3 is read-only and must never display optimistic command success, command lifecycle, consequence previews, or audit proof as if implemented. [Source: `_bmad-output/planning-artifacts/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`]
-- Do not call the full detail page "configuration view" or "member table" complete. Configuration read-only is Story 1.6 and member table/action availability is Story 1.7. [Source: `_bmad-output/planning-artifacts/epics.md#Story 1.6: Read-Only Tenant Configuration View`; `_bmad-output/planning-artifacts/epics.md#Story 1.7: Tenant Member Table and Action Availability`]
+- Do not add command behavior. Story 1.3 is read-only and must never display optimistic command success, command lifecycle, consequence previews, or audit proof as if implemented. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`]
+- Do not call the full detail page "configuration view" or "member table" complete. Configuration read-only is Story 1.6 and member table/action availability is Story 1.7. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.6: Read-Only Tenant Configuration View`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.7: Tenant Member Table and Action Availability`]
 
 ### Technology And Framework Requirements
 
 - .NET SDK `10.0.302`, target `net10.0`, nullable/implicit usings, `TreatWarningsAsErrors=true`. [Source: `global.json`; `Directory.Build.props`; `_bmad-output/project-context.md#Technology Stack & Versions`]
-- Fluent UI Blazor remains pinned through FrontComposer at `5.0.0-rc.3-26138.1`; do not upgrade Fluent as part of this story. The public Fluent UI Blazor documentation currently emphasizes v4 docs/releases, so verify exact v5 RC APIs against the local pinned source/package before using new DataGrid, badge, button, focus, or token APIs. [Source: `references/Hexalith.FrontComposer/Directory.Packages.props`; `_bmad-output/implementation-artifacts/1-2-tenant-list-triage.md#Technology And Framework Requirements`; `https://www.fluentui-blazor.net/`]
-- Use Tenants-owned `.resx` resources with dotted PascalCase keys under `Tenants.` for all tenant-detail copy. Shell chrome strings remain FrontComposer-owned. [Source: `_bmad-output/planning-artifacts/architecture.md#Core Architectural Decisions`; `_bmad-output/implementation-artifacts/1-2-tenant-list-triage.md#UX, Accessibility, And Safety Requirements`]
+- Fluent UI Blazor remains pinned through FrontComposer at `5.0.0-rc.3-26138.1`; do not upgrade Fluent as part of this story. The public Fluent UI Blazor documentation currently emphasizes v4 docs/releases, so verify exact v5 RC APIs against the local pinned source/package before using new DataGrid, badge, button, focus, or token APIs. [Source: `references/Hexalith.FrontComposer/Directory.Packages.props`; `_bmad-output/initiative-tenants/archive-v6/1-2-tenant-list-triage.md#Technology And Framework Requirements`; `https://www.fluentui-blazor.net/`]
+- Use Tenants-owned `.resx` resources with dotted PascalCase keys under `Tenants.` for all tenant-detail copy. Shell chrome strings remain FrontComposer-owned. [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Core Architectural Decisions`; `_bmad-output/initiative-tenants/archive-v6/1-2-tenant-list-triage.md#UX, Accessibility, And Safety Requirements`]
 - Run test projects individually; do not run solution-level `dotnet test`. Use `.slnx` for restore/build only. [Source: `_bmad-output/project-context.md#Testing Rules`; `_bmad-output/project-context.md#Code Quality & Style Rules`]
 
 ### Existing Files To Update And Preserve
@@ -127,10 +133,10 @@ Story 1.3 delivers the read-only tenant detail navigation and overview slice. It
 
 ### Previous Story Intelligence
 
-- Story 1.2 is done and created the list surface and gateway patterns this story should extend. It also documents that full `Server.Tests` and `IntegrationTests` have unrelated DAPR/Aspire prerequisite failures in this environment; report those if encountered rather than hiding them. [Source: `_bmad-output/implementation-artifacts/1-2-tenant-list-triage.md#Debug Log References`]
-- Story 1.2 review left one high-priority follow-up: add a routing/authorization safety test ensuring unauthenticated/unauthorized users cannot bootstrap a permissive BFF client path. If this story touches gateway registration or route auth behavior, add the guard here. [Source: `_bmad-output/implementation-artifacts/1-2-tenant-list-triage.md#Tasks / Subtasks`]
-- Story 1.2 review left a medium follow-up: add French localizer assertions for new list keys and remove obsolete placeholder assertions. Story 1.3 should not expand this debt; add French detail keys/tests for newly introduced copy. [Source: `_bmad-output/implementation-artifacts/1-2-tenant-list-triage.md#Tasks / Subtasks`]
-- Story 1.1 found direct UI host startup may be blocked in this sandbox by socket binding. Use build/component tests and Aspire smoke where available; do not treat inability to bind Kestrel in the sandbox as product failure. [Source: `_bmad-output/implementation-artifacts/1-1-tenants-ui-host-bootstrap.md#Debug Log References`]
+- Story 1.2 is done and created the list surface and gateway patterns this story should extend. It also documents that full `Server.Tests` and `IntegrationTests` have unrelated DAPR/Aspire prerequisite failures in this environment; report those if encountered rather than hiding them. [Source: `_bmad-output/initiative-tenants/archive-v6/1-2-tenant-list-triage.md#Debug Log References`]
+- Story 1.2 review left one high-priority follow-up: add a routing/authorization safety test ensuring unauthenticated/unauthorized users cannot bootstrap a permissive BFF client path. If this story touches gateway registration or route auth behavior, add the guard here. [Source: `_bmad-output/initiative-tenants/archive-v6/1-2-tenant-list-triage.md#Tasks / Subtasks`]
+- Story 1.2 review left a medium follow-up: add French localizer assertions for new list keys and remove obsolete placeholder assertions. Story 1.3 should not expand this debt; add French detail keys/tests for newly introduced copy. [Source: `_bmad-output/initiative-tenants/archive-v6/1-2-tenant-list-triage.md#Tasks / Subtasks`]
+- Story 1.1 found direct UI host startup may be blocked in this sandbox by socket binding. Use build/component tests and Aspire smoke where available; do not treat inability to bind Kestrel in the sandbox as product failure. [Source: `_bmad-output/initiative-tenants/archive-v6/1-1-tenants-ui-host-bootstrap.md#Debug Log References`]
 
 ### Git Intelligence
 
@@ -139,10 +145,10 @@ Story 1.3 delivers the read-only tenant detail navigation and overview slice. It
 
 ### References
 
-- Story source: `_bmad-output/planning-artifacts/epics.md#Story 1.3: Tenant Detail Navigation and Overview`
-- Epic context: `_bmad-output/planning-artifacts/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`
-- Architecture: `_bmad-output/planning-artifacts/architecture.md#Frontend Architecture`, `#API & Communication Patterns`, `#Enforcement Guidelines`
-- PRD: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#7.1 Tenant Discovery & Triage`, `#8. Cross-Cutting Non-Functional Requirements`
+- Story source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.3: Tenant Detail Navigation and Overview`
+- Epic context: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`
+- Architecture: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Frontend Architecture`, `#API & Communication Patterns`, `#Enforcement Guidelines`
+- PRD: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#7.1 Tenant Discovery & Triage`, `#8. Cross-Cutting Non-Functional Requirements`
 - Query contracts: `src/Hexalith.Tenants.Contracts/Queries/GetTenantQuery.cs`, `TenantDetail.cs`, `TenantMember.cs`
 - Existing UI implementation: `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`, `Components/Tenants/TenantDataGrid.razor`, `Services/Gateways/TenantQueryGateway.cs`
 - UX/support specs: `docs/tenants-ui-operations-shell-spec.md#3. Tenant Detail and Member Access-Review Context Preservation`, `docs/tenants-ui-responsive-layout-and-visual-system-spec.md`, `docs/tenants-ui-truth-state-and-action-availability-spec.md`
@@ -179,8 +185,8 @@ GPT-5 Codex
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/1-3-tenant-detail-navigation-and-overview.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-detail-navigation-and-overview-plan.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor.css`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`
@@ -229,3 +235,61 @@ GPT-5 Codex
 
 - ASCII status/freshness glyphs (`OK` / `!` / `?`) remain the icon/shape signal, consistent with the Story 1.2 `TruthStateBadge` pattern and paired with text + semantic badge + accessible label (not color-only). Acceptable for this story.
 - Configuration is summarized by count and distinct safe prefix-group count only; no configuration values or member detail are exposed, preserving the Story 1.6/1.7 scope boundary.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized Tenants user,
+I want to open a tenant's trustworthy overview and return to my prior workspace context,
+So that I can investigate a tenant without losing the triage state that brought me there.
+
+**Acceptance Criteria:**
+
+**Given** an authorized tenant row in the list
+**When** the user opens the tenant
+**Then** navigation targets the deep-linkable `/tenants/{tenantId}` contextual route using the literal safely encoded caller-supplied identifier
+**And** the generated link carries a support-safe return context for the canonical workspace state.
+
+**Given** an authorized user opens a valid tenant deep link directly
+**When** the detail read completes
+**Then** the overview shows tenant identity, lifecycle status, metadata, member and configuration summaries, member count, owner count, and authoritative or honestly unknown freshness
+**And** status and freshness use canonical localized text plus verified icon/semantic-role mappings rather than color alone.
+
+**Given** the user arrived from a tenant list with tab, scope, search, status, sort, direction, cursor context, selection, and scroll position
+**When** the user returns from detail
+**Then** the prior workspace state and selected row are restored without manufacturing an invalid cursor
+**And** unsafe, malformed, or stale return state normalizes to a safe first-page workspace with an honest localized notice.
+
+**Given** configuration or member detail content is not yet available
+**When** the overview renders its summaries
+**Then** the tenant overview remains independently useful and does not present empty placeholders as errors or fabricated complete data
+**And** unavailable detail regions use honest localized read-only states without requiring a future story for the overview to function.
+
+**Given** the tenant does not exist, is outside the caller's authorization scope, or the read fails
+**When** the detail route handles the result
+**Then** not-found, authorization-safe absence, and data-unavailable behavior do not disclose out-of-scope tenant existence
+**And** raw Problem Details, tokens, internal correlations, ETags, cursors, payloads, and stack traces never enter rendered or announced output.
+
+**Given** projection freshness is stale or unknown
+**When** the overview is displayed
+**Then** last-confirmed data remains visibly distinct from refresh state and no optimistic current claim is made
+**And** refresh is available as the named recovery while SignalR can only request a re-query.
+
+**Given** the detail surface is rendered at desktop, tablet, and mobile widths
+**When** the user navigates it with keyboard, screen reader, high contrast, forced colors, or reduced motion
+**Then** FrontComposer detail/page primitives and Fluent components preserve logical focus, accessible headings, status names, absolute timestamps, and safe responsive stacking
+**And** no raw interactive controls, duplicate page chrome, route-level `PageTitle`, page-root `<main>`, or safety-critical hidden context is introduced.
+
+**Given** English and French resources
+**When** overview, error, empty, stale, unknown, and return-context notices render
+**Then** whole-string resources remain parity-checked and culture-aware
+**And** stable `data-testid` selectors identify navigation, overview, freshness, recovery, and error states without depending on localized text.
+
+**Given** the completed tenant-detail slice
+**When** focused route, gateway, authorization, bUnit, localization, responsive, accessibility, support-safety, and conformance checks run
+**Then** deep-link and return-context scenarios pass, including malformed and invalidated state
+**And** exact commands, results, and any authoritative-freshness external blockers are recorded.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/1-3-tenant-detail-navigation-and-overview.md)

@@ -1,8 +1,14 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Deferred Work: GA Pagination Fail-Closed + Submodule Doc Handoffs"
+created: "2026-07-01"
+---
+
 # Sprint Change Proposal — Deferred Work: GA Pagination Fail-Closed + Submodule Doc Handoffs
 
 - **Date:** 2026-07-01
 - **Author:** Amelia (Developer), via Correct Course
-- **Trigger input:** `_bmad-output/implementation-artifacts/deferred-work.md` (routing index)
+- **Trigger input:** `_bmad-output/initiative-tenants/deferred-work.md` (routing index)
 - **Mode:** Incremental (each edit approved individually)
 - **Scope classification:** **Minor** (Developer-executable; no epic/PRD/MVP change)
 - **Approval:** Administrator — approved the run scope ("Pagination fix + submodule docs"), each proposal

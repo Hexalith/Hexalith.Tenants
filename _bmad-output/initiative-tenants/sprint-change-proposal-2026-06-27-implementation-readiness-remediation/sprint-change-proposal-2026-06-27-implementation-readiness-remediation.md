@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal - 2026-06-27 - Implementation Readiness Remediation"
+created: "2026-06-27"
+---
+
 # Sprint Change Proposal - 2026-06-27 - Implementation Readiness Remediation
 
 Approval: approved by Administrator on 2026-06-27.
@@ -6,21 +12,21 @@ Implementation status: applied on 2026-06-27.
 
 Mode: batch.
 
-Trigger: `_bmad-output/planning-artifacts/implementation-readiness-report-2026-06-27.md` returned **NEEDS WORK** with three major action items:
+Trigger: `_bmad-output/initiative-tenants/implementation-readiness-report-2026-06-27/implementation-readiness-report-2026-06-27.md` returned **NEEDS WORK** with three major action items:
 
 1. Complete Story 1.2 FR1 Memories-backed search acceptance criteria.
 2. Resolve/synchronize the Story 1.2 `FC-TBL` handoff state.
 3. Right-size Story 2.1 or cite command-foundation evidence.
 
-This proposal intentionally uses a suffixed filename because `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-27.md` already exists for the approved Tenants module tabbed workspace change.
+This proposal intentionally uses a suffixed filename because `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-27/sprint-change-proposal-2026-06-27.md` already exists for the approved Tenants module tabbed workspace change.
 
 ## 1. Issue Summary
 
 The readiness report found that the current planning package is mostly coherent but not synchronized enough for clean implementation handoff. The problem is not that the implementation records lack evidence. The repository already contains completed implementation artifacts for the affected areas:
 
-- Story 1.2 is marked `done` and records the Tenants-specific `TenantDataGrid` decision in `_bmad-output/implementation-artifacts/1-2-tenant-list-triage.md`.
+- Story 1.2 is marked `done` and records the Tenants-specific `TenantDataGrid` decision in `_bmad-output/initiative-tenants/archive-v6/1-2-tenant-list-triage.md`.
 - Correct Course story `cc-2026-06-21-memories-backed-tenant-search` is marked `done` and records Memories-backed cross-set tenant search, index-only matching, ETag/fresh hydration, fallback behavior, and handoff state in `_bmad-output/implementation-artifacts/cc-2026-06-21-memories-backed-tenant-search.md`.
-- Story 2.1 is marked `done` and records the Tenants command gateway, lifecycle model, one-at-a-time policy, projection re-query confirmation, localization, accessibility, and test evidence in `_bmad-output/implementation-artifacts/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md`.
+- Story 2.1 is marked `done` and records the Tenants command gateway, lifecycle model, one-at-a-time policy, projection re-query confirmation, localization, accessibility, and test evidence in `_bmad-output/initiative-tenants/archive-v6/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md`.
 - `sprint-status.yaml` marks Epic 1, Epic 2, Story 1.2, Story 2.1, and the 2026-06-21 Memories-backed search Correct Course as `done`.
 
 The remaining issue is documentation drift: `epics.md`, PRD readiness notes, UX readiness notes, and the FrontComposer dependency map still contain stale pre-build gate wording or generic Story 1.2/2.1 wording that does not cite the completed implementation evidence.
@@ -53,7 +59,7 @@ The remaining issue is documentation drift: `epics.md`, PRD readiness notes, UX 
 | 6.1 Checklist completion | [x] | Applicable checklist sections completed. |
 | 6.2 Proposal accuracy | [x] | Based on the readiness report, current planning artifacts, implementation artifacts, and sprint status. |
 | 6.3 User approval | [x] | Approved by Administrator on 2026-06-27. |
-| 6.4 Sprint status update | [x] | Applied to `_bmad-output/implementation-artifacts/sprint-status.yaml`. |
+| 6.4 Sprint status update | [x] | Applied to `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`. |
 | 6.5 Next steps/handoff | [x] | Defined below. |
 
 ## 3. Impact Analysis
@@ -85,12 +91,12 @@ Story 2.1:
 
 Planning artifact drift exists in:
 
-- `_bmad-output/planning-artifacts/epics.md`
-- `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md`
-- `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md`
+- `_bmad-output/initiative-tenants/archive-v6/epics.md`
+- `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md`
+- `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md`
 - `docs/tenants-ui-frontcomposer-dependency-map.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
-- A few architecture summary lines in `_bmad-output/planning-artifacts/architecture.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
+- A few architecture summary lines in `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md`
 
 ### Technical Impact
 
@@ -117,7 +123,7 @@ Timeline impact: One documentation patch plus review.
 
 ### Proposal A: Patch Story 1.2 Search Acceptance Criteria
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Story: `Story 1.2: Tenant List Triage`
 
@@ -176,7 +182,7 @@ Rationale: Makes Story 1.2 detail-level coverage match PRD FR1 and the completed
 
 ### Proposal B: Patch Story 1.2 Test Contract
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Story: `Story 1.2: Tenant List Triage`
 
@@ -207,12 +213,12 @@ Rationale: Prevents future readiness checks from treating Memories search as unc
 
 Artifacts:
 
-- `_bmad-output/planning-artifacts/epics.md`
-- `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md`
-- `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md`
+- `_bmad-output/initiative-tenants/archive-v6/epics.md`
+- `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md`
+- `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md`
 - `docs/tenants-ui-frontcomposer-dependency-map.md`
-- `_bmad-output/planning-artifacts/architecture.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 OLD examples:
 
@@ -238,7 +244,7 @@ Rationale: Architecture already records this decision as closed. PRD, UX, depend
 
 ### Proposal D: Add Story 2.1 Foundation Evidence Instead of Splitting
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Story: `Story 2.1: Create Tenant with Projection-Confirmed Command Lifecycle`
 
@@ -255,14 +261,14 @@ NEW:
 ```md
 **Requirements:** FR13; NFR2-NFR8, NFR10; Additional command confirmation requirements; UX-DR3, UX-DR11-UX-DR13, UX-DR22-UX-DR28, UX-DR33.
 
-**Command-foundation evidence:** Story 2.1 is not an unproven oversized first-command story. Story 1.0 confirmed `FC-CMD` and `FC-CNC`; Story 2.1 implementation added the Tenants command gateway, create-tenant lifecycle state, one-at-a-time admission, projection re-query confirmation, safe rejection mapping, audit handoff states, EN/FR resources, accessibility/focus/live-region evidence, and UI/gateway/state tests. Evidence is recorded in `_bmad-output/implementation-artifacts/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md` and `tests/test-summary.md`. Future command stories may remain single stories only when they cite equivalent foundation evidence; otherwise they must split.
+**Command-foundation evidence:** Story 2.1 is not an unproven oversized first-command story. Story 1.0 confirmed `FC-CMD` and `FC-CNC`; Story 2.1 implementation added the Tenants command gateway, create-tenant lifecycle state, one-at-a-time admission, projection re-query confirmation, safe rejection mapping, audit handoff states, EN/FR resources, accessibility/focus/live-region evidence, and UI/gateway/state tests. Evidence is recorded in `_bmad-output/initiative-tenants/archive-v6/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md` and `tests/test-summary.md`. Future command stories may remain single stories only when they cite equivalent foundation evidence; otherwise they must split.
 ```
 
 Rationale: The readiness report's risk is valid for an unimplemented Story 2.1, but the current repository has completed implementation evidence. The correct correction is citation, not retroactive story splitting.
 
 ### Proposal E: Update Sprint Status Build-Readiness Note
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 Section: `BUILD-READINESS NOTE`
 
@@ -292,7 +298,7 @@ Rationale: Sprint status should not keep stale blockers for stories already mark
 
 ### Proposal F: PRD Readiness Note Synchronization
 
-Artifact: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md`
+Artifact: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md`
 
 Sections: post-readiness update, Why Now, readiness risk lines, build-readiness status, open questions.
 
@@ -316,7 +322,7 @@ Rationale: PRD FR1 already contains the Memories search contract. The stale PRD 
 
 ### Proposal G: UX Search-Degraded State Note
 
-Artifact: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md`
+Artifact: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md`
 
 Section: tenant-data-grid / FrontComposer readiness.
 
@@ -346,7 +352,7 @@ Deliverables:
 - Do not change product code for this correction.
 - Do not modify submodule files.
 - Do not add generic grid, command, search, or persistence infrastructure in Tenants.
-- Preserve the already approved `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-27.md` tabbed workspace proposal.
+- Preserve the already approved `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-27/sprint-change-proposal-2026-06-27.md` tabbed workspace proposal.
 
 Success criteria:
 
@@ -362,12 +368,12 @@ Approved by Administrator on 2026-06-27 and implemented as a documentation synch
 
 Updated artifacts:
 
-- `_bmad-output/planning-artifacts/epics.md`
-- `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md`
-- `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md`
-- `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md`
-- `_bmad-output/planning-artifacts/architecture.md`
+- `_bmad-output/initiative-tenants/archive-v6/epics.md`
+- `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md`
+- `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md`
+- `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md`
+- `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md`
 - `docs/tenants-ui-frontcomposer-dependency-map.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 No product code or submodule files were changed by this correction.

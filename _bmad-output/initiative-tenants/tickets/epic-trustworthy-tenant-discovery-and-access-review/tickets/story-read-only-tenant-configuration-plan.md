@@ -1,8 +1,10 @@
 ---
+ticket: 6
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-1-6-read-only-tenant-configuration-2.md
 title: 'Story 1.6: Read-Only Tenant Configuration'
-type: 'feature'
 created: '2026-07-22'
-status: 'done'
 baseline_revision: '91d59806c5731661fdf156cfa833293adc69c98d'
 baseline_commit: '020b099a5170b98fef177ce42b1d5d106e0dc81d'
 review_loop_iteration: 1
@@ -13,6 +15,7 @@ context:
 warnings:
   - oversized
 ---
+
 
 <intent-contract>
 
@@ -160,7 +163,7 @@ Use FrontComposer's established SSR/circuit principal resolution pattern; do not
 - UI Release warning-as-error build passed with 0 warnings and 0 errors.
 - Focused suites passed without skips or not-run cases: policy 78/78, gateway 400/400, tenant detail 154/154, set flow 55/55, remove flow 32/32, Fluent conformance 51/51, and circuit/static-SSR end-to-end 2/2.
 - Full UI suite passed 2010/2010; localization parity is included.
-- `git diff --check` and `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-1-6-read-only-tenant-configuration-2.md` passed; no `references/` pointer changed.
+- `git diff --check` and `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-read-only-tenant-configuration-plan.md` passed; no `references/` pointer changed.
 - The exact solution build reached and built the Tenants projects, then failed only in unchanged `references/Hexalith.Memories`: `CS0618` at `TenantExportService.cs:134`, `TenantExportService.cs:417`, and `TenantIsolationVerifier.cs:785`; `SER301` at `ReleaseDedupKeyIfOwnedActivity.cs:35`; and aggregate `MSB4181` from `Directory.Solution.targets:3`. The story forbids modifying `references/`.
 
 ## Suggested Review Order
@@ -168,48 +171,149 @@ Use FrontComposer's established SSR/circuit principal resolution pattern; do not
 **Identity trust boundary**
 
 - Start here: selects one authoritative identity and contains provider failures.
-  [`TenantConfigurationPrincipalResolver.cs:12`](../../src/Hexalith.Tenants.UI/Services/Configuration/TenantConfigurationPrincipalResolver.cs#L12)
+  [`TenantConfigurationPrincipalResolver.cs:12`](../../../../../src/Hexalith.Tenants.UI/Services/Configuration/TenantConfigurationPrincipalResolver.cs#L12)
 
 - Separates static SSR from active circuit evidence without cross-source fallback.
-  [`TenantConfigurationPrincipalResolver.cs:45`](../../src/Hexalith.Tenants.UI/Services/Configuration/TenantConfigurationPrincipalResolver.cs#L45)
+  [`TenantConfigurationPrincipalResolver.cs:45`](../../../../../src/Hexalith.Tenants.UI/Services/Configuration/TenantConfigurationPrincipalResolver.cs#L45)
 
 **Projection refresh and proof**
 
 - Re-fetches every conditional hit before applying current deployment policy.
-  [`TenantQueryGateway.cs:145`](../../src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs#L145)
+  [`TenantQueryGateway.cs:145`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs#L145)
 
 - Keeps double-304 first loads unknown instead of fabricating retained evidence.
-  [`TenantQueryGateway.cs:163`](../../src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs#L163)
+  [`TenantQueryGateway.cs:163`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs#L163)
 
 - Reauthorizes same-tenant retained state and drops rows when current proof fails.
-  [`TenantQueryGateway.cs:2106`](../../src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs#L2106)
+  [`TenantQueryGateway.cs:2106`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs#L2106)
 
 - Makes the unavailable proof seam explicit and cancellation-aware.
-  [`UnavailableTenantQueryGateway.cs:12`](../../src/Hexalith.Tenants.UI/Services/Gateways/UnavailableTenantQueryGateway.cs#L12)
+  [`UnavailableTenantQueryGateway.cs:12`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/UnavailableTenantQueryGateway.cs#L12)
 
 **Literal read surface**
 
 - Applies ordinal case-sensitive filtering while preserving literal whitespace and Unicode.
-  [`TenantConfigurationView.razor:175`](../../src/Hexalith.Tenants.UI/Components/Tenants/TenantConfigurationView.razor#L175)
+  [`TenantConfigurationView.razor:175`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/TenantConfigurationView.razor#L175)
 
 **Boundary verification**
 
 - Proves request identity precedence and real-BFF administrator claim handling.
-  [`TenantConfigurationReadPolicyTests.cs:345`](../../tests/Hexalith.Tenants.UI.Tests/Services/Configuration/TenantConfigurationReadPolicyTests.cs#L345)
+  [`TenantConfigurationReadPolicyTests.cs:345`](../../../../../tests/Hexalith.Tenants.UI.Tests/Services/Configuration/TenantConfigurationReadPolicyTests.cs#L345)
 
 - Exercises expansion, revocation, and invalid policy across one reloaded provider.
-  [`TenantQueryGatewayTests.cs:1250`](../../tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantQueryGatewayTests.cs#L1250)
+  [`TenantQueryGatewayTests.cs:1250`](../../../../../tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantQueryGatewayTests.cs#L1250)
 
 - Pins case-sensitive key matching and literal whitespace filters in rendered UI.
-  [`TenantDetailSurfaceTests.cs:3717`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs#L3717)
+  [`TenantDetailSurfaceTests.cs:3717`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs#L3717)
 
 - Runs circuit and static-SSR identities through raw response to rendered DOM.
-  [`TenantConfigurationEndToEndTests.cs:43`](../../tests/Hexalith.Tenants.UI.Tests/TenantConfigurationEndToEndTests.cs#L43)
+  [`TenantConfigurationEndToEndTests.cs:43`](../../../../../tests/Hexalith.Tenants.UI.Tests/TenantConfigurationEndToEndTests.cs#L43)
 
 **Peripherals and follow-up**
 
 - Aligns the removal-flow localizer double with shipped resource truth.
-  [`RemoveTenantMemberFlowTests.cs:888`](../../tests/Hexalith.Tenants.UI.Tests/Components/RemoveTenantMemberFlowTests.cs#L888)
+  [`RemoveTenantMemberFlowTests.cs:888`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/RemoveTenantMemberFlowTests.cs#L888)
 
 - Records interface-contract and configuration-shape debts outside this patch.
-  [`deferred-work.md:1068`](deferred-work.md#L1068)
+  [`deferred-work.md:1068`](../../../deferred-work.md#L1068)
+
+
+## Accepted scope from the v6 epic
+
+As an authorized tenant user,
+I want to inspect the tenant configuration namespaces I am allowed to see,
+So that I can understand operational configuration without exposing other consumers' or sensitive values.
+
+**Acceptance Criteria:**
+
+**Given** an authorized user opens a tenant detail surface
+**When** the configuration region loads
+**Then** visible key/value pairs are grouped by consumer-owned namespace using Fluent/FrontComposer read-only composition
+**And** the region is clearly presented as inspection rather than an editable form.
+
+**Given** configuration contains keys inside and outside the caller's authorized namespace prefixes
+**When** the server-side BFF composes the view model
+**Then** only authorized namespace entries reach component state and rendered output
+**And** hidden namespace names, key counts, key names, values, and existence cannot be inferred from empty or summary text.
+
+**Given** a value is classified as sensitive or its display policy is undefined
+**When** configuration is rendered
+**Then** the value is not displayed, copied, announced, logged, or serialized into component state
+**And** no reveal control or implicit masking contract is invented in v1.
+
+**Given** the caller has no visible configuration entries
+**When** the read completes successfully
+**Then** an authorization-safe localized empty state is shown rather than an error
+**And** it does not imply whether hidden configuration exists.
+
+**Given** the configuration read is loading, unavailable, stale, degraded, or has unknown freshness
+**When** the state is displayed
+**Then** each condition remains honest and distinct with the appropriate refresh, retry, or continue-read-only recovery
+**And** parent/detail freshness is not inferred from `ServedAt` or from unrelated projection data.
+
+**Given** the tenant detail contains multiple titled content regions
+**When** configuration is composed with sibling overview or membership regions
+**Then** it follows the FrontComposer page-layout contract and uses `FluentAccordion` with multi-expand behavior where the project UX rules require grouping
+**And** the only primary content region is never hidden by default.
+
+**Given** the configuration region is read-only
+**When** its rendered markup is inspected
+**Then** it contains no raw or Fluent mutation controls, raw forms, editable cells, or misleading command affordances
+**And** semantic key/value relationships, headings, focus order, and state announcements remain accessible.
+
+**Given** long, Unicode, or visually similar namespace keys and values
+**When** the region renders at desktop, tablet, and mobile widths
+**Then** literal text remains distinguishable, safely wrapped or horizontally available without dropping namespace context
+**And** no layout style or truncation exposes hidden data or makes safety-critical state disappear.
+
+**Given** English and French resources
+**When** headings, namespaces, empty, loading, error, stale, degraded, unknown, and recovery text render
+**Then** whole-string parity and culture-aware formatting are preserved
+**And** stable selectors identify regions and states without depending on keys, values, localized text, or color.
+
+**Given** the completed read-only configuration slice
+**When** focused authorization, namespace-filtering, sensitive-value, gateway, bUnit, localization, responsive, accessibility, support-safety, and Fluent-conformance tests run
+**Then** visible, hidden, empty, error, and malicious/edge-case value scenarios pass
+**And** exact commands, results, and any unresolved sensitive-display policy are recorded without broadening scope.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-1-6-read-only-tenant-configuration-2.md)
+- The current plan has no established historical start. The original source is preserved without backfilling a baseline.
+
+## Prior builds
+
+### spec-1-6-read-only-tenant-configuration.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/spec-1-6-read-only-tenant-configuration.md)
+
+### 1-6-read-only-tenant-configuration.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/1-6-read-only-tenant-configuration.md)
+
+## Acceptance Criteria
+
+1. **Given** an authorized user opens a tenant detail surface, **when** the configuration region loads, **then** visible key/value pairs are grouped by consumer-owned namespace using Fluent/FrontComposer read-only composition, **and** the region is clearly presented as inspection rather than an editable form.
+2. **Given** configuration contains keys inside and outside the caller's authorized namespace prefixes, **when** the server-side BFF composes the view model, **then** only authorized namespace entries reach component state and rendered output, **and** hidden namespace names, key counts, key names, values, and existence cannot be inferred from empty or summary text.
+3. **Given** a value is classified as sensitive or its display policy is undefined, **when** configuration is rendered, **then** the value is not displayed, copied, announced, logged, or serialized into component state, **and** no reveal control or implicit masking contract is invented in v1.
+4. **Given** the caller has no visible configuration entries, **when** the read completes successfully, **then** an authorization-safe localized empty state is shown rather than an error, **and** it does not imply whether hidden configuration exists.
+5. **Given** the configuration read is loading, unavailable, stale, degraded, or has unknown freshness, **when** the state is displayed, **then** each condition remains honest and distinct with the appropriate refresh, retry, or continue-read-only recovery, **and** parent/detail freshness is not inferred from `ServedAt` or from unrelated projection data.
+6. **Given** the tenant detail contains multiple titled content regions, **when** configuration is composed with sibling overview or membership regions, **then** it follows the FrontComposer page-layout contract and uses `FluentAccordion` with multi-expand behavior where the project UX rules require grouping, **and** the only primary content region is never hidden by default.
+7. **Given** the configuration region is read-only, **when** its rendered markup is inspected, **then** it contains no raw or Fluent mutation controls, raw forms, editable cells, or misleading command affordances, **and** semantic key/value relationships, headings, focus order, and state announcements remain accessible.
+8. **Given** long, Unicode, or visually similar namespace keys and values, **when** the region renders at desktop, tablet, and mobile widths, **then** literal text remains distinguishable, safely wrapped or horizontally available without dropping namespace context, **and** no layout style or truncation exposes hidden data or makes safety-critical state disappear.
+9. **Given** English and French resources, **when** headings, namespaces, empty, loading, error, stale, degraded, unknown, and recovery text render, **then** whole-string parity and culture-aware formatting are preserved, **and** stable selectors identify regions and states without depending on keys, values, localized text, or color.
+10. **Given** the completed read-only configuration slice, **when** focused authorization, namespace-filtering, sensitive-value, gateway, bUnit, localization, responsive, accessibility, support-safety, and Fluent-conformance tests run, **then** visible, hidden, empty, error, and malicious/edge-case value scenarios pass, **and** exact commands, results, and any unresolved sensitive-display policy are recorded without broadening scope.
+
+### 1-6-read-only-tenant-configuration-view.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/1-6-read-only-tenant-configuration-view.md)
+
+## Acceptance Criteria
+
+1. Given an authorized user opens the configuration section for a tenant, when configuration data is available from the existing tenant detail projection, then the UI shows read-only key/value entries grouped by namespace and values outside the caller's authorized namespace or prefix are not shown.
+2. Given configuration values include sensitive-value candidates or unknown sensitivity, when the configuration section renders, then sensitive-value display remains outside the read MVP and the UI fails closed with localized unavailable text rather than exposing payloads, secrets, raw metadata, tokens, internal correlation ids, stack traces, real PII, or backend error details.
+3. Given the user filters or scans namespaces, when results change, then grouped namespace context, tenant freshness, and authorization scope remain visible, and empty and filtered-empty states remain distinct.
+4. Given configuration projection data is stale, degraded, unavailable, unauthorized, or unknown, when the configuration section renders, then the actual state is displayed with no false Success and no mutation affordance, and stale or unknown freshness blocks any future command preview entry point.
+5. Given configuration keys or safe values are visually truncated, when the user inspects the row, then literal support-safe text remains available through accessible labels or future safe-copy affordances, and caller-supplied tenant/configuration identifiers are never parsed or reformatted as GUIDs or ULIDs.
+6. Given the configuration section is used on desktop, tablet, or mobile, when layout changes, then namespace, key, value safety state, and freshness remain understandable, and keyboard navigation, row headers, focus order, forced-colors behavior, live-region announcements, and stable selectors such as `data-testid="tenants-config-table"` are preserved.
+7. Given this story is complete, when verification is run, then component or gateway-adapter tests cover tenant-detail configuration source usage, namespace grouping, prefix filtering or fail-closed unavailable behavior, sensitive-value fail-closed behavior, empty/filtered-empty/stale/degraded/unavailable/unauthorized states, no mutation controls, localization parity, keyboard traversal, forced-colors-safe rendering, and stable selectors.

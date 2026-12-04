@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal: Historical UI Evidence Documentation Drift"
+created: "2026-06-29"
+---
+
 # Sprint Change Proposal: Historical UI Evidence Documentation Drift
 
 Date: 2026-06-29
@@ -23,7 +29,7 @@ Artifact conflicts: The affected artifacts are historical UI planning/evidence d
 - `docs/tenants-ui-truth-state-and-action-availability-spec.md`
 - `docs/tenants-ui-accessibility-localization-and-acceptance-evidence-spec.md`
 - `docs/tenants-ui-frontcomposer-dependency-map.md`
-- `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md`
+- `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md`
 
 Technical impact: Documentation only. No production code, contracts, routes, tests, packages, or submodules are changed.
 

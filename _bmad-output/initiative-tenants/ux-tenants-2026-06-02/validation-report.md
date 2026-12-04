@@ -1,7 +1,7 @@
 # Validation Report — Tenants Management UI (SCP-2026-07-15 UX-slice update)
 
-- **DESIGN.md:** `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md`
-- **EXPERIENCE.md:** `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md`
+- **DESIGN.md:** `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md`
+- **EXPERIENCE.md:** `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md`
 - **Run at:** 2026-07-19
 - **Scope:** single user-picked lens — adversarial SCP cross-artifact consistency (the full rubric + accessibility gate ran at the original 2026-06-02 finalize; those reports persist unchanged). All findings below were **resolved in-spine the same run**; resolutions are noted per finding.
 

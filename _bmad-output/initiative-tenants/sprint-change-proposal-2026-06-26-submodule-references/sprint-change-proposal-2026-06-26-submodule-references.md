@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal: Move Root-Declared Submodules Under `references/`"
+created: "2026-06-26"
+---
+
 # Sprint Change Proposal: Move Root-Declared Submodules Under `references/`
 
 Date: 2026-06-26

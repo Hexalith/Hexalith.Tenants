@@ -1,9 +1,11 @@
 ---
+ticket: 5
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-3-5-set-namespaced-configuration-with-complete-preview.md
+baseline_revision: d5ce92881019d3deca20b5fe03b84f86489dd062
 title: 'Set Namespaced Configuration with Complete Preview'
-type: 'feature'
 created: '2026-08-26'
-status: 'done'
-baseline_revision: 'd5ce92881019d3deca20b5fe03b84f86489dd062'
 baseline_commit: 'd5ce92881019d3deca20b5fe03b84f86489dd062'
 review_loop_iteration: 0
 followup_review_recommended: true
@@ -21,6 +23,7 @@ deferred:
       tests/Hexalith.Tenants.UI.Tests/Components/GlobalAdministratorsPageTests.cs:2682
     severity: medium
 ---
+
 
 <intent-contract>
 
@@ -62,7 +65,7 @@ deferred:
 
 ## File List
 
-- `_bmad-output/implementation-artifacts/spec-3-5-set-namespaced-configuration-with-complete-preview.md`
+- `_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-set-namespaced-configuration-with-complete-preview-plan.md`
 - `references/Hexalith.EventStore`
 - `references/Hexalith.FrontComposer`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`
@@ -155,7 +158,7 @@ Store only an ordinal value fingerprint after dispatch. The authorized query bou
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj --configuration Release --no-restore -warnaserror -m:1 -nr:false` -- expected: zero warnings/errors.
 - `tests/Hexalith.Tenants.UI.Tests/bin/Release/net10.0/Hexalith.Tenants.UI.Tests -noLogo -noColor -parallel none` -- expected: all UI tests pass.
 - `dotnet build Hexalith.Tenants.slnx --configuration Release --no-restore -warnaserror -m:1 -nr:false` -- expected: solution builds cleanly.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-3-5-set-namespaced-configuration-with-complete-preview.md` -- expected: no undeclared gitlink movement.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-set-namespaced-configuration-with-complete-preview-plan.md` -- expected: no undeclared gitlink movement.
 
 ## Auto Run Result
 
@@ -186,10 +189,135 @@ Completed the formal review and hardened the complete namespaced set-configurati
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj --configuration Release --no-restore -warnaserror -m:1 -nr:false` — passed with 0 warnings and 0 errors.
 - `tests/Hexalith.Tenants.UI.Tests/bin/Release/net10.0/Hexalith.Tenants.UI.Tests -noLogo -noColor -parallel none` — passed 2,446 tests with 0 failures and 0 skips.
 - `dotnet build Hexalith.Tenants.slnx --configuration Release --no-restore -warnaserror -m:1 -nr:false` — passed with 0 warnings and 0 errors.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-3-5-set-namespaced-configuration-with-complete-preview.md` — passed; both baseline-range root gitlink movements are declared.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-set-namespaced-configuration-with-complete-preview-plan.md` — passed; both baseline-range root gitlink movements are declared.
 - `git diff --check` — passed with no whitespace errors.
 
 ### Residual Risks
 
 - The prescribed repository verification is green. A live Aspire browser/assistive-technology pass was not available because the detached AppHost exited after a clean build and initial resource startup; page-level bUnit coverage verifies the production composition boundary instead.
 - The unrelated global-administrator isolated-test ordering dependency is preserved as a structured deferred item and does not affect the passing serial repository gate.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized tenant user,
+I want to set a namespaced configuration key and value through a complete preview,
+So that configuration changes remain scoped, deliberate, projection-confirmed, and safe from sensitive-value disclosure.
+
+**Acceptance Criteria:**
+
+**Given** an authorized user opens the set-configuration flow from an eligible tenant configuration surface
+**When** the form renders
+**Then** Fluent controls collect authorized namespace/prefix, key, and value while preserving last-confirmed configuration, tenant identity, status, and freshness context
+**And** no out-of-scope namespace, hidden key existence, sensitive value, generated CRUD form, or raw interactive control is disclosed.
+
+**Given** tenant id, namespace/prefix, key, or value is invalid or the full key/value exceeds domain limits
+**When** validation runs
+**Then** localized field guidance blocks preview or submission, including the supported maximum full-key length of 256 and value length of 1024
+**And** valid literal key/value input is not silently normalized while support-unsafe values are never echoed into validation summaries, announcements, logs, or copied feedback.
+
+**Given** server/BFF-reflected namespace ownership or authorization scope cannot be proven
+**When** configuration availability is evaluated
+**Then** the action fails closed with the canonical `missing permission` reason and request-permission or escalation recovery
+**And** client-only claims, entered prefixes, visible rows, or absence from the authorized projection cannot establish scope or reveal whether hidden keys exist.
+
+**Given** validation, freshness, authorization, tenant lifecycle, aggregate admission, command support, or preview support is stale, missing, unknown, or indeterminate
+**When** the user prepares a change
+**Then** set configuration remains unavailable with the applicable canonical inline reason and named recovery
+**And** a disabled tenant is handled through the safe `TenantDisabled` outcome without overwriting last-confirmed configuration.
+
+**Given** Story 3.3 reports the action eligible
+**When** the BFF assembles the consequence preview
+**Then** it supplies all ten configuration-specific items: tenant identity, authorized namespace/prefix, key, current known state, intended effect, authoritative freshness, recovery path, audit expectation, authorization/scope evidence, and known consequences versus known unknowns
+**And** the preview uses redacted support-safe fields, introduces no new backend endpoint, and blocks confirmation if any required item is missing.
+
+**Given** every eligible set operation is evaluated in v1
+**When** preview policy is applied
+**Then** the complete consequence preview is required regardless of an assumed low-risk key classification
+**And** no low-risk bypass is added unless a later Product/UX/Architecture decision defines classification, user-facing reasons, tests, and phasing impact.
+
+**Given** the complete preview is displayed
+**When** the user reviews, cancels, presses Escape, or explicitly confirms
+**Then** cancel and Escape dispatch nothing, focus remains complete and returns to the launching control, and confirmation cannot occur accidentally or through a casual primary action
+**And** the raw submitted value is not repeated in preview, lifecycle, audit-handoff, recovery, or announcement copy.
+
+**Given** the last-confirmed authoritative projection already contains the exact full key and value
+**When** the flow reconciles before submission or a domain NoOp
+**Then** it reports `already applied` and dispatches no unnecessary new attempt where the current baseline is sufficient
+**And** it never presents the NoOp as projection-confirmed success, rejection, or an audit-proven change.
+
+**Given** preview data remains current and the authorized user confirms a non-identical change
+**When** the server-side gateway submits
+**Then** it dispatches `SetTenantConfiguration(TenantId, Key, Value)` through fixed `POST /api/v1/commands` with the retained idempotent attempt id in the literal tenant aggregate scope
+**And** the aggregate lock prevents overlapping metadata, membership, lifecycle, or configuration commands for that tenant while unrelated aggregates remain usable.
+
+**Given** the domain key-count, key-length, or value-length limits are exceeded, permission is lost, the tenant is missing/disabled, or another rejection occurs
+**When** the BFF maps the response
+**Then** `ConfigurationLimitExceeded` or the applicable safe canonical rejection is shown with localized field/recovery guidance and last-confirmed data remains unchanged
+**And** raw values, Problem Details, payloads, tokens, correlations, claims, metadata, ETags, cursors, stack traces, or PII are not disclosed.
+
+**Given** a set command is accepted
+**When** status polling or SignalR produces a nudge
+**Then** submitted, accepted, and projection-pending remain distinct while the BFF authoritatively re-queries and safely compares the matching tenant, full key, and submitted value
+**And** status completion, SignalR, form intent, or optimistic table content cannot confirm the change.
+
+**Given** authoritative configuration data is re-queried after a non-NoOp submission
+**When** reconciliation evaluates the result
+**Then** `confirmed` requires the exact key/value postcondition plus projection-version advancement or safe command-specific audit provenance beyond the pre-submit baseline
+**And** the comparison occurs without exposing the raw value, unrelated projection changes cannot confirm, and insufficient evidence becomes `unable to verify`.
+
+**Given** command status proves zero emitted events and authoritative data still proves the exact pre-existing key/value
+**When** post-submit reconciliation completes
+**Then** the flow reports `already applied` rather than confirmed success
+**And** if exact authoritative comparison is impossible it reports `unable to verify` instead of assuming a NoOp or success.
+
+**Given** projection and audit evidence become available independently
+**When** lifecycle feedback renders
+**Then** accepted, projection-pending, confirmed, already-applied, audit-pending, audit-delayed, audit-unavailable, and missing-support states remain distinct with applicable recovery
+**And** this story fabricates neither an Audit Evidence Receipt nor `audit available` without an authorized evidence source.
+
+**Given** refresh, rerender, circuit reconnect, retry, or duplicate interaction occurs during input, preview, or command tracking
+**When** state is restored
+**Then** the flow preserves only the necessary support-safe preview baseline, intended key reference, last-confirmed configuration, attempt identity, aggregate lock, and honest lifecycle without double-dispatching
+**And** stale preview data blocks confirmation and raw sensitive values are not leaked through persisted rendered state or diagnostics.
+
+**Given** desktop, tablet, mobile, keyboard, screen-reader, forced-colors, high-contrast, and reduced-motion use
+**When** form, preview, lifecycle, and recovery render
+**Then** supported layouts preserve tenant/scope context, all ten preview items, labels, errors, focus order, lock state, no-color-only feedback, and dedicated live-region intent while mobile/unsafe widths fail closed visibly
+**And** routine progress and `already applied` are polite, blockers/failures are appropriately assertive, and success is announced only after qualified projection confirmation.
+
+**Given** English and French cultures
+**When** form, preview, validation, NoOp, rejection, lifecycle, unavailable-reason, and recovery copy render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware formatting
+**And** stable selectors identify fields, all ten preview items, confirm/cancel, lock, lifecycle states, and recoveries without depending on namespace/key/value text or color.
+
+**Given** historical Story 3.3 implementation evidence
+**When** this corrected Story 3.5 contract is verified
+**Then** existing configuration read behavior, set flow, gateway, preview, state model, localization, redaction, and tests are retained where they satisfy the current contract
+**And** historical completion does not waive preview-for-every-mutation, aggregate locking, provenance-qualified confirmation, reconnect, sensitive-value support safety, accessibility, or current evidence requirements.
+
+**Given** the completed set-configuration flow
+**When** focused namespace authorization, validation limits, preview completeness, identical-value NoOp, disabled tenant, `ConfigurationLimitExceeded`, idempotency, aggregate-lock, lifecycle, projection-provenance, audit handoff, reconnect, localization, accessibility, responsive, sensitive-value, support-safety, and E2E tests run
+**Then** change, already-applied, safe refusal, duplicate, degraded, and unconfirmable scenarios pass with exact commands/results recorded
+**And** no test accepts partial preview, raw-value disclosure, command acceptance, a pre-existing value as new success, or unrelated projection activity as completion.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-3-5-set-namespaced-configuration-with-complete-preview.md)
+
+## Prior builds
+
+### 3-3-set-tenant-configuration-key-value-with-consequence-preview.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/3-3-set-tenant-configuration-key-value-with-consequence-preview.md)
+
+## Acceptance Criteria
+
+1. Given an authorized user opens the set-configuration flow for a tenant, when the form renders, then it requires namespace, key, and value input within domain limits and authorized prefix scope, and labels, validation, warnings, and unavailable reasons use Tenants-owned localized whole strings.
+2. Given validation, freshness, authorization, lifecycle, and preview support are eligible, when the user prepares a configuration change, then the UI renders the approved inline Consequence Preview fallback unless a confirmed shared `FC-CNS` component exists, and the preview blocks submission when required content, freshness, authorization, or scope data is unavailable.
+3. Given the submitted key/value is identical to the current projection value, when the command flow resolves, then the UI shows `already applied` as a NoOp state, and it does not show projection-confirmed Success or create optimistic local state.
+4. Given the value exceeds domain limits or violates namespace scope, when validation or the domain returns `ConfigurationLimitExceeded` or a scoped rejection, then the UI shows safe localized field or rejection text, and it does not expose the raw value, backend payload, metadata, stack trace, token, or internal correlation id.
+5. Given the user submits an eligible configuration change, when command status or SignalR notification arrives, then SignalR is treated only as a freshness nudge and the configuration is shown as changed only after authoritative tenant projection re-query, and accepted, pending, confirmed, rejected, failed, degraded, unable-to-verify, and audit states remain distinct.
+6. Given the tenant is disabled, stale, unknown, degraded, or authorization-indeterminate, when set-configuration availability is evaluated, then the action fails closed with visible inline reason, and the last-confirmed configuration remains visible without being overwritten by in-flight intent.
+7. Given this story is complete, when verification is run, then unit/component tests cover namespace authorization, validation limits, preview blocking, identical-value NoOp, `ConfigurationLimitExceeded`, disabled/stale/unknown gating, projection-confirmed update, and audit handoff.
+8. Given accessibility verification is run, then Playwright or component tests verify keyboard form operation, focus return, live-region politeness, forced-colors status rendering, stable selectors, and no sensitive-value exposure.

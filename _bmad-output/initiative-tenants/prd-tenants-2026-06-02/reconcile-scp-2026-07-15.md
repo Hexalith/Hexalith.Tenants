@@ -1,7 +1,7 @@
 # Reconciliation Review — PRD + Addendum vs. Sprint Change Proposal 2026-07-15
 
 - **Date:** 2026-07-17
-- **Contract:** `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-15.md`
+- **Contract:** `_bmad-output/initiative-tenants/sprint-change-proposal-2026-07-15/sprint-change-proposal-2026-07-15.md`
 - **Reviewed artifacts:** `prds/prd-tenants-2026-06-02/prd.md` (461 lines), `prds/prd-tenants-2026-06-02/addendum.md` (128 lines)
 - **Scope:** only proposal requirements targeting the PRD and addendum. Epics, UX docs, sprint-status, architecture, CI/test implementation, and backlog structure are downstream handoffs and were not assessed.
 - **Verdict: 2 GAPS (both minor, one-line fixes). All other checked items SATISFIED.**

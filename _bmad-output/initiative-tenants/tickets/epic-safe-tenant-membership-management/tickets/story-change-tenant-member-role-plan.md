@@ -1,6 +1,12 @@
 ---
+ticket: 3
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/2-3-change-tenant-member-role.md
+baseline_revision: 0c62e916b062eb5ab2db98ed7920be430c5ca1d9
 baseline_commit: 0c62e91
 ---
+
 
 # Story 2.3: Change Tenant Member Role
 
@@ -86,9 +92,9 @@ so that member authority can be corrected while preserving domain safety and pro
 
 ### Story Source And Epic Context
 
-- Story source is Epic 2 Story 2.3. Epic 2 adds tenant/member mutation flows over the Epic 1 read foundation and the Story 2.1/2.2 command lifecycle foundation. [Source: `_bmad-output/planning-artifacts/epics.md#Story 2.3: Change Tenant Member Role`]
-- FR11 requires changing an existing member's role, with same-role NoOp shown as `already applied`, role escalation and `TenantRole.Unknown` rejected with safe localized text, and success only after projection confirmation. [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#FR-11`; `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md#D. Mechanism decisions, rejection/NoOp matrix & rationale`]
-- ui-09 historically bundled add-member and change-role behind one shared availability gate, but sprint planning split them into Story 2.2 and Story 2.3. Reuse Story 2.2 foundations; do not rebuild command lifecycle or member-table scaffolding. [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md#A. Feature / FR -> backlog -> spec mapping`; `_bmad-output/implementation-artifacts/2-2-add-user-to-tenant-with-explicit-role.md`]
+- Story source is Epic 2 Story 2.3. Epic 2 adds tenant/member mutation flows over the Epic 1 read foundation and the Story 2.1/2.2 command lifecycle foundation. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 2.3: Change Tenant Member Role`]
+- FR11 requires changing an existing member's role, with same-role NoOp shown as `already applied`, role escalation and `TenantRole.Unknown` rejected with safe localized text, and success only after projection confirmation. [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#FR-11`; `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md#D. Mechanism decisions, rejection/NoOp matrix & rationale`]
+- ui-09 historically bundled add-member and change-role behind one shared availability gate, but sprint planning split them into Story 2.2 and Story 2.3. Reuse Story 2.2 foundations; do not rebuild command lifecycle or member-table scaffolding. [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md#A. Feature / FR -> backlog -> spec mapping`; `_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-add-user-to-tenant-with-explicit-role-plan.md`]
 
 ### Command Contract Details
 
@@ -98,16 +104,16 @@ so that member authority can be corrected while preserving domain safety and pro
 - `ChangeUserRoleValidator` rejects empty tenant id, empty user id, out-of-range roles, and `TenantRole.Unknown`. Keep client validation aligned but do not trust the UI as the gate. [Source: `src/Hexalith.Tenants.Server/Validators/ChangeUserRoleValidator.cs`]
 - `TenantAggregate.Handle(ChangeUserRole, ...)` rejects missing tenant, disabled tenant, insufficient permission, non-assignable role, and missing member; it returns `NoOp` when the target member already has `NewRole`; otherwise it emits `UserRoleChanged`. Authorization is tenant owner or trusted global administrator, and authorization is checked before domain NoOp so unauthorized same-role attempts are rejected rather than shown as already applied. [Source: `src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs#Handle(ChangeUserRole)`]
 - Safe command request shape is `messageId`, `tenant = "system"`, `domain = "tenants"`, `aggregateId = tenantId`, `commandType = "ChangeUserRole"`, and payload with `TenantId`, `UserId`, and explicit `NewRole`. [Source: `docs/compensating-commands.md#Wrong Role Assignment`]
-- EventStore `CommandStatus` has no dedicated NoOp enum value (`Received`, `Processing`, `EventsStored`, `EventsPublished`, `Completed`, `Rejected`, `PublishFailed`, `TimedOut`). Story 2.3 must add UI-level `AlreadyApplied` handling instead of trying to parse a nonexistent `CommandStatus.NoOp`. [Source: `references/Hexalith.EventStore/src/Hexalith.EventStore.Contracts/Commands/CommandStatus.cs`; `_bmad-output/planning-artifacts/architecture.md#API & Communication Patterns`]
+- EventStore `CommandStatus` has no dedicated NoOp enum value (`Received`, `Processing`, `EventsStored`, `EventsPublished`, `Completed`, `Rejected`, `PublishFailed`, `TimedOut`). Story 2.3 must add UI-level `AlreadyApplied` handling instead of trying to parse a nonexistent `CommandStatus.NoOp`. [Source: `references/Hexalith.EventStore/src/Hexalith.EventStore.Contracts/Commands/CommandStatus.cs`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#API & Communication Patterns`]
 
 ### Architecture And Boundary Requirements
 
-- Tenants UI is Blazor InteractiveServer with a server-side BFF. The browser must not call backend services directly and must not hold backend access tokens. [Source: `_bmad-output/planning-artifacts/architecture.md#Frontend Architecture`; `src/Hexalith.Tenants.UI/Program.cs`]
+- Tenants UI is Blazor InteractiveServer with a server-side BFF. The browser must not call backend services directly and must not hold backend access tokens. [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Frontend Architecture`; `src/Hexalith.Tenants.UI/Program.cs`]
 - All backend command egress goes through `ITenantCommandGateway` / `TenantCommandGateway`, which currently implements create-tenant, add-member, and status lookup through `IEventStoreGatewayClient.SubmitCommandAsync` plus `api/v1/commands/status/{correlationId}`. Extend this path; do not add a controller, browser `HttpClient`, or generic command infrastructure in Tenants. [Source: `src/Hexalith.Tenants.UI/Services/Gateways/ITenantCommandGateway.cs`; `src/Hexalith.Tenants.UI/Services/Gateways/TenantCommandGateway.cs`; `AGENTS.md#Domain Implementation Boundary`]
-- Projection truth is authoritative. Status `Completed` or `EventsPublished` is not proof that the role changed; confirmation requires a tenant detail/member projection re-query that shows the literal target user id with requested `NewRole`. [Source: `_bmad-output/planning-artifacts/architecture.md#API & Communication Patterns`; `docs/tenants-ui-truth-state-and-action-availability-spec.md#5. Layered Feedback State Set (AC4)`]
-- SignalR projection notifications are freshness nudges only. A nudge can trigger re-query/refresh but cannot set confirmed success or audit availability. [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#CP-4 Live signals are nudges, not proof`; `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#Eventual-consistency signals (CP-4)`]
-- The one-at-a-time command policy is already established. Do not introduce concurrent row commands, bulk role changes, toast batching, or optimistic success. [Source: `_bmad-output/planning-artifacts/architecture.md#API & Communication Patterns`; `_bmad-output/implementation-artifacts/2-2-add-user-to-tenant-with-explicit-role.md#Senior Developer Review (AI)`]
-- Command lifecycle belongs near the affected member context. Do not turn command lifecycle into primary navigation and do not use global message bars for row/form-level feedback. [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#5.1 Operations Shell`; `docs/tenants-ui-truth-state-and-action-availability-spec.md#6. Feedback Placement and Degradation Scope (AC5)`]
+- Projection truth is authoritative. Status `Completed` or `EventsPublished` is not proof that the role changed; confirmation requires a tenant detail/member projection re-query that shows the literal target user id with requested `NewRole`. [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#API & Communication Patterns`; `docs/tenants-ui-truth-state-and-action-availability-spec.md#5. Layered Feedback State Set (AC4)`]
+- SignalR projection notifications are freshness nudges only. A nudge can trigger re-query/refresh but cannot set confirmed success or audit availability. [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#CP-4 Live signals are nudges, not proof`; `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#Eventual-consistency signals (CP-4)`]
+- The one-at-a-time command policy is already established. Do not introduce concurrent row commands, bulk role changes, toast batching, or optimistic success. [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#API & Communication Patterns`; `_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-add-user-to-tenant-with-explicit-role-plan.md#Senior Developer Review (AI)`]
+- Command lifecycle belongs near the affected member context. Do not turn command lifecycle into primary navigation and do not use global message bars for row/form-level feedback. [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#5.1 Operations Shell`; `docs/tenants-ui-truth-state-and-action-availability-spec.md#6. Feedback Placement and Degradation Scope (AC5)`]
 
 ### Existing Files To Update And Preserve
 
@@ -135,12 +141,12 @@ so that member authority can be corrected while preserving domain safety and pro
 
 ### Previous Story Intelligence
 
-- Story 2.2 added `AddUserToTenantAsync` to the existing command gateway, `TenantAddMemberCommandSnapshot`, `AddTenantMemberFlow`, projection-confirmed refresh, EN/FR AddMember resources, and focused gateway/state/component/resource tests. Reuse these patterns instead of introducing parallel infrastructure. [Source: `_bmad-output/implementation-artifacts/2-2-add-user-to-tenant-with-explicit-role.md#Completion Notes List`]
-- Story 2.2 review fixed a shared-status defect where generic rejected copy hardcoded create-tenant language and added support-safety redaction for bearer/jwt/cursor/etag markers. Story 2.3 must preserve those fixes and add change-role-specific regression tests around shared status copy. [Source: `_bmad-output/implementation-artifacts/2-2-add-user-to-tenant-with-explicit-role.md#Senior Developer Review (AI)`]
-- Story 2.2 left `IsCommandSurfaceAvailable` not wired from `ITenantsBffComposition.IsCommandSurfaceConnected` as a shared follow-up. Do not solve that only for change-role unless the story needs it end-to-end; if touched, preserve create-tenant and add-member behavior or update all affected tests. [Source: `_bmad-output/implementation-artifacts/2-2-add-user-to-tenant-with-explicit-role.md#Observations (not auto-fixed - out of this story's scope)`]
-- Story 1.7 established member table semantics, owner count/status/freshness context, and visible unavailable action reasons. Story 2.3 must turn only change-role into an actionable flow and preserve the surrounding safety context. [Source: `_bmad-output/implementation-artifacts/1-7-tenant-member-table-and-action-availability.md`; `src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor`]
-- Story 1.8 established support-safe copy behavior. Apply the same posture to role-change command references and lifecycle copy. [Source: `_bmad-output/implementation-artifacts/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md`; `src/Hexalith.Tenants.UI/Services/SupportSafety/SupportSafeCopyClassifier.cs`]
-- Current verification pattern: run Release builds and per-project tests. If `dotnet test` hits the .NET 10 Microsoft.Testing.Platform/VSTest incompatibility, use the xUnit v3 in-process executable fallback; Story 2.2's final verification passed 210/210 through that path. [Source: `_bmad-output/implementation-artifacts/2-2-add-user-to-tenant-with-explicit-role.md#Senior Developer Review (AI)`]
+- Story 2.2 added `AddUserToTenantAsync` to the existing command gateway, `TenantAddMemberCommandSnapshot`, `AddTenantMemberFlow`, projection-confirmed refresh, EN/FR AddMember resources, and focused gateway/state/component/resource tests. Reuse these patterns instead of introducing parallel infrastructure. [Source: `_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-add-user-to-tenant-with-explicit-role-plan.md#Completion Notes List`]
+- Story 2.2 review fixed a shared-status defect where generic rejected copy hardcoded create-tenant language and added support-safety redaction for bearer/jwt/cursor/etag markers. Story 2.3 must preserve those fixes and add change-role-specific regression tests around shared status copy. [Source: `_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-add-user-to-tenant-with-explicit-role-plan.md#Senior Developer Review (AI)`]
+- Story 2.2 left `IsCommandSurfaceAvailable` not wired from `ITenantsBffComposition.IsCommandSurfaceConnected` as a shared follow-up. Do not solve that only for change-role unless the story needs it end-to-end; if touched, preserve create-tenant and add-member behavior or update all affected tests. [Source: `_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-add-user-to-tenant-with-explicit-role-plan.md#Observations (not auto-fixed - out of this story's scope)`]
+- Story 1.7 established member table semantics, owner count/status/freshness context, and visible unavailable action reasons. Story 2.3 must turn only change-role into an actionable flow and preserve the surrounding safety context. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-member-table-and-action-availability-plan.md`; `src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor`]
+- Story 1.8 established support-safe copy behavior. Apply the same posture to role-change command references and lifecycle copy. [Source: `_bmad-output/initiative-tenants/archive-v6/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md`; `src/Hexalith.Tenants.UI/Services/SupportSafety/SupportSafeCopyClassifier.cs`]
+- Current verification pattern: run Release builds and per-project tests. If `dotnet test` hits the .NET 10 Microsoft.Testing.Platform/VSTest incompatibility, use the xUnit v3 in-process executable fallback; Story 2.2's final verification passed 210/210 through that path. [Source: `_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-add-user-to-tenant-with-explicit-role-plan.md#Senior Developer Review (AI)`]
 
 ### Git Intelligence
 
@@ -149,7 +155,7 @@ so that member authority can be corrected while preserving domain safety and pro
 
 ### Latest Technical Information
 
-- Use the repo-pinned local stack and contracts: .NET 10 SDK/package pins from `global.json` and `Directory.Packages.props`, Fluent UI Blazor v5 RC inherited by the UI project, FrontComposer command/fallback contracts, EventStore command contracts, xUnit v3, Shouldly, bUnit, and NSubstitute. Do not introduce package versions or new libraries for Story 2.3. [Source: `_bmad-output/project-context.md#Technology Stack & Versions`; `_bmad-output/planning-artifacts/architecture.md#Technical Constraints & Dependencies`]
+- Use the repo-pinned local stack and contracts: .NET 10 SDK/package pins from `global.json` and `Directory.Packages.props`, Fluent UI Blazor v5 RC inherited by the UI project, FrontComposer command/fallback contracts, EventStore command contracts, xUnit v3, Shouldly, bUnit, and NSubstitute. Do not introduce package versions or new libraries for Story 2.3. [Source: `_bmad-output/project-context.md#Technology Stack & Versions`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Technical Constraints & Dependencies`]
 - No external API or package research is required for implementation beyond the pinned local contracts; the risk is contract reuse, NoOp semantics, support-safe status mapping, and truth-state correctness.
 
 ### Project Structure Notes
@@ -161,14 +167,14 @@ so that member authority can be corrected while preserving domain safety and pro
 
 ### References
 
-- Story source: `_bmad-output/planning-artifacts/epics.md#Story 2.3: Change Tenant Member Role`
-- Epic context and command sizing: `_bmad-output/planning-artifacts/epics.md#Epic 2: Tenant Membership and Tenant Record Management`; `_bmad-output/planning-artifacts/epics.md#Command Story Sizing Guardrail`
-- PRD and addendum: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#FR-11`; `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#Core Interaction Principles - Truth, Safety & Recovery`; `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md#D. Mechanism decisions, rejection/NoOp matrix & rationale`; `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md#G. Canonical state sets`
-- Architecture: `_bmad-output/planning-artifacts/architecture.md#Core Architectural Decisions`; `_bmad-output/planning-artifacts/architecture.md#API & Communication Patterns`; `_bmad-output/planning-artifacts/architecture.md#Frontend Architecture`
-- UX: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#Eventual-consistency signals (CP-4)`; `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#Rejection / NoOp surfacing`
+- Story source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 2.3: Change Tenant Member Role`
+- Epic context and command sizing: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 2: Tenant Membership and Tenant Record Management`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Command Story Sizing Guardrail`
+- PRD and addendum: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#FR-11`; `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#Core Interaction Principles - Truth, Safety & Recovery`; `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md#D. Mechanism decisions, rejection/NoOp matrix & rationale`; `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md#G. Canonical state sets`
+- Architecture: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Core Architectural Decisions`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#API & Communication Patterns`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Frontend Architecture`
+- UX: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#Eventual-consistency signals (CP-4)`; `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#Rejection / NoOp surfacing`
 - Command/auth contracts: `src/Hexalith.Tenants.Contracts/Commands/ChangeUserRole.cs`; `src/Hexalith.Tenants.Contracts/Events/UserRoleChanged.cs`; `src/Hexalith.Tenants.Contracts/Enums/TenantRole.cs`; `src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs`; `src/Hexalith.Tenants.Server/Validators/ChangeUserRoleValidator.cs`; `docs/event-contract-reference.md#ChangeUserRole`; `docs/compensating-commands.md#Wrong Role Assignment`
 - Existing UI implementation: `src/Hexalith.Tenants.UI/Services/Gateways/TenantCommandGateway.cs`; `src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs`; `src/Hexalith.Tenants.UI/Components/Tenants/Members/AddTenantMemberFlow.razor`; `src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor`; `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`
-- Prior story evidence: `_bmad-output/implementation-artifacts/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md`; `_bmad-output/implementation-artifacts/2-2-add-user-to-tenant-with-explicit-role.md`; `_bmad-output/implementation-artifacts/1-7-tenant-member-table-and-action-availability.md`; `_bmad-output/implementation-artifacts/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md`
+- Prior story evidence: `_bmad-output/initiative-tenants/archive-v6/2-1-create-tenant-with-projection-confirmed-command-lifecycle.md`; `_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-add-user-to-tenant-with-explicit-role-plan.md`; `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-member-table-and-action-availability-plan.md`; `_bmad-output/initiative-tenants/archive-v6/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md`
 - Project rules: `_bmad-output/project-context.md`; `AGENTS.md`
 
 ## Dev Agent Record
@@ -203,8 +209,8 @@ GPT-5 Codex
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/2-3-change-tenant-member-role.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-change-tenant-member-role-plan.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - `_bmad-output/implementation-artifacts/tests/test-summary.md`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`
 - `src/Hexalith.Tenants.UI/Components/Tenants/Members/ChangeTenantMemberRoleFlow.razor`
@@ -257,3 +263,76 @@ GPT-5 Codex
 ### Observations (not changed — out of this story's scope)
 
 - `IsCommandSurfaceAvailable` / `IsChangeRoleAuthorized` / `IsAddMemberAuthorized` remain defaulted to `true` from `TenantDetailPage` (not wired from `ITenantsBffComposition.IsCommandSurfaceConnected`). This is the pre-existing shared follow-up carried from Story 2.2 and was intentionally not solved for change-role alone.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized tenant owner or operator,
+I want to change a tenant member's role,
+So that the member's access remains aligned with their current responsibilities.
+
+**Acceptance Criteria:**
+
+**Given** an authorized user opens the role-change flow from an eligible member row
+**When** the control renders
+**Then** it identifies the target member, displays the last-confirmed current role and freshness context, and offers only valid supported `TenantRole` values through Fluent controls
+**And** `TenantRole.Unknown`, raw interactive controls, generated CRUD forms, and platform-authority options are never presented as valid choices.
+
+**Given** the selected role is invalid, freshness is stale or unknown, authorization reflection is absent, or tenant lifecycle eligibility is indeterminate
+**When** availability or validation is evaluated
+**Then** submission fails closed with localized field guidance or a canonical inline unavailable reason
+**And** the server remains the authorization and role-escalation enforcement boundary even when the UI believes the action is available.
+
+**Given** valid eligible input and a role different from the last-confirmed role
+**When** the user submits
+**Then** the server-side gateway dispatches `ChangeUserRole(TenantId, UserId, Role)` in the tenant aggregate scope with the idempotent attempt id
+**And** the aggregate-scoped lock prevents overlapping commands for that tenant while unrelated aggregates remain usable.
+
+**Given** the requested role already equals the member's authoritative current role
+**When** reconciliation or the domain identifies the unchanged state
+**Then** the lifecycle reports `already applied` as a NoOp with inspect/continue recovery
+**And** it is not represented as a newly confirmed success, rejection, validation error, or duplicate command outcome.
+
+**Given** the requested role is an unsafe escalation, is `TenantRole.Unknown`, the tenant is disabled, the member is unavailable, or authorization is lost
+**When** the domain or API rejects the command
+**Then** the BFF maps the safe canonical rejection, including `RoleEscalation` where applicable, into localized support-safe copy
+**And** raw Problem Details, internal identifiers, policy details, payloads, tokens, and correlations are not disclosed.
+
+**Given** the command is accepted
+**When** status polling or SignalR produces a nudge
+**Then** the inline lifecycle remains accepted or projection-pending until an authoritative tenant-members re-query shows the target member with the requested role and qualifying new projection or safe audit provenance beyond the pre-submit baseline
+**And** unrelated member changes, a matching pre-existing role, or command acceptance alone cannot confirm the attempt.
+
+**Given** the authoritative projection shows the requested role without qualifying new provenance, a retry is deduplicated, or the expected postcondition cannot be established
+**When** reconciliation completes
+**Then** the flow reports `already applied`, duplicate, or `unable to verify` according to the available evidence
+**And** it offers refresh, retry status lookup, inspect audit, continue read-only, request permission, or escalation as appropriate without inventing success.
+
+**Given** a refresh, rerender, circuit reconnect, or duplicate interaction occurs while the role change is in flight
+**When** the component restores state
+**Then** it preserves the attempt identity, last-confirmed role, intended role, aggregate lock, and honest lifecycle without double-dispatching
+**And** stale UI intent never overwrites a newer authoritative member role.
+
+**Given** the user cancels, validation fails, permission is lost, the command is rejected, or terminal evidence is reached
+**When** focus and announcement handling runs
+**Then** focus returns to the launching row control and lifecycle updates use their dedicated polite or assertive intent
+**And** success is announced only after projection confirmation.
+
+**Given** desktop, tablet, mobile, keyboard, screen-reader, forced-colors, and reduced-motion use
+**When** the role-change flow is presented
+**Then** any width lacking complete member, role, freshness, and lifecycle context shows an inline unavailable reason, while supported widths preserve labels, focus order, lock state, and table context
+**And** status, role, availability, and recovery never depend on color, placement, or animation alone.
+
+**Given** English and French resources
+**When** labels, roles, validation, NoOp, lifecycle, rejection, unavailable-reason, and recovery copy render
+**Then** Tenants-owned whole-string resources remain parity-checked and culture-aware
+**And** stable selectors identify the trigger, role options, submit, lock, lifecycle states, and recoveries without depending on member text or color.
+
+**Given** the completed role-change flow
+**When** focused validation, authorization, escalation, disabled-tenant, unchanged-role, idempotency, aggregate-lock, lifecycle, projection-confirmation, reconnect, concurrency, localization, accessibility, responsive, support-safety, and E2E tests run
+**Then** valid changes, NoOps, safe refusals, duplicates, and unconfirmable outcomes pass with exact commands/results recorded
+**And** no test accepts command acceptance, an unrelated projection change, or a pre-existing matching role alone as success.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/2-3-change-tenant-member-role.md)

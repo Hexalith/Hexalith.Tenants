@@ -1,4 +1,7 @@
 ---
+type: "readiness"
+title: "Implementation Readiness Assessment Report"
+created: "2026-06-27"
 stepsCompleted:
   - step-01-document-discovery
   - step-02-prd-analysis
@@ -8,35 +11,35 @@ stepsCompleted:
   - step-06-final-assessment
 includedDocuments:
   architecture:
-    - _bmad-output/planning-artifacts/architecture.md
+    - _bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md
   epics:
-    - _bmad-output/planning-artifacts/epics.md
+    - _bmad-output/initiative-tenants/archive-v6/epics.md
   prd:
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/.decision-log.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-a11y-l10n.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-audit-recovery.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-frontcomposer-depmap.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-operations-shell.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-phase-2-backlog.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-remove-user-journey.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-responsive-visual.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-truth-state.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/review-adversarial.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/review-domain-fidelity.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/review-downstream-readiness.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/review-rubric.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/.decision-log.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-a11y-l10n.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-audit-recovery.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-frontcomposer-depmap.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-operations-shell.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-phase-2-backlog.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-remove-user-journey.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-responsive-visual.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-truth-state.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/review-adversarial.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/review-domain-fidelity.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/review-downstream-readiness.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/review-rubric.md
   ux:
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/.decision-log.md
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/.working/prd-ux-digest.md
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/review-accessibility.md
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/review-rubric.md
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/mockups/mock-command-lifecycle.html
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/mockups/mock-consequence-preview.html
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/mockups/mock-tenant-list.html
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/.decision-log.md
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/.working/prd-ux-digest.md
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/review-accessibility.md
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/review-rubric.md
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/mockups/mock-command-lifecycle.html
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/mockups/mock-consequence-preview.html
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/mockups/mock-tenant-list.html
 ---
 
 # Implementation Readiness Assessment Report
@@ -52,7 +55,7 @@ includedDocuments:
 - None found
 
 **Sharded Documents:**
-- Folder: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/`
+- Folder: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/`
   - `prd.md` (60,923 bytes, modified 2026-06-26 17:10)
   - `addendum.md` (15,527 bytes, modified 2026-06-26 17:10)
   - `.decision-log.md` (5,280 bytes, modified 2026-06-26 17:10)
@@ -72,7 +75,7 @@ includedDocuments:
 ### Architecture Files Found
 
 **Whole Documents:**
-- `_bmad-output/planning-artifacts/architecture.md` (58,352 bytes, modified 2026-06-26 17:10)
+- `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md` (58,352 bytes, modified 2026-06-26 17:10)
 
 **Sharded Documents:**
 - None found
@@ -80,7 +83,7 @@ includedDocuments:
 ### Epics & Stories Files Found
 
 **Whole Documents:**
-- `_bmad-output/planning-artifacts/epics.md` (114,166 bytes, modified 2026-06-26 17:10)
+- `_bmad-output/initiative-tenants/archive-v6/epics.md` (114,166 bytes, modified 2026-06-26 17:10)
 
 **Sharded Documents:**
 - None found
@@ -91,7 +94,7 @@ includedDocuments:
 - None found
 
 **Sharded Documents:**
-- Folder: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/`
+- Folder: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/`
   - `DESIGN.md` (37,335 bytes, modified 2026-06-26 17:10)
   - `EXPERIENCE.md` (43,644 bytes, modified 2026-06-26 17:10)
   - `.decision-log.md` (15,133 bytes, modified 2026-06-26 17:10)
@@ -292,7 +295,7 @@ FR1: The PRD's post-2026-06-21 search consequences are not fully carried into th
 
 ### UX Document Status
 
-Found. UX documentation exists under `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/` and includes final UX spines (`DESIGN.md`, `EXPERIENCE.md`), decision log, PRD digest, accessibility/rubric reviews, and three illustrative HTML mockups.
+Found. UX documentation exists under `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/` and includes final UX spines (`DESIGN.md`, `EXPERIENCE.md`), decision log, PRD digest, accessibility/rubric reviews, and three illustrative HTML mockups.
 
 ### UX to PRD Alignment
 

@@ -1,4 +1,9 @@
 ---
+ticket: 4
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/1-4-my-tenants-self-audit.md
+baseline_revision: 21a3ce5a7597359c2b8ba050f73860b0372087d1
 created: 2026-07-21T05:38:23+02:00
 baseline_commit: 21a3ce5a7597359c2b8ba050f73860b0372087d1
 frontcomposer_source_commit: e13368a2f122d22cf240bb5ff4b3a5bc37de0a90
@@ -7,13 +12,14 @@ eventstore_source_commit: 41f5ed0fa48978fd79a999e2bee879a5bed91c4a
 memories_source_commit: 3b1ae857a71db809d0faa04d5fab9142c7956f5c
 frontcomposer_package_baseline: 4.0.1
 fluent_ui_pin: 5.0.0-rc.4-26180.1
-historical_story_evidence: _bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md
+historical_story_evidence: _bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md
 prerequisite_stories:
-  - _bmad-output/implementation-artifacts/1-1-reverify-ui-host-bootstrap-and-canonical-workspace.md
-  - _bmad-output/implementation-artifacts/1-2-tenant-list-triage-and-cursor-foundation.md
-  - _bmad-output/implementation-artifacts/1-3-tenant-detail-navigation-and-overview.md
-  - _bmad-output/implementation-artifacts/1-5-user-membership-lookup.md
+  - _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-reverify-ui-host-bootstrap-and-canonical-workspace-plan.md
+  - _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-list-triage-and-cursor-foundation-plan.md
+  - _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-detail-navigation-and-overview-plan.md
+  - _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-user-membership-lookup-plan.md
 ---
+
 
 # Story 1.4: My Tenants Self-Audit
 
@@ -50,7 +56,7 @@ so that I can verify my own access without asking a platform operator.
 ## Tasks / Subtasks
 
 - [x] Establish the reverification baseline and evidence record. (AC: 1-9)
-  - [x] Preserve `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md` as historical evidence; do not overwrite it or restore its obsolete standalone-`/tenants/my`-only assumptions.
+  - [x] Preserve `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md` as historical evidence; do not overwrite it or restore its obsolete standalone-`/tenants/my`-only assumptions.
   - [x] Create a dated Story 1.4 evidence report under `_bmad-output/implementation-artifacts/` recording the root commit, FrontComposer/Builds/EventStore/Memories source commits, Fluent pin, resolved UI packages, exact commands, exit codes, pass counts, and any `PLATFORM-OPS-1`/`PLAT-FRESH-1` blockers.
   - [x] Classify each acceptance criterion as `verified`, `changed`, or `blocked`. A historical `[x]`, current source shape, or broad green suite is evidence to inspect, not automatic proof.
   - [x] Record the pre-existing worktree state before implementation and preserve unrelated planning, sprint, deferred-work, and submodule-pointer changes.
@@ -97,11 +103,11 @@ so that I can verify my own access without asking a platform operator.
 
 ### Scope And Epic Context
 
-Epic 1 delivers the complete read-only tenant discovery/access-review product (FR1-FR9, FR18) and **reverifies existing implementation rather than blindly rebuilding** it. Story 1.4 owns only the `scope=mine` self-audit slice (FR3): server-derived identity, the authorization-scoped membership grid, the six-state model, honest freshness, the owner drill-in with full scope restore, and its evidence. Story 1.1 owns host/canonical-workspace state; 1.2 the list/cursor/six-state/freshness foundation this surface reuses; 1.3 detail/return-context; 1.5 the Users lookup sibling (already `done`); 1.6 configuration; 1.7 member review/action availability; 1.8 safe copy; 1.9 Memories search; 1.10 direct reads/freshness; 1.11 global-administrator review. Preserve those implemented surfaces while closing Story 1.4 gaps; do not rebuild or absorb them. [Source: `_bmad-output/planning-artifacts/epics.md#Epic 1: Trustworthy Tenant Discovery and Access Review`; `_bmad-output/planning-artifacts/epics.md#Story 1.4: My Tenants Self-Audit`]
+Epic 1 delivers the complete read-only tenant discovery/access-review product (FR1-FR9, FR18) and **reverifies existing implementation rather than blindly rebuilding** it. Story 1.4 owns only the `scope=mine` self-audit slice (FR3): server-derived identity, the authorization-scoped membership grid, the six-state model, honest freshness, the owner drill-in with full scope restore, and its evidence. Story 1.1 owns host/canonical-workspace state; 1.2 the list/cursor/six-state/freshness foundation this surface reuses; 1.3 detail/return-context; 1.5 the Users lookup sibling (already `done`); 1.6 configuration; 1.7 member review/action availability; 1.8 safe copy; 1.9 Memories search; 1.10 direct reads/freshness; 1.11 global-administrator review. Preserve those implemented surfaces while closing Story 1.4 gaps; do not rebuild or absorb them. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 1: Trustworthy Tenant Discovery and Access Review`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.4: My Tenants Self-Audit`]
 
 **Current-state verdict (from source reverification):** the self-audit data path, identity safety, six-state modeling, freshness, support safety, and localization are essentially complete and well-tested. The reverification must concentrate on **AC5** (owner drill-in into the shared detail component + restore of selection/scroll/return-context for scope=mine — today only `tab/scope/cursor` survive and the return-focus anchor is broken) and the **AC7** accessibility regression that flows from the broken focus anchor. All other ACs are `verify-and-preserve` unless focused evidence proves a gap.
 
-The authoritative shared NFR10 gate still applies: readiness/completion needs applicable accessibility, localization, responsive, documentation/reference, and focused-test evidence, or the exact Product/UX-approved fallback record. Story 1.4's focused lanes do not narrow this gate. Readiness report 2026-07-19-v2 is `READY` with 0 Critical / 0 Major / 10 Minor and **no Minor finding touches Story 1.4**, so this story carries no story-specific readiness condition beyond the shared gates. [Source: `_bmad-output/planning-artifacts/implementation-readiness-report-2026-07-19-v2.md`; `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-19-v2.md`]
+The authoritative shared NFR10 gate still applies: readiness/completion needs applicable accessibility, localization, responsive, documentation/reference, and focused-test evidence, or the exact Product/UX-approved fallback record. Story 1.4's focused lanes do not narrow this gate. Readiness report 2026-07-19-v2 is `READY` with 0 Critical / 0 Major / 10 Minor and **no Minor finding touches Story 1.4**, so this story carries no story-specific readiness condition beyond the shared gates. [Source: `_bmad-output/initiative-tenants/implementation-readiness-report-2026-07-19-v2/implementation-readiness-report-2026-07-19-v2.md`; `_bmad-output/initiative-tenants/sprint-change-proposal-2026-07-19-v2/sprint-change-proposal-2026-07-19-v2.md`]
 
 ### Current Implementation: Change Versus Preserve
 
@@ -123,19 +129,19 @@ The authoritative shared NFR10 gate still applies: readiness/completion needs ap
 ### Identity And Read-Path Contract (AC1) — verify and preserve
 
 - `scope=mine` derives identity **server-side** from the authenticated principal. Path: `TenantsWorkspace` → `MyTenantsPanel` (no user id) → `GetMyTenantsAsync` reads `IUserContextAccessor.UserId` (FrontComposer `ClaimsPrincipalUserContextAccessor`, the `HttpContext.User` `sub` claim) → force-sets `TargetUserId` = authenticated id → `CreateUserTenantsRequest` sets `EntityId` = target. The requester is the server-relayed JWT (`envelope.UserId`); `SubmitQueryRequest` has no UserId field, so the requester cannot be spoofed from the payload, and `TenantQueryHandlerBase.ExecuteAsync` rejects a blank requester as `Forbidden`. [Source: `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs`; `src/Hexalith.Tenants/Queries/Handlers/GetUserTenantsQueryHandler.cs`; architecture.md#AD-5; architecture.md#Authentication & Security]
-- **Sibling contrast (Story 1.5, `done`):** the Users lookup sends a browser-typed `TargetUserId` via `GetUserTenantsAsync`; substitution is contained server-side (`isSelfLookup || IsGlobalAdmin`, else restricted to requester-owned tenants). Do not leak `tenants-my-*` copy/selectors onto the lookup surface or vice-versa. My Tenants is the self-targeting wrapper over the already-built shared gateway core — do not re-fork transport. [Source: `_bmad-output/implementation-artifacts/1-5-user-membership-lookup.md`]
-- **ProjectionActorType pitfall:** `GetUserTenantsQuery` must set `ProjectionActorType = TenantProjectionRouting.ActorTypeName`; omitting it routes to EventStore's generic `ProjectionActor` and never reaches the tenant projection — silent because mocks stay green (Story 1.3 HIGH; re-applied in old 1.4). [Source: `_bmad-output/implementation-artifacts/1-3-tenant-detail-navigation-and-overview.md`; memory `tenant-ui-query-projection-actor-routing.md`]
+- **Sibling contrast (Story 1.5, `done`):** the Users lookup sends a browser-typed `TargetUserId` via `GetUserTenantsAsync`; substitution is contained server-side (`isSelfLookup || IsGlobalAdmin`, else restricted to requester-owned tenants). Do not leak `tenants-my-*` copy/selectors onto the lookup surface or vice-versa. My Tenants is the self-targeting wrapper over the already-built shared gateway core — do not re-fork transport. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-user-membership-lookup-plan.md`]
+- **ProjectionActorType pitfall:** `GetUserTenantsQuery` must set `ProjectionActorType = TenantProjectionRouting.ActorTypeName`; omitting it routes to EventStore's generic `ProjectionActor` and never reaches the tenant projection — silent because mocks stay green (Story 1.3 HIGH; re-applied in old 1.4). [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-detail-navigation-and-overview-plan.md`; memory `tenant-ui-query-projection-actor-routing.md`]
 
 ### State Model And Authorization-Safe Rendering (AC2, AC3, AC4)
 
-- `UserTenantMembershipSurfaceKind`: `Loading, Ready, Empty, Invalid, Stale, Degraded, Unauthorized, Unavailable`. Blocking kinds render a `MyTenantsState` with no grid; `Stale`/`Degraded` render banner + grid; `Ready` renders grid only. **Every kind the shared `MapUserTenantException` can produce needs an explicit render branch** — the Story 1.5 HIGH bug was a 400 (`Invalid`) falling through to an empty grid = false "you have no tenants". No state may collapse into false Success (violates AC3/AC4). [Source: `src/Hexalith.Tenants.UI/Components/Users/MyTenantsPanel.razor`; `MyTenantsState.razor`; `_bmad-output/implementation-artifacts/1-5-user-membership-lookup.md`]
-- Authorization-safe empty = distinct `Empty` kind + `role="status"`/`aria-live="polite"` + "not an error" copy; never reveal whether hidden/missing/orphan/out-of-scope memberships or a missing user exist, never leak counts. Backend semantics to mirror: order by tenant id, disabled tenants included, orphan memberships and `TenantRole.Unknown`/invalid roles filtered before pagination, non-owner cross-user → empty page (not error). [Source: architecture.md#Process Patterns; `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md`]
-- State-precedence must keep `Stale` visible even under a page-local filter that matches zero rows (the Story 1.2 patch corrected an `else if` that excluded only `Degraded`, not `Stale`). Failure kinds use `assertive`; non-blocking notices `polite`. [Source: `_bmad-output/implementation-artifacts/1-2-tenant-list-triage-and-cursor-foundation.md`]
+- `UserTenantMembershipSurfaceKind`: `Loading, Ready, Empty, Invalid, Stale, Degraded, Unauthorized, Unavailable`. Blocking kinds render a `MyTenantsState` with no grid; `Stale`/`Degraded` render banner + grid; `Ready` renders grid only. **Every kind the shared `MapUserTenantException` can produce needs an explicit render branch** — the Story 1.5 HIGH bug was a 400 (`Invalid`) falling through to an empty grid = false "you have no tenants". No state may collapse into false Success (violates AC3/AC4). [Source: `src/Hexalith.Tenants.UI/Components/Users/MyTenantsPanel.razor`; `MyTenantsState.razor`; `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-user-membership-lookup-plan.md`]
+- Authorization-safe empty = distinct `Empty` kind + `role="status"`/`aria-live="polite"` + "not an error" copy; never reveal whether hidden/missing/orphan/out-of-scope memberships or a missing user exist, never leak counts. Backend semantics to mirror: order by tenant id, disabled tenants included, orphan memberships and `TenantRole.Unknown`/invalid roles filtered before pagination, non-owner cross-user → empty page (not error). [Source: architecture.md#Process Patterns; `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md`]
+- State-precedence must keep `Stale` visible even under a page-local filter that matches zero rows (the Story 1.2 patch corrected an `else if` that excluded only `Degraded`, not `Stale`). Failure kinds use `assertive`; non-blocking notices `polite`. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-list-triage-and-cursor-foundation-plan.md`]
 
 ### Freshness Contract (AC2, AC4)
 
-- Freshness comes from EventStore read-model metadata only: `ResolveFreshness` uses `Provenance==ProjectionBacked`, lifecycle, and `IsStale`; degraded/non-projection-backed → `Unknown`. Rendered by the shared `TruthStateBadge` (same component as scope=all). `ServedAt`, ETag presence, request completion time, a recent refresh, and bare `304` are transport/cache observations, not projection age, and cannot manufacture `current`/`aging`. Wire produces `current/stale/unknown` only (`aging` collapses to `current`/`unknown` until a `QueryResponseMetadata.ProjectedAt` wire field exists — future EventStore handoff). `unknown` → Important + Size20 `QuestionCircle` + `IconLabel` + visible text; Success reserved for proven truth. [Source: architecture.md#AD-8; architecture.md#Data Architecture; `_bmad-output/implementation-artifacts/1-2-tenant-list-triage-and-cursor-foundation.md`]
-- 304 reuse must preserve the prior snapshot's truth-state kind (do not upgrade a previously `Degraded` snapshot to current) and reuse the previous snapshot only for the same target user (Story 1.3 LOW; Story 1.5 rule). [Source: `_bmad-output/implementation-artifacts/1-3-tenant-detail-navigation-and-overview.md`; `1-5-user-membership-lookup.md`]
+- Freshness comes from EventStore read-model metadata only: `ResolveFreshness` uses `Provenance==ProjectionBacked`, lifecycle, and `IsStale`; degraded/non-projection-backed → `Unknown`. Rendered by the shared `TruthStateBadge` (same component as scope=all). `ServedAt`, ETag presence, request completion time, a recent refresh, and bare `304` are transport/cache observations, not projection age, and cannot manufacture `current`/`aging`. Wire produces `current/stale/unknown` only (`aging` collapses to `current`/`unknown` until a `QueryResponseMetadata.ProjectedAt` wire field exists — future EventStore handoff). `unknown` → Important + Size20 `QuestionCircle` + `IconLabel` + visible text; Success reserved for proven truth. [Source: architecture.md#AD-8; architecture.md#Data Architecture; `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-list-triage-and-cursor-foundation-plan.md`]
+- 304 reuse must preserve the prior snapshot's truth-state kind (do not upgrade a previously `Degraded` snapshot to current) and reuse the previous snapshot only for the same target user (Story 1.3 LOW; Story 1.5 rule). [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-detail-navigation-and-overview-plan.md`; `1-5-user-membership-lookup.md`]
 - Note: `MyTenantsDataGrid` + resx define a `Tenants.MyTenants.Freshness.Aging` badge that is currently unreachable on this surface (lifecycle only yields `Current/Stale/Unknown`). Leave defined for parity; do not fabricate an `Aging` result.
 
 ### Return-Context And Detail Drill-In (AC5) — PRIMARY CHANGE
@@ -152,7 +158,7 @@ Required changes:
 2. Extend the `MyScope` branch of `ToCanonicalUrl()` and the return-context rendering so return restores scope=mine + filter + selection + cursor + scroll — reusing the scope=all mechanism (`TenantListNavigationContext` selected-id/anchor; `TenantsWorkspace` return-context banner). Null stale `selected`/`anchor` on query-changing transitions.
 3. Add the row `id="{SelectorPrefix}-row-{TenantId}"` so `ReturnFocus` resolves, and cover it with a focus test.
 
-Use URL/query-string or Blazor navigation state that survives direct links and back/forward; **never `localStorage`/`sessionStorage`** for tenant/user context. [Source: `src/Hexalith.Tenants.UI/Components/Users/MyTenantsDataGrid.razor`; `MyTenantsPanel.razor`; `State/TenantList/TenantWorkspaceState.cs`; `Components/Tenants/TenantDataGrid.razor`; `_bmad-output/implementation-artifacts/1-3-tenant-detail-navigation-and-overview.md`]
+Use URL/query-string or Blazor navigation state that survives direct links and back/forward; **never `localStorage`/`sessionStorage`** for tenant/user context. [Source: `src/Hexalith.Tenants.UI/Components/Users/MyTenantsDataGrid.razor`; `MyTenantsPanel.razor`; `State/TenantList/TenantWorkspaceState.cs`; `Components/Tenants/TenantDataGrid.razor`; `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-detail-navigation-and-overview-plan.md`]
 
 ### Technical Requirements
 
@@ -170,7 +176,7 @@ Use URL/query-string or Blazor navigation state that survives direct links and b
 - **AD-5:** injected server-side BFF/gateways are the only backend egress; browser tokens/direct backend calls forbidden; identity for scope=mine derives from the authenticated principal.
 - **AD-6:** read via the direct `GET /api/users/{id}/tenants` BFF path; never the EventStore generic query gateway or retired projection-actor path (they drop projection ETag/freshness metadata).
 - **AD-8:** freshness from `ReadModelFreshnessState`/`ProjectedAt`; `Refreshing` client-transient; `unknown` fails closed where the safety contract requires; `ServedAt` is never projection age.
-- **AD-11:** route, identity, authorization, localization, selector, support-safety, and Fluent/forced-colors conformance tests are architectural guards; do not loosen them. [Source: `_bmad-output/planning-artifacts/architecture.md#Canonical Architecture Spine`]
+- **AD-11:** route, identity, authorization, localization, selector, support-safety, and Fluent/forced-colors conformance tests are architectural guards; do not loosen them. [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Canonical Architecture Spine`]
 
 ### Library And Framework Requirements
 
@@ -223,10 +229,10 @@ Use Aspire CLI/resource discovery and the existing route-smoke path for runtime 
 
 ### Analog And Previous Story Intelligence
 
-- **Story 1.5 (`done`, closest analog):** built the Users lookup on the same `GetUserTenants` contract; generalized the gateway into `GetUserTenantsCoreAsync` + `MapUserTenantException`, keeping `GetMyTenantsAsync` as the self-targeting wrapper; parameterized selector prefixes (`tenants-my-*` vs `tenants-user-*`). HIGH bug fixed there = the shared mapper's `Invalid` (HTTP 400) state had no render branch on My Tenants → false empty; every mapped state needs an explicit branch on both surfaces. [Source: `_bmad-output/implementation-artifacts/1-5-user-membership-lookup.md`]
-- **Story 1.2 (re-corrected 2026-07-20):** the cursor/six-state/freshness/notice foundation. Review decisions that touch this surface: restore user-id `Trim()` + reject `>256`; state-precedence must not let `FilteredEmpty` mask `Stale`; null return-context `selected`/`anchor` on query-changing transitions; clamp `<html lang>` to en/fr; freshness is `Current/Stale/Unknown` only (dead `Aging` code removed). Final UI regression 942/942. [Source: `_bmad-output/implementation-artifacts/1-2-tenant-list-triage-and-cursor-foundation.md`]
-- **Story 1.3 (`done`):** deep-link + return-context. `ProjectionActorType` HIGH fix; 304 must preserve prior truth-state kind; return-context uses a real focus target (`id` on the identity cell) with `OnAfterRenderAsync` + `ElementReference.FocusAsync()`; context via URL/nav-state, never storage. Directly informs the AC5 drill-in. [Source: `_bmad-output/implementation-artifacts/1-3-tenant-detail-navigation-and-overview.md`]
-- **Old Story 1.4 (`done`, June 2026 baseline `f28f789`):** the canonical 1.4 contract (identity from `sub` as requester+target, authorization-safe empty with `role="status"`, read-only no-mutation, contracts-only row model, `tenants-my-*` selectors, `Tenants.MyTenants.*` resx). Its standalone `/tenants/my`-page assumption is obsolete — My Tenants is now a scope/tab panel inside the canonical workspace. Use its completion record as a checklist to reverify, not a waiver. [Source: `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md`]
+- **Story 1.5 (`done`, closest analog):** built the Users lookup on the same `GetUserTenants` contract; generalized the gateway into `GetUserTenantsCoreAsync` + `MapUserTenantException`, keeping `GetMyTenantsAsync` as the self-targeting wrapper; parameterized selector prefixes (`tenants-my-*` vs `tenants-user-*`). HIGH bug fixed there = the shared mapper's `Invalid` (HTTP 400) state had no render branch on My Tenants → false empty; every mapped state needs an explicit branch on both surfaces. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-user-membership-lookup-plan.md`]
+- **Story 1.2 (re-corrected 2026-07-20):** the cursor/six-state/freshness/notice foundation. Review decisions that touch this surface: restore user-id `Trim()` + reject `>256`; state-precedence must not let `FilteredEmpty` mask `Stale`; null return-context `selected`/`anchor` on query-changing transitions; clamp `<html lang>` to en/fr; freshness is `Current/Stale/Unknown` only (dead `Aging` code removed). Final UI regression 942/942. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-list-triage-and-cursor-foundation-plan.md`]
+- **Story 1.3 (`done`):** deep-link + return-context. `ProjectionActorType` HIGH fix; 304 must preserve prior truth-state kind; return-context uses a real focus target (`id` on the identity cell) with `OnAfterRenderAsync` + `ElementReference.FocusAsync()`; context via URL/nav-state, never storage. Directly informs the AC5 drill-in. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-detail-navigation-and-overview-plan.md`]
+- **Old Story 1.4 (`done`, June 2026 baseline `f28f789`):** the canonical 1.4 contract (identity from `sub` as requester+target, authorization-safe empty with `role="status"`, read-only no-mutation, contracts-only row model, `tenants-my-*` selectors, `Tenants.MyTenants.*` resx). Its standalone `/tenants/my`-page assumption is obsolete — My Tenants is now a scope/tab panel inside the canonical workspace. Use its completion record as a checklist to reverify, not a waiver. [Source: `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md`]
 
 ### Git Intelligence
 
@@ -255,18 +261,18 @@ AC5 says "the same tenant-list and detail components are used." The **detail** r
 
 ### References
 
-- [Source: `_bmad-output/planning-artifacts/epics.md#Story 1.4: My Tenants Self-Audit`]
-- [Source: `_bmad-output/planning-artifacts/epics.md#Epic 1: Trustworthy Tenant Discovery and Access Review`]
-- [Source: `_bmad-output/planning-artifacts/epics.md#FR Coverage Map` (FR3)]
-- [Source: `_bmad-output/planning-artifacts/architecture.md#AD-5`; `#AD-6`; `#AD-8`; `#AD-1`; `#AD-2`]
-- [Source: `_bmad-output/planning-artifacts/architecture.md#Authentication & Security`; `#Data Architecture`; `#Process Patterns`]
-- [Source: `_bmad-output/planning-artifacts/implementation-readiness-report-2026-07-19-v2.md`]
-- [Source: `_bmad-output/implementation-artifacts/1-1-reverify-ui-host-bootstrap-and-canonical-workspace.md`]
-- [Source: `_bmad-output/implementation-artifacts/1-2-tenant-list-triage-and-cursor-foundation.md`]
-- [Source: `_bmad-output/implementation-artifacts/1-3-tenant-detail-navigation-and-overview.md`]
-- [Source: `_bmad-output/implementation-artifacts/1-5-user-membership-lookup.md`]
-- [Source: `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md`]
-- [Source: `_bmad-output/implementation-artifacts/story-1-2-tenant-list-triage-and-cursor-foundation-evidence-2026-07-20.md`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.4: My Tenants Self-Audit`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 1: Trustworthy Tenant Discovery and Access Review`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#FR Coverage Map` (FR3)]
+- [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#AD-5`; `#AD-6`; `#AD-8`; `#AD-1`; `#AD-2`]
+- [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Authentication & Security`; `#Data Architecture`; `#Process Patterns`]
+- [Source: `_bmad-output/initiative-tenants/implementation-readiness-report-2026-07-19-v2/implementation-readiness-report-2026-07-19-v2.md`]
+- [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-reverify-ui-host-bootstrap-and-canonical-workspace-plan.md`]
+- [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-list-triage-and-cursor-foundation-plan.md`]
+- [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-detail-navigation-and-overview-plan.md`]
+- [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-user-membership-lookup-plan.md`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md`]
+- [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-2-tenant-list-triage-and-cursor-foundation-evidence-2026-07-20.md`]
 - [Source: `src/Hexalith.Tenants.UI/Components/Users/MyTenantsPanel.razor`; `MyTenantsDataGrid.razor`; `MyTenantsState.razor`]
 - [Source: `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`; `MyTenantsPage.razor`]
 - [Source: `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs`; `ITenantQueryGateway.cs`; `UnavailableTenantQueryGateway.cs`]
@@ -283,7 +289,7 @@ claude-opus-4-8 (Claude Code, bmad-dev-story workflow)
 
 ### Debug Log References
 
-- Full evidence report: `_bmad-output/implementation-artifacts/story-1-4-my-tenants-self-audit-evidence-2026-07-21.md`
+- Full evidence report: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-4-my-tenants-self-audit-evidence-2026-07-21.md`
 - Build: `dotnet build Hexalith.Tenants.slnx -c Release -m:1 -warnaserror` → 0 Warning(s) / 0 Error(s).
 - UI tests (xUnit v3 exe fallback for .NET 10 MTP/VSTest): full `Hexalith.Tenants.UI.Tests` → **948/948**, 0 failed (was 942; +6 new tests). Contracts.Tests → 112/112.
 - Focused classes: `TenantWorkspaceStateTests` 11/11, `MyTenantsSurfaceTests` 14/14, `TenantsWorkspaceTests` 10/10, `UserMembershipLookupSurfaceTests` 13/13 (no 1.5 regression), `DomainUiFluentConformanceTests` 51/51, `TenantsUiCompositionTests` 19/19 (EN/FR parity).
@@ -324,10 +330,10 @@ Tests (under `tests/Hexalith.Tenants.UI.Tests/`):
 - `TenantsWorkspaceTests.cs` — +1 (scope=mine return-context banner + canonical URL preservation); stub localizer keys added.
 
 Evidence / tracking (NEW, non-source):
-- `_bmad-output/implementation-artifacts/story-1-4-my-tenants-self-audit-evidence-2026-07-21.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` — `1-4-my-tenants-self-audit: in-progress → review`.
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-4-my-tenants-self-audit-evidence-2026-07-21.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml` — `1-4-my-tenants-self-audit: in-progress → review`.
 
-Submodule gitlinks bumped in this commit (intentional, per the 2026-07-21 review decision): `references/Hexalith.Builds` (`7708256e→dfb2f3fd`), `references/Hexalith.EventStore` (`41f5ed0f→4245f0f8`), `references/Hexalith.Memories` (`3b1ae857→ae591ce7`). Preserved / not modified: `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md` (historical evidence).
+Submodule gitlinks bumped in this commit (intentional, per the 2026-07-21 review decision): `references/Hexalith.Builds` (`7708256e→dfb2f3fd`), `references/Hexalith.EventStore` (`41f5ed0f→4245f0f8`), `references/Hexalith.Memories` (`3b1ae857→ae591ce7`). Preserved / not modified: `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md` (historical evidence).
 
 ## Change Log
 
@@ -361,3 +367,77 @@ _Adversarial review over committed diff `21a3ce5..41e047e`: Blind Hunter + Edge 
 - **Banner "over-claims restoration vs. neutral scope=all copy"** (Edge Case Hunter) — false premise: the scope=all `Tenants.List.ReturnContext` uses the same "…restored on the authorized first page" assertion; the scope=mine copy is parallel/softer.
 - **Round-trip encoding untested for reserved characters** (Blind Hunter) — `AppendQuery` escapes both key and value with `Uri.EscapeDataString` and `ToDetailUrl` double-escapes `returnUrl`; the encoding path is correct. Adding a reserved-char round-trip test is a nicety, not a defect.
 - **Non-unique `data-testid="{prefix}-row"` alongside the unique `id`** (Blind Hunter) — by design: the row-template `data-testid` is intentionally constant; the per-row `id` distinguishes rows and tests assert via `.Id`.
+
+
+## Accepted scope from the v6 epic
+
+As a signed-in user,
+I want to see the tenants I belong to and my role in each,
+So that I can verify my own access without asking a platform operator.
+
+**Acceptance Criteria:**
+
+**Given** an authenticated user selects the My Tenants scope
+**When** the self-audit request is composed
+**Then** the server-side BFF derives the user identity from the authenticated principal rather than a browser-controlled identity value
+**And** the canonical workspace uses `tab=tenants&scope=mine` without registering a separate shell entry or owner-only application.
+
+**Given** the caller has authorized tenant memberships
+**When** the membership results render
+**Then** each row shows the literal tenant identity, the caller's role, tenant status, and authoritative or honestly unknown freshness
+**And** no membership or tenant outside the caller's authorized result set is rendered, copied, announced, or inferable from counts.
+
+**Given** the caller has no visible memberships
+**When** the self-audit view completes successfully
+**Then** an explicit authorization-safe empty state is shown rather than an error
+**And** the copy does not imply whether hidden tenants or memberships exist.
+
+**Given** the membership read is loading, fails, is stale, or is degraded
+**When** the corresponding state is displayed
+**Then** it remains distinct from empty and from every other state with a named recovery where applicable
+**And** unavailable provenance is shown as `unknown`, never inferred as current from request time.
+
+**Given** a tenant owner uses the shared workspace
+**When** the owner reviews My Tenants and opens an authorized tenant
+**Then** the same tenant-list and detail components are used with server-enforced scope
+**And** returning from detail restores the My Tenants scope, filter, selection, cursor context, and scroll position.
+
+**Given** a tenant owner or ordinary member is not a global administrator
+**When** the workspace is rendered
+**Then** the self-audit capability does not expose a Global Administrators entry, hidden administrator data, or operator-only actions
+**And** UI absence is treated only as reflection of server authorization, never as the enforcement boundary.
+
+**Given** desktop, tablet, and mobile viewport widths
+**When** the self-audit rows are navigated with keyboard or assistive technology
+**Then** role, tenant status, freshness, headings, row relationships, focus, and horizontal overflow remain accessible
+**And** status meaning remains text-and-icon complete in forced-colors and reduced-motion environments.
+
+**Given** English and French cultures
+**When** roles, statuses, freshness, loading, empty, error, stale, degraded, and recovery text render
+**Then** whole-string resource parity and culture-aware formatting are preserved
+**And** stable selectors do not depend on localized row text or color.
+
+**Given** the My Tenants slice
+**When** focused identity, authorization, gateway, bUnit, localization, responsive, accessibility, support-safety, and route tests run
+**Then** tests cover memberships, no memberships, attempted identity substitution, out-of-scope data, invalid cursor recovery, and deep-link return
+**And** exact commands, results, and external freshness blockers are recorded.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/1-4-my-tenants-self-audit.md)
+
+## Prior builds
+
+### 1-4-my-tenants-self-audit-view.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/1-4-my-tenants-self-audit-view.md)
+
+## Acceptance Criteria
+
+1. Given a signed-in user opens the My Tenants view, when membership data is available, then the UI queries `GET /api/users/{userId}/tenants` through the server-side BFF query gateway using the authenticated user's own `sub`/user id as both requester and target, shows only tenants the caller is authorized to see, and renders tenant identity, role, tenant status, lifecycle context, and freshness per row.
+2. Given the user belongs to no visible tenants, when the view loads successfully, then the UI renders an explicit authorization-safe empty state and does not treat the absence of visible memberships as an error or hidden failure.
+3. Given membership data is loading, stale, degraded, unauthorized, or unavailable, when the view renders, then each state remains distinct, accessible, localized, and success-prohibited where applicable, and stale or unknown data is not represented as current.
+4. Given the My Tenants view is for self-audit, when a row is displayed, then no mutation affordance, command trigger, audit proof, consequence preview, or user-search behavior is rendered by this story, and any future action slot is absent or visibly unavailable with a localized reason rather than hover-only explanation.
+5. Given the view contains tenant identifiers plus role/status/freshness badges, when the page is operated by keyboard or screen reader, then table/grid headers, row relationships, badge labels, focus order, and forced-colors behavior are programmatically clear, and stable selectors such as `data-testid="tenants-my-list"`, `data-testid="tenants-my-role"`, and `data-testid="tenants-my-truth-state"` are present.
+6. Given cursor paging, refresh, or conditional read evidence is available, when the user refreshes or pages My Tenants, then cursors remain opaque pass-through values, `If-None-Match`/`304` is handled server-side, visible stale/degraded markers survive paging, and tenant/user ids are never parsed or reformatted as GUIDs or ULIDs.
+7. Given this story is complete, when verification is run, then gateway/unit tests cover self-user query construction, cursor pass-through, authorized-empty behavior, scoped visibility assumptions, 304 reuse, stale/degraded/error mapping, and sanitized failures; component tests cover memberships, empty/unavailable states, role/status localization, selector stability, keyboard traversal, no-color-only badges, and no browser-side backend/token access.

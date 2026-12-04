@@ -1,6 +1,6 @@
 # Review of the November 20 validation corrections
 
-**Passed.** The updated PRD and addendum address the four high, seven medium and two low findings in the November 20 validation report. The review compared the edited requirements with the domain handlers, UI proof and read paths, approved decisions and sprint tracker. [Original findings and evidence](validation-report-pre-update-2026-11-20.md) · [Updated PRD](prd.md) · [Updated addendum](addendum.md)
+**Passed.** The updated PRD and addendum address the four high, seven medium and two low findings in the November 20 validation report. The review compared the edited requirements with the domain handlers, UI proof and read paths, approved decisions and sprint tracker. [Original findings and evidence](validation-report-pre-update-2026-11-20.md) · [Updated PRD](prd-tenants-2026-06-02.md) · [Updated addendum](addendum.md)
 
 | Original finding | Verified disposition |
 | --- | --- |

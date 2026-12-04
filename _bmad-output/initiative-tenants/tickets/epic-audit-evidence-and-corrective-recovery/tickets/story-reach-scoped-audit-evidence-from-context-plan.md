@@ -1,15 +1,19 @@
 ---
+ticket: 2
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-5-2-reach-scoped-audit-evidence-from-context.md
+baseline_revision: fc147e3efab879f0d5f8131a4ebfd178bf3a113c
 title: 'Reach scoped audit evidence from context'
-type: 'feature'
 created: '2026-09-24'
-status: 'done'
 route: 'dispatch'
 review_loop_iteration: 16
 baseline_commit: fc147e3efab879f0d5f8131a4ebfd178bf3a113c
 context:
-  - _bmad-output/implementation-artifacts/epic-5-context.md
-  - _bmad-output/planning-artifacts/epics.md
+  - _bmad-output/initiative-tenants/archive-v6/epic-5-context.md
+  - _bmad-output/initiative-tenants/archive-v6/epics.md
 ---
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -577,8 +581,8 @@ Source and test files are the `src/` and `tests/` changes in the story commits (
 - True start: `fc147e3efab879f0d5f8131a4ebfd178bf3a113c`, the parent of initial implementation `f17027ac24a9af28f2e87d05951040be3be5db80`.
 - Initial implementation endpoint: `f17027ac24a9af28f2e87d05951040be3be5db80`. Its raw Git diff from the true start contains no dependency pointer changes.
 - Final Story 5.2 endpoint: `33d6dcca278952eaf65764e24b21000a9baa32d8`, the last original implementation/review commit changing this spec, its status and story tests, as observed at entry revision `569e80e7364b57c92ffdd80519e58fc47bc8b096`. Its two carried dependency moves must be included even though the earlier File List mentions only `3ba48896` as a story commit carrying pointers.
-- Reproduce the final snapshot audit with `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-2-reach-scoped-audit-evidence-from-context.md --ref 33d6dcca278952eaf65764e24b21000a9baa32d8`.
-- The legacy guard validates declarations and exact endpoint targets. The [canonical commit-by-commit attribution and validation evidence](dw-431-validation-evidence.md) separately distinguishes the two story-carried commits from five independent commits. No strict Story-Owned Gitlink Commits section is asserted for this interleaved history.
+- Reproduce the final snapshot audit with `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-reach-scoped-audit-evidence-from-context-plan.md --ref 33d6dcca278952eaf65764e24b21000a9baa32d8`.
+- The legacy guard validates declarations and exact endpoint targets. The [canonical commit-by-commit attribution and validation evidence](../../../evidence/dw-431-validation-evidence.md) separately distinguishes the two story-carried commits from five independent commits. No strict Story-Owned Gitlink Commits section is asserted for this interleaved history.
 - Historical guard PASS observations below predate this correction. The current closure-target document intentionally rejects the initial endpoint; use `git diff --raw --no-abbrev fc147e3efab879f0d5f8131a4ebfd178bf3a113c f17027ac24a9af28f2e87d05951040be3be5db80 -- references/` to reproduce the initial zero-pointer result. A default HEAD audit also intentionally fails because later dependency updates lie outside this historical story. Do not enlarge the File List or reset dependencies to obtain a HEAD PASS.
 - DW-431 resolves historical attribution only. The changed-story CI gate (DW-437 and related records), other historical story audits, hosted-route evidence and release readiness remain separate.
 
@@ -611,7 +615,7 @@ The frozen matrix is covered by executed passing tests: scoped current-row and d
 
 Code review 2026-09-27 of `fc147e3e..40de0a4e` (src/tests/slnx: 51 files, +4690/−280), full mode, 4 layers (blind, edge, verification-gap, acceptance). No layer failed. Seven patches marked `[x]` in the 2026-09-26 findings below never reached the code; they reappear here as P2 (pending copy and denied command entries), P8, P9, P12, P13, P14, and P15.
 
-- [x] [Review][Patch] Declare the story's gitlink moves in a File List and record the CI-gate un-defer [_bmad-output/implementation-artifacts/spec-5-2-reach-scoped-audit-evidence-from-context.md:1]
+- [x] [Review][Patch] Declare the story's gitlink moves in a File List and record the CI-gate un-defer [_bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-reach-scoped-audit-evidence-from-context-plan.md:1]
   - Resolved from decision (2026-09-27, "Declare + enable CI gate"): `python3 scripts/validate-story-gitlinks.py` exits 1 over `fc147e3..HEAD`.
   - Story commit `3ba48896` moves EventStore `4fafcb9→1cc6b44` and FrontComposer `07bfc22→812de2f` without saying so.
   - The Builds, Commons, and later EventStore moves come from non-story commits `8431d992`, `04f68c60`, `dfa78e10`, `45be8deb`, and `40de0a4e`.
@@ -811,3 +815,113 @@ Code review 2026-09-26 of `fc147e3e..f17027ac` (48 files, +2785/−211), full mo
 - Refresh cannot recover authority after a caller-task fault — low: failing closed to a terminal state is the specified behavior, and the fault is rare.
 - `AuditReadAuthorityBoundary` has no timeout — low: the HttpClient timeout bounds the call, and the JS-interop patch removes the crash path.
 - A disabled launcher still in its row triggers heading focus plus a notice — low: "no longer available" is accurate there; the everyday case is covered by the My Tenants patch.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized user,
+I want to reach audit evidence from the tenant, user, and command context where I am working,
+So that proof remains connected to the activity I need to understand rather than hidden in a separate tool.
+
+**Acceptance Criteria:**
+
+**Given** an authorized user views a tenant row, tenant detail, user-membership lookup result, member row, or command lifecycle result
+**When** the current context has safe tenant scope and audit capability
+**Then** a contextual audit entry point is available for the relevant tenant plus safe user or command context where supported
+**And** Audit remains a contextual/module-internal route with no separate shell navigation entry or unscoped global audit inventory.
+
+**Given** an entry point is considered
+**When** tenant scope, authorization reflection, audit-read support, or safe context is missing, stale beyond safe use, unknown, or indeterminate
+**Then** the entry point fails closed with a visible localized inline reason and refresh, continue-read-only, request-permission, or escalation recovery
+**And** no dead link, hidden error, route-discovery signal, or scope-leaking query is produced.
+
+**Given** the user opens audit from a tenant-list row
+**When** `/tenants/{TenantId}/audit` loads
+**Then** the audit route uses that authorized literal tenant scope and the return context preserves workspace tab/scope, search, status filter, sort, direction, cursor, selection, scroll, and launching focus anchor where applicable
+**And** the row component performs no audit query itself and does not disturb existing detail/copy/pending/freshness behavior.
+
+**Given** the user opens audit from tenant detail
+**When** the audit page loads and later returns
+**Then** tenant identity, safe detail return URL, originating focus control, and detail context are preserved
+**And** audit data still comes only from the Story 5.1 direct tenant-audit read path.
+
+**Given** the user opens audit from a user-membership lookup or member row
+**When** context is carried to the audit page
+**Then** the authorized tenant scope and support-safe target UserId context are identified without promoting Users to shell navigation or conflating the target with a global administrator
+**And** lookup query, sort, cursor/page context, selected row, return URL, and focus anchor are restored where applicable.
+
+**Given** the backend audit contract supports tenant/date/category filtering but not a complete user-specific filter
+**When** user context is shown
+**Then** it is labeled as a contextual target hint and never as an exhaustive server-filtered result
+**And** client-side filtering of one page is not used to imply that no other matching evidence exists.
+
+**Given** a command lifecycle result has a safe tenant and command context
+**When** audit evidence is pending, delayed, unavailable, unsupported, or available
+**Then** the entry point and adjacent copy show the actual canonical audit state and route only through an authorized support-safe reference when one exists
+**And** command acceptance, status completion, projection confirmation, SignalR, message id, or internal correlation never fabricates command-specific proof.
+
+**Given** no approved support-safe command reference exists
+**When** a command-result audit entry renders
+**Then** it may link only to the tenant-scoped audit list with an honest context banner and availability state
+**And** it does not place raw MessageId, CorrelationId, payload, EventStore metadata, cursor, ETag, token, or internal identifier into URLs, DOM, copy, logs, or announcements.
+
+**Given** optional source, target-user, command-reference, return, or focus context is accepted by the audit route
+**When** routing values are parsed
+**Then** literal identifiers are correctly URI-encoded, safe return URLs remain under approved Tenants routes, and invalid/external/protocol-relative values fail safe
+**And** changing tenant/date/category context resets incompatible cursor history while display-only hints do not alter unsupported backend semantics.
+
+**Given** the user navigates back from audit
+**When** the origin can be restored
+**Then** focus returns to the launching control and prior list/detail/lookup/command-panel state is preserved
+**And** when exact restoration is impossible, focus moves to the origin heading with a visible localized return-context notice rather than disappearing or selecting a different row.
+
+**Given** Story 5.2 entry points render in dense grids, row actions, headers, or command panels
+**When** desktop, tablet, mobile, keyboard, screen-reader, forced-colors, high-contrast, or reduced-motion users operate them
+**Then** each has a complete accessible name, visible focus, stable layout, sufficient touch target, hover-independent unavailable reason, and no-color-only availability/audit state
+**And** contextual links do not displace safety-critical row fields or become gesture-only overflow actions.
+
+**Given** English and French cultures
+**When** entry labels, source-context banners, audit states, unavailable reasons, return notices, and recoveries render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware formatting
+**And** stable selectors identify each source kind, route scope, context banner, audit state, return/focus data, and unavailable recovery without depending on identity text or color.
+
+**Given** a Story 5.2 entry point displays audit availability beside its contextual link
+**When** pending, delayed, unavailable, missing-support, or available state is presented
+**Then** Story 5.2 consumes only the shared typed audit-availability model and canonical labels already defined by the planning stack
+**And** reachability is complete without depending on Story 5.4's later recovery-detail presentation; Story 5.4 enriches recovery behavior without becoming a prerequisite for navigation.
+
+**Given** Story 5.2 is limited to audit reachability
+**When** contextual entry points are complete
+**Then** they reuse the Story 5.1 grid and preserve Story 5.3 receipt, Story 5.4 recovery-detail, and Stories 5.5–5.7 correction boundaries
+**And** no entry point edits history, submits a command, fabricates a receipt, or claims audit evidence is available before the evidence source proves it.
+
+**Given** historical Story 5.2 implementation evidence
+**When** this corrected Story 5.2 contract is verified
+**Then** existing scoped entry components, context routing, return restoration, command audit handoffs, localization, and tests are retained where they satisfy the current contract
+**And** obsolete primary Audit navigation behavior is removed or kept unavailable in favor of the current contextual-route IA without weakening authorization or support safety.
+
+**Given** the completed scoped audit entry slice
+**When** focused tenant-row, tenant-detail, user-lookup, member-row, command-result, authorization, scope, unsupported-filter honesty, safe-routing, return-context, localization, accessibility, responsive, support-safety, and E2E tests run
+**Then** every required source reaches the correct authorized audit context or a visible safe unavailable state
+**And** no test accepts unscoped navigation, false exhaustive filtering, unsafe URL context, command acceptance as proof, or lost return focus.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-5-2-reach-scoped-audit-evidence-from-context.md)
+
+## Prior builds
+
+### 5-2-scoped-audit-evidence-entry-points.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/5-2-scoped-audit-evidence-entry-points.md)
+
+## Acceptance Criteria
+
+1. Given the user is viewing tenant list, tenant detail, user membership lookup, member table, command lifecycle result, or primary Audit navigation, when audit evidence is available for the current context, then the UI exposes a scoped path to audit evidence for the relevant tenant, user, or command, and the path preserves authorization, tenant scope, filters, and return context.
+2. Given an audit entry point is opened from a tenant row or tenant detail, when the audit surface loads, then audit filtering is scoped to that tenant, unauthorized tenant audit data is not revealed, and the audit page is reached through the existing server-side BFF audit query.
+3. Given an audit entry point is opened from user lookup or a member row, when the audit surface loads, then the evidence context identifies the target user and tenant scope where available, and it does not promote Users to primary navigation or conflate user lookup with global administrator governance.
+4. Given an audit entry point is opened from a command lifecycle result, when command-specific evidence is available, pending, delayed, unavailable, or unsupported, then the UI shows the actual audit availability state and does not fabricate proof from command acceptance, projection confirmation, or SignalR notification alone.
+5. Given the user navigates to audit evidence and back, when they return to the originating surface, then filters, sort, cursor, selected row, focus target, and contextual state are preserved where applicable, and recovery from missing audit support is explicit and localized.
+6. Given audit entry points render in dense rows or command panels, when keyboard or screen-reader users operate them, then each has an accessible name, visible focus, stable layout, forced-colors support, and selectors such as `data-testid="tenants-audit-entrypoint"`, and entry points are unavailable with visible reason when scope or authorization is indeterminate.
+7. Given this story is complete, when verification is run, then component tests cover entry points from tenant row, tenant detail, user lookup, member row, command result, and Audit navigation, including scope preservation, authorization blocking, return context, and audit availability states.
+8. Given accessibility or E2E verification is run, then keyboard navigation, focus restoration, live-region behavior, responsive safety, forced-colors rendering, and stable selectors are verified.

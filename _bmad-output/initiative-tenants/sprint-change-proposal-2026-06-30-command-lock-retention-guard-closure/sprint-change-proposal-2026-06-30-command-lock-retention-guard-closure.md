@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-06-30"
 title: "Sprint Change Proposal - Command-Lock Retention Guard Closure"
 date: "2026-06-30"
 project_name: "Hexalith.Tenants"
@@ -7,7 +9,7 @@ trigger: "epic-3-retro-2026-06-29-command-lock-retention"
 mode: "Batch"
 scope_classification: "Minor"
 status: "IMPLEMENTED_AND_TRACKING_CLOSURE"
-approval_source: "_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-command-lock-retention-guard.md"
+approval_source: "_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-command-lock-retention-guard/sprint-change-proposal-2026-06-29-command-lock-retention-guard.md"
 implementation_commit: "939bebc7a7633b4266568e24f3516e6675b90d20"
 ---
 
@@ -23,13 +25,13 @@ Promote command-lock retention through accepted/projection-pending states into a
 
 The 2026-06-29 correct-course proposal for this item was already approved. The
 current issue is tracking drift: the source implementation is present on `main`,
-but `_bmad-output/implementation-artifacts/sprint-status.yaml` still listed the
+but `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml` still listed the
 retrospective action item as `open`.
 
 Evidence:
 
 - Approved planning proposal:
-  `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-command-lock-retention-guard.md`.
+  `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-command-lock-retention-guard/sprint-change-proposal-2026-06-29-command-lock-retention-guard.md`.
 - Implementation commit:
   `939bebc7a7633b4266568e24f3516e6675b90d20`
   (`Implement Tenant Command Flow Guard and associated tests`).
@@ -99,7 +101,7 @@ landed by the implementation commit.
 
 ### Proposal A - Close the Sprint Action Item
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 OLD:
 

@@ -1,7 +1,13 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Epic 4 Retrospective Follow-Through (Verify & Close)"
+created: "2026-06-30"
+---
+
 # Sprint Change Proposal — Epic 4 Retrospective Follow-Through (Verify & Close)
 
 - **Date:** 2026-06-30
-- **Trigger artifact:** `_bmad-output/implementation-artifacts/epic-4-retro-2026-06-07.md`
+- **Trigger artifact:** `_bmad-output/initiative-tenants/archive-v6/epic-4-retro-2026-06-07.md`
 - **Workflow:** Correct Course (`bmad-correct-course`)
 - **Mode:** Verify & close (residual-gap audit), batch review — matching the same-day Epic 1 and Epic 2 retro follow-through precedent
 - **Facilitator:** Amelia (Developer)
@@ -43,7 +49,7 @@ A second, smaller issue surfaced during verification (identical to the Epic 1 an
 
 | Doc | Retro finding | Verified today |
 |---|---|---|
-| `_bmad-output/planning-artifacts/architecture.md` | FR19 still separately gated by Epic 4 4.3/4.4 | **Resolved** — `:85-86` states 4.3/4.4 now provide FR-19 command support; `:77`, `:404`-equivalent, component map `:655,714` consistent. |
+| `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md` | FR19 still separately gated by Epic 4 4.3/4.4 | **Resolved** — `:85-86` states 4.3/4.4 now provide FR-19 command support; `:77`, `:404`-equivalent, component map `:655,714` consistent. |
 | `…/prds/prd-tenants-2026-06-02/addendum.md` | FR19 remains blocked as current state | **Resolved** — `:18` records the supersession; `:15` row no longer marks the FR-18..19 row blocked. |
 | `…/prds/prd-tenants-2026-06-02/prd.md` | global-admin correction fail-closed until 4.3/4.4; FR19 separately gated | **Resolved** — `:321` (Post-Epic 5/Epic 4/Story 5.7 note), `:404` (FR-19 implemented by 4.3/4.4). |
 | `docs/tenants-ui-phase-2-story-backlog.md` | `ui-06` planning-only, `ui-15` blocked/deferred without supersession note | **Resolved** — `:27` supersession note; `:93` `ui-06` = `implemented`; `:102` `ui-15` = `implemented`; `:128` Blocked section explicitly excludes `ui-15`. |
@@ -92,7 +98,7 @@ None. No code, schema, API, test, or CI change. Tracking/traceability only.
 
 ### Edit 1 — Traceability registration (governance) — APPLIED
 
-- **File:** `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- **File:** `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - **Section:** `action_items` (appended after the last Epic 2 entry)
 - **Rationale:** Register the four Epic 4 retro action items with their verified closure status so the retrospective→action-item→closure chain is complete and `sprint-status` surfaces nothing falsely open. Schema mirrors the existing Epic 1 / Epic 2 / Epic 3 / Epic 5 entries, including `resolution_source` pointing at the discrete closing artifact for each.
 
@@ -103,28 +109,28 @@ None. No code, schema, API, test, or CI change. Tracking/traceability only.
     action: "Synchronize FR19 planning status with implementation evidence so architecture, PRD/addendum, and backlog docs no longer say FR19 is blocked/deferred as current state after Stories 4.3 and 4.4."
     owner: "Paige (Technical Writer)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-4-retro-2026-06-07.md"
-    resolution_source: "_bmad-output/implementation-artifacts/epic-5-retro-2026-06-29.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-4-retro-2026-06-07.md"
+    resolution_source: "_bmad-output/initiative-tenants/archive-v6/epic-5-retro-2026-06-29.md"
   - id: epic-4-retro-2026-06-07-global-admin-correction-gate
     epic: 4
     action: "Keep global-admin correction blocked until a story verifies the new command dependency; any enabled global-admin correction path must cite Story 4.3 and 4.4 command support and test fixed-scope command selection."
     owner: "Winston (System Architect) and Amelia (Developer)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-4-retro-2026-06-07.md"
-    resolution_source: "_bmad-output/implementation-artifacts/5-7-global-administrator-correction-verification.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-4-retro-2026-06-07.md"
+    resolution_source: "_bmad-output/initiative-tenants/archive-v6/5-7-global-administrator-correction-verification.md"
   - id: epic-4-retro-2026-06-07-platform-rejection-copy
     epic: 4
     action: "Preserve platform-governance-specific rejection copy; command/status tests prove GlobalAdministratorAlreadyExists, LastGlobalAdministrator, and GlobalAdministratorNotFound do not use tenant-membership wording."
     owner: "Amelia (Developer)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-4-retro-2026-06-07.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-4-retro-2026-06-07.md"
     resolution_source: "tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantCommandGatewayTests.cs"
   - id: epic-4-retro-2026-06-07-validation-env-blockers
     epic: 4
     action: "Track validation environment blockers separately from story acceptance; future stories keep focused acceptance evidence distinct from pre-existing Server/AppHost/DAPR failures."
     owner: "Murat (Test Architect)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-4-retro-2026-06-07.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-4-retro-2026-06-07.md"
     resolution_source: "_bmad-output/project-context.md"
 ```
 

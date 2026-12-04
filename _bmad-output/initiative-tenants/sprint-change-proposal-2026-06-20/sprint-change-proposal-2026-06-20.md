@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal - DAPR Baseline Availability"
+created: "2026-06-20"
+---
+
 # Sprint Change Proposal - DAPR Baseline Availability
 
 Date: 2026-06-20

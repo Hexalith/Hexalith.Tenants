@@ -1,16 +1,20 @@
 ---
+ticket: 5
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-5-5-start-a-forward-tenant-correction-from-audit-evidence.md
+baseline_revision: 4f426e591c85825eb41ec4b289a43e91f2085004
 title: 'Start a forward tenant correction from audit evidence'
-type: 'feature'
 created: '2026-10-01'
-status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 4f426e591c85825eb41ec4b289a43e91f2085004
 context:
   - AGENTS.md
   - _bmad-output/project-context.md
-  - _bmad-output/implementation-artifacts/epic-5-context.md
+  - _bmad-output/initiative-tenants/archive-v6/epic-5-context.md
 ---
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -129,7 +133,7 @@ All six execution tasks and four acceptance criteria were checked against the co
 - Build UI tests: `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1`; zero warnings/errors.
 - Run focused new/affected classes through the built xUnit executable, then the full UI project with `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore`; all pass.
 - Run the extended Chromium harness with Debug assets and actual browser start/handoff checks in EN/FR, narrow widths and forced colors; record results/blockers.
-- `git diff --check` and `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-5-start-a-forward-tenant-correction-from-audit-evidence.md`; clean. Record File List and sprint transition at implementation/review.
+- `git diff --check` and `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-start-a-forward-tenant-correction-from-audit-evidence-plan.md`; clean. Record File List and sprint transition at implementation/review.
 
 ### Recorded results
 
@@ -159,9 +163,9 @@ All covering tests below ran in the full UI project (zero skips), with affected 
 - `.github/workflows/story-guards.yml`
 - `references/Hexalith.EventStore`
 - `references/Hexalith.FrontComposer`
-- `_bmad-output/implementation-artifacts/spec-5-5-start-a-forward-tenant-correction-from-audit-evidence.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
-- `_bmad-output/implementation-artifacts/deferred-work.md`
+- `_bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-start-a-forward-tenant-correction-from-audit-evidence-plan.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/deferred-work.md`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantAuditPage.razor`
 - `src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditDataGrid.razor`
 - `src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditEvidenceReceipt.razor`
@@ -196,7 +200,7 @@ All covering tests below ran in the full UI project (zero skips), with affected 
 
 ## Completion Notes List
 
-The resumed review initially ran `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-5-start-a-forward-tenant-correction-from-audit-evidence.md`, which returned `RESULT: FAIL` for two undeclared pointers. Both were already committed in the implementation, rather than introduced by this review. They are recorded as the source build inputs shipped with the story so the complete baseline diff remains reviewable; no pointer was reverted or updated.
+The resumed review initially ran `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-start-a-forward-tenant-correction-from-audit-evidence-plan.md`, which returned `RESULT: FAIL` for two undeclared pointers. Both were already committed in the implementation, rather than introduced by this review. They are recorded as the source build inputs shipped with the story so the complete baseline diff remains reviewable; no pointer was reverted or updated.
 
 | Existing source input | Baseline → committed target | Context |
 |---|---|---|
@@ -223,7 +227,7 @@ The resumed review initially ran `python3 scripts/validate-story-gitlinks.py _bm
 ### Final build review — 2026-10-02
 
 - Debug source-reference build passed with zero warnings/errors; the full UI test project passed 3,761/3,761 with zero skips. The Debug Chromium harness passed EN/FR rendered start fixtures at desktop and narrow widths, forced colors, exact focus and zero browser egress.
-- `git diff --check` and `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-5-start-a-forward-tenant-correction-from-audit-evidence.md` passed. The final baseline diff was staged at `/tmp/story55-audit-zMSkkV/changes.diff` for review.
+- `git diff --check` and `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-start-a-forward-tenant-correction-from-audit-evidence-plan.md` passed. The final baseline diff was staged at `/tmp/story55-audit-zMSkkV/changes.diff` for review.
 - Blind, edge-case and verification-gap reviews completed. Three findings were patched (the misleading duplicate submit action, missing status-lookup confirmation gate, and gateway metadata regression coverage). Pre-existing Story 5.6 and an unverified composed-layout check were recorded in `deferred-work.md`; the remaining low or false findings were rejected with evidence in the triage log.
 
 ### Review Findings
@@ -269,7 +273,7 @@ Checks on the merged PR (context, not story findings): Story Guards, Commitlint 
 - [x] [Review][Patch] The start-panel timestamp adds a redundant suffix ("… UTC +00:00"), while the receipt shows "… UTC" [src/Hexalith.Tenants.UI/Components/Tenants/Audit/TenantCorrectionStartPanel.razor:79]. Use the receipt's `yyyy-MM-dd HH:mm:ss 'UTC'` format so the same evidence timestamp reads the same on both surfaces.
 - [x] [Review][Patch] Every grid role picker has the same accessible name [src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditDataGrid.razor:123]. Each row's `FluentSelect` uses `aria-label="Choose intended role"`, while the Start button beside it names the audit reference. Add a reference-qualified EN/FR key, for example "choose intended role for audit evidence {0}".
 - [x] [Review][Patch] The no-op `await Task.CompletedTask.ConfigureAwait(false)` [src/Hexalith.Tenants.UI/Components/Pages/TenantAuditPage.razor:1825]. Make `SelectCorrectionRoleAsync` non-async and return `Task.CompletedTask`.
-- [x] [Review][Patch] The new deferred-work section breaks the ledger convention [_bmad-output/implementation-artifacts/deferred-work.md:3419]. It is an H1 (`# Story 5.5 resumed review — 2026-10-02`) with no blank line before it, while every other section is `## Deferred from: code review of <spec> (<date>)`. Rename it to that heading and add the blank line.
+- [x] [Review][Patch] The new deferred-work section breaks the ledger convention [_bmad-output/initiative-tenants/deferred-work.md:3419]. It is an H1 (`# Story 5.5 resumed review — 2026-10-02`) with no blank line before it, while every other section is `## Deferred from: code review of <spec> (<date>)`. Rename it to that heading and add the blank line.
 - [x] [Review][Patch] The French start-panel title drops "forward" [src/Hexalith.Tenants.UI/Resources/TenantsResources.fr.resx:4159]. "Démarrer une correction de locataire" loses the forward-correction meaning. Use the established term "correction en avant", for example "Démarrer une correction en avant du locataire".
 - [x] [Review][Patch] On phone or unmeasured widths, global-administrator rows claim a supported correction [src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditDataGrid.razor:262]. `IsSupportedCorrection` accepts the GlobalAdministrators domain, so a global row shows "This supported correction is read-only on a phone. Use … desktop viewport to continue", while desktop shows GlobalNotReady. Require `IntendedCommandDomain is TenantCorrectionCommandDomain.Tenants`.
 - [x] [Review][Patch] The owner-only authority rule is not tested against a non-owner member [tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantsBffCompositionTests.cs:61]. Dropping `member.Role is TenantRole.TenantOwner &&` at `TenantsBffComposition.cs:562` passes every test. Add a theory where the principal is a TenantContributor or TenantReader member, asserting an unavailable capture.
@@ -361,11 +365,11 @@ Inputs and baseline checks:
 - [x] [Review][Patch] The disconnected-command test only checks that controls are absent [tests/Hexalith.Tenants.UI.Tests/Components/TenantAuditPageTests.cs:2581].
   - **Why:** Start never renders, so the start-panel and preview absence checks are always true, and a blank cell would pass.
   - **Fix:** assert the visible `CommandSupportUnavailable` reason text.
-- [x] [Review][Patch] The fix pass added a third Story 5.5 section to the deferred-work ledger instead of reconciling the existing ones [_bmad-output/implementation-artifacts/deferred-work.md:3449].
+- [x] [Review][Patch] The fix pass added a third Story 5.5 section to the deferred-work ledger instead of reconciling the existing ones [_bmad-output/initiative-tenants/deferred-work.md:3449].
   - **Duplicate entry:** its BH3/EH1 entry repeats the "submitted, tracked preview is still unmounted" entry at `:3434`.
   - **Heading:** it is the third identical `code review of spec-5-5… (2026-10-02)` heading, although its findings come from the build review.
   - **Fix:** point the BH3/EH1 entry at the existing entry, and use the ledger's `build review of …` heading with a review-range line.
-- [x] [Review][Patch] The deferred retention entry still says Story 5.6 should reuse "whatever 'submitted' signal" the decision settles [_bmad-output/implementation-artifacts/deferred-work.md:3444]. The decision is now settled: name the signal (`CorrectionStartPanel.HasSubmitted`), and note that it belongs to one panel instance, so any unmount loses it.
+- [x] [Review][Patch] The deferred retention entry still says Story 5.6 should reuse "whatever 'submitted' signal" the decision settles [_bmad-output/initiative-tenants/deferred-work.md:3444]. The decision is now settled: name the signal (`CorrectionStartPanel.HasSubmitted`), and note that it belongs to one panel instance, so any unmount loses it.
 - [x] [Review][Patch] A harness comment is out of date [tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh:147]. It still describes the export as coming from the built Debug/source-reference test executable. The configuration now comes from `TENANTS_BROWSER_BUILD_CONFIGURATION`, and Story Guards sets it to Release.
 - [x] [Review][Defer] Cancel during an in-flight submission unmounts the preview and loses its `HasSubmitted` flag, which belongs to that one panel. A new Start, handoff and Confirm can then send a second attempt [src/Hexalith.Tenants.UI/Components/Tenants/Audit/CorrectionStartPanel.razor:162] — deferred: pre-existing. The Story 5.6 Cancel button was never disabled during submission, and the accepted option (a) ties the flag to the panel. This belongs with the Story 5.6 preview-retention item.
 - [x] [Review][Defer] Ambiguous, FailedWithKey and RejectedWithKey submissions show no localized reason, and the preview offers no retry with the same message ID [src/Hexalith.Tenants.UI/State/TenantAudit/TenantCorrectionPreviewSnapshot.cs:194] — deferred: pre-existing. `ApplySubmissionFailure` is unchanged since the baseline and copies neither `SafeMessageKey` nor `MessageId`, so an `Ambiguous` result stays in `RequestSent` with no message. Confirm was already blocked there by `CanSubmit`, before `_hasSubmitted` existed.
@@ -397,3 +401,118 @@ Fixes applied 2026-10-02, after the user chose "apply every patch". The changes 
 - AA5, "the timestamp lost its UTC offset": false. "… UTC" explicitly marks a zero offset, and the resolved patch aligned the start panel with the Story 5.3 receipt.
 - AA7, "Story Guards was never run in Release": false by inspection. The workflow builds Release and now passes `Release`, so the script reads its `bin/Release` and `obj/Release` inputs. The lane's separate Chromium exit-134 abort is already tracked.
 - AA9 (part), "a fact instead of the requested theory row": cosmetic. The assertion gap is covered by the disconnected-command patch above.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized tenant operator,
+I want to start a forward membership correction from proven audit evidence with a verified current-state intent,
+So that a mistaken access change can be corrected forward — submission, confirmation, and linked proof completing in Story 5.6 — without editing or relabeling the original event.
+
+**Acceptance Criteria:**
+
+**Given** an authorized user opens a complete support-safe receipt for a supported tenant-membership outcome
+**When** correction eligibility is evaluated
+**Then** the surface offers `restore intended access` or `start correction` only when audit evidence, literal tenant/target scope, current authorization, direct projection freshness, current tenant lifecycle, command support, and responsive safety are complete
+**And** every label, accessible name, tooltip, announcement, selector context, and recovery avoids `undo`, `rollback`, and `hidden edit` terminology.
+
+**Given** the receipt is pending, delayed, unavailable, missing implementation support, partial, unauthorized, stale, degraded, or lacks a support-safe original reference
+**When** correction availability renders
+**Then** start remains unavailable with the applicable canonical inline reason and Story 5.4 recovery
+**And** an incomplete receipt, command confirmation, projection state, or SignalR nudge cannot become correction authority.
+
+**Given** a correctable membership receipt is selected
+**When** the start flow opens
+**Then** the BFF authoritatively re-queries the current tenant detail/member projection before preparing an intent and keeps the immutable original receipt visible or directly reachable
+**And** no raw event payload, state-store read, historical role assumption, or client-cached membership replaces current projection truth.
+
+**Given** the correction follows a mistaken member removal and the target is currently absent
+**When** the operator selects the intended role
+**Then** the flow prepares a new `AddUserToTenant(TenantId, UserId, Role)` intent only for explicit `TenantOwner`, `TenantContributor`, or `TenantReader`
+**And** it never infers the removed role from history, permits `TenantRole.Unknown`, creates an invitation, or submits automatically.
+
+**Given** the tenant has no remaining membership history and restore access is required
+**When** the bootstrap path is prepared
+**Then** the flow requires the explicit domain-supported owner role and clearly identifies the recovery/bootstrap context
+**And** it does not invent a tenant initialization, invitation, or bypass of server authorization/domain behavior.
+
+**Given** the target is already a current member with a role different from the intended role
+**When** correction intent is derived
+**Then** the flow prepares an explicit `ChangeUserRole(TenantId, UserId, Role)` path instead of an add command that would reject as `UserAlreadyInTenant`
+**And** the operator must review the current role and deliberately confirm the intended role before handing off to preview.
+
+**Given** the target already has the exact intended current role
+**When** correction eligibility is reconciled
+**Then** the flow reports `already applied` with continue-read-only or inspect-audit recovery and prepares no command intent
+**And** it is not represented as newly corrected, projection-confirmed, or audit-proven work.
+
+**Given** the receipt describes a wrong-role outcome and the target is currently present
+**When** the operator chooses a valid intended role different from current
+**Then** the flow prepares `ChangeUserRole(TenantId, UserId, Role)` with explicit current/intended role context
+**And** current-state conflict, escalation risk, or `Unknown` role remains visibly blocked for Story 5.6 preview resolution.
+
+**Given** the target is absent for a role-change correction, the tenant is disabled, lifecycle is unknown, permission is lost, or current projection evidence conflicts with the historical outcome
+**When** correction eligibility is evaluated
+**Then** the original evidence remains visible while the action fails closed with refresh, choose-supported-path, continue-read-only, request-permission, inspect-audit, or escalation recovery
+**And** stale historical intent is never prepared as a submittable command.
+
+**Given** a tenant correction start is eligible
+**When** the handoff panel opens
+**Then** it carries the support-safe original audit reference and absolute timestamp, literal tenant/target, current projection summary and provenance, selected intended role, derived tenant-domain command type, and required complete-preview inputs
+**And** opening the panel dispatches no command, polls no command status, marks no success, and creates no corrective proof.
+
+**Given** audit evidence describes global-administrator authority or another unsupported outcome
+**When** Story 5.5 evaluates it
+**Then** it routes global-administrator correction ownership to Story 5.7 or shows a localized unsupported/high-impact-not-ready reason
+**And** it never maps platform authority into tenant membership or prepares a `global-administrators` command in this story.
+
+**Given** the original and current projection contain identifiers, roles, or references
+**When** correction-start state is assembled
+**Then** only BFF-redacted support-safe fields enter rendered state and literal TenantId/UserId values remain unparsed
+**And** raw narrative, payloads, tokens, claims, internal correlations, MessageIds, ETags, cursors, metadata, stack traces, or unapproved PII are not rendered, copied, announced, logged, or serialized into component state.
+
+**Given** the user opens, changes role selection, cancels, closes, or encounters a blocked start
+**When** keyboard, screen-reader, forced-colors, high-contrast, reduced-motion, desktop, tablet, or mobile interaction occurs
+**Then** accessible names, labels, role relationships, visible focus, focus return to the receipt/row launcher, stable layout, no-color-only reasons, and complete safety context are preserved
+**And** mobile/unsafe widths keep the receipt readable but correction start visibly unavailable.
+
+**Given** English and French cultures
+**When** action labels, original/current-state fields, role choices, command/domain copy, unavailable reasons, handoff, and recovery text render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware absolute timestamps
+**And** stable selectors identify start, role selection, original reference, current projection, intended command, preview handoff, cancel/close, reasons, and focus return without depending on identity text or color.
+
+**Given** Story 5.5 is a non-submitting correction-start slice
+**When** the handoff is complete
+**Then** Story 5.6 owns complete preview, command submission, projection confirmation, and linked corrective proof
+**And** Story 5.5 never edits/deletes/relabels the original event, modifies projections/state stores directly, or adds correction/preview/proof endpoints.
+
+**Given** historical Story 5.5 implementation evidence
+**When** this corrected Story 5.5 contract is verified
+**Then** the existing intent mapper, receipt/grid entry, start panel, localization, and tests are retained where they satisfy the current contract
+**And** the historical always-blocked live path is corrected by wiring authoritative current membership, explicit role selection, real focus return, localized snapshot text, and already-applied detection before claiming completion.
+
+**Given** the completed tenant correction-start slice
+**When** focused receipt eligibility, current-state re-query, restore/add selection, change-role selection, bootstrap owner, already-applied, disabled/conflict, unsupported/global scope, no-submit, immutable-history, localization, accessibility, responsive, support-safety, and E2E tests run
+**Then** supported evidence opens a genuinely usable Story 5.6 handoff and every blocked path has explicit recovery
+**And** no test accepts inferred role, stale history, global-admin conflation, automatic submission, machine-token copy, or a model-only path unreachable from the live audit surface.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-5-5-start-a-forward-tenant-correction-from-audit-evidence.md)
+
+## Prior builds
+
+### 5-5-start-forward-correction-from-audit-evidence.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/5-5-start-forward-correction-from-audit-evidence.md)
+
+## Acceptance Criteria
+
+1. Given an authorized user opens an audit evidence receipt for a correctable tenant-domain outcome, when correction actions are available, then the UI offers forward recovery actions such as `restore intended access` or `start correction`, and labels, tooltips, announcements, and copy never use `undo`, `rollback`, or `hidden edit`.
+2. Given the correction relates to tenant membership, when the user starts correction, then the UI prepares a new tenant-domain command such as `AddUserToTenant` or `ChangeUserRole` with an explicit intended role where required, and it does not edit the original event, projection, or state store.
+3. Given the correction relates to global administrator authority, when the user starts correction, then the UI keeps the correction in the `global-administrators` scope using `SetGlobalAdministrator` or `RemoveGlobalAdministrator`, and it does not edit a tenant aggregate or tenant membership.
+4. Given authorization, freshness, current state, audit evidence, or command support is indeterminate, when correction availability is evaluated, then the action fails closed with a visible unavailable reason, and the original evidence remains visible without implying correction success.
+5. Given a correction action is started from audit evidence, when the correction flow opens, then it carries a link to the original evidence record, current projection snapshot, intended command type, and required preview data, and it does not submit automatically.
+6. Given correction actions are rendered in a receipt or audit row, when users operate them by keyboard, screen reader, or narrow viewport, then each action has visible focus, accessible name, forced-colors support, stable footprint, and selectors such as `data-testid="tenants-correction-start"`, and unavailable actions show inline localized reasons.
+7. Given this story is complete, when verification is run, then unit/component tests cover tenant correction command selection, global-administrator correction command selection, explicit role requirement, unavailable reasons, forbidden terminology, original evidence linking, and no history mutation.
+8. Given accessibility or E2E verification is run, then keyboard start flow, focus behavior, screen-reader labels, forced-colors rendering, support-safe copy, and stable selectors are verified.

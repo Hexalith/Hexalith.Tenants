@@ -1,7 +1,13 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Epic 2 Retrospective Follow-Through (Verify & Close)"
+created: "2026-06-30"
+---
+
 # Sprint Change Proposal — Epic 2 Retrospective Follow-Through (Verify & Close)
 
 - **Date:** 2026-06-30
-- **Trigger artifact:** `_bmad-output/implementation-artifacts/epic-2-retro-2026-06-06.md`
+- **Trigger artifact:** `_bmad-output/initiative-tenants/archive-v6/epic-2-retro-2026-06-06.md`
 - **Workflow:** Correct Course (`bmad-correct-course`)
 - **Mode:** Verify & close (residual-gap audit), batch review — matching the same-day Epic 1 retro follow-through precedent
 - **Facilitator:** Amelia (Developer)
@@ -47,7 +53,7 @@ A second, smaller issue surfaced during verification (identical to the one fixed
 | `docs/tenants-ui-truth-state-and-action-availability-spec.md` | missing duplicate-prevented / audit-delayed refinements | **Resolved** — `:158`, `:167–171`, `:203–208`. |
 | `docs/tenants-ui-remove-user-from-tenant-journey-spec.md` | inline fallback still "deferred / not implementation-ready" | **Resolved** — `:10`, `:187`, `:197–203` carry the Story 2.4 supersession. |
 | `docs/tenants-ui-phase-2-story-backlog.md` | did not mention Story 2.4 superseding the `ui-14` blocked row | **Resolved** — `:21`, `:126`, `:132`. |
-| `_bmad-output/planning-artifacts/architecture.md` | checked, left unchanged | **Still correct** — no change. |
+| `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md` | checked, left unchanged | **Still correct** — no change. |
 
 > **Why no doc-body edit is proposed (contrast with the Epic 1 follow-through):** the Epic 1 sweep found one residual sentence asserting a superseded model as *current truth* without a self-flag. Here, every flagged doc already carries an explicit supersession/historical note (the recent 2026-06-29 Epic 3 doc-drift audit and 2026-06-30 config-preview-scope closure swept these in — see the `Jun 29 17:01` / `Jun 30 11:19` mtimes). The `ui-14` row cells in `phase-2-story-backlog.md:101` still read `blocked`/`deferred`, but the file's top-of-section notes (`:13`, `:21`, `:126`, `:132`) explicitly mark the row table historical and name Story 2.4 as superseding it — internally consistent and self-flagged stale, so per the established precedent it is **not** edited.
 
@@ -88,7 +94,7 @@ None. No code, schema, API, test, or CI change. Tracking/traceability only.
 
 ### Edit 1 — Traceability registration (governance) — APPLIED
 
-- **File:** `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- **File:** `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - **Section:** `action_items` (appended after the last Epic 1 entry)
 - **Rationale:** Register the five Epic 2 retro action items with their verified closure status so the retrospective→action-item→closure chain is complete and `sprint-status` surfaces nothing falsely open. Schema mirrors the existing Epic 1 / Epic 3 / Epic 5 entries, including `resolution_source` where a discrete closing artifact exists.
 
@@ -99,36 +105,36 @@ None. No code, schema, API, test, or CI change. Tracking/traceability only.
     action: "Update verified documentation drift from Epic 2 implementation so docs no longer claim Story 2.4's inline consequence fallback is deferred, and local test guidance documents the xUnit v3 executable fallback."
     owner: "Paige (Technical Writer)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-2-retro-2026-06-06.md"
-    resolution_source: "_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-epic-2-retro-follow-through.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-2-retro-2026-06-06.md"
+    resolution_source: "_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-epic-2-retro-follow-through/sprint-change-proposal-2026-06-30-epic-2-retro-follow-through.md"
   - id: epic-2-retro-2026-06-06-epic-3-command-readiness-guardrail
     epic: 2
     action: "Add an Epic 3 command-readiness guardrail before Story 3.1 so lifecycle/configuration stories name how authorization reflection, command-surface availability, consequence-preview policy, and one-at-a-time locking are wired before implementation."
     owner: "Amelia (Developer) and Winston (System Architect)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-2-retro-2026-06-06.md"
-    resolution_source: "_bmad-output/implementation-artifacts/3-1-tenant-lifecycle-command-availability-and-blocked-state-guardrail.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-2-retro-2026-06-06.md"
+    resolution_source: "_bmad-output/initiative-tenants/archive-v6/3-1-tenant-lifecycle-command-availability-and-blocked-state-guardrail.md"
   - id: epic-2-retro-2026-06-06-command-neutral-status
     epic: 2
     action: "Keep shared command status mapping command-neutral; new command stories add regression tests proving shared status lookup does not surface another command's copy."
     owner: "Amelia (Developer)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-2-retro-2026-06-06.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-2-retro-2026-06-06.md"
     resolution_source: "tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantCommandGatewayTests.cs"
   - id: epic-2-retro-2026-06-06-durable-lifecycle-feedback
     epic: 2
     action: "Decide durable lifecycle feedback behavior for row-removal happy paths; Epic 3 story files either preserve row-disappears-on-confirm intentionally or specify a stable post-confirmation feedback area."
     owner: "Alice (Product Owner) and Sally (UX Designer)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-2-retro-2026-06-06.md"
-    resolution_source: "_bmad-output/implementation-artifacts/3-4-remove-tenant-configuration-key-with-consequence-preview.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-2-retro-2026-06-06.md"
+    resolution_source: "_bmad-output/initiative-tenants/archive-v6/3-4-remove-tenant-configuration-key-with-consequence-preview.md"
   - id: epic-2-retro-2026-06-06-command-locking-symmetry
     epic: 2
     action: "Track command-locking symmetry as a shared UI follow-up so member/metadata/lifecycle/configuration flows can drive a common availability signal, or each story records why one-direction locking is sufficient."
     owner: "Winston (System Architect)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-2-retro-2026-06-06.md"
-    resolution_source: "_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-command-lock-retention-guard-closure.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-2-retro-2026-06-06.md"
+    resolution_source: "_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-command-lock-retention-guard-closure/sprint-change-proposal-2026-06-30-command-lock-retention-guard-closure.md"
 ```
 
 > No other edit is proposed. All six documentation-audit candidates and the four Critical-Path items are already satisfied (Section 2); proposing doc-body edits there would be redundant or would re-assert already-recorded supersessions.

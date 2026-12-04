@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Catalog-Wide NuGet Currency Sweep"
+created: "2026-08-20"
+---
+
 # Sprint Change Proposal — Catalog-Wide NuGet Currency Sweep
 
 - **Date:** 2026-08-20
@@ -117,7 +123,7 @@ All remaining epics (3.3–3.6, 4.x, 5.x) are `backlog` — unaffected.
 
 ### 2.3 Artifact conflicts
 
-**`_bmad-output/planning-artifacts/architecture.md`** — 5 sites pin Fluent UI
+**`_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md`** — 5 sites pin Fluent UI
 `5.0.0-rc.4-26180.1` (L226, L257, L260, L335, L368). One block (L259–261) is
 **already stale before this change**: it claims a 2026-07-15 baseline of
 FrontComposer `3.1.1` / EventStore `3.64.1` / Memories `2.5.0`, while the catalog

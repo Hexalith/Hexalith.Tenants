@@ -1,15 +1,19 @@
 ---
+ticket: 7
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md
+baseline_revision: 66072cc410834e2c34f7d30f121e447940ea6fc6
 title: 'Correct global administrator authority from audit evidence'
-type: 'feature'
 created: '2026-10-10'
-status: 'done'
 route: 'dispatch'
 review_loop_iteration: 3
 baseline_commit: '66072cc410834e2c34f7d30f121e447940ea6fc6'
 context:
   - _bmad-output/project-context.md
-  - _bmad-output/implementation-artifacts/epic-5-context.md
+  - _bmad-output/initiative-tenants/archive-v6/epic-5-context.md
 ---
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -188,8 +192,8 @@ This review covered only the review-fix commits: 19 files, 1,534 diff lines (116
   [blind]
 - [x] [Review][Patch] (low) The in-flight guard also holds Failed attempts that have no correlation [src/Hexalith.Tenants.UI/Components/Pages/TenantAuditPage.razor:1747] — this also applies at `:1840`. `MessageId is not null` now also blocks a second Start after a deterministic POST failure. The guard needs only the `RequestSent` window: use `LifecycleState is RequestSent || HasCommandTracking`. [blind]
 - [x] [Review][Patch] (low) The server provenance tests miss `system` non-global events and the Removed positive case [tests/Hexalith.Tenants.Server.Tests/Projections/TenantAuditReadModelTests.cs:121] — the only negative case is a `tenant-1` event, which fails both halves of the predicate. Dropping the event-type condition would leave every test green. Add a `system` tenant-aggregate event (expect null) and `GlobalAdministratorRemoved` (expect provenance). [blind+auditor]
-- [x] [Review][Patch] (low) `deferred-work.md` records three existing defers a second time [_bmad-output/implementation-artifacts/deferred-work.md:4126] — the "Story 5.7 review pass 3" section repeats the projection-ordering, ambiguous-delivery and clock-skew entries already recorded above it. Delete the three duplicates. [blind]
-- [x] [Review][Patch] (low) The sprint-status `last_updated` value reads as November 10 [_bmad-output/implementation-artifacts/sprint-status.yaml:32] — the file uses MM-DD-YYYY, so `11-10-2026` should be `10-11-2026`. Fixed during the review's status sync. [blind]
+- [x] [Review][Patch] (low) `deferred-work.md` records three existing defers a second time [_bmad-output/initiative-tenants/deferred-work.md:4126] — the "Story 5.7 review pass 3" section repeats the projection-ordering, ambiguous-delivery and clock-skew entries already recorded above it. Delete the three duplicates. [blind]
+- [x] [Review][Patch] (low) The sprint-status `last_updated` value reads as November 10 [_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml:32] — the file uses MM-DD-YYYY, so `11-10-2026` should be `10-11-2026`. Fixed during the review's status sync. [blind]
 - [x] [Review][Defer] (unverified medium) The documented global-projection replay can overwrite tenant rows in `audit:system` [docs/event-contract-reference.md:127] — deferred: this is pre-existing and already in the ledger ("Separate or safely merge the system tenant audit stream…"). The new point is that the rollout replay is the trigger, so the paragraph needs a precondition warning. What would settle it: whether a tenant aggregate can be named `system`.
 
 **Rejected** (one line each):
@@ -303,7 +307,7 @@ Code review 2026-10-11 of the commits since the previous review: `d54b6d51`, `b9
   - **Fix:** centralize the list in one helper on the record and use it in all three places.
 
   [blind]
-- [x] [Review][Patch] (low) The new deferred-work entries are filed under the wrong review [_bmad-output/implementation-artifacts/deferred-work.md:4128]
+- [x] [Review][Patch] (low) The new deferred-work entries are filed under the wrong review [_bmad-output/initiative-tenants/deferred-work.md:4128]
   - **Misfiled:** the four module-manifest entries came from the dev loop's "Review 6" of the independent commit `711e100858e59cf8de2b626ea21790d59f969023`, but they sit under the heading for the `362a957d..4f0abcae` code review.
   - **Absolute path:** the first entry uses the machine-specific `source_spec` path `/home/administrator/…`.
   - **Fix:** move the manifest entries under a heading that names their real source, and make the path relative like its neighbours.
@@ -391,7 +395,7 @@ Code review 2026-10-11 of `1ac82206`, the fix pass for the ten patches above. `c
   - **Fix:** make the predicate one internal method on the record, called by both the gate and `WithCarriedProofInputs`.
 
   [blind+auditor]
-- [x] [Review][Patch] (low) The new deferral is filed under the wrong heading again [_bmad-output/implementation-artifacts/deferred-work.md:4148]
+- [x] [Review][Patch] (low) The new deferral is filed under the wrong heading again [_bmad-output/initiative-tenants/deferred-work.md:4148]
   - **Problem:** "Reconcile the independent authentication fallback deferred entry…" comes from the dev loop's Review 8 triage ("Review 8 blind: deferred alias-test entry is stale"). It sits under the `711e1008` "(Review 6)" heading.
   - **Fix:** give it its own heading that names the Review 8 fix-pass source.
 
@@ -461,7 +465,7 @@ Code review 2026-10-12 of `2315aad9`, the fix pass for the seven patches above. 
   - **Not part of this patch:** field-mismatch test cases. The predicate moved unchanged from the gate, so that gap predates this diff.
 
   [blind]
-- [x] [Review][Patch] (low) The Review 9 deferred-work entries name no file, test or commit [_bmad-output/implementation-artifacts/deferred-work.md:4155]
+- [x] [Review][Patch] (low) The Review 9 deferred-work entries name no file, test or commit [_bmad-output/initiative-tenants/deferred-work.md:4155]
   - **Problem:** unlike the entries around them, the three entries cite only "the independently committed disabled-bootstrap test" and "the independent module manifest". A ledger sweep cannot find them.
   - **Fix:** add these locations and the triage-row severities (medium, medium, low):
     - the test `StartAsyncWithDisabledBootstrapPreservesConfiguredAdministrator` (`tests/Hexalith.Tenants.Server.Tests/Bootstrap/TenantBootstrapHostedServiceTests.cs:30`, with `Task.Delay(50)` at `:52`), from `6b6a35f0`;
@@ -555,7 +559,7 @@ Code review 2026-10-12 of everything after the last reviewed commit `2315aad9`: 
   - **Fix:** assert `dispatchGuard.ShouldBeLessThan(grantBranch)`, and bound `grantBasisArgument` by the call's closing `out completionToken)`.
 
   [edge+auditor]
-- [x] [Review][Patch] (low) The Review 10 deferred-work entries lack the severity prefix and locations this range added to Review 9 [_bmad-output/implementation-artifacts/deferred-work.md:4173]
+- [x] [Review][Patch] (low) The Review 10 deferred-work entries lack the severity prefix and locations this range added to Review 9 [_bmad-output/initiative-tenants/deferred-work.md:4173]
   - **Fix:** prefix the four summaries with `medium;` / `low;` from their triage rows. Give the sequence-0 entry file paths (`src/Hexalith.Tenants/Projections/GlobalAdministratorProjectionHandler.cs` and `src/Hexalith.Tenants.Server/Projections/TenantAuditReadModel.cs`), and add `Program.cs` line anchors and commit `6b6a35f0` to the API entries. The absolute `source_spec` paths match most of the ledger and are not part of this patch.
 
   [blind+auditor]
@@ -614,7 +618,7 @@ Code review 2026-10-12 of everything after the last reviewed commit `9345d9d0`: 
     5. Assert that `IState<TenantSummaryProjectionState>.Value.Items` holds the reloaded rows.
 
   [verification+blind]
-- [x] [Review][Patch] (low) The new deferred-work entry's page anchors are already stale [_bmad-output/implementation-artifacts/deferred-work.md:4192]
+- [x] [Review][Patch] (low) The new deferred-work entry's page anchors are already stale [_bmad-output/initiative-tenants/deferred-work.md:4192]
   - **Problem:** `(:5252, :5287)` were written before `6a81aee1` shifted `GlobalAdministratorsPage.razor` by two lines. At HEAD, the two `CommittedEventSequence` conditions are at `:5254` and `:5290`, and `:5252` is `|| reconciliation is null`.
   - **Fix:** update the anchors after the first patch above lands, because that patch shifts the file again.
 
@@ -899,21 +903,21 @@ These commits include the pointer moves listed above. The full IDs pin pointer p
   - Restoring render-before-release in the grant block fails `Superseded_baseline_failure_keeps_lease_until_current_requery_releases_it(action: Grant)` on the rendered `disabled` assertion; the Remove row still passes.
   - Deleting the `LoadRequested` dispatch fails `Manifest_projection_route_reloads_rows_after_scope_change` because `Items` stays null.
 - `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore` after rebuilding the reverted sources — passed 4,085/4,085, none skipped.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` (exit 0) and `git diff --check` — passed.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` (exit 0) and `git diff --check` — passed.
 - **Not run:** the browser focus lane (`validate-tenants-focus-browser.sh`). No browser fixture or rendered correction markup changed.
 
 **Review 11 post-review verification (2026-10-12):**
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore -v:q` — passed with zero warnings/errors after the two version-drift test cases.
 - `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore` — passed 4,084/4,084, none skipped.
 - `TENANTS_BROWSER_BUILD_CONFIGURATION=Debug bash tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh` — passed rendered EN/FR correction and paired receipts, narrow width, forced colors and focus; deliberate mutations were rejected.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` and `git diff --check 66072cc410834e2c34f7d30f121e447940ea6fc6` — passed.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` and `git diff --check 66072cc410834e2c34f7d30f121e447940ea6fc6` — passed.
 
 **Review 11 patch verification (2026-10-12):**
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore -v:q` — passed with zero warnings/errors against the current FrontComposer pointer.
 - `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore --filter-class '*GeneratedTenantsSurfaceTests' --filter-class '*GlobalAdministratorCorrectionPanelTests' --filter-class '*GlobalAdministratorsPageTests'` — passed 377/377, none skipped.
 - `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore` — passed 4,082/4,082, none skipped after the final UI build.
 - `TENANTS_BROWSER_BUILD_CONFIGURATION=Debug bash tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh` — passed rendered EN/FR correction and paired receipt checks, narrow width, forced colors and focus; its deliberate mutations were rejected.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` — passed with all five pointer-bearing commits declared and no working-tree pointer movement.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` — passed with all five pointer-bearing commits declared and no working-tree pointer movement.
 
 **Review 10 patch verification (2026-10-12):**
 - `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore --filter-class '*GlobalAdministratorCorrectionPanelTests' --filter-class '*GlobalAdministratorsPageTests' --filter-class '*TenantAuditPageTests' --filter-class '*GlobalAdministratorCorrectionSnapshotTests'` — passed 631/631, none skipped. The built assembly is newer than the review-fix sources.
@@ -927,27 +931,27 @@ These commits include the pointer moves listed above. The full IDs pin pointer p
 **Current review patch verification (2026-10-12):**
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore -v:q` — passed with zero warnings/errors.
 - `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore` — passed 4,075/4,075, none skipped. The two new superseded projection-read cases and the superseded transport-exception case also passed with direct xUnit method runs.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` — passed with no working-tree gitlink movement. `git diff --check` passed; `git diff HEAD -- references` was empty.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` — passed with no working-tree gitlink movement. `git diff --check` passed; `git diff HEAD -- references` was empty.
 
 **Review 8 patch verification (2026-10-11):**
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore -v:q` — passed, zero warnings/errors; `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore` — passed 4,072/4,072, none skipped.
 - `dotnet build tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore -v:q` initially failed with CS1704 because stale restore assets mixed `Hexalith.Memories.Contracts` source and package references. `dotnet restore tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj -p:UseNuGetDeps=false -m:1 --ignore-failed-sources` followed by the same build passed with zero warnings/errors; the server test project passed 834/834.
 - The contracts test project source-mode Debug build passed with zero warnings/errors; its test project passed 154/154.
 - `TENANTS_BROWSER_BUILD_CONFIGURATION=Debug bash tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh` — passed EN/FR rendered correction and paired receipts, narrow width, forced colors, and focus checks.
-- `python3 tests/scripts/test_validate_story_gitlinks.py` — passed 23/23; `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` — passed. `git diff --check` passed and `git diff HEAD -- references` was empty.
+- `python3 tests/scripts/test_validate_story_gitlinks.py` — passed 23/23; `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` — passed. `git diff --check` passed and `git diff HEAD -- references` was empty.
 - Commit message `feat(audit): complete global administrator correction from evidence` passed the owning repository's installed pinned `@commitlint/cli` 21.2.3 via `node_modules/.bin/commitlint --edit /tmp/story-5-7-commit-message.txt`; exact message file SHA-256: `31ea7c73f5aca747c81522b10fae41f385fcad4cd7e79cb5155b363547d3309d`.
 
 **Review patch continuation (2026-10-11):**
 - `dotnet restore tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -p:UseNuGetDeps=false -m:1 --ignore-failed-sources` and `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore -v:q` — passed, zero warnings/errors.
 - `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore` — passed 4,067/4,067, none skipped.
 - `TENANTS_BROWSER_BUILD_CONFIGURATION=Debug bash tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh` — passed rendered EN/FR global correction and paired receipt lanes, narrow width, forced colors and focus.
-- `python3 tests/scripts/test_validate_story_gitlinks.py` — passed 23/23 after restoring the earlier guard. `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` — passed against the two declared story-owned pointer commits and no working-tree pointer movement.
+- `python3 tests/scripts/test_validate_story_gitlinks.py` — passed 23/23 after restoring the earlier guard. `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` — passed against the two declared story-owned pointer commits and no working-tree pointer movement.
 - `git diff --check` and `git diff HEAD -- references` — passed; the latter is empty.
 
 **Closeout gate investigation (2026-10-11):**
 - `dotnet restore tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -p:UseNuGetDeps=false -m:1 --ignore-failed-sources` followed by `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore` — passed, zero warnings/errors after the final patch. The prior CS1704 run used package-mode restore assets with a source-mode `--no-restore` build; the matching source restore selects the Commons UniqueIds project instead of the 2.30.1 package in `EventStore.Contracts`.
 - `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug --no-build --no-restore` — passed 4,062/4,062 after the final review patches, none skipped. The four final patch paths also passed eight focused cases before the full suite.
-- `python3 tests/scripts/test_validate_story_gitlinks.py` — passed 28/28. `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` — passed, with the two exact non-story pointer-bearing commits recorded above and no working-tree pointer movement. The previous default guard failure remains historical evidence of why explicit provenance was needed.
+- `python3 tests/scripts/test_validate_story_gitlinks.py` — passed 28/28. `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` — passed, with the two exact non-story pointer-bearing commits recorded above and no working-tree pointer movement. The previous default guard failure remains historical evidence of why explicit provenance was needed.
 - `git diff --check` and `git diff HEAD -- references` — passed; the latter is empty.
 
 **Commands:**
@@ -967,15 +971,15 @@ These commits include the pointer moves listed above. The full IDs pin pointer p
 - `TENANTS_BROWSER_BUILD_CONFIGURATION=Debug bash tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh` — passed EN/FR, narrow-width, and forced-colors lanes.
 - `git diff --check` — passed; `git diff HEAD -- references` — empty.
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore` — exit 1, CS1704 duplicate `Hexalith.Commons.UniqueIds` 3.120.0 source and 2.30.1 NuGet in `references/Hexalith.EventStore.Contracts`.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` — exit 1: the preserved `66072cc4` baseline and current HEAD differ at six committed `references/` gitlinks. This working tree changes no gitlinks.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` — exit 1: the preserved `66072cc4` baseline and current HEAD differ at six committed `references/` gitlinks. This working tree changes no gitlinks.
 
 **Implementation continuation (2026-10-11):**
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -m:1 --no-restore` — passed, zero warnings/errors.
 - `dotnet test --project tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug --no-build --no-restore` — passed, 4,052/4,052, none skipped; independently rerun after the six-file patch. This includes restore/remove, already-applied/last-admin/self-removal, ambiguous and duplicate attempts, protected paging, origin-specific adoption, sibling completion, principal change, and duplicate corrective rows across pages.
 - `git diff --check` — passed.
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore` — blocked by CS1704 in `references/Hexalith.EventStore.Contracts`: `Hexalith.Commons.UniqueIds` was imported from both 3.120.0 source and 2.30.1 NuGet. The standard Debug package lane above passed.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` — exit 1 because the preserved `66072cc4` story baseline predates six already committed `references/` pointer changes in HEAD. `git diff HEAD -- references` is empty; this continuation changed no pointers.
-- `python scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` — passed against HEAD plus working tree, no `references/` pointer changes.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` — exit 1 because the preserved `66072cc4` story baseline predates six already committed `references/` pointer changes in HEAD. `git diff HEAD -- references` is empty; this continuation changed no pointers.
+- `python scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` — passed against HEAD plus working tree, no `references/` pointer changes.
 - No live Aspire distributed smoke was run.
 - Review patch verification: `dotnet build tests/Hexalith.Tenants.Contracts.Tests/Hexalith.Tenants.Contracts.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore` — passed, zero warnings/errors.
 - Review patch verification: `dotnet test --project tests/Hexalith.Tenants.Contracts.Tests/Hexalith.Tenants.Contracts.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore` — passed, 154/154.
@@ -992,5 +996,164 @@ These commits include the pointer moves listed above. The full IDs pin pointer p
 - `dotnet build tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj -c Debug -p:UseNuGetDeps=false -m:1 --no-restore` — passed, zero warnings/errors.
 - `dotnet test --project tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj -c Debug -p:UseNuGetDeps=false --no-build --no-restore` — passed, 832/832, none skipped.
 - `TENANTS_BROWSER_BUILD_CONFIGURATION=Debug bash tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh` — passed, including rendered EN/FR global correction and paired receipt, narrow and forced-colors lanes.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md` — passed; no `references/` pointer changes.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correct-global-administrator-authority-from-audit-evidence-plan.md` — passed; no `references/` pointer changes.
 - `git diff --check` — passed.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized global administrator,
+I want to issue a fixed-scope forward correction from proven platform-authority evidence,
+So that mistaken global-administrator changes can be corrected safely without treating them as tenant membership or rewriting history.
+
+**Delivery sizing decision:** Story 5.7 remains one acceptance and completion contract because fixed-scope evidence eligibility, complete-count/last-administrator safety, preview, dispatch, projection confirmation, and linked proof form one platform-governance outcome. If iteration planning cannot contain it, use child delivery tasks **5.7a** (evidence eligibility, complete current projection, preview, confirmation) and **5.7b** (dispatch, reconciliation, corrective proof linking), but keep Story 5.7 incomplete until both pass. These are task labels, not canonical story IDs.
+
+**Acceptance Criteria:**
+
+**Given** an authorized operator opens complete support-safe evidence for `GlobalAdministratorRemoved` or `GlobalAdministratorSet`
+**When** global-administrator correction eligibility is evaluated
+**Then** removal evidence maps only to `SetGlobalAdministrator(UserId)` and grant evidence maps only to `RemoveGlobalAdministrator(UserId)` in fixed tenant `system`, domain `global-administrators`, aggregate `global-administrators`
+**And** no caller-selected tenant, tenant detail, tenant membership, tenant role, owner-count rule, or tenant-domain command participates in this correction.
+
+**Given** system-scope evidence is pending, delayed, unavailable, missing implementation support, partial, unauthorized, stale, degraded, unrecognized, or lacks a support-safe original reference
+**When** correction availability renders
+**Then** start remains unavailable with the applicable canonical reason and Story 5.4 recovery while the immutable original evidence remains visible or directly reachable
+**And** claims alone, command status, tenant-domain projection, SignalR, or historical target state cannot become platform-correction authority.
+
+**Given** a supported system-scope receipt is selected
+**When** correction preparation begins
+**Then** the BFF re-queries the complete current fixed global-administrator projection, following its authorized opaque cursor until target presence and administrator count are authoritative, before assembling any preview
+**And** an incomplete page set, stale/non-current freshness, read failure, or uncertain count fails closed rather than inferring absence or last-administrator safety from the first page.
+
+**Given** the fixed projection and required evidence are current and complete
+**When** the correction preview opens
+**Then** it presents all ten required items: original audit reference, fixed platform scope, target UserId, current target presence, complete current administrator count plus resulting authority/count effect, authoritative freshness/provenance, authorization/fixed-aggregate admission readiness, recovery path, audit/proof expectation, and known consequences versus known unknowns
+**And** any missing, unsafe, unsupported, conflicting, or unverifiable item blocks confirmation with a visible canonical reason.
+
+**Given** the intended command is `SetGlobalAdministrator` and the target is already present, or the intended command is `RemoveGlobalAdministrator` and the target is already absent
+**When** current-state reconciliation completes before submission
+**Then** the flow reports `already applied`, offers continue-read-only or inspect-audit recovery, and dispatches no command
+**And** it does not label the historical event corrected, projection-confirmed by this attempt, or linked to new corrective proof.
+
+**Given** the intended correction removes a currently present global administrator
+**When** the complete current projection contains one administrator or the complete count cannot be established
+**Then** confirmation is unavailable before submission with an explicit last-administrator or unable-to-verify reason
+**And** no override, elevated-friction bypass, self-removal exception, tenant-membership fallback, or completable destructive confirmation is offered.
+
+**Given** the target is the current operator and removal would leave at least one other proven global administrator
+**When** self-removal consequences render
+**Then** the preview explicitly names the loss-of-authority risk and safe continuation/recovery without promising immediate token, session, or claim invalidation
+**And** the same fixed-scope authorization, complete-count, confirmation, and proof rules apply without a hidden bypass.
+
+**Given** the complete preview is current and the operator cancels, presses Escape, or deliberately confirms
+**When** the interaction completes
+**Then** cancel/Escape dispatch nothing, focus returns to the launching receipt/row, and only explicit confirmation can submit the displayed fixed-scope command
+**And** no control or copy calls the action `undo`, `rollback`, `hidden edit`, historical repair, or replacement.
+
+**Given** the operator confirms an eligible platform-authority correction
+**When** the server-side gateway submits it
+**Then** it uses the existing `SetGlobalAdministrator(UserId)` or `RemoveGlobalAdministrator(UserId)` command through fixed `POST /api/v1/commands` routing with one retained ULID attempt id and the `system` / `global-administrators` / `global-administrators` aggregate identity
+**And** no correction, receipt, proof-link, direct-projection, tenant-member, or browser-to-backend endpoint is added and no event/projection/state-store record is mutated.
+
+**Given** a global-administrator command or correction is active
+**When** fixed-aggregate admission is enforced
+**Then** every grant, removal, and corrective command for the global-administrator aggregate remains unavailable through terminal evidence while unrelated tenant aggregates may proceed
+**And** refresh, reconnect, retry, duplicate click, rerender, or a second audit receipt cannot create another logical attempt or release the lock early.
+
+**Given** `GlobalAdministratorAlreadyExists` or `GlobalAdministratorNotFound` is returned after a concurrent change
+**When** the BFF reconciles the attempt
+**Then** the submitted command remains a support-safe rejected result while separately presenting the newly queried current state and valid inspect-audit or retry-from-current-state recovery
+**And** raced domain rejection is never rewritten as NoOp, `already applied`, projection-confirmed correction, or successful proof for this attempt.
+
+**Given** `LastGlobalAdministrator` is returned after a corrective removal races with another authority change
+**When** the result renders
+**Then** it remains a hard-blocked platform-governance rejection, the last-confirmed projection and original evidence remain visible, and current fixed projection is re-queried
+**And** it is never downgraded to friction, made overridable, presented as tenant-role guidance, or announced as successful removal.
+
+**Given** the command is submitted, accepted, stored, published, completed, rejected, failed, degraded, or unable-to-verify
+**When** lifecycle feedback updates
+**Then** submitted, accepted, projection-pending, projection-confirmed, rejected, failed, degraded, and unable-to-verify remain distinct typed states with exact support-safe recovery
+**And** command status, event-count hints, SignalR, optimistic authority state, or HTTP success cannot prove projection truth or corrective audit evidence.
+
+**Given** a correction status refresh requires projection evidence
+**When** the page/panel refreshes platform authority
+**Then** exactly one complete authoritative fixed-projection snapshot is reused for current conflict evaluation, expected-postcondition confirmation, last-administrator/count safety, and subsequent proof-search eligibility in that refresh cycle
+**And** no parent-callback-plus-second-direct-query duplication occurs and deduplication never weakens cursor completeness, freshness, failure, or unable-to-verify behavior.
+
+**Given** the fixed projection is authoritatively re-queried after submission
+**When** correction confirmation is evaluated
+**Then** `SetGlobalAdministrator` confirms only when the target is present and `RemoveGlobalAdministrator` confirms only when the target is absent, with fixed-projection version advancement or safe attempt-specific command/audit provenance beyond the pre-submit baseline
+**And** a pre-existing expected state, unrelated administrator change, incomplete paging, or target presence/absence alone cannot confirm the attempt and missing provenance becomes unable to verify.
+
+**Given** projection confirmation occurs before corrective audit evidence
+**When** the lifecycle renders
+**Then** the correction remains projection-confirmed while `audit pending`, `audit delayed`, `audit unavailable`, or `missing implementation support` is shown separately as applicable
+**And** delayed audit neither converts projection confirmation into full proof nor retroactively marks the immutable original event repaired in place.
+
+**Given** the existing authorized system-scope audit path returns a possible corrective record
+**When** proof association is evaluated
+**Then** a restore requires `GlobalAdministratorSet` and a corrective removal requires `GlobalAdministratorRemoved`, matched through safe attempt-specific provenance plus fixed scope, target UserId, original/post-submit timestamp boundary, and pre-submit projection baseline
+**And** target, event type, timestamp proximity, first-page position, current presence/absence, or another administrator's projection activity alone is insufficient.
+
+**Given** deterministic corrective association is proven from existing authorized evidence
+**When** the original or corrective receipt is viewed
+**Then** the BFF assembles a paired support-safe proof view with bidirectional navigation between original and corrective audit references, absolute timestamps, and approved projection markers
+**And** neither record is mutated and rendered components never receive raw narrative/payloads, tokens, decoded claims, EventStore metadata, internal correlations, MessageIds, cursors, stack traces, or unapproved PII.
+
+**Given** deterministic association cannot be re-derived
+**When** proof-link availability is evaluated
+**Then** the actual pending, delayed, unavailable, or missing-support state remains visible with retry, inspect-audit, continue-read-only, or escalate recovery
+**And** no bidirectional relationship is fabricated, persisted, or restored from in-memory target/time coincidence.
+
+**Given** correction state survives refresh, rerender, paging, or circuit reconnect
+**When** the platform-correction panel is reconstructed
+**Then** the support-safe original reference, fixed scope, complete preview baseline, attempt identity, aggregate lock, last-confirmed complete projection, lifecycle, and proven link state are restored without rearming a terminal submit
+**And** stale cached authority, partial pages, raw tracking values, or unsafe component state cannot replace a fresh BFF-owned re-query.
+
+**Given** desktop, tablet, mobile, keyboard, screen-reader, forced-colors, high-contrast, and reduced-motion use
+**When** platform correction preview, confirmation, lifecycle, proof, links, and recovery render
+**Then** supported layouts preserve all ten preview items, original evidence access, complete-or-exit keyboard behavior, focus return, lifecycle-region terminal focus, no-color-only meaning, absolute timestamps, and dedicated live-region intent while unsafe widths fail closed visibly
+**And** progress/confirmation is polite while last-admin blocks, conflicts, rejection, failure, degraded, and unable-to-verify states are appropriately assertive without repeated interruption.
+
+**Given** English and French cultures
+**When** fixed-scope labels, preview items, consequences, confirmation, lifecycle, last-admin/rejection copy, audit proof, timestamps, and recoveries render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware formatting using platform-governance language
+**And** stable selectors identify start, all ten preview items, confirm/cancel, aggregate lock, lifecycle, original/corrective links, audit state, recoveries, and focus return without depending on identity text, localized text, or color.
+
+**Given** Story 5.7 composes completed Epic 4 authority commands with Epic 5 audit/correction foundations
+**When** the fixed-scope slice is implemented in one development session
+**Then** it reuses Story 4.1 availability, Stories 4.2–4.3 grant/remove command and projection behavior, Stories 5.1–5.4 evidence/recovery, and Story 5.6's proof plus the folded single-authoritative-refresh foundations
+**And** it introduces no generic recovery API, new authority semantics, tenant-domain coupling, or second lifecycle/proof architecture.
+
+**Given** historical Story 5.7 evidence plus former pre-restructure Story 5.8 evidence now folded into current Story 5.7
+**When** this corrected Story 5.7 contract is verified
+**Then** the existing global-administrator intent mapping, fixed gateway routing, correction snapshot/panel, complete projection handling, last-admin block, single-refresh provider, proof-link UI, localization, accessibility, and tests are retained where they satisfy the current contract
+**And** historical completion does not waive complete paging, current freshness, ten-item preview, pre-submit already-applied semantics, raced-rejection truth, provenance-qualified confirmation/linking, reconnect safety, or immutable history.
+
+**Given** the completed global-administrator correction slice
+**When** focused fixed-scope mapping, eligibility, complete-projection paging, ten-item preview, restore/remove, already-applied, self-removal, last-admin pre-block/race, fixed-aggregate lock, duplicate/reconnect, single-refresh, projection-provenance, deterministic proof association, bidirectional receipt navigation, audit-delay, localization, accessibility, responsive, support-safety, and E2E tests run
+**Then** eligible correction, safe refusal, concurrent duplicate/absence, last-admin race, degraded, unconfirmable, audit-delayed, and linked-proof scenarios pass with exact commands/results recorded
+**And** no test accepts tenant-role coupling, partial paging, stale evidence, incomplete preview, command acceptance, optimistic authority, duplicate projection queries, target/time coincidence, false rejection success, or in-memory-only association as completed linked correction proof.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-5-7-correct-global-administrator-authority-from-audit-evidence.md)
+
+## Prior builds
+
+### 5-7-global-administrator-correction-verification.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/5-7-global-administrator-correction-verification.md)
+
+## Acceptance Criteria
+
+1. Given audit evidence describes a global-administrator authority outcome, when correction availability is evaluated, then `GlobalAdministratorRemoved` prepares a `SetGlobalAdministrator` correction and `GlobalAdministratorSet` prepares a `RemoveGlobalAdministrator` correction in the fixed `system` / `global-administrators` / `global-administrators` scope, and the correction path does not use tenant membership, tenant detail, tenant role selection, or tenant-domain commands as substitutes.
+2. Given the fixed global-administrator read projection is current and command support is connected, when the operator starts correction from system-scope audit evidence, then the preview names the platform authority scope, target user id, intended global-administrator command, known consequences, known unknowns, audit/evidence expectation, and recovery path, and submission stays blocked if any required preview item is unavailable.
+3. Given the operator confirms a global-administrator correction, when the command is submitted, then the existing command gateway sends `SetGlobalAdministrator` or `RemoveGlobalAdministrator` through `POST /api/v1/commands` with fixed global-administrator routing and one-at-a-time locking, and no backend correction, receipt, proof-link, tenant-member, or direct projection endpoint is added.
+4. Given command status reaches accepted, stored, published, completed, rejected, failed, degraded, or unable-to-verify states, when the correction lifecycle updates, then each state remains distinct, localized, accessible, and support-safe, and SignalR or status lookup never proves success without authoritative global-administrator projection re-query.
+5. Given the correction is a grant/restore path, when projection confirmation is evaluated, then success is shown only when `GetGlobalAdministratorsAsync` confirms the target user appears in the fixed projection, and `GlobalAdministratorAlreadyExists` remains safe rejection/already-present guidance rather than false correction success.
+6. Given the correction is a remove path, when projection confirmation and last-admin safety are evaluated, then success is shown only when `GetGlobalAdministratorsAsync` confirms the target user is absent from the fixed projection, and the last global administrator is unavailable before submit and `LastGlobalAdministrator` remains a hard-blocked rejection if a race occurs.
+7. Given corrective audit proof becomes available, when original and corrective records are linked, then the proof lookup uses support-safe system-scope audit rows for `GlobalAdministratorSet` or `GlobalAdministratorRemoved`, with absolute timestamps and structured narrative metadata, and raw payloads, tokens, decoded JWTs, EventStore metadata, internal correlation ids, message ids, stack traces, and PII are never rendered or copied.
+8. Given authorization, read freshness, command support, audit evidence, target visibility, projection confirmation, or proof lookup is incomplete, when the global-administrator correction path renders, then it fails closed with visible localized reasons, preserves the original evidence and last-confirmed projection, and never labels the original event as undone or repaired in place.
+9. Given this story is complete, when verification is run, then unit/component tests cover global-administrator correction start enablement, fixed-scope command selection, no tenant-role UI, grant/remove submission, projection-confirmed presence/absence, last-admin pre-submit blocking, `LastGlobalAdministrator`, `GlobalAdministratorAlreadyExists`, `GlobalAdministratorNotFound`, proof linking, fail-closed incomplete evidence, forbidden terminology, and no history mutation.
+10. Given focused UI or integration verification is run, then keyboard complete-or-exit, focus return and terminal-state focus for this correction path, live-region politeness, forced-colors rendering, responsive safety, support-safe copy, stable selectors, and fixed command gateway routing are verified.

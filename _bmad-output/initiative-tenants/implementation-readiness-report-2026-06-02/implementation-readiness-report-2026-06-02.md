@@ -1,4 +1,7 @@
 ---
+type: "readiness"
+title: "Implementation Readiness Assessment Report"
+created: "2026-06-02"
 stepsCompleted: ['step-01-document-discovery', 'step-02-prd-analysis', 'step-03-epic-coverage-validation', 'step-04-ux-alignment', 'step-05-epic-quality-review', 'step-06-final-assessment']
 status: complete
 overallReadiness: 'NOT READY'
@@ -189,10 +192,10 @@ Grouped by feature (§7). Phase tag and primary backlog id from addendum §A.
 
 ### ⚠️ Traceability integrity defect — broken evidence pointers
 The backlog's `evidenceSource` / `backendEvidence` cells (authored 2026-06-01) reference BMAD artifact paths that **do not exist in this repository's `_bmad-output/`**:
-- `_bmad-output/planning-artifacts/architecture.md` (ui-02) — does not exist.
+- `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md` (ui-02) — does not exist.
 - `_bmad-output/planning-artifacts/ux-design-specification.md` (ui-03) — does not exist (actual UX = `DESIGN.md` + `EXPERIENCE.md`).
 - `_bmad-output/planning-artifacts/prd.md` (ui-04/05/06) — PRD actually lives at `prds/prd-tenants-2026-06-02/prd.md`.
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` and `12-1/12-2/12-3-*.md` story files (cited as backend evidence by ui-02/04/06/07/08/09/10/11/12/13/14/15) — `implementation-artifacts/` is empty; per the backlog's own rule (line 25) bare story keys "must match files under `_bmad-output/implementation-artifacts/`", so **every backend-evidence and FrontComposer-readiness citation is currently unverifiable.**
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml` and `12-1/12-2/12-3-*.md` story files (cited as backend evidence by ui-02/04/06/07/08/09/10/11/12/13/14/15) — `implementation-artifacts/` is empty; per the backlog's own rule (line 25) bare story keys "must match files under `_bmad-output/implementation-artifacts/`", so **every backend-evidence and FrontComposer-readiness citation is currently unverifiable.**
 
 Net effect: even the 88% "candidate" coverage cannot be evidence-verified, because the artifacts the rows point to are absent. The backlog predates the finalized PRD/UX and was written against a different (planned) artifact layout.
 
@@ -257,7 +260,7 @@ This is the step's central architecture finding. The UX is internally complete a
 3. **Universal external blocking dependency — independence fails for every row.** Each row is blocked by FrontComposer capabilities (`FC-LYT` needs-confirmation gates *all* incl. MVP; `FC-CMD` all commands; `FC-CNC`/`FC-AUD`/`FC-CNS` missing) and by Product/UX fallback approvals that are **not recorded in any artifact** (and are *contradicted* between PRD and UX — see §4). No row can be independently completed today; the backlog itself certifies **0 `ready` / 0 `ready-with-approved-fallback`.**
 
 ### 🟠 Major Issues
-4. **Broken traceability evidence (carried from §3).** `backendEvidence` story keys (`5-3…`, `9-1…`, `12-1/2/3…`) "must match files under `_bmad-output/implementation-artifacts/`" but that folder is empty; `evidenceSource` cites `planning-artifacts/architecture.md`, `ux-design-specification.md`, `prd.md` paths that don't exist. Every row's evidence is currently unverifiable.
+4. **Broken traceability evidence (carried from §3).** `backendEvidence` story keys (`5-3…`, `9-1…`, `12-1/2/3…`) "must match files under `_bmad-output/implementation-artifacts/`" but that folder is empty; `evidenceSource` cites `initiative-tenants/architecture-tenants/architecture-tenants.md`, `ux-design-specification.md`, `prd.md` paths that don't exist. Every row's evidence is currently unverifiable.
 5. **Uncovered / weak FRs.** FR-22, FR-24, FR-25 have no candidate row (PRD-acknowledged); FR-7 and FR-23 lack dedicated rows despite hard constraints (support-safety; 4-state audit availability).
 6. **Bundled rows merge independently-testable commands.** ui-09 and ui-10 each fold two FRs/commands behind one row; for independent completion + acceptance these likely need splitting (the backlog's own Deferred Decisions table already contemplates splitting ui-10 by risk class).
 7. **No bootstrap/setup story** for a brand-new UI surface (shell wiring, route binding, auth/JWT integration, projection/SignalR client) — and no architecture to require a starter template.

@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — 2026-07-19"
+created: "2026-07-19"
+---
+
 # Sprint Change Proposal — 2026-07-19
 
 **Trigger:** Implementation Readiness Assessment 2026-07-19 (5 Major epic-quality findings)

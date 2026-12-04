@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-06-29"
 title: "Sprint Change Proposal - High-Impact Destructive Focus Checklist"
 date: "2026-06-29"
 project_name: "Hexalith.Tenants"

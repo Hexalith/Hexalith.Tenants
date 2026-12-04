@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Extract EventStore AppHost Project-Metadata Boilerplate to `Hexalith.EventStore.Aspire`"
+created: "2026-06-22"
+---
+
 # Sprint Change Proposal — Extract EventStore AppHost Project-Metadata Boilerplate to `Hexalith.EventStore.Aspire`
 
 Date: 2026-06-22

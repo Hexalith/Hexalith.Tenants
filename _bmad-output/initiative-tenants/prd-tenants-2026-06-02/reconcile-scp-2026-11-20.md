@@ -1,6 +1,6 @@
 # Reconciliation of the 20 November 2026 technical audit
 
-The product owner approved eight corrections within the existing MVP and later phases. The sprint tracker records the developer work as done and assigns four deployment or release checks. The evidence below comes from the approved audit of `1806474afe48` and the corrections published in `8318f917`. [Change proposal](../../sprint-change-proposal-2026-11-20.md) · [Sprint tracker](../../../implementation-artifacts/sprint-status.yaml)
+The product owner approved eight corrections within the existing MVP and later phases. The sprint tracker records the developer work as done and assigns four deployment or release checks. The evidence below comes from the approved audit of `1806474afe48` and the corrections published in `8318f917`. [Change proposal](../sprint-change-proposal-2026-11-20/sprint-change-proposal-2026-11-20.md) · [Sprint tracker](../archive-v6/sprint-status.yaml)
 
 | Correction | Product acceptance or technical disposition | Local evidence recorded in the audit |
 | --- | --- | --- |
@@ -22,4 +22,4 @@ The product owner approved eight corrections within the existing MVP and later p
 | `audit-2026-11-20-identity-rollout` | Deployment owner | Verify actual issuer, audience, discovery TLS, ingress and key rotation. Record redacted evidence. |
 | `audit-2026-11-20-index-capacity` | Deployment owner | Measure index size, write contention and update latency at representative load before deciding on partitioning. |
 
-The original PRD and decision log define Phase 2a as read-only. The README now documents permission-gated commands delivered in later phases. This resolves the apparent scope conflict in the PRD’s original description of operators relying on raw API calls. The approved user journeys and their confirmation and focus behavior continue to apply. [PRD](prd.md) · [Decision history](.memlog.md) · [Current module capabilities](../../../../README.md)
+The original PRD and decision log define Phase 2a as read-only. The README now documents permission-gated commands delivered in later phases. This resolves the apparent scope conflict in the PRD’s original description of operators relying on raw API calls. The approved user journeys and their confirmation and focus behavior continue to apply. [PRD](prd-tenants-2026-06-02.md) · [Decision history](.memlog.md) · [Current module capabilities](../../../README.md)

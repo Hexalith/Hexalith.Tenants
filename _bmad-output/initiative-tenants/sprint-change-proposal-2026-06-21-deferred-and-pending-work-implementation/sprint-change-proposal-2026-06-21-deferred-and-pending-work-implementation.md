@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Deferred + Pending Work Implementation"
+created: "2026-06-21"
+---
+
 # Sprint Change Proposal — Deferred + Pending Work Implementation
 
 Date: 2026-06-21
@@ -165,7 +171,7 @@ All 8 patches (6 + 2 resolved decisions) were applied to the `Hexalith.EventStor
 - [x] [Review][Patch] Prove the actual Data Protection contract end-to-end [references/Hexalith.EventStore/tests/Hexalith.EventStore.DomainService.Tests/EventStoreDataProtectionTests.cs:31] — patched: tests now protect with one `IDataProtectionProvider` and unprotect with a second provider over the same persisted key ring.
 - [x] [Review][Patch] Fix the non-persistent mode contract [references/Hexalith.EventStore/src/Hexalith.EventStore.DomainService/EventStoreDataProtectionServiceCollectionExtensions.cs:35] — patched: `PersistToStateStore=false` now explicitly uses `UseEphemeralDataProtectionProvider()`, with a test proving a fresh provider cannot unprotect the prior provider's payload.
 - [x] [Review][Patch] Document the ETag-capable state-store requirement [references/Hexalith.EventStore/src/Hexalith.EventStore.DomainService/DaprXmlRepository.cs:94] — patched: the registration remarks, deployment README, and `statestore.yaml` now state that the selected DAPR state store must support ETag / first-write concurrency.
-- [x] [Review][Patch] Correct stale landing-state prose in the routing docs [_bmad-output/implementation-artifacts/deferred-work.md:10] — already corrected in the current workspace: the routing index records the pushed FrontComposer/EventStore/Tenants commits and no longer says the submodule edits are pending commit/pointer update/push.
+- [x] [Review][Patch] Correct stale landing-state prose in the routing docs [_bmad-output/initiative-tenants/deferred-work.md:10] — already corrected in the current workspace: the routing index records the pushed FrontComposer/EventStore/Tenants commits and no longer says the submodule edits are pending commit/pointer update/push.
 
 ## 9. Review Findings — EventStore read-model freshness metadata (code review 2026-06-27)
 

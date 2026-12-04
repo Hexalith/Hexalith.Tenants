@@ -1,15 +1,19 @@
 ---
+ticket: 3
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-5-3-view-a-support-safe-audit-evidence-receipt.md
+baseline_revision: 33d6dcca278952eaf65764e24b21000a9baa32d8
 title: 'View a support-safe audit evidence receipt'
-type: 'feature'
 created: '2026-09-27'
-status: 'done'
 route: 'dispatch'
 review_loop_iteration: 5
 baseline_commit: 33d6dcca278952eaf65764e24b21000a9baa32d8
 context:
-  - _bmad-output/implementation-artifacts/epic-5-context.md
-  - _bmad-output/planning-artifacts/epics.md
+  - _bmad-output/initiative-tenants/archive-v6/epic-5-context.md
+  - _bmad-output/initiative-tenants/archive-v6/epics.md
 ---
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -281,7 +285,7 @@ Code review 2026-09-28 of `33d6dcca..7ac52e8d`. Mid-review, a concurrent session
 - `validate-story-gitlinks.py` exited with 1 (4 UNDECLARED).
 - A temporary bUnit probe, since removed, reproduced the prerender JS-interop call path.
 
-- [x] [Review][Patch] Declare the four submodule pointer moves forward-only (decision D1, following the 5.2 precedent): add a `## File List` whose bare list items are `references/Hexalith.AI.Tools`, `references/Hexalith.EventStore`, `references/Hexalith.FrontComposer` and `references/Hexalith.Memories`, with provenance notes that contain no `->` arrows, and a note explaining why they rode in `7ac52e8d`. Then rerun `validate-story-gitlinks.py` [_bmad-output/implementation-artifacts/spec-5-3-view-a-support-safe-audit-evidence-receipt.md:1]
+- [x] [Review][Patch] Declare the four submodule pointer moves forward-only (decision D1, following the 5.2 precedent): add a `## File List` whose bare list items are `references/Hexalith.AI.Tools`, `references/Hexalith.EventStore`, `references/Hexalith.FrontComposer` and `references/Hexalith.Memories`, with provenance notes that contain no `->` arrows, and a note explaining why they rode in `7ac52e8d`. Then rerun `validate-story-gitlinks.py` [_bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-view-a-support-safe-audit-evidence-receipt-plan.md:1]
 - [x] [Review][Patch] An Access-category receipt is Ready only when the row has a safe typed narrative `userId` (decision D2). The `userId` → `key` → `TenantId` fallback stays for display; otherwise the receipt is Partial, with no Copy or correction [src/Hexalith.Tenants.UI/State/TenantAudit/TenantAuditReceipt.cs:67]
 - [x] [Review][Patch] Render the grid row's narrative context as separate visible text, and make the reference copy button copy the approved event reference only (decision D3; this also resolves the deferred reference-only-copy item). Correct the false Story 5.3 deferred-work note [src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditDataGrid.razor:192]
 - [x] [Review][Patch] Limit the new `@` and phone-shape rejection to `SupportSafeCopyValueKind.UserId` (the narrative user ID and the actor). TenantId, ConfigurationKey and ApprovedReference return to the prior policy, which restores numeric tenant IDs and the removal and update proof matching for them (decision D4) [src/Hexalith.Tenants.UI/State/TenantAudit/TenantAuditSupportSafety.cs:116]
@@ -302,7 +306,7 @@ Code review 2026-09-28 of `33d6dcca..7ac52e8d`. Mid-review, a concurrent session
 - [x] [Review][Patch] Read and clear `_pendingCorrectionFocusReference` before the receipt-focus `ConfigureAwait(false)` awaits in `OnAfterRenderAsync`, not off the dispatcher after them [src/Hexalith.Tenants.UI/Components/Pages/TenantAuditPage.razor:799]
 - [x] [Review][Patch] Re-entering the same tenant's route no longer retries a failed read-refresh subscription. Call `EnsureReadRefreshSubscriptionAsync` before the early return [src/Hexalith.Tenants.UI/Components/Pages/TenantAuditPage.razor:739]
 - [x] [Review][Patch] Assert that the production receipt renders `tenants-correction-start` inside `.audit-evidence-receipt__correction`, the class the JS focus probe depends on [src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditEvidenceReceipt.razor:103]
-- [x] [Review][Patch] The Story 5.3 deferred-work entries sit under the Story 5.2 heading with relative `source_spec` paths. Give them their own heading [_bmad-output/implementation-artifacts/deferred-work.md:3218]
+- [x] [Review][Patch] The Story 5.3 deferred-work entries sit under the Story 5.2 heading with relative `source_spec` paths. Give them their own heading [_bmad-output/initiative-tenants/deferred-work.md:3218]
 - [x] [Review][Defer] Unaccented French receipt strings (`prete a citer`, `perimee`, `Reference de commande`, …) and mixed apostrophes [src/Hexalith.Tenants.UI/Resources/TenantsResources.fr.resx:3430] — deferred: pre-existing since 2026-06-06; this story accented only the strings it touched.
 - [x] [Review][Defer] The receipt timestamp uses the fixed pattern `yyyy-MM-dd HH:mm:ss 'UTC'` rather than culture-aware formatting [src/Hexalith.Tenants.UI/State/TenantAudit/TenantAuditReceipt.cs:37] — deferred: pre-existing Story 5.1 UTC convention, shared with the grid.
 
@@ -378,7 +382,7 @@ The old Final-EC6 test was vacuous: its `DirectReceipt` outcome (`UserAddedToTen
   - The "Harden the legacy correction-launcher focus return" entry says the branch catches only `JSDisconnectedException`, but `TenantAuditPage.razor:823-838` now catches `JSException`, `ObjectDisposedException` and `OperationCanceledException`. Remove the entry.
   - The French-accent entry lists `Reference d'audit`, whose only resource (`ReferenceLiteral`) was deleted. Drop that string from the entry.
 
-  [_bmad-output/implementation-artifacts/deferred-work.md:3246]
+  [_bmad-output/initiative-tenants/deferred-work.md:3246]
 - [x] [Review][Patch] Test the receipt-started correction whose refreshed intent becomes unavailable. `Pending_correction_open_renders_the_refreshed_unavailable_reason` clicks only the grid button, and the grid recomputes its intent on every render. Deleting `ResolveReceiptSelection()` at `TenantAuditPage.razor:1473` would leave every test green [tests/Hexalith.Tenants.UI.Tests/Components/TenantAuditPageTests.cs:1164]
 - [x] [Review][Patch] Test a pending focus probe that resolves `true` after the Loading write replaces the receipt, and assert `focusElementById("tenants-audit-receipt-heading")`. Reverting `IsCurrentReceiptFocusProbe` to `ReferenceEquals` would leave every test green [tests/Hexalith.Tenants.UI.Tests/Components/TenantAuditPageTests.cs:935]
 - [x] [Review][Patch] Test the correction-focus fallback to `tenants-audit-receipt-heading`. Use an open receipt with an active panel and a pending Refresh, with `focusCorrectionLauncher` returning false. The only existing test asserts `tenant-audit-heading` [tests/Hexalith.Tenants.UI.Tests/Components/TenantAuditPageTests.cs:1093]
@@ -416,3 +420,126 @@ The old Final-EC6 test was vacuous: its `DirectReceipt` outcome (`UserAddedToTen
 - `references/Hexalith.Memories`
 
 Commit `7ac52e8d` carried these four forward-only root-declared dependency pointer updates because the story commit was created from the aligned umbrella workspace and therefore included its then-current dependency graph. They record dependency provenance rather than additional Story 5.3 product scope. AI Tools supplied the shared repository and UX guidance, EventStore supplied the projection contracts, FrontComposer supplied the composed UI contracts, and Memories supplied the aligned workspace dependency state.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized user,
+I want to view a support-safe receipt for a recorded action,
+So that I can cite what happened without exposing raw evidence data or fabricating proof.
+
+**Acceptance Criteria:**
+
+**Given** an authorized audit row has complete structured evidence
+**When** the user opens its receipt
+**Then** the receipt presents exactly the required support-safe facts: actor, target, tenant scope, outcome, absolute timestamp, projection marker, and audit/command reference
+**And** every label/value uses Tenants-owned localized copy, support-safe formatting, and a semantic field/value relationship.
+
+**Given** the server-side BFF receives an authorized `TenantAuditEntry`
+**When** it assembles the receipt view model
+**Then** actor derives from the approved actor field, target resolves from structured narrative `userId` then `key` then `TenantId`, scope derives from tenant scope, outcome derives from the structured event/category result, and timestamp/projection/reference derive from approved read provenance
+**And** the target precedence is deterministic, explicitly allow-listed, and covered without interpreting arbitrary narrative keys.
+
+**Given** receipt derivation uses structured `NarrativePayload`
+**When** the BFF finishes mapping and redaction
+**Then** rendered component inputs contain only the seven approved presentation fields plus typed availability/copy eligibility state
+**And** raw `NarrativePayload`, dictionary dumps, event bodies, command payloads, tokens, internal correlations, MessageIds, ETags, protected cursors, raw metadata, stack traces, decoded claims, or unapproved PII never enter rendered/copied/announced/logged component state.
+
+**Given** a receipt is requested from a selected audit row or support-safe receipt reference
+**When** the matching authorized row is loaded in the current tenant-scoped result
+**Then** the receipt opens from that BFF-built safe view model while preserving Story 5.2 source and return context
+**And** no new receipt endpoint, direct state-store/event read, browser backend request, or tenant/global scope substitution is introduced.
+
+**Given** a requested reference is absent from the current authorized loaded result
+**When** receipt resolution runs
+**Then** the surface shows an honest inspect-audit/unavailable state with refresh or paging recovery
+**And** it does not scan hidden pages client-side, fabricate a receipt, reveal whether an unauthorized event exists, or query a separate evidence source.
+
+**Given** evidence is partial, audit-pending, audit-delayed, audit-unavailable, missing implementation support, stale, degraded, unauthorized, invalid-cursor, or errored
+**When** receipt state renders
+**Then** the actual typed state remains distinct with applicable wait, refresh, retry, inspect-audit, continue-read-only, request-permission, or escalation recovery
+**And** no incomplete state receives proof wording, success styling, a fabricated timestamp/reference, or an enabled correction action.
+
+**Given** command status, projection confirmation, or SignalR context is present without an authorized matching audit row
+**When** receipt availability is evaluated
+**Then** those signals may invite refresh or inspect audit but cannot produce `audit available` or a receipt
+**And** accepted/confirmed command state remains separate from audit evidence state.
+
+**Given** receipt actor, target, scope, or references contain identifiers
+**When** they display
+**Then** complete literal values appear only within authorized receipt context with truncation-safe accessible presentation and classifier-approved copy controls
+**And** identifier text is never parsed as GUID/ULID, used as a selector, or exposed beyond its authorized scope.
+
+**Given** the user copies receipt evidence
+**When** the support-safe classifier evaluates the requested copy
+**Then** only approved safe fields/references are included in a bounded receipt summary and unsafe/empty fields are omitted or block copy with explicit feedback
+**And** no raw narrative, payload, token, internal correlation, MessageId, ETag, cursor, metadata, stack trace, decoded claim, or unsafe PII is silently copied.
+
+**Given** an available receipt displays its time and projection marker
+**When** formatting runs
+**Then** the timestamp is absolute and culture-aware with an unambiguous UTC/offset representation, and the projection marker is a support-safe provenance/freshness presentation rather than a raw ETag or aggregate-local sequence
+**And** relative-only time, server-local conversion, or `ServedAt` is not substituted for evidence time/projection truth.
+
+**Given** the receipt is opened, closed, unavailable, or copy-blocked
+**When** keyboard, screen-reader, forced-colors, high-contrast, reduced-motion, desktop, tablet, or mobile users interact
+**Then** focus order/return, headings, semantic field pairs, visible focus, no-color-only state, complete safety fields, and dedicated live-region intent are preserved or the receipt fails closed visibly
+**And** routine open/close/copy success is polite while blocking/unavailable/unsafe-copy failures are appropriately assertive.
+
+**Given** English and French cultures
+**When** receipt fields, states, absolute timestamps, copy feedback, unavailable reasons, and recovery copy render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware formatting
+**And** stable selectors identify receipt, each of the seven fields, state, copy, close, and recovery without depending on evidence text or color.
+
+**Given** Story 5.3 is limited to evidence presentation
+**When** an available receipt is rendered
+**Then** it can serve as the evidence source for later correction stories while retaining immutable original-event context
+**And** it does not start correction, submit commands, edit history, link corrective proof, or introduce grouped timeline/analytics scope.
+
+**Given** historical Story 5.3 implementation evidence
+**When** this corrected Story 5.3 contract is verified
+**Then** the existing receipt selection, safe field derivation, copy classifier, localization, accessibility, and tests are retained where they satisfy the current contract
+**And** any raw narrative parsing in rendered component state is moved behind the server-side BFF safe-view-model boundary without weakening target precedence or evidence availability honesty.
+
+**Given** the completed Audit Evidence Receipt slice
+**When** focused seven-field derivation, target precedence, BFF redaction, loaded-reference authorization, partial-state, safe-copy, timestamp/projection, context preservation, localization, accessibility, responsive, support-safety, and E2E tests run
+**Then** available and unavailable receipt scenarios pass with exact safe evidence recorded
+**And** no test accepts raw `NarrativePayload`, fabricated proof, command confirmation as audit evidence, unsafe copy, or a receipt from an unauthorized/unloaded row.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-5-3-view-a-support-safe-audit-evidence-receipt.md)
+
+## Prior builds
+
+### 5-3-support-safe-audit-evidence-receipt.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/5-3-support-safe-audit-evidence-receipt.md)
+
+## Acceptance Criteria
+
+1. Given a user opens an audit evidence receipt for a recorded action, when structured audit data is available, then the receipt shows actor, target, tenant scope, outcome, absolute timestamp, projection marker, and audit or command reference, and all labels and values use Tenants-owned localized copy and support-safe formatting.
+2. Given receipt data is assembled from `TenantAuditEntry`, when fields are resolved, then actor comes from `ActorId`, target comes from `NarrativePayload.userId` then `key` then `TenantId`, scope comes from `TenantId`, outcome comes from event type and `AuditEventCategory`, timestamp comes from the audit entry, projection marker comes from freshness, and reference comes from audit or command reference, and `NarrativePayload` is treated as structured narrative metadata, not raw event body.
+3. Given receipt evidence is partial, pending, delayed, unavailable, or unsupported, when the receipt renders, then the actual state is shown with wait, retry, inspect-audit, continue-read-only, or escalate options where appropriate, and the UI does not fabricate proof or show Success.
+4. Given receipt values include identifiers or references, when the user copies receipt content, then only approved support-safe references are copied, and tokens, decoded JWT contents, raw metadata, serialized payloads, internal correlation ids, stack traces, and PII are blocked or redacted.
+5. Given the receipt is used with keyboard, screen reader, forced-colors mode, or narrow viewport, when it renders, then field labels, value relationships, focus order, visible focus, no-color-only state, and responsive safety are preserved, and stable selectors such as `data-testid="tenants-audit-receipt"` and `data-testid="tenants-audit-receipt-reference"` are present.
+6. Given this story is complete, when verification is run, then unit/component tests cover receipt field derivation, `NarrativePayload` fallback ordering, partial/unavailable states, safe-copy eligibility, redaction, localization, and stable selectors.
+7. Given accessibility or E2E verification is run, then keyboard operation, screen-reader field relationships, live-region politeness, forced-colors rendering, responsive safety, and no raw event payload exposure are verified.
+
+### Acceptance Criteria
+
+- **AC1–AC2 (fields & derivation):** Implemented. `TenantAuditReceipt.FromRow/FromEntry` derive actor from `ActorId`, target via the `userId -> key -> TenantId` fallback (inherited from `TenantAuditEntry.ResolveTarget`), scope from `TenantId`, outcome as `EventType (Category)`, timestamp from the row, projection marker from freshness, and references from `EventReference` + optional command reference. `NarrativePayload` is consumed only through the approved-key allow-list in `TenantAuditRow`; no dictionary/raw-body dump reaches the receipt.
+- **AC3 (no false Success):** Implemented for surface-derived states. `ResolveState` maps surface kinds and freshness to `Stale/Degraded/Unauthorized/Unavailable/InvalidReference/Partial`, never `Ready`, and the component never emits Success styling/copy for non-ready states (covered by tests). See observation O4 on the command-audit-state path.
+- **AC4 (safe copy / redaction):** Implemented with defense-in-depth — approved-key allow-list at the row, per-field classification, and a whole-string `ApprovedReference` gate that **fails closed** (returns empty) if any unsafe fragment or `@`/PII is present. Tokens, JWT-like text, metadata, cursors, ETags, correlation ids, stack traces, MessageIds, and email PII are all blocked (parameterized tests confirm).
+- **AC5 (a11y/responsive/selectors):** Implemented. Semantic `dl/dt/dd`, `role="region"` labelled by the heading, non-color state glyphs, `:focus-visible`, `forced-colors`, `prefers-reduced-motion`, and responsive single-column fallback; required selectors `tenants-audit-receipt` and `tenants-audit-receipt-reference` (plus `-open`, `-copy`, `-state`) present.
+- **AC6 (tests):** Implemented — model, component, and page tests cover derivation, fallback ordering, partial/unavailable states, redaction, parity, and selectors.
+- **AC7 (a11y/E2E evidence):** CSS/selector hooks and static no-storage/no-backend checks present; full screen-reader/forced-colors E2E remains manual per epic.
+
+### Findings
+
+- **MEDIUM (fixed):** Completion Notes UI test count was stale (`548/548`); corrected to `552/552` to match the verified run.
+- **LOW / observation O1:** A `?receiptReference=` deep-link computes an honest `InvalidReference` receipt, but it is only rendered inside `@if (ShouldRenderRows)`. When the whole audit surface yields no rows (Unauthorized/Unavailable/Empty/FilteredEmpty), the receipt-level state is suppressed. Not user-misleading because the page-level state section is itself honest and no second backend query is made (verified). Left as-is to avoid a confusing double-state.
+- **LOW / observation O2:** The clipboard summary in `BuildCopyableReferenceText` uses fixed English labels (`Audit reference:`, …) and the raw freshness enum (`Projection marker: Current`). The rendered receipt is fully localized; the copied summary is a canonical machine-readable support format, so this is defensible and intentionally not localized.
+- **LOW / observation O3:** The `Escalate` and `Wait` recovery actions both route through `OnRetry` (refresh) since no dedicated escalation hook exists yet; the distinct escalation/correction flows are owned by Stories 5.5/5.6.
+- **LOW / observation O4:** `TenantAuditReceipt` supports command-lifecycle states (`Pending/Delayed/MissingSupport`) but `TenantAuditPage` always passes `auditState: NotStarted` because the read-only audit query (`GetTenantAuditAsync`) carries no command-audit state. These states are therefore exercised only by the model/component tests, not the live page. This matches the fixed consume-only data boundary; wiring a transient command-audit state into the audit page would be out of scope.
+
+No findings rise to High/Critical: no AC is unimplemented, no `[x]` task is falsely claimed, and no support-safety/security gap was found.

@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — CI/CD Standards Alignment (Tenants + Hexalith.Builds)"
+created: "2026-07-09"
+---
+
 # Sprint Change Proposal — CI/CD Standards Alignment (Tenants + Hexalith.Builds)
 
 - **Date:** 2026-07-09

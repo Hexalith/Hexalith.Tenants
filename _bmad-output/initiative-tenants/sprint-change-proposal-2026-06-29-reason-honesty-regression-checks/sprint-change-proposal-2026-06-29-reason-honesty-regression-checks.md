@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-06-29"
 title: "Sprint Change Proposal - Command-Surface Reason-Honesty Regression Checks"
 date: "2026-06-29"
 project_name: "Hexalith.Tenants"
@@ -34,9 +36,9 @@ regression sweep.
 
 Evidence reviewed:
 
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` keeps
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml` keeps
   `epic-3-retro-2026-06-29-reason-honesty` open.
-- `_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md` records that Story 3.1 and
+- `_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md` records that Story 3.1 and
   Story 3.3 both needed reason-honesty fixes.
 - Story 3.1 review fixed degraded/unavailable/unknown detail surfaces that were incorrectly
   surfaced as missing permission.
@@ -245,7 +247,7 @@ data.
 
 ### Proposal D - Sprint Status Closure Criteria
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 OLD:
 
@@ -255,7 +257,7 @@ OLD:
   action: "Add reason-honesty regression checks for degraded/unavailable/unknown projection states on command surfaces."
   owner: "Murat (Test Architect) and Amelia (Developer)"
   status: open
-  source: "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md"
+  source: "_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md"
 ```
 
 NEW after implementation and validation:
@@ -266,7 +268,7 @@ NEW after implementation and validation:
   action: "Add reason-honesty regression checks for degraded/unavailable/unknown projection states on command surfaces."
   owner: "Murat (Test Architect) and Amelia (Developer)"
   status: done
-  source: "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md"
+  source: "_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md"
 ```
 
 Do not mark this item done merely because this proposal exists. Close it only after:

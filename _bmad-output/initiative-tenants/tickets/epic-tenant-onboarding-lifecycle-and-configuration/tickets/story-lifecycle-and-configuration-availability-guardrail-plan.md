@@ -1,14 +1,18 @@
 ---
+ticket: 3
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-3-3-lifecycle-and-configuration-availability-guardrail.md
+baseline_revision: b2b80941df874c2ee6772ca316841c480e0e493b
 title: 'Lifecycle and Configuration Availability Guardrail'
-type: 'feature'
 created: '2026-08-22'
-status: 'done'
 baseline_commit: 'b2b80941df874c2ee6772ca316841c480e0e493b'
 review_loop_iteration: 0
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-3-context.md'
   - '{project-root}/docs/tenants-ui-truth-state-and-action-availability-spec.md'
 ---
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -61,7 +65,7 @@ context:
 - [x] `src/Hexalith.Tenants.UI/Services/Configuration/*` and `src/Hexalith.Tenants.UI/Services/Gateways/*BffComposition.cs` -- compose role, scope, preview, and support evidence.
 - [x] `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor` -- wire capabilities, admission, baseline, and observed viewport without acquiring a lease.
 - [x] `src/Hexalith.Tenants.UI/Components/Tenants/{Lifecycle,Configuration}` and `src/Hexalith.Tenants.UI/Resources/TenantsResources*.resx` -- render accessible results and gate existing previews.
-- [x] `tests/Hexalith.Tenants.UI.Tests/{State,Components,Services}` and `_bmad-output/implementation-artifacts/sprint-status.yaml` -- cover the matrix and track implementation/review.
+- [x] `tests/Hexalith.Tenants.UI.Tests/{State,Components,Services}` and `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml` -- cover the matrix and track implementation/review.
 
 **Acceptance Criteria:**
 - Given any one evidence input is unknown or fails, when four actions are evaluated, then only affected actions fail closed with the evidence-honest canonical reason and recovery.
@@ -97,50 +101,50 @@ Domain outcomes are orthogonal to blocker precedence. Model preview/proof as `No
 **Commands:**
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Release --no-restore -warnaserror -m:1 -nr:false` -- expected: zero warnings/errors.
 - `tests/Hexalith.Tenants.UI.Tests/bin/Release/net10.0/Hexalith.Tenants.UI.Tests -class '*TenantHighImpactActionAvailabilityTests'` plus focused BFF/component classes -- expected: all matrix and zero-dispatch tests pass; use the xUnit v3 executable fallback if project-level filtering is unavailable.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-3-3-lifecycle-and-configuration-availability-guardrail.md` -- expected: no undeclared gitlink movement.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-lifecycle-and-configuration-availability-guardrail-plan.md` -- expected: no undeclared gitlink movement.
 
 ## Suggested Review Order
 
 **Availability kernel**
 
 - Start with deterministic staged evaluation, canonical precedence, and exhaustive fail-closed validation.
-  [`TenantHighImpactActionAvailabilityEvaluator.cs:17`](../../src/Hexalith.Tenants.UI/State/TenantDetail/TenantHighImpactActionAvailabilityEvaluator.cs#L17)
+  [`TenantHighImpactActionAvailabilityEvaluator.cs:17`](../../../../../src/Hexalith.Tenants.UI/State/TenantDetail/TenantHighImpactActionAvailabilityEvaluator.cs#L17)
 
 - See how typed lifecycle evidence preserves compatibility without weakening the kernel.
-  [`TenantLifecycleAvailability.cs:50`](../../src/Hexalith.Tenants.UI/State/TenantDetail/TenantLifecycleAvailability.cs#L50)
+  [`TenantLifecycleAvailability.cs:50`](../../../../../src/Hexalith.Tenants.UI/State/TenantDetail/TenantLifecycleAvailability.cs#L50)
 
 - Confirm only measured, known non-phone tiers become safe evidence.
-  [`TenantHighImpactViewportObservation.cs:28`](../../src/Hexalith.Tenants.UI/State/TenantDetail/TenantHighImpactViewportObservation.cs#L28)
+  [`TenantHighImpactViewportObservation.cs:28`](../../../../../src/Hexalith.Tenants.UI/State/TenantDetail/TenantHighImpactViewportObservation.cs#L28)
 
 **Evidence composition**
 
 - Review the BFF boundary separating lifecycle authority, configuration role, scope, and preview.
-  [`ITenantsBffComposition.cs:103`](../../src/Hexalith.Tenants.UI/Services/Gateways/ITenantsBffComposition.cs#L103)
+  [`ITenantsBffComposition.cs:103`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/ITenantsBffComposition.cs#L103)
 
 - Follow page-level composition of freshness, admission, support, viewport, and target evidence.
-  [`TenantDetailPage.razor:361`](../../src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor#L361)
+  [`TenantDetailPage.razor:361`](../../../../../src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor#L361)
 
 - Verify sanitized membership reauthorization tolerates malformed null members and fails closed.
-  [`TenantConfigurationSafeComposer.cs:241`](../../src/Hexalith.Tenants.UI/Services/Configuration/TenantConfigurationSafeComposer.cs#L241)
+  [`TenantConfigurationSafeComposer.cs:241`](../../../../../src/Hexalith.Tenants.UI/Services/Configuration/TenantConfigurationSafeComposer.cs#L241)
 
 **Lifecycle UI and confirmation**
 
 - Check exact tenant/action correlation and evidence-derived lifecycle rendering.
-  [`TenantLifecycleActionAvailability.razor:299`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor#L299)
+  [`TenantLifecycleActionAvailability.razor:299`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor#L299)
 
 - Inspect submit-time authority re-resolution before activity, lease, attempt, or dispatch.
-  [`TenantLifecycleCommandFlow.razor:413`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L413)
+  [`TenantLifecycleCommandFlow.razor:413`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L413)
 
 **Configuration UI and outcomes**
 
 - Review null-safe evidence resolution plus stable reason and recovery associations.
-  [`TenantConfigurationManagement.razor:260`](../../src/Hexalith.Tenants.UI/Components/Tenants/Configuration/TenantConfigurationManagement.razor#L260)
+  [`TenantConfigurationManagement.razor:260`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Configuration/TenantConfigurationManagement.razor#L260)
 
 - Confirm reauthorization correlation and AlreadyApplied precedence for set commands.
-  [`SetTenantConfigurationFlow.razor:310`](../../src/Hexalith.Tenants.UI/Components/Tenants/Configuration/SetTenantConfigurationFlow.razor#L310)
+  [`SetTenantConfigurationFlow.razor:310`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Configuration/SetTenantConfigurationFlow.razor#L310)
 
 - Confirm authorized disappearance becomes KeyNotFound without leaking unproven existence.
-  [`RemoveTenantConfigurationFlow.razor:302`](../../src/Hexalith.Tenants.UI/Components/Tenants/Configuration/RemoveTenantConfigurationFlow.razor#L302)
+  [`RemoveTenantConfigurationFlow.razor:302`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Configuration/RemoveTenantConfigurationFlow.razor#L302)
 
 - See the safe no-dispatch snapshot retained for proven missing targets.
   [`TenantCreateCommandModels.cs:1680`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs#L1680)
@@ -148,22 +152,126 @@ Domain outcomes are orthogonal to blocker precedence. Model preview/proof as `No
 **Verification and localized surfaces**
 
 - Inspect undefined-domain, preview, proof, aging, and refreshing kernel coverage.
-  [`TenantHighImpactActionAvailabilityTests.cs:256`](../../tests/Hexalith.Tenants.UI.Tests/State/TenantHighImpactActionAvailabilityTests.cs#L256)
+  [`TenantHighImpactActionAvailabilityTests.cs:256`](../../../../../tests/Hexalith.Tenants.UI.Tests/State/TenantHighImpactActionAvailabilityTests.cs#L256)
 
 - Follow real Fluxor store dispatch through scoped observation and page eligibility.
-  [`TenantDetailSurfaceTests.cs:129`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs#L129)
+  [`TenantDetailSurfaceTests.cs:129`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs#L129)
 
 - Review complete lifecycle preview, reauthorization, correlation, and EN/FR rendering tests.
-  [`TenantLifecycleActionAvailabilityTests.cs:549`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L549)
+  [`TenantLifecycleActionAvailabilityTests.cs:549`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L549)
 
 - Check evidence-aware set success and AlreadyApplied zero-dispatch behavior.
-  [`SetTenantConfigurationFlowTests.cs:127`](../../tests/Hexalith.Tenants.UI.Tests/Components/SetTenantConfigurationFlowTests.cs#L127)
+  [`SetTenantConfigurationFlowTests.cs:127`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/SetTenantConfigurationFlowTests.cs#L127)
 
 - Check evidence-aware remove success and authorized-missing zero-dispatch behavior.
-  [`RemoveTenantConfigurationFlowTests.cs:145`](../../tests/Hexalith.Tenants.UI.Tests/Components/RemoveTenantConfigurationFlowTests.cs#L145)
+  [`RemoveTenantConfigurationFlowTests.cs:145`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/RemoveTenantConfigurationFlowTests.cs#L145)
 
 - Verify matching TenantOwner reauthorization and runtime-null member handling.
-  [`TenantsBffCompositionTests.cs:180`](../../tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantsBffCompositionTests.cs#L180)
+  [`TenantsBffCompositionTests.cs:180`](../../../../../tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantsBffCompositionTests.cs#L180)
 
 - Compare whole-string refreshing facts in both shipped cultures.
-  [`TenantsResources.resx:3885`](../../src/Hexalith.Tenants.UI/Resources/TenantsResources.resx#L3885)
+  [`TenantsResources.resx:3885`](../../../../../src/Hexalith.Tenants.UI/Resources/TenantsResources.resx#L3885)
+
+
+## Accepted scope from the v6 epic
+
+As an authorized tenant operator,
+I want to see whether lifecycle and configuration actions are available and why they may be blocked,
+So that high-impact controls never appear casual, incomplete, or falsely available.
+
+**Acceptance Criteria:**
+
+**Given** a tenant detail surface has authoritative tenant, configuration, and authorization context
+**When** high-impact action availability is evaluated
+**Then** enable, disable, set configuration, and remove configuration are calculated separately from server-reflected permission, tenant lifecycle, projection freshness, namespace scope, command support, aggregate admission, preview readiness, and viewport safety
+**And** an unknown or indeterminate input fails only the affected action closed with a canonical localized reason.
+
+**Given** authorization reflection is missing, stale, or indeterminate
+**When** lifecycle or configuration action slots render
+**Then** the action remains unavailable with the visible `missing permission` reason and request-permission or escalation recovery
+**And** client-side claims, visible rows, or hidden controls are never treated as authorization enforcement.
+
+**Given** tenant or configuration provenance is stale, unknown, degraded, or being refreshed without a current qualifying baseline
+**When** action availability is calculated
+**Then** the affected actions remain unavailable with the visible `stale data` reason and refresh or continue-read-only recovery
+**And** last-confirmed status and configuration remain visible without optimistic mutation.
+
+**Given** the fixed command endpoint, command lifecycle, aggregate admission, or required status/re-query support is unavailable
+**When** an action slot renders
+**Then** it shows the visible `missing lifecycle support` reason and no command submission path
+**And** no raw connectivity, endpoint, correlation, transport, or platform-internal detail is disclosed.
+
+**Given** the BFF cannot assemble every required item of a complete support-safe consequence preview
+**When** enable, disable, set configuration, or remove configuration availability is evaluated
+**Then** the action remains unavailable with the visible `missing consequence preview` reason naming the missing safe input and an appropriate refresh or escalation path
+**And** partial preview content never enables submission or implies lower risk.
+
+**Given** an additional proof prerequisite is explicitly required but unavailable for an affected action
+**When** availability is evaluated
+**Then** the action uses the canonical `missing audit proof` reason without conflating proof capability with projection confirmation
+**And** the guardrail does not invent an audit receipt, proof endpoint, or completed audit state.
+
+**Given** an aggregate command is active, complete high-impact context cannot fit the current form factor, or another approved readiness gate is unresolved
+**When** action availability is calculated
+**Then** the affected action shows `high-impact flow not ready` with an inline explanation and wait, continue-read-only, or escalation recovery
+**And** mobile and unsafe narrow layouts remain read-only for lifecycle and configuration mutation.
+
+**Given** the tenant is already active or already disabled
+**When** lifecycle availability is evaluated
+**Then** the matching enable or disable action is unavailable and safe text identifies `TenantLifecycleStateAlreadySet` as the expected domain rejection
+**And** the same-state case is never shown as success, `already applied`, a completable confirmation flow, or an optimistic lifecycle transition.
+
+**Given** authoritative status shows the tenant is disabled
+**When** action availability is evaluated
+**Then** eligible global administrators may reach only the enable flow after all high-impact gates pass, while tenant-scoped metadata, membership, and configuration mutations remain unavailable because disabled-tenant commands reject as `TenantDisabled`
+**And** disabled status remains explicitly an eventually-consistent availability signal rather than hard deletion.
+
+**Given** a configuration key is outside the caller's authorized namespace, required key/value context is incomplete, or an authoritative key lookup proves the removal target is absent
+**When** configuration availability is evaluated
+**Then** set/remove controls fail closed with the applicable canonical permission, stale-data, or high-impact-readiness reason and safe domain-outcome context such as `ConfigurationKeyNotFound`
+**And** hidden namespaces, sensitive values, exhaustive key existence, or inferred permission details are not disclosed.
+
+**Given** all inputs for an action are current and eligible
+**When** its guardrail result is rendered
+**Then** the action may open its dedicated complete preview flow but Story 3.3 itself performs no lifecycle or configuration command submission
+**And** it never renders submitted, accepted, confirmed, audit-available, or other attempt lifecycle states without an actual command attempt.
+
+**Given** keyboard, screen-reader, forced-colors, high-contrast, reduced-motion, desktop, tablet, or mobile use
+**When** action slots and reasons render
+**Then** current tenant identity, status, freshness, action name, visible hover-independent reason, and recovery remain associated and keyboard reachable
+**And** availability and risk never depend on tooltip, color, icon, disabled-control semantics, placement, or pointer interaction alone.
+
+**Given** English and French cultures
+**When** action labels, canonical reasons, domain-outcome context, and recovery copy render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware formatting
+**And** stable selectors identify every action, eligibility state, reason, freshness fact, and recovery without depending on tenant/key text or color.
+
+**Given** historical Story 3.1 and configuration-view implementation evidence
+**When** this corrected Story 3.3 guardrail is verified
+**Then** the existing lifecycle availability model and visible blocked-state patterns are retained and extended to configuration where they satisfy the current contract
+**And** obsolete categorical blocking of reversible lifecycle control is replaced by the current approved gate evaluation without weakening fail-closed behavior.
+
+**Given** the completed availability guardrail
+**When** focused authorization, freshness, lifecycle support, preview completeness, proof prerequisite, aggregate admission, same-state lifecycle, disabled tenant, namespace scope, missing key, responsive, localization, accessibility, support-safety, and component tests run
+**Then** each action's eligible and blocked combinations pass with visible canonical reasons and no accidental submission path
+**And** no test enables an action from indeterminate data, partial preview, client-only authority, or unsafe viewport context.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-3-3-lifecycle-and-configuration-availability-guardrail.md)
+
+## Prior builds
+
+### 3-1-tenant-lifecycle-command-availability-and-blocked-state-guardrail.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/3-1-tenant-lifecycle-command-availability-and-blocked-state-guardrail.md)
+
+## Acceptance Criteria
+
+1. Given a tenant detail surface is loaded for a caller who may have global administrator authority, when lifecycle action availability is evaluated, then the UI uses server-side authorization reflection, tenant lifecycle state, freshness, command-surface readiness, and platform-wide governance gate status to determine availability, and indeterminate authorization, unknown freshness, missing lifecycle support, or unresolved high-impact governance fails closed.
+2. Given tenant lifecycle control is blocked by platform-wide destructive-action policy, when the enable or disable action slot renders, then the action is unavailable with a visible localized `UnavailableActionReason`, and no lifecycle command can be submitted from the UI.
+3. Given the tenant is already active or already disabled, when lifecycle action availability is computed, then same-state commands are represented as unavailable or expected rejection states, and the UI names `TenantLifecycleStateAlreadySet` as the safe localized domain outcome when applicable.
+4. Given the tenant projection is stale, degraded, unknown, unauthorized, or disabled, when lifecycle controls are displayed, then the current projection truth remains visible with no optimistic transition, and the UI does not imply the tenant is enabled or disabled until the projection proves it.
+5. Given lifecycle controls are high-impact, when the page is viewed on mobile or any viewport that cannot preserve full safety context, then enable and disable actions are unavailable with a visible reason, and safety-critical status, freshness, and tenant identity remain visible.
+6. Given this story is complete, when verification is run, then unit/component tests cover authorization reflection, command/governance gate blocking, same-state availability, stale/unknown freshness, mobile fail-closed behavior, and no command submission while blocked.
+7. Given accessibility verification is run, then component or Playwright coverage verifies inline reasons, keyboard reachability, forced-colors rendering, live-region behavior, stable selectors such as `data-testid="tenants-lifecycle-unavailable-reason"`, and support-safe blocked-state copy.

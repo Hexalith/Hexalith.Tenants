@@ -1,0 +1,31 @@
+[[epic]]
+id = 1
+slug = "epic-trustworthy-tenant-discovery-and-access-review"
+title = "Trustworthy Tenant Discovery and Access Review"
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R18"]
+
+[[epic]]
+id = 2
+slug = "epic-safe-tenant-membership-management"
+title = "Safe Tenant Membership Management"
+covers = ["R10", "R11", "R12"]
+
+[[epic]]
+id = 3
+slug = "epic-tenant-onboarding-lifecycle-and-configuration"
+title = "Tenant Onboarding, Lifecycle, and Configuration"
+covers = ["R13", "R14", "R15", "R16", "R17"]
+
+[[epic]]
+id = 4
+slug = "epic-global-administrator-control"
+title = "Global Administrator Control"
+covers = ["R19"]
+after = [{ epic = 1, needs = "Authorized global administrator read and fixed-scope UI foundation." }]
+
+[[epic]]
+id = 5
+slug = "epic-audit-evidence-and-corrective-recovery"
+title = "Audit Evidence and Corrective Recovery"
+covers = ["R20", "R21", "R22", "R23", "R24", "R25"]
+after = [{ epic = 2, needs = "Completed membership commands and their audit outcomes." }, { epic = 3, needs = "Completed tenant lifecycle and configuration commands." }, { epic = 4, needs = "Completed global administrator command flows." }]

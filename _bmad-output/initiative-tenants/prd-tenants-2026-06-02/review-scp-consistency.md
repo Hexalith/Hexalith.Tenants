@@ -1,6 +1,6 @@
 # Adversarial Consistency Review — PRD + Addendum vs. 2026-07-15 Readiness Correction
 
-- **Reviewed:** `prd.md` (460 lines) and `addendum.md` (128 lines) in `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/`
+- **Reviewed:** `prd.md` (460 lines) and `addendum.md` (128 lines) in `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/`
 - **Review date:** 2026-07-17
 - **Scope:** fidelity/consistency of the applied 2026-07-15 readiness correction only (no product-scope proposals)
 - **Method:** full read of both documents, token sweeps for stale-language patterns, and resolution of every cited cross-reference target (§16.14, addendum §A–§I, WP IDs, AD-10/AD-12, linked files)
@@ -83,7 +83,7 @@ Only the UI-behavior sub-question is resolved; the titular question — durabili
 
 ### L2. AD-10 / AD-12 cited bare with no source document named in either file
 
-Cited at `prd.md:150, 259, 361, 405, 434, 439` and `addendum.md:28, 36, 67`. Both resolve correctly to `_bmad-output/planning-artifacts/architecture.md` (AD-10 "Memories Is Search-As-Index-Only", line 130; AD-12 "Command Flows Share One FrontComposer Command Posture", line 142), and the cited content matches the decisions verbatim in substance (offset-advance-by-raw-hits rule under AD-10; `(interactive circuit, AggregateIdentity)` lock from submit through terminal evidence under AD-12) — so nothing is misnamed. But unlike WP IDs (anchored to "addendum §I") and specs (named files), AD IDs are anchored nowhere; a first-time reader cannot resolve them. Recommend one parenthetical "(architecture.md AD-12)" at first use in each document.
+Cited at `prd.md:150, 259, 361, 405, 434, 439` and `addendum.md:28, 36, 67`. Both resolve correctly to `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md` (AD-10 "Memories Is Search-As-Index-Only", line 130; AD-12 "Command Flows Share One FrontComposer Command Posture", line 142), and the cited content matches the decisions verbatim in substance (offset-advance-by-raw-hits rule under AD-10; `(interactive circuit, AggregateIdentity)` lock from submit through terminal evidence under AD-12) — so nothing is misnamed. But unlike WP IDs (anchored to "addendum §I") and specs (named files), AD IDs are anchored nowhere; a first-time reader cannot resolve them. Recommend one parenthetical "(architecture.md AD-12)" at first use in each document.
 
 ### L3. FR-12 Notes attribute aggregate-scoped locking to FC-CMD rather than FC-CNC
 

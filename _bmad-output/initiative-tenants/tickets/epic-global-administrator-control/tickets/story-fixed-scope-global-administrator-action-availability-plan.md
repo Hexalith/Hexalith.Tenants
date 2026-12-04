@@ -1,8 +1,10 @@
 ---
-title: '4.1 Fixed-Scope Global Administrator Action Availability'
-type: 'feature'
-created: '2026-08-28'
+ticket: 1
 status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-4-1-fixed-scope-global-administrator-action-availability.md
+title: '4.1 Fixed-Scope Global Administrator Action Availability'
+created: '2026-08-28'
 baseline_commit: 'c69cdfd58a876648707782a028e1352be1e278cb'
 baseline_revision: 34e4b7ac846aff2dd0a4e9cb7346038aa7705cd5
 review_loop_iteration: 6
@@ -40,6 +42,7 @@ deferred:
     location: >-
       src/Hexalith.Tenants.UI/Components/Pages/GlobalAdministratorsPage.razor:821
 ---
+
 
 <intent-contract>
 
@@ -87,7 +90,7 @@ deferred:
 
 ## File List
 
-- `_bmad-output/implementation-artifacts/spec-4-1-fixed-scope-global-administrator-action-availability.md`
+- `_bmad-output/initiative-tenants/tickets/epic-global-administrator-control/tickets/story-fixed-scope-global-administrator-action-availability-plan.md`
 - `references/Hexalith.FrontComposer`
 - `src/Hexalith.Tenants.UI/Components/Pages/GlobalAdministratorsPage.razor`
 - `src/Hexalith.Tenants.UI/Components/Tenants/Audit/GlobalAdministratorCorrectionDecision.cs`
@@ -385,7 +388,7 @@ The evaluator owns no localization or I/O. It returns typed availability, reason
 - `tests/Hexalith.Tenants.UI.Tests/bin/Release/net10.0/Hexalith.Tenants.UI.Tests -noLogo -noColor -parallel none -class Hexalith.Tenants.UI.Tests.Services.Gateways.GlobalAdministratorsProjectionLoaderTests -class Hexalith.Tenants.UI.Tests.LocalizerDoubleParityTests -class Hexalith.Tenants.UI.Tests.TenantsUiCompositionTests` -- expected: complete-projection and localization parity gates pass.
 - `tests/Hexalith.Tenants.UI.Tests/bin/Release/net10.0/Hexalith.Tenants.UI.Tests -noLogo -noColor -parallel none` -- expected: full UI suite passes with no skipped or not-run tests.
 - `dotnet build Hexalith.Tenants.slnx --configuration Release -warnaserror -m:1 -nr:false` -- expected: full solution warning-clean.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-4-1-fixed-scope-global-administrator-action-availability.md` -- expected: story file declares every moved gitlink or reports none moved.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-global-administrator-control/tickets/story-fixed-scope-global-administrator-action-availability-plan.md` -- expected: story file declares every moved gitlink or reports none moved.
 - `git diff --check` -- expected: no whitespace errors.
 
 ## Auto Run Result
@@ -398,7 +401,7 @@ Implemented the fixed-scope, availability-only global-administrator guardrail. G
 
 ### Files Changed
 
-- `_bmad-output/implementation-artifacts/spec-4-1-fixed-scope-global-administrator-action-availability.md` — records the human scope resolution, cumulative file/gitlink declaration, review triage, verification, and terminal result.
+- `_bmad-output/initiative-tenants/tickets/epic-global-administrator-control/tickets/story-fixed-scope-global-administrator-action-availability-plan.md` — records the human scope resolution, cumulative file/gitlink declaration, review triage, verification, and terminal result.
 - `src/Hexalith.Tenants.UI/Components/Pages/GlobalAdministratorsPage.razor` — composes independent preview readiness and concrete gateway capability into page availability.
 - `src/Hexalith.Tenants.UI/Resources/TenantsResources.resx` — adds action-specific English preview recovery and count-oriented evidence wording.
 - `src/Hexalith.Tenants.UI/Resources/TenantsResources.fr.resx` — adds parity-matched French preview recovery and count-oriented evidence wording.
@@ -461,3 +464,108 @@ Implemented the fixed-scope, availability-only global-administrator guardrail. G
 - The four preserved/deferred items in frontmatter remain follow-up work; the two high-severity items belong to downstream command-lifecycle owners, and neither is introduced or broadened by this availability-only re-drive.
 - The installed grant preview remains unavailable by design, so production grant stays read-only until its downstream story supplies the complete preview flow.
 - No operator action is required. `sprint-status.yaml` was not modified.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized global administrator,
+I want to see whether grant and removal actions are available and why they may be blocked,
+So that platform authority changes remain fixed-scope, fail-closed, and distinct from tenant membership.
+
+**Acceptance Criteria:**
+
+**Given** the authorized global-administrator review surface from Story 1.11 has loaded
+**When** action availability is evaluated
+**Then** grant and each row's remove action are calculated independently from server-reflected authority, direct-read freshness/provenance, command support, aggregate admission, target visibility, administrator-count completeness, preview readiness where required, and viewport safety
+**And** an unknown or indeterminate input fails the affected action closed with a canonical localized inline reason.
+
+**Given** a grant or removal action is evaluated
+**When** its command scope is displayed or prepared
+**Then** the UI fixes envelope tenant to `system`, domain to `global-administrators`, and aggregate identity to `global-administrators`
+**And** no tenant id, tenant membership, tenant owner role, selected tenant, or row-derived aggregate can alter that scope.
+
+**Given** the caller is a tenant owner, ordinary member, unauthorized user, or has indeterminate platform authority
+**When** the review route or action slot is evaluated
+**Then** mutation actions are absent or unavailable with safe `missing permission` behavior and no administrator identity, count, action, route detail, or existence signal is disclosed
+**And** server-side API/domain authorization remains the enforcement boundary.
+
+**Given** direct global-administrator projection freshness is stale, unknown, degraded, unavailable, or lacks qualifying provenance
+**When** action availability is calculated
+**Then** grant and removal fail closed with the visible `stale data` reason and refresh or continue-read-only recovery while last-confirmed authorized data remains separate
+**And** `ServedAt`, client load time, SignalR, or tenant projection freshness cannot substitute for fixed-scope projection provenance.
+
+**Given** command connectivity, status tracking, authoritative re-query, or shared lifecycle support is unavailable
+**When** actions render
+**Then** the visible `missing lifecycle support` reason blocks submission with an appropriate retry, continue-read-only, or escalation path
+**And** no raw endpoint, transport, correlation, configuration, or platform-internal detail is disclosed.
+
+**Given** a command is already active for the fixed `global-administrators` aggregate in the interactive circuit
+**When** another grant or removal is considered
+**Then** all global-administrator mutation actions remain unavailable with `high-impact flow not ready` until terminal evidence releases the aggregate lock
+**And** unrelated tenant aggregates may remain usable while bulk grants/removals, multi-row mutation, and toast batching remain prohibited.
+
+**Given** removal eligibility depends on the current administrator count
+**When** the direct read is paged, bounded, incomplete, or cannot prove the authoritative complete count
+**Then** every removal action fails closed with a visible reason and refresh, load-supported-pages, or escalation recovery
+**And** a page row count, inferred total, client enumeration, or hidden administrator assumption is never used to bypass last-administrator protection.
+
+**Given** authoritative current data proves exactly one global administrator remains
+**When** removal availability is evaluated for that administrator
+**Then** removal is unavailable with a safe localized last-administrator reason before any preview or confirmation can open
+**And** the case is never represented as elevated friction, an override, a disabled-looking but callable control, or a completable action.
+
+**Given** more than one administrator is authoritatively proven and a visible target is otherwise eligible
+**When** removal availability is evaluated
+**Then** the action may open its dedicated complete preview flow
+**And** Story 4.1 itself dispatches no command and shows no submitted, accepted, confirmed, or audit state without an actual attempt.
+
+**Given** grant is otherwise eligible
+**When** its entry point renders
+**Then** it clearly names platform-wide global-administrator authority and accepts no tenant context
+**And** Story 4.1 does not infer whether an entered target already holds authority or reveal that fact before the authorized command/read flow resolves it.
+
+**Given** the surface is mobile or any layout cannot preserve fixed scope, current freshness, complete-count context, target identity, preview/reason content, and lifecycle safety
+**When** mutation availability is evaluated
+**Then** grant and removal remain unavailable with the visible `high-impact flow not ready` reason while authorized read-only review remains usable
+**And** no high-impact action is moved into an unlabeled overflow or gesture-only control.
+
+**Given** keyboard, screen-reader, forced-colors, high-contrast, reduced-motion, desktop, tablet, or mobile use
+**When** actions and unavailable reasons render
+**Then** platform scope, target relationship, freshness, current count evidence, visible hover-independent reasons, focus order, and recovery are programmatically associated and keyboard reachable
+**And** availability and last-administrator risk never depend on tooltip, color, icon, position, or disabled-control semantics alone.
+
+**Given** English and French cultures
+**When** action labels, platform-scope copy, unavailable reasons, last-administrator protection, and recoveries render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware formatting
+**And** stable selectors identify grant, each remove slot, aggregate scope, freshness, count completeness, lock, reasons, and recoveries without depending on administrator text or color.
+
+**Given** historical Stories 4.1 and 4.2 implementation evidence
+**When** this corrected Story 4.1 guardrail is verified
+**Then** the existing fixed-scope read/navigation and action-availability patterns are retained where they satisfy the current contract, while Story 1.11 remains the sole current read-story owner
+**And** historical completion does not waive direct-read freshness, complete-count safety, aggregate locking, authorization isolation, support-safety, accessibility, or current evidence requirements.
+
+**Given** the completed fixed-scope availability guardrail
+**When** focused fixed-routing, authorization, freshness, incomplete paging/count, last-administrator, command support, aggregate-lock, target visibility, responsive, localization, accessibility, support-safety, and component tests run
+**Then** eligible and blocked grant/removal combinations pass with visible canonical reasons and no accidental submission path
+**And** no test enables mutation from tenant scope, client-only authority, partial administrator data, stale provenance, or unsafe viewport context.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-4-1-fixed-scope-global-administrator-action-availability.md)
+- The current plan has no established historical start. The original source is preserved without backfilling a baseline.
+
+## Prior builds
+
+### 4-1-global-administrators-navigation-and-read-contract-readiness.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/4-1-global-administrators-navigation-and-read-contract-readiness.md)
+
+## Acceptance Criteria
+
+1. Given the Operations Shell navigation is rendered, when the caller is an authorized platform operator, then the primary navigation includes Global Administrators after Tenants and before Audit, and Users remains contextual and is not promoted to primary navigation.
+2. Given the caller is a tenant owner without platform authority, when the Operations Shell navigation is rendered, then the Global Administrators area is hidden or unavailable according to server-side authorization reflection, and hidden authority data is not revealed through labels, counts, routes, or empty states.
+3. Given global administrator data belongs to the fixed `global-administrators` aggregate, when the UI read contract is evaluated, then the story records the confirmed query/API route or marks the read surface as blocked by missing implementation support, and it does not route global administrator data through tenant-domain list, member, or user membership endpoints.
+4. Given no confirmed global-administrator read route is available, when an authorized operator opens the area, then the UI shows an honest missing-implementation-support state with localized copy and support-safe recovery guidance, and the UI does not add a Tenants-local backend endpoint or fabricate administrator rows.
+5. Given the area is unavailable because of authorization, stale freshness, missing read support, or FrontComposer gate status, when the area renders, then the unavailable state uses visible text, icon, accessible label, live-region behavior, forced-colors-safe styling, and stable selectors, and no state is shown as Success.
+6. Given this story is complete, when verification is run, then component tests cover navigation ordering, platform-operator visibility, tenant-owner hiding, fixed-aggregate routing guard, missing-read-support state, localization, and stable selectors.
+7. Given accessibility or E2E verification is run, then keyboard navigation, screen-reader labeling, forced-colors rendering, and support-safe unavailable copy are verified.

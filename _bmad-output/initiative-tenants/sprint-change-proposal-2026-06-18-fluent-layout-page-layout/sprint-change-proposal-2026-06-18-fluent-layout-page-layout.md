@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal - Fluent UI Layout for Page Layout"
+created: "2026-06-18"
+---
+
 # Sprint Change Proposal - Fluent UI Layout for Page Layout
 
 Date: 2026-06-18

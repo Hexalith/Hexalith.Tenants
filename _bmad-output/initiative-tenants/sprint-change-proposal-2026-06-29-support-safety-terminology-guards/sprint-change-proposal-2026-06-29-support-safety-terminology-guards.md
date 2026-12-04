@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-06-29"
 title: "Sprint Change Proposal - Audit and Correction Support-Safety Guards"
 date: "2026-06-29"
 project_name: "Hexalith.Tenants"
@@ -118,7 +120,7 @@ Timeline impact: Minimal. Apply before or during the next audit/correction story
 
 ### Proposal A - Epics Cross-Cutting Quality Bar
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Section: `Cross-Cutting Quality Bar`
 
@@ -140,7 +142,7 @@ Rationale: This promotes the existing Epic 5 safety rule to an inherited change 
 
 ### Proposal B - Story Creation Guardrails
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Section: `Story Creation Guardrails`
 
@@ -167,7 +169,7 @@ they become implementation gaps.
 
 ### Proposal C - Sprint Status Action Item
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 Section: `action_items`
 
@@ -179,7 +181,7 @@ OLD:
   action: "Keep support-safety and prohibited recovery terminology guards on every audit or correction change."
   owner: "Murat (Test Architect)"
   status: open
-  source: "_bmad-output/implementation-artifacts/epic-5-retro-2026-06-29.md"
+  source: "_bmad-output/initiative-tenants/archive-v6/epic-5-retro-2026-06-29.md"
 ```
 
 NEW after Proposal A and B are applied, and after the active audit/correction validation cites the
@@ -191,7 +193,7 @@ guard:
   action: "Keep support-safety and prohibited recovery terminology guards on every audit or correction change."
   owner: "Murat (Test Architect)"
   status: done
-  source: "_bmad-output/implementation-artifacts/epic-5-retro-2026-06-29.md"
+  source: "_bmad-output/initiative-tenants/archive-v6/epic-5-retro-2026-06-29.md"
 ```
 
 Rationale: The item should not be marked done merely because this proposal exists. It should close
@@ -202,8 +204,8 @@ validation demonstrates it.
 
 Artifacts:
 
-- `_bmad-output/implementation-artifacts/5-7-global-administrator-correction-verification.md`
-- `_bmad-output/implementation-artifacts/5-8-correction-projection-refresh-cleanup.md`
+- `_bmad-output/initiative-tenants/archive-v6/5-7-global-administrator-correction-verification.md`
+- `_bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correction-projection-refresh-cleanup-plan.md`
 
 Change:
 
@@ -271,5 +273,5 @@ Success criteria:
 
 Approved by Administrator on 2026-06-29T16:38:44+02:00 with `yes`.
 
-The minor direct adjustment has been applied to `_bmad-output/planning-artifacts/epics.md`.
+The minor direct adjustment has been applied to `_bmad-output/initiative-tenants/archive-v6/epics.md`.
 The sprint-status action remains open until validation evidence cites the guard.

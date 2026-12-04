@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-11-16"
 title: 'Sprint Change Proposal — pragmatic release policy and local-checker exception'
 date: '2026-11-16'
 trigger_spec: '_bmad-output/implementation-artifacts/spec-synchronize-update-release-2026-11-14.md'

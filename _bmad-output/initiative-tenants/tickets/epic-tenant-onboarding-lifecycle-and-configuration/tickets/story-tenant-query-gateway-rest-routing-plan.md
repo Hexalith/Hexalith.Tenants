@@ -1,9 +1,14 @@
 ---
+ticket: 7
+status: done
+type: refactor
+migrated_from: _bmad-output/implementation-artifacts/3-5-tenant-query-gateway-rest-routing.md
+baseline_revision: 3cbdeab78e228fd5bf28dcb84e0341b88d7c25e9
 baseline_commit: 3cbdeab
 created: 2026-06-06T12:30:00+02:00
-type: defect-fix
-source_proposal: _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-06-tenant-query-routing.md
+source_proposal: _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-06-tenant-query-routing/sprint-change-proposal-2026-06-06-tenant-query-routing.md
 ---
+
 
 # Story 3.5: Tenant Query Gateway REST Routing (Retire Projection-Actor Path)
 
@@ -163,8 +168,8 @@ and violates D6).
 
 ## File List
 
-- `_bmad-output/implementation-artifacts/3-5-tenant-query-gateway-rest-routing.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-tenant-query-gateway-rest-routing-plan.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - `_bmad-output/implementation-artifacts/tests/test-summary.md`
 - `_bmad-output/project-context.md`
 - `src/Hexalith.Tenants.AppHost/Program.cs`
@@ -209,3 +214,8 @@ _Adversarial code review (Blind Hunter + Edge Case Hunter + Acceptance Auditor),
 - [x] [Review][Defer] ETag quote/compare + weak-ETag handling robust only for the current strong-ETag topology (`QuoteStrongETag` escapes `"`/`\` but `IsNotModified` compares unescaped; `GetETag`/`NormalizeIfNoneMatch` throw on weak/`*`, the latter as an `ArgumentException` that would escape the gateway catch) [src/Hexalith.Tenants/Controllers/TenantsQueryController.cs:462] — deferred, dormant/low likelihood.
 - [x] [Review][Defer] StatelessRestartTests state-store-reconstruction coverage deleted, not replaced [tests/Hexalith.Tenants.IntegrationTests/StatelessRestartTests.cs] — deferred, add a REST/handler equivalent for "persist → fresh instance serves it".
 - [x] [Review][Defer] No explicit test asserts the live error path drops `correlationId` from user copy (behavior is correct; only the Unavailable fallback is asserted) [tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantsQueryApiClientTests.cs] — deferred, coverage hardening.
+
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/3-5-tenant-query-gateway-rest-routing.md)

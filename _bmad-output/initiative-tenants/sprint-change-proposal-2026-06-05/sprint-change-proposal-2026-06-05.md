@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-06-05"
 title: 'Sprint Change Proposal - June 5 Implementation Readiness Corrections'
 date: '2026-06-05'
 project_name: 'Hexalith.Tenants'
@@ -8,20 +10,20 @@ mode: 'Batch'
 scope_classification: 'Moderate (planning artifact reconciliation + backlog/status synchronization)'
 status: 'APPROVED AND APPLIED 2026-06-05'
 affectedArtifacts:
-  - '_bmad-output/planning-artifacts/implementation-readiness-report-2026-06-05.md'
-  - '_bmad-output/implementation-artifacts/story-1-0-spike-note-2026-06-05.md'
-  - '_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md'
-  - '_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md'
-  - '_bmad-output/planning-artifacts/epics.md'
-  - '_bmad-output/planning-artifacts/architecture.md'
-  - '_bmad-output/planning-artifacts/fallback-approval-record-2026-06-03.md'
-  - '_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md'
-  - '_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md'
+  - '_bmad-output/initiative-tenants/implementation-readiness-report-2026-06-05/implementation-readiness-report-2026-06-05.md'
+  - '_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-spike-note-2026-06-05.md'
+  - '_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md'
+  - '_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md'
+  - '_bmad-output/initiative-tenants/archive-v6/epics.md'
+  - '_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md'
+  - '_bmad-output/initiative-tenants/fallback-approval-record-2026-06-03.md'
+  - '_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md'
+  - '_bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md'
   - 'docs/tenants-ui-frontcomposer-dependency-map.md'
   - 'docs/tenants-ui-accessibility-localization-and-acceptance-evidence-spec.md'
   - 'docs/tenants-ui-phase-2-story-backlog.md'
   - 'docs/tenants-ui-responsive-layout-and-visual-system-spec.md'
-  - '_bmad-output/implementation-artifacts/sprint-status.yaml'
+  - '_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml'
 ---
 
 # Sprint Change Proposal - June 5 Implementation Readiness Corrections
@@ -102,7 +104,7 @@ Recommended sequence:
 
 ### 4.1 Architecture - update FrontComposer readiness state
 
-Artifact: `_bmad-output/planning-artifacts/architecture.md`
+Artifact: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md`
 
 Section: Technical Constraints & Dependencies
 
@@ -135,7 +137,7 @@ Rationale: prevents implementers from treating already-cleared contracts as bloc
 
 ### 4.2 Architecture - replace stale build-start gap
 
-Artifact: `_bmad-output/planning-artifacts/architecture.md`
+Artifact: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md`
 
 Section: Gap Analysis Results
 
@@ -154,7 +156,7 @@ NEW:
 
 ```text
 - **FrontComposer Shell integration spec - CLOSED 2026-06-05.** Story 1.0 is complete;
-  see `_bmad-output/implementation-artifacts/story-1-0-spike-note-2026-06-05.md`.
+  see `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-spike-note-2026-06-05.md`.
   The remaining pre-list implementation item is the `FC-TBL` grid decision.
 - **Epics & stories layer - CLOSED.** `epics.md` exists and covers FR1-FR25. The active
   handoff risk is now synchronization: `sprint-status.yaml` must match the canonical
@@ -165,7 +167,7 @@ Rationale: removes stale architecture blockers and adds the real handoff risk.
 
 ### 4.3 Epics - mark Story 1.0 as a completed enabler spike
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Section: `### Story 1.0: FrontComposer Shell Integration Spike`
 
@@ -173,7 +175,7 @@ ADD after the story heading:
 
 ```text
 **Story type/status:** Timeboxed enabler spike; completed 2026-06-05. Evidence:
-`_bmad-output/implementation-artifacts/story-1-0-spike-note-2026-06-05.md`.
+`_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-spike-note-2026-06-05.md`.
 This story closes or records the build-start contract gates; it does not deliver
 user-facing MVP value.
 ```
@@ -199,7 +201,7 @@ Rationale: keeps the spike in the backlog for traceability without pretending it
 
 ### 4.4 Epics - cite Story 1.0 evidence in Story 1.1
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Section: Story 1.1 acceptance criteria
 
@@ -220,7 +222,7 @@ Rationale: Story 1.1 can now point at concrete evidence instead of an unresolved
 
 ### 4.5 Epics - add an FC-TBL decision gate before tenant-list implementation
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Section: Story 1.2 Tenant List Triage
 
@@ -239,7 +241,7 @@ Rationale: keeps Tenants inside its domain boundary while preventing unsafe use 
 
 ### 4.6 Epics - narrow Story 2.4 audit-proof boundary
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Section: Story 2.4
 
@@ -295,7 +297,7 @@ Rationale: preserves FR12's audit intent without creating a forward dependency o
 
 ### 4.7 Epics - add command story split trigger
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Section: Story Creation Guardrails
 
@@ -321,7 +323,7 @@ Rationale: addresses the readiness report's sizing concern without rewriting eve
 
 ### 4.8 UX - update FrontComposer readiness table and remove duplicate fallback bullet
 
-Artifact: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md`
+Artifact: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md`
 
 Section: FrontComposer Readiness & Fallbacks
 
@@ -358,7 +360,7 @@ Rationale: removes stale planning blockers while preserving the ready-gate evide
 
 ### 4.10 Sprint status - synchronize before next story creation
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 CURRENT CONFLICT:
 

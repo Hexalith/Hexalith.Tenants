@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Story Gitlink Declaration Guard"
+created: "2026-07-28"
+---
+
 # Sprint Change Proposal — Story Gitlink Declaration Guard
 
 - **Date:** 2026-07-28
@@ -136,7 +142,7 @@ non-zero exit as a finding, and distrust the story's own prose about `references
 One rule appended to *Development Workflow Rules*, beside the existing submodule
 rules, so every agent that loads project context inherits it.
 
-### 4.6 Modified — `_bmad-output/implementation-artifacts/sprint-status.yaml`
+### 4.6 Modified — `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 Action item `code-review-2026-07-27-submodule-bump-in-story-commits` set to `done`
 with a `resolution` field recording what was built and how it was verified.

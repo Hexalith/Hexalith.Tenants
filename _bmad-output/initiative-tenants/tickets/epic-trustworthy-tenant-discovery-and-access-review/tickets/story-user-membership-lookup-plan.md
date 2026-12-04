@@ -1,7 +1,13 @@
 ---
+ticket: 5
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/1-5-user-membership-lookup.md
+baseline_revision: 3077c7efffae858031928a386962a062a0892f5e
 created: 2026-06-06T01:28:30+02:00
 baseline_commit: 3077c7e
 ---
+
 
 # Story 1.5: User Membership Lookup
 
@@ -74,15 +80,15 @@ so that I can understand a user's tenant access without exposing unauthorized me
 
 ## Dev Notes
 
-Story 1.5 delivers FR4: an operator-facing, read-only user membership lookup. It should build on Story 1.4's `GetUserTenantsQuery` UI path, but Story 1.4 is self-audit only and currently hardwires target user to the authenticated user. This story must add explicit target-user support without breaking `/tenants/my`. [Source: `_bmad-output/planning-artifacts/epics.md#Story 1.5: User Membership Lookup`; `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md#Scope Boundaries`]
+Story 1.5 delivers FR4: an operator-facing, read-only user membership lookup. It should build on Story 1.4's `GetUserTenantsQuery` UI path, but Story 1.4 is self-audit only and currently hardwires target user to the authenticated user. This story must add explicit target-user support without breaking `/tenants/my`. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.5: User Membership Lookup`; `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md#Scope Boundaries`]
 
 ### Existing Implementation Context
 
-- Story 1.1 created the Blazor InteractiveServer UI host, FrontComposer shell composition, Tenants domain registration, AppHost wiring, localization resources, BFF seams, and UI test project. Do not recreate host or shell foundations. [Source: `_bmad-output/implementation-artifacts/1-1-tenants-ui-host-bootstrap.md#Completion Notes List`; `src/Hexalith.Tenants.UI/Program.cs`]
-- Story 1.2 created `ITenantQueryGateway`/`TenantQueryGateway`, the tenant list, `TenantDataGrid`, `TruthStateBadge`, `ListSurfaceStates`, stable selector conventions, resource patterns, and gateway/component tests. Reuse these conventions. [Source: `_bmad-output/implementation-artifacts/1-2-tenant-list-triage.md#Completion Notes List`; `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs`]
-- Story 1.3 added tenant detail routing and return-context preservation. Preserve `/`, `/tenants`, and `/tenants/{TenantId}` behavior when adding user lookup routes. [Source: `_bmad-output/implementation-artifacts/1-3-tenant-detail-navigation-and-overview.md#Completion Notes List`; `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`; `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`]
-- Story 1.4 added `/tenants/my`, `GetMyTenantsAsync`, `UserTenantMembership*` state records, `MyTenantsDataGrid`, `MyTenantsState`, `Tenants.MyTenants.*` resources, and gateway/bUnit coverage. Extend these patterns rather than creating a second transport or redeclaring membership DTOs. [Source: `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md#Completion Notes List`; `src/Hexalith.Tenants.UI/Components/Pages/MyTenantsPage.razor`; `src/Hexalith.Tenants.UI/Components/Users/MyTenantsDataGrid.razor`]
-- `TenantsFrontComposerRegistration` currently keeps the Tenants domain manifest minimal. Do not introduce a primary Users nav group; user lookup is contextual. [Source: `src/Hexalith.Tenants.UI/Composition/TenantsFrontComposerRegistration.cs`; `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#6. User Journeys & Navigation`]
+- Story 1.1 created the Blazor InteractiveServer UI host, FrontComposer shell composition, Tenants domain registration, AppHost wiring, localization resources, BFF seams, and UI test project. Do not recreate host or shell foundations. [Source: `_bmad-output/initiative-tenants/archive-v6/1-1-tenants-ui-host-bootstrap.md#Completion Notes List`; `src/Hexalith.Tenants.UI/Program.cs`]
+- Story 1.2 created `ITenantQueryGateway`/`TenantQueryGateway`, the tenant list, `TenantDataGrid`, `TruthStateBadge`, `ListSurfaceStates`, stable selector conventions, resource patterns, and gateway/component tests. Reuse these conventions. [Source: `_bmad-output/initiative-tenants/archive-v6/1-2-tenant-list-triage.md#Completion Notes List`; `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs`]
+- Story 1.3 added tenant detail routing and return-context preservation. Preserve `/`, `/tenants`, and `/tenants/{TenantId}` behavior when adding user lookup routes. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-detail-navigation-and-overview-plan.md#Completion Notes List`; `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`; `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`]
+- Story 1.4 added `/tenants/my`, `GetMyTenantsAsync`, `UserTenantMembership*` state records, `MyTenantsDataGrid`, `MyTenantsState`, `Tenants.MyTenants.*` resources, and gateway/bUnit coverage. Extend these patterns rather than creating a second transport or redeclaring membership DTOs. [Source: `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md#Completion Notes List`; `src/Hexalith.Tenants.UI/Components/Pages/MyTenantsPage.razor`; `src/Hexalith.Tenants.UI/Components/Users/MyTenantsDataGrid.razor`]
+- `TenantsFrontComposerRegistration` currently keeps the Tenants domain manifest minimal. Do not introduce a primary Users nav group; user lookup is contextual. [Source: `src/Hexalith.Tenants.UI/Composition/TenantsFrontComposerRegistration.cs`; `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#6. User Journeys & Navigation`]
 
 ### Contract And Backend Requirements
 
@@ -91,41 +97,41 @@ Story 1.5 delivers FR4: an operator-facing, read-only user membership lookup. It
 - The backend REST route is `GET /api/users/{userId}/tenants`. It validates the route id, requires authenticated `sub`, scopes cursor validation with requester plus target user, dispatches `UserId = authenticatedUserId`, and sets `EntityId = userId`. [Source: `src/Hexalith.Tenants/Controllers/TenantsQueryController.cs#GetUserTenantsAsync`; `src/Hexalith.Tenants/Queries/TenantQueryCursorScopes.cs#GetUserTenants`]
 - `GetUserTenantsQueryHandler` treats `EntityId` as the target user id. It permits self lookup, global-admin lookup of any user, and tenant-owner lookup of a target user's memberships only for tenants the requester owns. Missing target users, missing tenant index, no memberships, no overlap, and non-owner cross-user lookups return empty pages rather than public diagnostics. [Source: `src/Hexalith.Tenants/Queries/Handlers/GetUserTenantsQueryHandler.cs`; `src/Hexalith.Tenants/Queries/Handlers/TenantQueryHandlerBase.cs#GetVisibleUserTenants`]
 - Backend tests establish ordering by tenant id, disabled tenant status inclusion, orphan membership filtering before pagination, cursor scope binding to requester and target user, exclusion of `TenantRole.Unknown` and invalid enum roles, and empty results for non-owner/no-overlap cases. Preserve these assumptions in UI copy and tests. [Source: `tests/Hexalith.Tenants.Server.Tests/Projections/TenantsProjectionActorTests.cs#GetUserTenants_orders_by_tenant_id_and_returns_membership_fieldsAsync`; `#GetUserTenants_tenant_owner_querying_user_with_overlap_returns_owned_tenants_only`; `#GetUserTenants_non_owner_querying_other_user_returns_empty_page`; `#GetUserTenants_rejects_cursor_issued_for_different_requesterAsync`; `#GetUserTenants_excludes_unknown_roles_and_does_not_use_them_as_owner_authorityAsync`]
-- Runtime remains Blazor InteractiveServer with a server-side BFF. Browser components must not hold backend access tokens, call Tenants/EventStore APIs directly, store token data, or parse backend payload JSON. [Source: `_bmad-output/planning-artifacts/architecture.md#Frontend Architecture`; `_bmad-output/planning-artifacts/architecture.md#API & Communication Patterns`]
+- Runtime remains Blazor InteractiveServer with a server-side BFF. Browser components must not hold backend access tokens, call Tenants/EventStore APIs directly, store token data, or parse backend payload JSON. [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Frontend Architecture`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#API & Communication Patterns`]
 
 ### UX, Accessibility, And Safety Requirements
 
-- User lookup is contextual from a member row and global search, not a co-equal primary nav tab. Since Story 1.7 has not yet delivered the member table, this story should at least create the direct/prefilled route contract for later row links. [Source: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#Information Architecture`; `_bmad-output/planning-artifacts/epics.md#UX Design Requirements`]
+- User lookup is contextual from a member row and global search, not a co-equal primary nav tab. Since Story 1.7 has not yet delivered the member table, this story should at least create the direct/prefilled route contract for later row links. [Source: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#Information Architecture`; `_bmad-output/initiative-tenants/archive-v6/epics.md#UX Design Requirements`]
 - The `ui-02-my-tenants-and-user-search-read-only` planning row uses `GET /api/users/{userId}/tenants`, cursor-based pagination, signed opaque scoped cursors, authorization-safe empty/error states, no-color-only role/status labels, accessible names, stable selectors, and localized role/status/empty/error copy. [Source: `docs/tenants-ui-operations-shell-spec.md#4.1 User lookup / My Tenants`; `docs/tenants-ui-operations-shell-spec.md#Read-Only Surface Consumption Map`]
-- Cross-tenant revoke/remove actions are custom high-risk command flows and must not be generated from query rows. Story 1.5 is read-only. [Source: `docs/tenants-ui-frontcomposer-dependency-map.md#Read-Only Surface Consumption Map`; `_bmad-output/planning-artifacts/epics.md#Story 1.5: User Membership Lookup`]
-- Use absolute, culture-aware timestamps only if backend freshness evidence exists. If freshness cannot be measured, render `unknown` and fail closed for any action availability. [Source: `_bmad-output/planning-artifacts/epics.md#UX Design Requirements`; `_bmad-output/planning-artifacts/architecture.md#Data Architecture`]
-- Known documentation conflict: `docs/tenants-ui-operations-shell-spec.md#5.1` refers to ids as ULIDs, while project context and epics state tenant/user ids are caller-supplied strings. Follow project context and epics: never parse or reformat tenant/user ids as generated identifiers. [Source: `_bmad-output/project-context.md#Identity Rules`; `_bmad-output/planning-artifacts/epics.md#Additional Requirements`]
+- Cross-tenant revoke/remove actions are custom high-risk command flows and must not be generated from query rows. Story 1.5 is read-only. [Source: `docs/tenants-ui-frontcomposer-dependency-map.md#Read-Only Surface Consumption Map`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.5: User Membership Lookup`]
+- Use absolute, culture-aware timestamps only if backend freshness evidence exists. If freshness cannot be measured, render `unknown` and fail closed for any action availability. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#UX Design Requirements`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Data Architecture`]
+- Known documentation conflict: `docs/tenants-ui-operations-shell-spec.md#5.1` refers to ids as ULIDs, while project context and epics state tenant/user ids are caller-supplied strings. Follow project context and epics: never parse or reformat tenant/user ids as generated identifiers. [Source: `_bmad-output/project-context.md#Identity Rules`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Additional Requirements`]
 
 ### Scope Boundaries
 
 - Do not add backend endpoints, new query contracts, command APIs, EventStore server plumbing, generic UI framework scaffolding, package versions in `.csproj`, Dockerfiles, `.sln` files, copied DTOs, or shared test harness helpers. [Source: `AGENTS.md#Domain Implementation Boundary`; `_bmad-output/project-context.md#Critical Don't-Miss Rules`]
 - Do not modify root-declared submodules under `references/` for this story. If a reusable FrontComposer user-search, table, token, accessibility, or localization gap appears, record a follow-up instead of patching `Hexalith.FrontComposer` from this Tenants story. [Source: `AGENTS.md#Submodule Policy`; `_bmad-output/project-context.md#Code Quality & Style Rules`]
-- Do not implement Story 1.7 tenant member table, Story 1.8 copy-to-clipboard readiness evidence, global administrator review, audit evidence, command lifecycle, consequence previews, or any tenant/user mutation. [Source: `_bmad-output/planning-artifacts/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`]
+- Do not implement Story 1.7 tenant member table, Story 1.8 copy-to-clipboard readiness evidence, global administrator review, audit evidence, command lifecycle, consequence previews, or any tenant/user mutation. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`]
 
 ### Previous Story Intelligence
 
-- Story 1.4 already extended the BFF for `GetUserTenantsQuery` but made it self-audit-specific: `CreateUserTenantsQuery` currently sets both requester and `EntityId` to the authenticated user. Story 1.5 must introduce explicit target-user support and add tests that prove requester and target can differ. [Source: `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs`; `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md#Senior Developer Review (AI)`]
-- Story 1.4 fixed the Story 1.2 identity-forwarding risk for self-audit by using `IUserContextAccessor.UserId`. Preserve that requester behavior for operator lookup. [Source: `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md#Prior-story regressions checked`]
-- Story 1.3 fixed projection actor routing by requiring `ProjectionActorType = TenantProjectionRouting.ActorTypeName` on Tenants queries. Keep this on the generalized user lookup query. [Source: `_bmad-output/implementation-artifacts/1-3-tenant-detail-navigation-and-overview.md#Senior Developer Review (AI)`]
-- Story 1.4 verification shows Release build and UI in-process xUnit v3 tests pass; `dotnet test` may still hit the known .NET 10 Microsoft.Testing.Platform/VSTest target issue, so use the in-process runner fallback only when needed and report it. [Source: `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md#Debug Log References`; `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md#Verification evidence`]
-- Full `Server.Tests` and `IntegrationTests` may have DAPR/Aspire prerequisites unrelated to UI work. Do not hide those failures if encountered, but focus this story's required verification on build plus UI/gateway/component tests unless backend behavior is changed. [Source: `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md#Debug Log References`]
+- Story 1.4 already extended the BFF for `GetUserTenantsQuery` but made it self-audit-specific: `CreateUserTenantsQuery` currently sets both requester and `EntityId` to the authenticated user. Story 1.5 must introduce explicit target-user support and add tests that prove requester and target can differ. [Source: `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs`; `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md#Senior Developer Review (AI)`]
+- Story 1.4 fixed the Story 1.2 identity-forwarding risk for self-audit by using `IUserContextAccessor.UserId`. Preserve that requester behavior for operator lookup. [Source: `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md#Prior-story regressions checked`]
+- Story 1.3 fixed projection actor routing by requiring `ProjectionActorType = TenantProjectionRouting.ActorTypeName` on Tenants queries. Keep this on the generalized user lookup query. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-detail-navigation-and-overview-plan.md#Senior Developer Review (AI)`]
+- Story 1.4 verification shows Release build and UI in-process xUnit v3 tests pass; `dotnet test` may still hit the known .NET 10 Microsoft.Testing.Platform/VSTest target issue, so use the in-process runner fallback only when needed and report it. [Source: `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md#Debug Log References`; `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md#Verification evidence`]
+- Full `Server.Tests` and `IntegrationTests` may have DAPR/Aspire prerequisites unrelated to UI work. Do not hide those failures if encountered, but focus this story's required verification on build plus UI/gateway/component tests unless backend behavior is changed. [Source: `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md#Debug Log References`]
 
 ### Git Intelligence
 
 - Recent story commits are `feat(story-1.1): Tenants UI Host Bootstrap`, `feat(story-1.2): Tenant List Triage`, `feat(story-1.3): Tenant Detail Navigation and Overview`, and `feat(story-1.4): My Tenants Self-Audit View`; follow that story-scoped Conventional Commit style if committing later. [Source: `git log --oneline -8`]
-- Story 1.4 modified `TenantQueryGateway`, `ITenantQueryGateway`, `UnavailableTenantQueryGateway`, `MyTenantsPage`, user membership components/state, resources, UI gateway tests, component tests, workspace tests, route smoke tests, and `tests/test-summary.md`. Extend these carefully rather than replacing them. [Source: `_bmad-output/implementation-artifacts/1-4-my-tenants-self-audit-view.md#File List`]
+- Story 1.4 modified `TenantQueryGateway`, `ITenantQueryGateway`, `UnavailableTenantQueryGateway`, `MyTenantsPage`, user membership components/state, resources, UI gateway tests, component tests, workspace tests, route smoke tests, and `tests/test-summary.md`. Extend these carefully rather than replacing them. [Source: `_bmad-output/initiative-tenants/archive-v6/1-4-my-tenants-self-audit-view.md#File List`]
 
 ### Latest Technical Information
 
 Network research was not performed because this story relies on repo-pinned local versions, existing source, and already implemented backend contracts.
 
 - .NET SDK `10.0.302`, target `net10.0`, nullable/implicit usings, `TreatWarningsAsErrors=true`. [Source: `global.json`; `Directory.Build.props`; `_bmad-output/project-context.md#Technology Stack & Versions`]
-- Fluent UI Blazor remains pinned through FrontComposer at `5.0.0-rc.3-26138.1`; do not upgrade Fluent as part of this story. Verify exact DataGrid/table/form APIs locally before using new component features. [Source: `references/Hexalith.FrontComposer/Directory.Packages.props`; `_bmad-output/planning-artifacts/architecture.md#Starter Template Evaluation`]
+- Fluent UI Blazor remains pinned through FrontComposer at `5.0.0-rc.3-26138.1`; do not upgrade Fluent as part of this story. Verify exact DataGrid/table/form APIs locally before using new component features. [Source: `references/Hexalith.FrontComposer/Directory.Packages.props`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Starter Template Evaluation`]
 - Tests use xUnit v3, Shouldly, NSubstitute, and bUnit. Test classes/files use plural `{Class}Tests.cs`; avoid raw `Assert.*`. [Source: `_bmad-output/project-context.md#Testing Rules`; `tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj`]
 
 ### Existing Files To Update And Preserve
@@ -149,15 +155,15 @@ Network research was not performed because this story relies on repo-pinned loca
 
 ### References
 
-- Story source: `_bmad-output/planning-artifacts/epics.md#Story 1.5: User Membership Lookup`
-- Epic context: `_bmad-output/planning-artifacts/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`
-- PRD: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#FR-4: Look up a user's memberships`
-- UX: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#Information Architecture`, `#Responsive & Platform`
+- Story source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.5: User Membership Lookup`
+- Epic context: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`
+- PRD: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#FR-4: Look up a user's memberships`
+- UX: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#Information Architecture`, `#Responsive & Platform`
 - UI specs: `docs/tenants-ui-operations-shell-spec.md#4.1 User lookup / My Tenants`, `docs/tenants-ui-frontcomposer-dependency-map.md#Read-Only Surface Consumption Map`, `docs/tenants-ui-truth-state-and-action-availability-spec.md`, `docs/tenants-ui-responsive-layout-and-visual-system-spec.md`, `docs/tenants-ui-accessibility-localization-and-acceptance-evidence-spec.md`
 - Contracts: `src/Hexalith.Tenants.Contracts/Queries/GetUserTenantsQuery.cs`, `UserTenantMembership.cs`, `PaginatedResult.cs`, `TenantProjectionRouting.cs`
 - Backend implementation evidence: `src/Hexalith.Tenants/Controllers/TenantsQueryController.cs#GetUserTenantsAsync`, `src/Hexalith.Tenants/Queries/Handlers/GetUserTenantsQueryHandler.cs`, `src/Hexalith.Tenants/Queries/Handlers/TenantQueryHandlerBase.cs#GetVisibleUserTenants`, `src/Hexalith.Tenants/Queries/TenantQueryCursorScopes.cs`
 - Existing UI implementation: `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs`, `ClaimsUserContextAccessor.cs`, `Components/Pages/MyTenantsPage.razor`, `Components/Users/MyTenantsDataGrid.razor`, `Components/Users/MyTenantsState.razor`, `Components/Pages/TenantsWorkspace.razor`
-- Previous stories: `_bmad-output/implementation-artifacts/1-1-tenants-ui-host-bootstrap.md`, `1-2-tenant-list-triage.md`, `1-3-tenant-detail-navigation-and-overview.md`, `1-4-my-tenants-self-audit-view.md`
+- Previous stories: `_bmad-output/initiative-tenants/archive-v6/1-1-tenants-ui-host-bootstrap.md`, `1-2-tenant-list-triage.md`, `1-3-tenant-detail-navigation-and-overview.md`, `1-4-my-tenants-self-audit-view.md`
 - Project rules: `_bmad-output/project-context.md`, `AGENTS.md`
 
 ## Dev Agent Record
@@ -201,8 +207,8 @@ GPT-5 Codex
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/1-5-user-membership-lookup.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-user-membership-lookup-plan.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - `src/Hexalith.Tenants.UI/Components/Pages/MyTenantsPage.razor`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`
 - `src/Hexalith.Tenants.UI/Components/Pages/UserMembershipLookupPage.razor`
@@ -240,3 +246,61 @@ Findings and resolution:
 - **LOW — Client-side sort scope (accepted).** The lookup result sort reorders only the current page (backend orders by tenant id and paginates by opaque cursor). This is consistent with the read-only, cursor-paged contract and the no-offset-conversion rule; left as-is.
 
 Verification after fixes: `dotnet build Hexalith.Tenants.slnx -c Release --no-restore -warnaserror -m:1 -nr:false` → 0 warnings / 0 errors. UI suite via the in-process xUnit v3 runner → 93/93 passing (the known .NET 10 Microsoft.Testing.Platform/VSTest `dotnet test` target issue still applies, so the in-process runner fallback was used).
+
+
+## Accepted scope from the v6 epic
+
+As an authorized platform operator,
+I want to look up a user and review that user's visible tenant memberships,
+So that I can answer access questions without treating the UI as an exhaustive user directory.
+
+**Acceptance Criteria:**
+
+**Given** an authorized operator selects the Users workspace tab
+**When** the surface renders
+**Then** it presents a clearly labeled lookup/search-backed membership experience using Fluent/FrontComposer controls
+**And** neither copy nor behavior implies that all platform users can be browsed or enumerated.
+
+**Given** the operator enters a non-whitespace caller-supplied user identifier
+**When** the lookup is submitted
+**Then** the literal identifier is safely encoded and sent only through the server-side BFF user-tenants read path
+**And** it is not parsed or validated as a GUID, ULID, email invitation, or other invented identity format.
+
+**Given** authorized memberships are returned for the looked-up user
+**When** results render
+**Then** each visible row shows tenant identity, the user's role, tenant status, and authoritative or honestly unknown freshness
+**And** results remain authorization-scoped even when the target user belongs to additional hidden tenants.
+
+**Given** the target user has no memberships visible to the caller
+**When** the lookup completes successfully
+**Then** an explicit authorization-safe empty state is rendered instead of an error
+**And** the response does not reveal whether the user, hidden memberships, or hidden tenants exist.
+
+**Given** the lookup input is empty, whitespace, malformed for the transport, excessively long, or contains Unicode/reserved URL characters
+**When** validation or safe encoding runs
+**Then** invalid input receives localized field guidance without issuing an unsafe request, while valid meaningful strings remain supported
+**And** raw exception, route, payload, token, correlation, or stack-trace details are never shown.
+
+**Given** the read is loading, unavailable, stale, degraded, or has unknown freshness
+**When** the state is rendered
+**Then** it remains distinct from authorization-safe empty and offers the appropriate refresh/retry/continue-read-only recovery
+**And** no unavailable state is mislabeled as authorization denied or current data.
+
+**Given** a caller lacks operator authorization
+**When** the Users lookup surface or endpoint is requested
+**Then** the UI reflects the unavailable capability without exposing lookup results or target-user existence
+**And** the server remains the enforcement boundary.
+
+**Given** keyboard, screen-reader, tablet, mobile, forced-colors, and reduced-motion use
+**When** the lookup and results are operated
+**Then** labels, validation, focus order, submit behavior, result announcements, table semantics, and safe escape/return are accessible
+**And** stable selectors identify input, submit, states, rows, and navigation without depending on localized text or color.
+
+**Given** the completed user-membership lookup
+**When** focused validation, authorization, route, gateway, encoding, bUnit, localization, responsive, accessibility, and support-safety tests run
+**Then** direct entry, hidden membership, empty, error, Unicode identifier, and return-context scenarios pass
+**And** exact commands, results, and external freshness blockers are recorded.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/1-5-user-membership-lookup.md)

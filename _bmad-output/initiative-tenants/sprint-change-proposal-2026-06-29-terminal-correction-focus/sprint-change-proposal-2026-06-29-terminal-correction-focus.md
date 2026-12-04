@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal: Terminal Correction Focus Handling"
+created: "2026-06-29"
+---
+
 # Sprint Change Proposal: Terminal Correction Focus Handling
 
 Date: 2026-06-29
@@ -10,7 +16,7 @@ The Epic 5 retrospective identified an accessibility gap in the tenant-domain co
 
 Evidence:
 
-- `_bmad-output/implementation-artifacts/epic-5-retro-2026-06-29.md` action item 2: "Add tested terminal-state focus handling for correction confirmed and failed lifecycle states."
+- `_bmad-output/initiative-tenants/archive-v6/epic-5-retro-2026-06-29.md` action item 2: "Add tested terminal-state focus handling for correction confirmed and failed lifecycle states."
 - `CorrectionStartPanel.razor` rendered a focusable lifecycle region but did not consume `FocusTarget` with `FocusAsync`.
 - `TenantCorrectionPreviewSnapshot.ApplySubmissionFailure` targeted `Refresh` for failed submissions even when no command tracking existed and the refresh action was disabled.
 

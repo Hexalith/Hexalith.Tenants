@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — FrontComposer Fluent-Only Components, Layout & Styles"
+created: "2026-06-18"
+---
+
 # Sprint Change Proposal — FrontComposer Fluent-Only Components, Layout & Styles
 
 Date: 2026-06-18
@@ -230,7 +236,7 @@ Applied 2026-06-18.
 
 `hexalith-ux-instructions.md` (Hexalith.AI.Tools) **already** states the rule; no change needed. The FrontComposer `project-context.md` "Fluent-only UI" bullet currently lists only controls as forbidden — propose extending its wording to name layout/styling-token conformance. Both files are in submodules: **route to the FrontComposer/AI.Tools owner**; do not edit from this repo.
 
-### 5.6 Sprint status edits — `_bmad-output/implementation-artifacts/sprint-status.yaml`
+### 5.6 Sprint status edits — `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 ```yaml
 # Active layout/header sweep finishes on its own track (no further reopen):

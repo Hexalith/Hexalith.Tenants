@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-06-03"
 title: 'Sprint Change Proposal — FrontComposer Readiness + Fallback-Approval Reconciliation'
 date: '2026-06-03'
 project_name: 'Hexalith.Tenants'

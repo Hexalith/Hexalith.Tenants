@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Reusable Aggregate List/Detail Pages (FrontComposer) + Memories-Backed Tenant Search"
+created: "2026-06-21"
+---
+
 # Sprint Change Proposal — Reusable Aggregate List/Detail Pages (FrontComposer) + Memories-Backed Tenant Search
 
 - **Date:** 2026-06-21
@@ -138,7 +144,7 @@ Add (following the existing `cc-*` cross-cutting convention; final epic-vs-cc fr
 ```yaml
   # --- Cross-cutting Correct Course 2026-06-21 ---
   # Approved by Administrator via:
-  # _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-21-reusable-aggregate-pages-and-tenant-search.md
+  # _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-21-reusable-aggregate-pages-and-tenant-search/sprint-change-proposal-2026-06-21-reusable-aggregate-pages-and-tenant-search.md
   cc-2026-06-21-memories-backed-tenant-search: backlog            # Phase 1
   cc-2026-06-21-frontcomposer-aggregate-list-detail-extraction: backlog  # Phase 2 (blocked by Phase 1)
   # Upstream handoffs (tracked, executed in submodule repos):

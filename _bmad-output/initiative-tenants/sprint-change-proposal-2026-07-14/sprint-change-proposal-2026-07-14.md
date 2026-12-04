@@ -1,7 +1,13 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Correct NFR13 Reconstruction Evidence"
+created: "2026-07-14"
+---
+
 # Sprint Change Proposal — Correct NFR13 Reconstruction Evidence
 
 - **Date:** 2026-07-14
-- **Trigger:** `_bmad-output/implementation-artifacts/investigations/long-running-performance-test-investigation.md`
+- **Trigger:** `_bmad-output/initiative-tenants/investigations/long-running-performance-test-investigation.md`
 - **Review mode:** Batch
 - **Scope classification:** Major — requirement/evidence semantics and implementation ownership cross Tenants, EventStore, and Hexalith.Builds
 - **MVP impact:** None to the completed Phase 2 UI MVP
@@ -61,7 +67,7 @@ This is not a product outage and does not invalidate Story 7.5 AC1–AC4. It inv
 
 ### 3.2 PRD and requirements impact
 
-The active PRD at `planning-artifacts/prds/prd-tenants-2026-06-02/prd.md` is the Phase 2 UI PRD. It contains UI NFR-1 through NFR-10 and does not contain historical NFR13. Adding the old service-startup requirement directly to that UI PRD would mix phases and products.
+The active PRD at `initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md` is the Phase 2 UI PRD. It contains UI NFR-1 through NFR-10 and does not contain historical NFR13. Adding the old service-startup requirement directly to that UI PRD would mix phases and products.
 
 Recommended requirements action:
 

@@ -1,7 +1,13 @@
 ---
+ticket: 7
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/1-7-tenant-member-table-and-action-availability.md
+baseline_revision: 32366bc2b74ba4f47e69a2b9ef98655187731960
 created: 2026-06-06T02:40:41+02:00
 baseline_commit: 32366bc
 ---
+
 
 # Story 1.7: Tenant Member Table and Action Availability
 
@@ -65,11 +71,11 @@ so that I can understand membership state and safety constraints before any muta
 
 ## Dev Notes
 
-Story 1.7 delivers FR8 and FR9: an authorization-safe, read-only member table plus visible action availability reasons. It is a read-model/UI composition slice. It must not implement Add User, Change Role, Remove User, command lifecycle tracking, consequence preview, audit proof, global-administrator management, or safe-copy behavior from Story 1.8. [Source: `_bmad-output/planning-artifacts/epics.md#Story 1.7: Tenant Member Table and Action Availability`; `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#7.3 Member & Access Review`]
+Story 1.7 delivers FR8 and FR9: an authorization-safe, read-only member table plus visible action availability reasons. It is a read-model/UI composition slice. It must not implement Add User, Change Role, Remove User, command lifecycle tracking, consequence preview, audit proof, global-administrator management, or safe-copy behavior from Story 1.8. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.7: Tenant Member Table and Action Availability`; `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#7.3 Member & Access Review`]
 
 ### Existing Implementation Context
 
-- Stories 1.1 through 1.6 already created the Blazor InteractiveServer UI host, FrontComposer shell composition, Tenants domain registration, AppHost wiring, localization resources, BFF gateway seams, tenant list, detail route, My Tenants, user lookup, `TruthStateBadge`, and read-only configuration view. Do not recreate host, shell, AppHost, ServiceDefaults, FrontComposer scaffolding, resources infrastructure, or package setup. [Source: `_bmad-output/implementation-artifacts/1-1-tenants-ui-host-bootstrap.md`; `_bmad-output/implementation-artifacts/1-6-read-only-tenant-configuration-view.md#Existing Implementation Context`]
+- Stories 1.1 through 1.6 already created the Blazor InteractiveServer UI host, FrontComposer shell composition, Tenants domain registration, AppHost wiring, localization resources, BFF gateway seams, tenant list, detail route, My Tenants, user lookup, `TruthStateBadge`, and read-only configuration view. Do not recreate host, shell, AppHost, ServiceDefaults, FrontComposer scaffolding, resources infrastructure, or package setup. [Source: `_bmad-output/initiative-tenants/archive-v6/1-1-tenants-ui-host-bootstrap.md`; `_bmad-output/initiative-tenants/archive-v6/1-6-read-only-tenant-configuration-view.md#Existing Implementation Context`]
 - `TenantDetailPage.razor` currently renders the detail states, identity summary, owner/member summary, configuration summary, and `TenantConfigurationView`. Story 1.7 should replace/deepen the member summary with a member access review section while preserving the existing overview/configuration behavior. [Source: `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`]
 - `TenantConfigurationView` established the current section pattern: focused component under `Components/Tenants`, component CSS, `TruthStateBadge` with surface-specific `TestId`/resource prefix, section-specific `tenants-config-*` selectors, EN/FR resource parity, bUnit coverage, forced-colors hooks, and no mutation affordances. Mirror that discipline with `tenants-member-*` selectors and `Tenants.Members.*` resources. [Source: `src/Hexalith.Tenants.UI/Components/Tenants/TenantConfigurationView.razor`; `tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs`]
 
@@ -83,17 +89,17 @@ Story 1.7 delivers FR8 and FR9: an authorization-safe, read-only member table pl
 
 ### UX, Accessibility, And Safety Requirements
 
-- FR8 requires a read-only member table with role, owner count, status, freshness, and orphan/disabled context. FR9 requires visible plain-language action availability reasons; actions are reflective in MVP and arrive in later phases. [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#7.3 Member & Access Review`]
-- The canonical `member-table` component is read-only, exposes table semantics, shows role/owner count/status/freshness/orphan-disabled context, and reflects which actions would be available without enforcing authorization in the UI. [Source: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#Component Patterns`]
-- `UnavailableActionReason` has exactly six canonical categories: `missing permission`, `stale data`, `missing lifecycle support`, `missing consequence preview`, `missing audit proof`, and `high-impact flow not ready`. Reasons must be inline-visible, localized, keyboard/screen-reader reachable, associated with the row/action they explain, and never tooltip-only. [Source: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#State Patterns`]
-- Disabled tenants are eventual-consistency availability signals. Commands targeting disabled tenants are rejected as `TenantDisabled`; this story must reflect disabled/lifecycle constraints as unavailable context and must not submit commands. [Source: `_bmad-output/project-context.md#DAPR, Eventing & Consumer Rules`; `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#State Patterns`]
-- Last-owner removal is not a backend hard stop, but it is high risk and belongs to later remove-user consequence-preview work. Story 1.7 may show owner-count context and high-impact-readiness reasons; it must not present last-owner handling as an enabled remove flow. [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#6. Cross-Cutting Product Rules`; `docs/tenants-ui-remove-user-from-tenant-journey-spec.md#3. High-Risk Access Cases and Elevated Friction`]
+- FR8 requires a read-only member table with role, owner count, status, freshness, and orphan/disabled context. FR9 requires visible plain-language action availability reasons; actions are reflective in MVP and arrive in later phases. [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#7.3 Member & Access Review`]
+- The canonical `member-table` component is read-only, exposes table semantics, shows role/owner count/status/freshness/orphan-disabled context, and reflects which actions would be available without enforcing authorization in the UI. [Source: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#Component Patterns`]
+- `UnavailableActionReason` has exactly six canonical categories: `missing permission`, `stale data`, `missing lifecycle support`, `missing consequence preview`, `missing audit proof`, and `high-impact flow not ready`. Reasons must be inline-visible, localized, keyboard/screen-reader reachable, associated with the row/action they explain, and never tooltip-only. [Source: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#State Patterns`]
+- Disabled tenants are eventual-consistency availability signals. Commands targeting disabled tenants are rejected as `TenantDisabled`; this story must reflect disabled/lifecycle constraints as unavailable context and must not submit commands. [Source: `_bmad-output/project-context.md#DAPR, Eventing & Consumer Rules`; `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#State Patterns`]
+- Last-owner removal is not a backend hard stop, but it is high risk and belongs to later remove-user consequence-preview work. Story 1.7 may show owner-count context and high-impact-readiness reasons; it must not present last-owner handling as an enabled remove flow. [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#6. Cross-Cutting Product Rules`; `docs/tenants-ui-remove-user-from-tenant-journey-spec.md#3. High-Risk Access Cases and Elevated Friction`]
 - Support-safety is hard: no surface, copy action, log, toast, accessible label, or announcement may expose bearer tokens, decoded JWT contents, command payloads, serialized event bodies, raw EventStore metadata, internal correlation ids, stack traces, or real PII. [Source: `_bmad-output/project-context.md#Critical Don't-Miss Rules`]
 
 ### Scope Boundaries
 
 - Do not add backend endpoints, EventStore server plumbing, generic UI framework scaffolding, package versions in `.csproj`, Dockerfiles, `.sln` files, copied DTOs, shared test harness helpers, or submodule changes. [Source: `AGENTS.md#Domain Implementation Boundary`; `_bmad-output/project-context.md#Critical Don't-Miss Rules`]
-- Do not implement Epic 2 membership mutation flows, Epic 5 audit evidence, command lifecycle panels, consequence previews, global administrator review, safe-copy controls, or support evidence receipts. Keep this story read-only and reflective. [Source: `_bmad-output/planning-artifacts/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`; `_bmad-output/planning-artifacts/epics.md#Epic 2: Tenant Membership and Tenant Record Management`]
+- Do not implement Epic 2 membership mutation flows, Epic 5 audit evidence, command lifecycle panels, consequence previews, global administrator review, safe-copy controls, or support evidence receipts. Keep this story read-only and reflective. [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`; `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 2: Tenant Membership and Tenant Record Management`]
 - Missing reusable FrontComposer table/action/reason capability should be handled inside the Tenants read-only surface only when narrow and local; otherwise record a follow-up rather than patching `Hexalith.FrontComposer`. [Source: `AGENTS.md#Submodule Policy`; `docs/tenants-ui-phase-2-story-backlog.md#ui-04-user-management-member-table`]
 
 ### Existing Files To Update And Preserve
@@ -110,10 +116,10 @@ Story 1.7 delivers FR8 and FR9: an authorization-safe, read-only member table pl
 
 ### Previous Story Intelligence
 
-- Story 1.6 showed selector/resource separation matters: the review fixed a leaked default `tenants-list-truth-state` selector inside the configuration table. For Story 1.7, every badge/reason/control inside the member table needs explicit `tenants-member-*` selectors. [Source: `_bmad-output/implementation-artifacts/1-6-read-only-tenant-configuration-view.md#Senior Developer Review (AI)`]
-- Story 1.6 also fixed missing row headers. Use `<th scope="row">` for the literal user id column and test the row relationship; do not leave data rows as all `<td>`. [Source: `_bmad-output/implementation-artifacts/1-6-read-only-tenant-configuration-view.md#Senior Developer Review (AI)`]
-- Story 1.5 and Story 1.6 both kept user lookup/configuration changes scoped to their surfaces and localized through resource prefixes. Use `Tenants.Members.*` and avoid reusing list/configuration copy for member-specific failure states. [Source: `_bmad-output/implementation-artifacts/1-5-user-membership-lookup.md`; `_bmad-output/implementation-artifacts/1-6-read-only-tenant-configuration-view.md`]
-- Story 1.6 verification used the known xUnit v3 in-process runner fallback when `dotnet test` hit the .NET 10 Microsoft.Testing.Platform/VSTest target issue. Keep the same verification pattern and report the fallback only if it is needed. [Source: `_bmad-output/implementation-artifacts/1-6-read-only-tenant-configuration-view.md#Debug Log References`]
+- Story 1.6 showed selector/resource separation matters: the review fixed a leaked default `tenants-list-truth-state` selector inside the configuration table. For Story 1.7, every badge/reason/control inside the member table needs explicit `tenants-member-*` selectors. [Source: `_bmad-output/initiative-tenants/archive-v6/1-6-read-only-tenant-configuration-view.md#Senior Developer Review (AI)`]
+- Story 1.6 also fixed missing row headers. Use `<th scope="row">` for the literal user id column and test the row relationship; do not leave data rows as all `<td>`. [Source: `_bmad-output/initiative-tenants/archive-v6/1-6-read-only-tenant-configuration-view.md#Senior Developer Review (AI)`]
+- Story 1.5 and Story 1.6 both kept user lookup/configuration changes scoped to their surfaces and localized through resource prefixes. Use `Tenants.Members.*` and avoid reusing list/configuration copy for member-specific failure states. [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-user-membership-lookup-plan.md`; `_bmad-output/initiative-tenants/archive-v6/1-6-read-only-tenant-configuration-view.md`]
+- Story 1.6 verification used the known xUnit v3 in-process runner fallback when `dotnet test` hit the .NET 10 Microsoft.Testing.Platform/VSTest target issue. Keep the same verification pattern and report the fallback only if it is needed. [Source: `_bmad-output/initiative-tenants/archive-v6/1-6-read-only-tenant-configuration-view.md#Debug Log References`]
 
 ### Git Intelligence
 
@@ -125,7 +131,7 @@ Story 1.7 delivers FR8 and FR9: an authorization-safe, read-only member table pl
 Network research was not performed because network access is restricted and this story relies on repo-pinned local versions plus existing backend contracts.
 
 - .NET SDK `10.0.302`, target `net10.0`, nullable/implicit usings, `TreatWarningsAsErrors=true`. [Source: `global.json`; `Directory.Build.props`; `_bmad-output/project-context.md#Technology Stack & Versions`]
-- Fluent UI Blazor remains pinned through FrontComposer at `5.0.0-rc.3-26138.1`; do not upgrade Fluent or FrontComposer as part of this story. Verify exact table/icon APIs locally before using new component features. [Source: `references/Hexalith.FrontComposer/Directory.Packages.props`; `_bmad-output/planning-artifacts/architecture.md#Starter Template Evaluation`]
+- Fluent UI Blazor remains pinned through FrontComposer at `5.0.0-rc.3-26138.1`; do not upgrade Fluent or FrontComposer as part of this story. Verify exact table/icon APIs locally before using new component features. [Source: `references/Hexalith.FrontComposer/Directory.Packages.props`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Starter Template Evaluation`]
 - Tests use xUnit v3, Shouldly, NSubstitute, and bUnit. Test classes/files use plural `{Class}Tests.cs`; avoid raw `Assert.*`. [Source: `_bmad-output/project-context.md#Testing Rules`; `tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj`]
 
 ### Project Structure Notes
@@ -136,14 +142,14 @@ Network research was not performed because network access is restricted and this
 
 ### References
 
-- Story source: `_bmad-output/planning-artifacts/epics.md#Story 1.7: Tenant Member Table and Action Availability`
-- Epic context: `_bmad-output/planning-artifacts/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`
-- PRD/FR source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#7.3 Member & Access Review`
-- Architecture: `_bmad-output/planning-artifacts/architecture.md#Frontend Architecture`, `#Project Structure & Boundaries`, `#Requirements to Structure Mapping`
-- UX/specs: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#Component Patterns`, `#State Patterns`; `docs/tenants-ui-phase-2-story-backlog.md#ui-04-user-management-member-table`; `docs/tenants-ui-remove-user-from-tenant-journey-spec.md#1.3 Launch context sources (read endpoints only)`
+- Story source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.7: Tenant Member Table and Action Availability`
+- Epic context: `_bmad-output/initiative-tenants/archive-v6/epics.md#Epic 1: Tenant Workspace Triage and Read-Only Insight`
+- PRD/FR source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#7.3 Member & Access Review`
+- Architecture: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Frontend Architecture`, `#Project Structure & Boundaries`, `#Requirements to Structure Mapping`
+- UX/specs: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#Component Patterns`, `#State Patterns`; `docs/tenants-ui-phase-2-story-backlog.md#ui-04-user-management-member-table`; `docs/tenants-ui-remove-user-from-tenant-journey-spec.md#1.3 Launch context sources (read endpoints only)`
 - Contracts/backend: `src/Hexalith.Tenants.Contracts/Queries/TenantMember.cs`; `src/Hexalith.Tenants.Contracts/Queries/TenantDetail.cs`; `src/Hexalith.Tenants.Contracts/Queries/GetTenantUsersQuery.cs`; `src/Hexalith.Tenants/Controllers/TenantsQueryController.cs#GetTenantUsersAsync`; `src/Hexalith.Tenants/Queries/Handlers/GetTenantUsersQueryHandler.cs`
 - Existing UI implementation: `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`; `src/Hexalith.Tenants.UI/Components/Tenants/TenantConfigurationView.razor`; `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs`; `tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs`
-- Previous stories: `_bmad-output/implementation-artifacts/1-1-tenants-ui-host-bootstrap.md`, `1-2-tenant-list-triage.md`, `1-3-tenant-detail-navigation-and-overview.md`, `1-4-my-tenants-self-audit-view.md`, `1-5-user-membership-lookup.md`, `1-6-read-only-tenant-configuration-view.md`
+- Previous stories: `_bmad-output/initiative-tenants/archive-v6/1-1-tenants-ui-host-bootstrap.md`, `1-2-tenant-list-triage.md`, `1-3-tenant-detail-navigation-and-overview.md`, `1-4-my-tenants-self-audit-view.md`, `1-5-user-membership-lookup.md`, `1-6-read-only-tenant-configuration-view.md`
 - Project rules: `_bmad-output/project-context.md`, `AGENTS.md`
 
 ## Dev Agent Record
@@ -180,8 +186,8 @@ GPT-5 Codex
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/1-7-tenant-member-table-and-action-availability.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-member-table-and-action-availability-plan.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor`
 - `src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor`
 - `src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor.css`
@@ -216,3 +222,71 @@ Adversarial review validated all 7 acceptance criteria against the implementatio
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj -c Release -warnaserror -m:1 -nr:false` → 0 warnings / 0 errors.
 - `tests/Hexalith.Tenants.UI.Tests/bin/Release/net10.0/Hexalith.Tenants.UI.Tests -noLogo -noColor -parallel none` → 118 total, 0 failed, 0 skipped.
 - `dotnet build Hexalith.Tenants.slnx -c Release --no-restore -warnaserror -m:1 -nr:false` → 0 warnings / 0 errors.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized tenant user,
+I want to review members, roles, trust context, and honest action availability,
+So that I can understand who has access and what could safely be changed before any mutation flow is available.
+
+**Acceptance Criteria:**
+
+**Given** an authorized user opens a tenant's member region
+**When** membership data is available
+**Then** a read-only Fluent `MemberTable` shows member identity, role, owner count, status, freshness, and orphan/disabled context
+**And** identity, role, status, freshness, and risk where shown remain pinned safety context with stable row and action-slot layout.
+
+**Given** the member table is part of the read-only MVP
+**When** rows and cells render
+**Then** they do not contain editable cells, mutation forms, raw interactive controls, or controls that imply a command is currently available
+**And** table headers, sort state, row relationships, status names, and absolute freshness timestamps are exposed to assistive technology.
+
+**Given** the server-side authorization-reflection service evaluates a potential member action
+**When** the action is unavailable
+**Then** the expected action slot renders exactly one canonical `UnavailableActionReason`: `missing permission`, `stale data`, `missing lifecycle support`, `missing consequence preview`, `missing audit proof`, or `high-impact flow not ready`
+**And** the localized reason is inline-visible, programmatically associated with the row/action, keyboard/screen-reader reachable, and never tooltip-only.
+
+**Given** authorization, freshness, lifecycle, preview, or proof eligibility is indeterminate
+**When** availability is calculated
+**Then** the reflected action fails closed with the most supportable canonical reason
+**And** UI reflection never substitutes for API/domain authorization enforcement.
+
+**Given** a member is the last owner, belongs to a disabled tenant, is orphaned, or also holds global-administrator authority when that fact is authorized and available
+**When** risk and context are displayed
+**Then** the context remains distinct: last-owner and target-also-global-admin derive high risk, disabled/orphan state is named honestly, and global authority is not conflated with tenant membership
+**And** unavailable or unproven platform standing is not guessed.
+
+**Given** the operator is reviewing a tenant member row
+**When** the contextual user-membership link is activated
+**Then** it opens the canonical Users tab with the safely encoded `userId` workspace state
+**And** return navigation preserves the originating tenant, tab, filter, selection, cursor context, and scroll position.
+
+**Given** membership data is loading, empty, unavailable, stale, degraded, or has unknown freshness
+**When** the member region renders
+**Then** the conditions remain distinct and authorization-safe with appropriate refresh, retry, or continue-read-only recovery
+**And** unrelated data or SignalR notifications never promote freshness or availability.
+
+**Given** sort, data refresh, localization, or action-availability state changes
+**When** rows rerender
+**Then** action/reason slots retain stable width and placement, state stays bound to the correct member, and pending/stale context is not hidden
+**And** canonical vocabulary and verified semantic-role/icon mappings remain consistent across rows.
+
+**Given** desktop, tablet, and mobile viewport widths
+**When** the table is operated by keyboard, screen reader, high contrast, forced colors, or reduced motion
+**Then** horizontal overflow preserves identity, role, status, freshness, and risk context, focus remains visible/logical, and no meaning depends on color or animation
+**And** mobile remains a read-only access-review experience.
+
+**Given** English and French resources
+**When** roles, context, availability reasons, statuses, freshness, empty/error/degraded states, and recovery text render
+**Then** whole-string parity and culture-aware formatting are preserved
+**And** stable selectors identify table, row, state, risk, and unavailable-reason contracts without depending on member text or color.
+
+**Given** the completed member access-review slice
+**When** focused authorization-reflection, fail-closed, role/risk, bUnit, localization, responsive, keyboard, screen-reader, forced-colors, support-safety, and conformance tests run
+**Then** every canonical unavailable reason, the member-row user-membership entry scenario, and required edge context are covered
+**And** exact commands, results, and any blocked external evidence source are recorded.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/1-7-tenant-member-table-and-action-availability.md)

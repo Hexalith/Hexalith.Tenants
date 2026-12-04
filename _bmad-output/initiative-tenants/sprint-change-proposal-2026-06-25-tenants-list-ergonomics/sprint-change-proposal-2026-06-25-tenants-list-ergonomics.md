@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Tenants list page ergonomics"
+created: "2026-06-25"
+---
+
 # Sprint Change Proposal — Tenants list page ergonomics
 
 - **Date:** 2026-06-25

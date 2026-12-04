@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal: AppHost Project References — Build Child Assets Fresh, Consistent Paths in Every Layout"
+created: "2026-06-29"
+---
+
 # Sprint Change Proposal: AppHost Project References — Build Child Assets Fresh, Consistent Paths in Every Layout
 
 Date: 2026-06-29

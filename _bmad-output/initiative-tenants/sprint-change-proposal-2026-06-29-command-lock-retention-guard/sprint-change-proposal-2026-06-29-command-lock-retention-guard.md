@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-06-29"
 title: "Sprint Change Proposal - Shared Command-Flow Guard for Command-Lock Retention"
 date: "2026-06-29"
 project_name: "Hexalith.Tenants"
@@ -31,9 +33,9 @@ some flows can release the parent command-surface lock in `finally` even when th
 
 Concrete evidence:
 
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` keeps
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml` keeps
   `epic-3-retro-2026-06-29-command-lock-retention` open.
-- `_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md` records that Story 3.2 and
+- `_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md` records that Story 3.2 and
   Story 3.4 both needed review fixes to keep command activity locked through accepted/projection-
   pending states.
 - `TenantLifecycleCommandFlow.razor` now has the correct local pattern: `IsOwnedCommandInFlight`
@@ -237,7 +239,7 @@ tests make the retention behavior a reusable safety contract.
 
 ### Proposal D - Clarify Architecture Enforcement
 
-Artifact: `_bmad-output/planning-artifacts/architecture.md`
+Artifact: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md`
 
 Section: `Implementation Patterns & Consistency Rules` -> `Enforcement Guidelines`
 
@@ -273,7 +275,7 @@ Rationale: This converts the already-stated behavior into a concrete implementat
 
 ### Proposal E - Clarify Story Creation Guardrails
 
-Artifact: `_bmad-output/planning-artifacts/epics.md`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Section: `Story Creation Guardrails`
 
@@ -296,7 +298,7 @@ rediscover it in review.
 
 ### Proposal F - Sprint Status Closure After Implementation
 
-Artifact: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Artifact: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 OLD:
 
@@ -306,7 +308,7 @@ OLD:
   action: "Promote command-lock retention through accepted/projection-pending states into a shared command-flow guard."
   owner: "Amelia (Developer) and Murat (Test Architect)"
   status: open
-  source: "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md"
+  source: "_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md"
 ```
 
 NEW after implementation and test verification:
@@ -317,7 +319,7 @@ NEW after implementation and test verification:
   action: "Promote command-lock retention through accepted/projection-pending states into a shared command-flow guard."
   owner: "Amelia (Developer) and Murat (Test Architect)"
   status: done
-  source: "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md"
+  source: "_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md"
 ```
 
 Rationale: The status should remain open after proposal approval until the guard is implemented and

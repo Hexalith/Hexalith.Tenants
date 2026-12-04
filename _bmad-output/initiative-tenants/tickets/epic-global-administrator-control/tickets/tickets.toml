@@ -1,0 +1,35 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Fixed-Scope Global Administrator Action Availability"
+description = "To see whether grant and removal actions are available and why they may be blocked"
+verify = "grant and each row's remove action are calculated independently from server-reflected authority, direct-read freshness/provenance, command support, aggregate admission, target visibility, administrator-count completeness, preview readiness where required, and viewport safety"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-1-fixed-scope-global-administrator-action-availability"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Grant Global Administrator with Projection Confirmation"
+description = "To grant platform-wide authority directly to another user"
+verify = "Fluent controls collect a literal caller-supplied UserId and clearly name the platform-wide `global-administrators` authority being granted"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "4-2-grant-global-administrator-with-projection-confirmation"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Remove Global Administrator with Last-Administrator Hard Stop"
+description = "To remove another user's platform authority only when the last-administrator invariant remains safe"
+verify = "it uses authoritative freshness, target presence, complete current count, caller authority, fixed-scope command support, preview readiness, aggregate admission, and viewport safety"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "4-3-remove-global-administrator-with-last-administrator-hard-sto"

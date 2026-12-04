@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal - FrontComposer and Fluent UI V5 Control Conformance Follow-up"
+created: "2026-06-18"
+---
+
 # Sprint Change Proposal - FrontComposer and Fluent UI V5 Control Conformance Follow-up
 
 Date: 2026-06-18

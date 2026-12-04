@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal: Debug Project References and Release NuGet References for Hexalith Libraries"
+created: "2026-06-29"
+---
+
 # Sprint Change Proposal: Debug Project References and Release NuGet References for Hexalith Libraries
 
 Date: 2026-06-29
@@ -310,7 +316,7 @@ Developer responsibilities:
 - Implement Proposals A, B, C, and E.
 - Keep Proposal D exceptions documented and narrow.
 - Do not modify submodule files.
-- Do not overwrite existing unrelated `_bmad-output/implementation-artifacts/sprint-status.yaml` changes.
+- Do not overwrite existing unrelated `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml` changes.
 - Validate Debug build.
 - Validate Release item selection and record the Commons 3.x/FrontComposer package blockers if Release restore cannot
   complete from nuget.org.

@@ -1,10 +1,12 @@
 ---
+ticket: 11
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-1-11-authorized-global-administrator-review.md
+baseline_revision: 2e61f57bda6379192007d1bc6fabbde61996b11d
 title: 'Authorized Global Administrator Review'
-type: 'feature'
 created: '2026-07-28'
-status: 'done'
 baseline_commit: '2e61f57bda6379192007d1bc6fabbde61996b11d'
-baseline_revision: '2e61f57bda6379192007d1bc6fabbde61996b11d'
 review_loop_iteration: 7
 followup_review_recommended: false
 # Remaining bmad-code-review chunks after loop-7 chunk-4: none.
@@ -15,6 +17,7 @@ context:
 warnings:
   - oversized
 ---
+
 
 <intent-contract>
 
@@ -197,7 +200,7 @@ three agent claims were downgraded or dropped because the code did not support t
   `ILoggerFactory` is registered in the UI suite, so its support-safety claim is unproven [src/Hexalith.Tenants.UI/Components/Pages/GlobalAdministratorsPage.razor:1104]
 - [x] [Review][Patch] The Review Triage Log still states the story is `in-progress` with an undeclared
   `references/Hexalith.PolymorphicSerializations` pointer; the frontmatter says `review`, the File List declares the
-  pointer, and the validator now exits 0 [_bmad-output/implementation-artifacts/spec-1-11-authorized-global-administrator-review.md:91]
+  pointer, and the validator now exits 0 [_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-authorized-global-administrator-review-plan.md:91]
 
 - [x] [Review][Defer] `TenantAuditPage` is the last consumer of the synchronous `HttpContext`-only reflection, so
   global-administrator correction affordances stay permanently unavailable on an interactive circuit [src/Hexalith.Tenants.UI/Components/Pages/TenantAuditPage.razor:1111] — deferred, file is not in this story's File List and the fix depends on the resolver decision above
@@ -312,7 +315,7 @@ exit 0 with all seven pointers declared, no generic query path, `git diff --chec
   and the triage-log rationale both assert `IsGrantSubmitDisabled` "never depended on in-flight state" — it does,
   via `GrantUnavailableReason:725-728`, and `IsRemoveSubmitDisabled:785-790` names `IsGrantInFlight || IsRemoveInFlight`
   outright, so a permanent ledger entry future sweeps read is factually wrong
-  [_bmad-output/implementation-artifacts/spec-1-11-authorized-global-administrator-review.md:219]
+  [_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-authorized-global-administrator-review-plan.md:219]
 - [x] [Review][Patch] Test gap on the loop-2 owner decision itself: no test anywhere constructs a single
   `ClaimsIdentity` carrying two `sub` claims, so neither half of "exactly one *distinct* `sub`" is proven — not
   that duplicate identical values authorize (the Keycloak id_token+userinfo shape the decision cites), nor that
@@ -556,7 +559,7 @@ The registered policy controls discoverability and route presentation, while `GE
 - `dotnet build tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj --configuration Release -warnaserror -m:1 -nr:false && tests/Hexalith.Tenants.Server.Tests/bin/Release/net10.0/Hexalith.Tenants.Server.Tests -noLogo -noColor -parallel none -class Hexalith.Tenants.Server.Tests.Queries.GetGlobalAdministratorsQueryHandlerTests` -- expected: fixed-scope authorization tests pass.
 - `dotnet build Hexalith.Tenants.slnx --configuration Release -warnaserror -m:1 -nr:false` -- expected: solution builds with no warnings; record the exact asset-graph blocker if the known environment issue recurs.
 - `rg -n "SubmitQueryAsync|/api/v1/queries|QueryRouter|HandlerAwareQueryRouter" src/Hexalith.Tenants.UI` -- expected: no production generic-query read path.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-1-11-authorized-global-administrator-review.md` -- expected: exit 0.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-authorized-global-administrator-review-plan.md` -- expected: exit 0.
 
 ## File List
 
@@ -622,7 +625,7 @@ un-bundling unpublished work. Story 1.10 owns the range and records the provenan
 cross-reference, not a second claim of authorship.
 
 Before this re-cut, Story 1.11 had no File List at all, so
-`python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-1-11-authorized-global-administrator-review.md`
+`python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-authorized-global-administrator-review-plan.md`
 exited 1 with all six pointers UNDECLARED. Declaring those six made that historical range pass. Review loop 1
 reported a seventh `references/Hexalith.PolymorphicSerializations` movement. This dev run declares that
 published range provenance: commit `3503890` bundled the pointer update with the global-administrator changes
@@ -639,9 +642,9 @@ unbundle unpublished work.
 
 Development artifacts updated by this run:
 
-- `_bmad-output/implementation-artifacts/deferred-work.md`
-- `_bmad-output/implementation-artifacts/spec-1-11-authorized-global-administrator-review.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/deferred-work.md`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-authorized-global-administrator-review-plan.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 ## Scope Attribution — added by code review of Story 1.10 (2026-07-28)
 
@@ -799,3 +802,88 @@ sprint status follow the loop-7 closeout.
   at the 1,866 checkpoint: Contracts 120, Client 50, Testing 181, Sample 39, Server 738; focused story UI lane
   and fixed-scope server lane remain the story gates. The broader non-blocking Aspire lane is recorded separately
   above with its exact environment blocker and totals.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized platform operator,
+I want to review who holds global-administrator authority with trustworthy freshness,
+So that I can understand platform-wide access without conflating it with tenant membership.
+
+**Acceptance Criteria:**
+
+**Given** an authorized operator reaches the Global Administrators contextual/module-internal surface
+**When** navigation is rendered
+**Then** the canonical contextual route is available without registering a separate Tenants shell entry
+**And** the surface preserves a safe return path to the originating Tenants workspace context.
+
+**Given** the global-administrator read is requested
+**When** the server-side BFF composes the direct Tenants REST call
+**Then** it uses `GET /api/global-administrators` and the single fixed-identity `global-administrators` aggregate scope
+**And** it never routes through a tenant aggregate, tenant membership query, generic EventStore query route, or browser-side backend client.
+
+**Given** authorized global-administrator data is returned
+**When** the review surface renders
+**Then** each visible row shows the administrator identity and authoritative or honestly unknown freshness using canonical text-and-icon status
+**And** tenant roles, tenant owner status, and global-administrator authority remain distinct concepts in headings, rows, accessible names, and component state.
+
+**Given** the read contract supports cursor paging or reports only a bounded page
+**When** more administrators may exist than the current response contains
+**Then** the UI follows the supported cursor contract or honestly labels the bounded result without implying exhaustive completeness
+**And** no client-side enumeration, hidden offset, or inferred total is invented.
+
+**Given** a tenant owner, ordinary member, or other unauthorized caller opens the workspace or direct route
+**When** authorization is evaluated
+**Then** the surface and its contextual entry are unavailable and no administrator identity, count, freshness, route detail, or existence signal is disclosed
+**And** server-side authorization remains the enforcement boundary even if UI reflection is stale or incorrect.
+
+**Given** the authorized result is empty, loading, unavailable, stale, degraded, or has unknown freshness
+**When** the state is displayed
+**Then** all applicable states remain distinct and support-safe with refresh, retry, or continue-read-only recovery
+**And** empty and authorization-safe absence do not reveal whether hidden administrators exist.
+
+**Given** a tenant member also holds global-administrator authority and the caller may see both facts
+**When** the operator navigates between member and global-administrator review
+**Then** the two authorities are presented as separate facts and contextual links preserve the correct fixed versus tenant scope
+**And** no tenant-membership action is implied to grant or remove platform authority.
+
+**Given** the surface is rendered at desktop, tablet, and mobile widths or used by keyboard/screen-reader/high-contrast/forced-colors users
+**When** rows, states, navigation, and freshness are operated
+**Then** FrontComposer/Fluent composition preserves headings, table semantics, visible focus, absolute timestamps, horizontal safety context, and no-color-only meaning
+**And** mobile remains read-only with no high-impact administrator control.
+
+**Given** English and French cultures
+**When** navigation, headings, states, freshness, empty/error/degraded copy, and recovery text render
+**Then** Tenants-owned whole-string resources remain parity-checked and culture-aware
+**And** stable selectors identify entry, surface, rows, freshness, states, and return navigation without depending on identity text or color.
+
+**Given** pre-restructure implementation evidence historically numbered Stories 4.1 and 4.2 (not current Epic 4 Stories 4.1 and 4.2)
+**When** this corrected Story 1.11 contract is verified
+**Then** historical behavior is mapped to the current FR18, direct-read, freshness, authorization, IA, and evidence requirements without blindly rebuilding it
+**And** gaps are recorded as current work or external blockers rather than treated as waived by prior completion.
+
+**Given** the completed global-administrator review slice
+**When** focused fixed-scope routing, authorization, direct-read, paging/bounded-result, freshness, bUnit, localization, responsive, accessibility, support-safety, and navigation tests run
+**Then** authorized, unauthorized, empty, error, stale, unknown, and contextual-return scenarios pass
+**And** exact commands, results, and any projection-pagination or platform-freshness blocker are recorded.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-1-11-authorized-global-administrator-review.md)
+
+## Prior builds
+
+### 4-2-review-global-administrators-from-fixed-aggregate.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/4-2-review-global-administrators-from-fixed-aggregate.md)
+
+## Acceptance Criteria
+
+1. Given a confirmed global-administrator read contract is available, when an authorized operator opens Global Administrators, then the UI reads from the fixed `global-administrators` aggregate scope through the server-side BFF, and it does not use tenant membership, tenant detail, or user membership endpoints as a substitute.
+2. Given global administrator projection data is available, when the review surface renders, then each row shows administrator identity and freshness, and the surface clearly communicates platform authority scope without calling it tenant ownership.
+3. Given the read result is empty, stale, degraded, unauthorized, or unavailable, when the review surface renders, then the UI shows the exact state with localized copy and accessible semantics, and it does not reveal hidden administrators to unauthorized callers or show false Success.
+4. Given freshness is unknown or the projection is stale, when action availability is computed from the review surface, then grant and remove actions fail closed with visible unavailable reasons, and last-confirmed administrator data remains visible without being overwritten by in-flight intent.
+5. Given administrator identifiers are visible or truncated, when the operator inspects or copies them, then only support-safe literal identifiers or approved references are exposed, and no tokens, decoded JWT contents, raw metadata, stack traces, internal correlation ids, or PII are shown or copied.
+6. Given the review surface is used at supported desktop, tablet, or mobile widths, when layout changes, then identity, platform authority context, freshness, and action/reason slots remain visible or fail closed, and stable selectors such as `data-testid="tenants-global-admins-list"` are present.
+7. Given this story is complete, when verification is run, then unit/component tests cover fixed-aggregate read mapping, authorization-scoped visibility, empty/stale/degraded/unavailable states, no tenant-membership conflation, support-safe identifiers, and stable selectors.
+8. Given accessibility or E2E verification is run, then keyboard navigation, row semantics, forced-colors status rendering, responsive safety, and localized state copy are verified.

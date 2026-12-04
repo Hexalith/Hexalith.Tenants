@@ -3,8 +3,8 @@
 Input-reconciliation for PRD finalize.
 
 - **SOURCE SPEC:** `docs/tenants-ui-remove-user-from-tenant-journey-spec.md` (Story 9.4 — the worked RemoveUserFromTenant command journey)
-- **PRD DRAFT:** `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md` (UJ-3 §3.3, FR-12 §7.4, cross-cutting contract §6)
-- **PRD ADDENDUM:** `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md`
+- **PRD DRAFT:** `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md` (UJ-3 §3.3, FR-12 §7.4, cross-cutting contract §6)
+- **PRD ADDENDUM:** `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md`
 
 Scope: only gaps where the SOURCE SPEC's UJ-3/FR-12 edge cases and guards are **dropped, weakened, or misrepresented** by the PRD + addendum. Items the PRD already covers adequately (last-owner-never-block CP-6/FR-12/UJ-3; audit-as-proof CP-3; never-undo CP-7; fail-closed CP-2/CP-5; non-collapse CP-3) are not relisted.
 

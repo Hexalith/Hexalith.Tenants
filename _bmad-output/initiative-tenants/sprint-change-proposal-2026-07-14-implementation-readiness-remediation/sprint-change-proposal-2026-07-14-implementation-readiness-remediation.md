@@ -1,8 +1,10 @@
 ---
+type: "change-proposal"
+created: "2026-07-14"
 title: "Sprint Change Proposal — Implementation Readiness Remediation"
 date: 2026-07-14
 status: approved-for-implementation
-trigger: "_bmad-output/planning-artifacts/implementation-readiness-report-2026-07-14.md"
+trigger: "_bmad-output/initiative-tenants/implementation-readiness-report-2026-07-14/implementation-readiness-report-2026-07-14.md"
 workflow: bmad-correct-course
 mode: incremental
 scope: moderate-planning-correction-and-platform-handoff
@@ -14,7 +16,7 @@ approval_confirmed: 2026-07-15
 
 ## Proposal Record
 
-- **Trigger assessment:** _bmad-output/planning-artifacts/implementation-readiness-report-2026-07-14.md
+- **Trigger assessment:** _bmad-output/initiative-tenants/implementation-readiness-report-2026-07-14/implementation-readiness-report-2026-07-14.md
 - **Trigger verdict:** NOT READY
 - **Coverage baseline:** 25/25 functional requirements mapped
 - **Actionable findings:** 16

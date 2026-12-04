@@ -1,0 +1,95 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Browse Tenant Audit Trail"
+description = "To browse a tenant's audit trail as a flat, filtered, cursor-paginated list"
+verify = "the InteractiveServer BFF queries fixed `GET /api/tenants/{tenantId}/audit` through the direct Tenants read client and renders the approved flat DataGrid fallback"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-1-browse-tenant-audit-trail"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Reach Scoped Audit Evidence from Context"
+description = "To reach audit evidence from the tenant, user, and command context where i am working"
+verify = "a contextual audit entry point is available for the relevant tenant plus safe user or command context where supported"
+covers = ["R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-2-reach-scoped-audit-evidence-from-context"
+
+[[entry]]
+id = 3
+type = "story"
+title = "View a Support-Safe Audit Evidence Receipt"
+description = "To view a support-safe receipt for a recorded action"
+verify = "the receipt presents exactly the required support-safe facts: actor, target, tenant scope, outcome, absolute timestamp, projection marker, and audit/command reference"
+covers = ["R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-3-view-a-support-safe-audit-evidence-receipt"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Understand Audit Availability and Recovery"
+description = "Incomplete or unavailable audit evidence states to be explicit"
+verify = "the typed model distinguishes `audit pending`, `audit delayed`, `audit unavailable`, and `missing implementation support`"
+covers = ["R4"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-4-understand-audit-availability-and-recovery"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Start a Forward Tenant Correction from Audit Evidence"
+description = "To start a forward membership correction from proven audit evidence with a verified current-state intent"
+verify = "the surface offers `restore intended access` or `start correction` only when audit evidence, literal tenant/target scope, current authorization, direct projection freshness, current tenant lifecycle, command support, and responsive safety are complete"
+covers = ["R5"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "5-5-start-a-forward-tenant-correction-from-audit-evidence"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Preview, Confirm, and Link a Tenant Correction"
+description = "To preview a membership correction against current state and link its proof to the original evidence"
+verify = "the BFF presents all ten required items: original audit reference, tenant identity, target UserId, current membership/role, intended forward command/role and access/owner-count impact, authoritative freshness/provenance, authorization/aggregate-admission readiness, recovery path, audit/proof expectation, and known consequences versus known unknowns"
+covers = ["R5", "R6"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "5-6-preview-confirm-and-link-a-tenant-correction"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Correct Global Administrator Authority from Audit Evidence"
+description = "To issue a fixed-scope forward correction from proven platform-authority evidence"
+verify = "removal evidence maps only to `SetGlobalAdministrator(UserId)` and grant evidence maps only to `RemoveGlobalAdministrator(UserId)` in fixed tenant `system`, domain `global-administrators`, aggregate `global-administrators`"
+covers = ["R5", "R6"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "5-7-correct-global-administrator-authority-from-audit-evidence"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Correction projection refresh cleanup"
+description = "Correction projection refresh cleanup"
+verify = "Verify the completed behavior against the acceptance and evidence recorded in the imported plan."
+covers = ["R6"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-8-correction-projection-refresh-cleanup"

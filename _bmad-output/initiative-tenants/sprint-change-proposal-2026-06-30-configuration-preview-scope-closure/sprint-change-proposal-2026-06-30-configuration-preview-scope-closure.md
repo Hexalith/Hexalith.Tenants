@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal: Configuration Preview Scope Closure"
+created: "2026-06-30"
+---
+
 # Sprint Change Proposal: Configuration Preview Scope Closure
 
 Date: 2026-06-30
@@ -12,7 +18,7 @@ The Epic 3 retrospective carried an open action item:
 
 > Resolve and document whether all configuration edits require consequence preview or only a defined high-risk subset.
 
-The policy was already decided and documented on 2026-06-29 in `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-configuration-preview-scope.md`, and the PRD now states the decision in FR-16, FR-17, and Open Question 8:
+The policy was already decided and documented on 2026-06-29 in `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-configuration-preview-scope/sprint-change-proposal-2026-06-29-configuration-preview-scope.md`, and the PRD now states the decision in FR-16, FR-17, and Open Question 8:
 
 - All eligible tenant configuration set mutations require Consequence Preview in v1.
 - All eligible tenant configuration remove mutations require Consequence Preview in v1.
@@ -55,7 +61,7 @@ Current PRD and UX artifacts align with the decision:
 
 Artifacts requiring closure updates:
 
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` still marked the retrospective action open.
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml` still marked the retrospective action open.
 - `docs/tenants-ui-phase-2-story-backlog.md` still listed the policy as a deferred decision, despite the current `ui-10` row using `inline-consequence-preview-for-all-configuration-set-and-remove-commands`.
 
 Historical readiness reports and prior dated proposals are not rewritten; they remain time-stamped evidence of earlier state.
@@ -92,7 +98,7 @@ Timeline impact: None.
 
 ### Sprint Status: Epic 3 Retrospective Action
 
-File: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+File: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 Old:
 
@@ -102,7 +108,7 @@ Old:
   action: "Resolve and document whether all configuration edits require consequence preview or only a defined high-risk subset."
   owner: "John (Product Manager), Sally (UX Designer), and Winston (System Architect)"
   status: open
-  source: "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md"
+  source: "_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md"
 ```
 
 New:
@@ -113,8 +119,8 @@ New:
   action: "Resolve and document whether all configuration edits require consequence preview or only a defined high-risk subset."
   owner: "John (Product Manager), Sally (UX Designer), and Winston (System Architect)"
   status: done
-  source: "_bmad-output/implementation-artifacts/epic-3-retro-2026-06-29.md"
-  resolution_source: "_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure.md"
+  source: "_bmad-output/initiative-tenants/archive-v6/epic-3-retro-2026-06-29.md"
+  resolution_source: "_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure.md"
 ```
 
 Rationale:
@@ -154,7 +160,7 @@ Old:
 New:
 
 ```markdown
-The previous `ui-10` deferred question about all configuration edits versus a high-risk key subset is resolved. The policy is recorded in `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-configuration-preview-scope.md` and closed by `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure.md`: all eligible configuration set/remove mutations require Consequence Preview in v1, and any future narrowing requires a new Product/UX/Architecture decision with key classification, user-facing reason copy, low-risk/high-risk test coverage, and phasing impact.
+The previous `ui-10` deferred question about all configuration edits versus a high-risk key subset is resolved. The policy is recorded in `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-configuration-preview-scope/sprint-change-proposal-2026-06-29-configuration-preview-scope.md` and closed by `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure.md`: all eligible configuration set/remove mutations require Consequence Preview in v1, and any future narrowing requires a new Product/UX/Architecture decision with key classification, user-facing reason copy, low-risk/high-risk test coverage, and phasing impact.
 ```
 
 Rationale:

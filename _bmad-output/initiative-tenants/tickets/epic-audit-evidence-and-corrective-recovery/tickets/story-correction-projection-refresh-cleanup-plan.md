@@ -1,7 +1,12 @@
 ---
+ticket: 8
+status: done
+type: bugfix
+migrated_from: _bmad-output/implementation-artifacts/5-8-correction-projection-refresh-cleanup.md
 created: 2026-06-29T16:07:11+02:00
-source_proposal: _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through.md
+source_proposal: _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through.md
 ---
+
 
 # Story 5.8: Correction Projection Refresh Cleanup
 
@@ -56,8 +61,8 @@ so that correction flows stay efficient without weakening projection-confirmed s
 
 ### Story Source And Correct-Course Context
 
-- This story comes from the 2026-06-29 Epic 5 retrospective refresh and approved correct-course proposal. The retrospective marks redundant correction projection refresh as open polish debt that must not weaken projection-confirmed success or proof lookup. [Source: `_bmad-output/implementation-artifacts/epic-5-retro-2026-06-29.md`; `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through.md`]
-- Epic 5 tenant-domain audit and correction remain complete. This story is a cleanup, not a broad Epic 5 reopen. [Source: `_bmad-output/implementation-artifacts/epic-5-retro-2026-06-29.md#Epic Summary`]
+- This story comes from the 2026-06-29 Epic 5 retrospective refresh and approved correct-course proposal. The retrospective marks redundant correction projection refresh as open polish debt that must not weaken projection-confirmed success or proof lookup. [Source: `_bmad-output/initiative-tenants/archive-v6/epic-5-retro-2026-06-29.md`; `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through.md`]
+- Epic 5 tenant-domain audit and correction remain complete. This story is a cleanup, not a broad Epic 5 reopen. [Source: `_bmad-output/initiative-tenants/archive-v6/epic-5-retro-2026-06-29.md#Epic Summary`]
 
 ### Existing Implementation To Inspect
 
@@ -75,9 +80,9 @@ so that correction flows stay efficient without weakening projection-confirmed s
 
 ### References
 
-- Correct-course proposal: `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through.md`
-- Epic 5 retrospective refresh: `_bmad-output/implementation-artifacts/epic-5-retro-2026-06-29.md`
-- Story 5.6: `_bmad-output/implementation-artifacts/5-6-preview-and-confirm-correction-with-linked-proof.md`
+- Correct-course proposal: `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through.md`
+- Epic 5 retrospective refresh: `_bmad-output/initiative-tenants/archive-v6/epic-5-retro-2026-06-29.md`
+- Story 5.6: `_bmad-output/initiative-tenants/archive-v6/5-6-preview-and-confirm-correction-with-linked-proof.md`
 - Code: `src/Hexalith.Tenants.UI/Components/Tenants/Audit/CorrectionStartPanel.razor`
 - Code: `src/Hexalith.Tenants.UI/Components/Pages/TenantAuditPage.razor`
 - Code: `src/Hexalith.Tenants.UI/State/TenantAudit/TenantCorrectionPreviewSnapshot.cs`
@@ -122,10 +127,10 @@ GPT-5 / Codex
 - `tests/Hexalith.Tenants.UI.Tests/Components/RemoveTenantConfigurationFlowTests.cs`
 - `tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs`
 - `tests/Hexalith.Tenants.UI.Tests/State/GlobalAdministratorCorrectionSnapshotTests.cs`
-- `_bmad-output/implementation-artifacts/5-7-global-administrator-correction-verification.md`
-- `_bmad-output/implementation-artifacts/5-8-correction-projection-refresh-cleanup.md`
-- `_bmad-output/implementation-artifacts/deferred-work.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/archive-v6/5-7-global-administrator-correction-verification.md`
+- `_bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correction-projection-refresh-cleanup-plan.md`
+- `_bmad-output/initiative-tenants/deferred-work.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 ### Change Log
 
@@ -170,12 +175,18 @@ Scope reviewed: story 5.8 File List (the projection-refresh-provider cleanup) �
 
 - [x] [Review][Patch] FIXED 2026-06-30 — Same-intent live update cannot distinguish pre-submit states from terminal tracked states [src/Hexalith.Tenants.UI/Components/Tenants/Audit/CorrectionStartPanel.razor:308; src/Hexalith.Tenants.UI/Components/Tenants/Audit/GlobalAdministratorCorrectionPanel.razor:255] — both panels now live-update only snapshots without command tracking and include projection-driven `UnableToVerify` blocks; tracked terminal backend no-op `AlreadyApplied` remains non-submittable on parent re-render.
 - [x] [Review][Patch] FIXED 2026-06-30 — Corrective proof matching remains non-causal and can still link unrelated audit rows [src/Hexalith.Tenants.UI/Components/Tenants/Audit/GlobalAdministratorCorrectionPanel.razor:432; src/Hexalith.Tenants.UI/State/TenantAudit/GlobalAdministratorCorrectionSnapshot.cs:329] — global-admin proof lookup now requires parseable invariant original timestamp evidence, requests audit rows from that timestamp, filters strictly newer corrective rows, and reports audit delayed instead of linking when the timestamp is missing/malformed. Command-id causality is not present in the audit row contract.
-- [x] [Review][Patch] FIXED 2026-06-30 — Story status is split between story file and sprint status [_bmad-output/implementation-artifacts/sprint-status.yaml:99] — story header and sprint status now both say `done`.
-- [x] [Review][Patch] FIXED 2026-06-30 — Story 5.8 still lists fixed global-admin findings as deferred [_bmad-output/implementation-artifacts/5-8-correction-projection-refresh-cleanup.md:145] — fixed global-admin stale-projection and proof timestamp/proof lookup entries are now marked resolved, with tenant-domain residuals split into the current defer list.
-- [x] [Review][Patch] FIXED 2026-06-30 — Story 5.7 review ledger contains stale committed-state wording [_bmad-output/implementation-artifacts/5-7-global-administrator-correction-verification.md:249] — the 5.7 ledger now says `Patch (resolved)`, explains the `02e4dfb` committed state, and notes this follow-up validation reached 852/852.
+- [x] [Review][Patch] FIXED 2026-06-30 — Story status is split between story file and sprint status [_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml:99] — story header and sprint status now both say `done`.
+- [x] [Review][Patch] FIXED 2026-06-30 — Story 5.8 still lists fixed global-admin findings as deferred [_bmad-output/initiative-tenants/tickets/epic-audit-evidence-and-corrective-recovery/tickets/story-correction-projection-refresh-cleanup-plan.md:145] — fixed global-admin stale-projection and proof timestamp/proof lookup entries are now marked resolved, with tenant-domain residuals split into the current defer list.
+- [x] [Review][Patch] FIXED 2026-06-30 — Story 5.7 review ledger contains stale committed-state wording [_bmad-output/initiative-tenants/archive-v6/5-7-global-administrator-correction-verification.md:249] — the 5.7 ledger now says `Patch (resolved)`, explains the `02e4dfb` committed state, and notes this follow-up validation reached 852/852.
 - [x] [Review][Patch] FIXED 2026-06-30 — Gateway-null command-lock release has no regression test coverage [src/Hexalith.Tenants.UI/Components/Tenants/Configuration/RemoveTenantConfigurationFlow.razor:510; src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:442] — added focused gateway-null refresh tests for remove-configuration and lifecycle flows proving terminal `UnableToVerify` releases parent command activity.
 - [x] [Review][Patch] FIXED 2026-06-30 — Stale projection guard lacks mixed-state test coverage [tests/Hexalith.Tenants.UI.Tests/State/GlobalAdministratorCorrectionSnapshotTests.cs:103] — added Ready-surface/Stale-freshness coverage for the pre-submit global-admin gate.
 - [x] [Review][Patch] FIXED 2026-06-30 — Pre-submit live-update recovery lacks inverse transition coverage [tests/Hexalith.Tenants.UI.Tests/Components/GlobalAdministratorCorrectionPanelTests.cs:133] — added inverse transition coverage for untracked `AlreadyApplied`/last-admin blocks becoming submittable and tracked terminal `AlreadyApplied` staying non-submittable; tenant panel parity coverage was added for same-role and role-conflict recovery.
 - [x] [Review][Defer] Concurrent correction opens can finish projection refresh out of order [src/Hexalith.Tenants.UI/Components/Pages/TenantAuditPage.razor:450] — deferred, pre-existing. `OpenCorrectionAsync` awaits a projection refresh before setting `_activeCorrectionIntent`; two rapid correction starts can complete out of order and leave the older intent active. The race predates this diff's dispatcher marshalling.
 - [x] [Review][Defer] Tenant-domain correction can still confirm from stale/degraded tenant detail [src/Hexalith.Tenants.UI/State/TenantAudit/TenantCorrectionPreviewSnapshot.cs:275] — deferred, pre-existing. The tenant projection refresh path strips snapshot freshness and passes only `TenantDetail` into `ConfirmProjection`, which confirms by tenant id and role without checking freshness. This is the tenant-domain counterpart to the global-admin freshness hardening.
 - [x] [Review][Defer] Tenant-domain corrective proof lookup can link unrelated historical rows [src/Hexalith.Tenants.UI/Components/Tenants/Audit/CorrectionStartPanel.razor:508] — deferred, pre-existing. The tenant panel still returns the first matching event type/tenant/target excluding the original event, with no timestamp or command tie-back. This mirrors the proof-causality gap addressed only partially for global administrators.
+
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/5-8-correction-projection-refresh-cleanup.md)
+- The current plan has no established historical start. The original source is preserved without backfilling a baseline.

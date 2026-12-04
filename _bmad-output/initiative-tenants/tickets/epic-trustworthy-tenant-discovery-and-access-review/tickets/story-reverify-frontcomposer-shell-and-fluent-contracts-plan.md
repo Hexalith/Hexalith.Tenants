@@ -1,4 +1,9 @@
 ---
+ticket: 0
+status: done
+type: chore
+migrated_from: _bmad-output/implementation-artifacts/1-0-reverify-frontcomposer-shell-and-fluent-contracts.md
+baseline_revision: 088232a7255698e20105594d9e0ef12a0f09c73e
 created: 2026-07-19T17:39:19+02:00
 baseline_commit: 088232a7255698e20105594d9e0ef12a0f09c73e
 frontcomposer_source_commit_at_creation: 064b886d54b72975f8fdb061bd4ebbf630ddb374
@@ -7,14 +12,15 @@ builds_source_commit_at_creation: cb8b2d412a937e09380387601c2682e080b66220
 builds_source_commit_verified: 9ec0a032d785dd0abdc14276e8784d6fdd826fd0
 frontcomposer_package_baseline: 4.0.1
 fluent_ui_pin: 5.0.0-rc.4-26180.1
-historical_evidence: _bmad-output/implementation-artifacts/story-1-0-spike-note-2026-06-05.md
-superseded_by: _bmad-output/implementation-artifacts/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md
+historical_evidence: _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-spike-note-2026-06-05.md
+superseded_by: _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md
 # 2026-07-19 review patch: the create-time frontcomposer/builds commits (*_at_creation) are historical
 # create-story observations; the *_verified commits are what the implementation-time evidence report
 # actually inspected and tested. Both submodules advance continuously via an external, automated
 # ~30min-to-few-hours `pull --tags origin main` cadence (confirmed via reflog spanning weeks) unrelated
 # to any specific story session — see the evidence report's Immutable Baseline table.
 ---
+
 
 # Story 1.0: Reverify FrontComposer Shell and Fluent Contracts
 
@@ -42,7 +48,7 @@ so that subsequent stories build on demonstrated capabilities and honest fallbac
 ## Tasks / Subtasks
 
 - [x] Establish an immutable, reproducible baseline and successor evidence record. (AC: 1, 6, 7, 8)
-  - [x] Create `_bmad-output/implementation-artifacts/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`; do not edit or overwrite `story-1-0-spike-note-2026-06-05.md`.
+  - [x] Create `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`; do not edit or overwrite `story-1-0-spike-note-2026-06-05.md`.
   - [x] Record the Tenants commit, root-declared FrontComposer and Builds submodule SHAs/descriptions, `HexalithFrontComposerVersion`, both Fluent package pins, and the actually resolved UI/UI-test package versions.
   - [x] Distinguish the published FrontComposer package baseline (`4.0.1`) from the source consumed by the unconditional project references (`064b886d...`, currently described as `v4.0.1-74-g064b886d`). Do not call either one “current” without naming which baseline was tested.
   - [x] Give every contract row one status: `verified`, `changed`, or `blocked`. For `changed` or `blocked`, include source evidence, owner, affected downstream stories, and the approved fail-closed/conservative behavior.
@@ -133,10 +139,10 @@ The UI and UI-test project files contain unconditional FrontComposer project ref
 These are investigation leads, not pre-completed acceptance evidence. Re-run them, add tests or runtime evidence where appropriate, and classify the result.
 
 - FrontComposer's current `CommandExecutionAdmissionRequest` carries command type and label but no aggregate identity. `CommandExecutionAdmissionGate` denies a second admission while any current admission or pending entry exists. That appears to preserve the superseded circuit-global policy rather than AD-12's aggregate-scoped lock. [Source: `references/Hexalith.FrontComposer/src/Hexalith.FrontComposer.Shell/State/PendingCommands/CommandExecutionAdmissionRequest.cs`; `references/Hexalith.FrontComposer/src/Hexalith.FrontComposer.Shell/State/PendingCommands/CommandExecutionAdmissionGate.cs`; `references/Hexalith.FrontComposer/tests/Hexalith.FrontComposer.Shell.Tests/State/PendingCommands/CommandExecutionAdmissionGateTests.cs`]
-- Several Tenants command snapshots implement `SignalRNudge()` by moving `RequestSent`/`Accepted` to `ProjectionPending`. AD-7/architecture says SignalR requests re-query only and never advances lifecycle truth directly. Determine whether this is merely presentation wording or a real state-transition violation; fail closed if unproven. [Source: `src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs`; `_bmad-output/planning-artifacts/architecture.md#AD-7 — Projection-confirmed truth is the shared runtime model`]
+- Several Tenants command snapshots implement `SignalRNudge()` by moving `RequestSent`/`Accepted` to `ProjectionPending`. AD-7/architecture says SignalR requests re-query only and never advances lifecycle truth directly. Determine whether this is merely presentation wording or a real state-transition violation; fail closed if unproven. [Source: `src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#AD-7 — Projection-confirmed truth is the shared runtime model`]
 - `TenantCommandAuditState` currently contains `NotStarted`, `AuditPending`, `AuditDelayed`, `AuditUnavailable`, and `MissingSupport`, but no `AuditAvailable`. Audit readiness also appears in receipt/list state. Prove an unambiguous typed non-collapse contract or classify the gap. [Source: `src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs`; `src/Hexalith.Tenants.UI/State/TenantAudit/TenantAuditReceipt.cs`]
 - FrontComposer now has `BadgeSlot`, `FcStatusBadge`, and status-icon tables, but the shared slots cover six meanings and the status icons are generic Size16 mappings. Tenants UX needs all eight Fluent roles plus state-specific Size20 icons. Treat this as current evidence that `FC-TOK` may be partial/changed, not permission to invent a shared vocabulary. [Source: `references/Hexalith.FrontComposer/src/Hexalith.FrontComposer.Contracts/Attributes/BadgeSlot.cs`; `references/Hexalith.FrontComposer/src/Hexalith.FrontComposer.Shell/Components/Badges/SlotAppearanceTable.cs`; `references/Hexalith.FrontComposer/src/Hexalith.FrontComposer.Shell/Components/Badges/StatusIconTable.cs`]
-- Current Tenants `TenantDataGrid` pins identity and status, while the UX contract also identifies freshness as safety-critical; `AuditDataGrid` pins timestamp, actor, and outcome. Verify the intended responsive behavior and do not assume a compile-valid `Pin` attribute proves the complete safety behavior. [Source: `src/Hexalith.Tenants.UI/Components/Tenants/TenantDataGrid.razor`; `src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditDataGrid.razor`; `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md#data-grid`]
+- Current Tenants `TenantDataGrid` pins identity and status, while the UX contract also identifies freshness as safety-critical; `AuditDataGrid` pins timestamp, actor, and outcome. Verify the intended responsive behavior and do not assume a compile-valid `Pin` attribute proves the complete safety behavior. [Source: `src/Hexalith.Tenants.UI/Components/Tenants/TenantDataGrid.razor`; `src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditDataGrid.razor`; `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md#data-grid`]
 
 ### Shell And Architecture Invariants
 
@@ -149,7 +155,7 @@ These are investigation leads, not pre-completed acceptance evidence. Re-run the
 - AD-12: lock key is `(interactive circuit, AggregateIdentity)`, held through accepted/projection-pending until terminal evidence; unrelated aggregates proceed. `confirmed` requires the expected postcondition plus projection-version advancement or safe command-specific audit evidence beyond the pre-submit baseline; a pre-existing expected state or NoOp is `already applied`, never `confirmed`; unavailable provenance is `unable to verify`. **(2026-07-19 review patch: added the confirmed/already-applied/unable-to-verify clauses, which the original one-liner omitted despite being directly relevant to this story's own FC-CMD blocked finding.)**
 - AD-13: `src/Hexalith.Tenants.UI` is a domain-owned, publishable app/container; distributed orchestration belongs to a platform/composing host, not this module.
 
-[Source: `_bmad-output/planning-artifacts/architecture.md#Architecture Decision Records (ADRs)`; `_bmad-output/planning-artifacts/architecture.md#Core Architectural Decisions`]
+[Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Architecture Decision Records (ADRs)`; `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Core Architectural Decisions`]
 
 ### Current Source Map
 
@@ -170,7 +176,7 @@ Assembly inspection during story preparation found these exact rc.4 APIs. Re-run
 - `FluentMessageBar` exposes `Layout`, `AriaLive`, `Intent`, `Title`, `ActionsTemplate`, `AllowDismiss`, and `Visible`; `MessageBarLayout.Notification` and `AriaLive.Polite`/`Assertive` exist.
 - Required `Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.*` types: `CheckmarkCircle`, `DocumentCheckmark`, `ArrowClockwise`, `Document`, `ClipboardClock`, `Clock`, `ClockDismiss`, `ClockWarning`, `Warning`, `ClockAlarm`, `Power`, `DocumentProhibited`, `ShieldError`, `Prohibited`, `DismissCircle`, `QuestionCircle`, `ShieldProhibited`, `ShieldQuestion`, `CheckmarkCircleHint`, `Shield`, and `ClockToolbox`.
 
-The canonical state-to-role/icon mapping is in the UX design and must be verified as a whole. In particular, in-flight states use Informative/`ArrowClockwise`, audit pending uses Informative/`ClipboardClock`, confirmed uses Success/`CheckmarkCircle`, and audit available uses Success/`DocumentCheckmark`; those states must remain distinct. [Source: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md#status-badge`]
+The canonical state-to-role/icon mapping is in the UX design and must be verified as a whole. In particular, in-flight states use Informative/`ArrowClockwise`, audit pending uses Informative/`ClipboardClock`, confirmed uses Success/`CheckmarkCircle`, and audit available uses Success/`DocumentCheckmark`; those states must remain distinct. [Source: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md#status-badge`]
 
 ### Approved Fallback And Ownership Rules
 
@@ -180,7 +186,7 @@ The canonical state-to-role/icon mapping is in the UX design and must be verifie
 - `FC-TOK`: use the canonical Tenants state vocabulary plus verified Fluent semantic roles/icons until a complete shared contract exists. Do not create names that look like FrontComposer or Fluent tokens.
 - No FrontComposer, Builds, EventStore, or other root-declared submodule source may be changed in this story. A shared gap gets an owner and blocker record; remediation requires a separate authorized task in the owning repository.
 
-[Source: `_bmad-output/planning-artifacts/fallback-approval-record-2026-06-03.md`; `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md#B. FrontComposer dependency readiness`; `AGENTS.md`]
+[Source: `_bmad-output/initiative-tenants/fallback-approval-record-2026-06-03.md`; `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md#B. FrontComposer dependency readiness`; `AGENTS.md`]
 
 ### Downstream Gate Impact
 
@@ -221,7 +227,7 @@ git diff --submodule=short -- references/Hexalith.FrontComposer references/Hexal
 
 ### Project Structure Notes
 
-- New evidence belongs at `_bmad-output/implementation-artifacts/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`.
+- New evidence belongs at `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`.
 - If a confirmed Tenants boundary lacks an enduring guard, add the narrowest test under `tests/Hexalith.Tenants.UI.Tests/`; production changes are out of scope unless the story is separately corrected and authorized.
 - Do not edit files under `references/Hexalith.FrontComposer`, `references/Hexalith.Builds`, or any other submodule. Do not initialize FrontComposer's nested submodules.
 - Preserve unrelated working-tree changes. Re-run `git status --short` at implementation start and leave all pre-existing planning artifacts or other user-owned changes untouched.
@@ -234,15 +240,15 @@ git diff --submodule=short -- references/Hexalith.FrontComposer references/Hexal
 
 ### References
 
-- Story source: `_bmad-output/planning-artifacts/epics.md#Story 1.0: Reverify FrontComposer Shell and Fluent Contracts`
-- Architecture: `_bmad-output/planning-artifacts/architecture.md#Architecture Decision Records (ADRs)`, `#Core Architectural Decisions`, `#Implementation Patterns & Consistency Rules`
-- PRD: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md`
-- PRD addendum: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md#B. FrontComposer dependency readiness`
-- UX design: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md`
-- UX experience: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md`
-- Historical spike: `_bmad-output/implementation-artifacts/story-1-0-spike-note-2026-06-05.md`
-- Fallback approval: `_bmad-output/planning-artifacts/fallback-approval-record-2026-06-03.md`
-- Readiness reconciliation: `_bmad-output/planning-artifacts/implementation-readiness-report-2026-07-19-v2.md`
+- Story source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.0: Reverify FrontComposer Shell and Fluent Contracts`
+- Architecture: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Architecture Decision Records (ADRs)`, `#Core Architectural Decisions`, `#Implementation Patterns & Consistency Rules`
+- PRD: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md`
+- PRD addendum: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md#B. FrontComposer dependency readiness`
+- UX design: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md`
+- UX experience: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md`
+- Historical spike: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-spike-note-2026-06-05.md`
+- Fallback approval: `_bmad-output/initiative-tenants/fallback-approval-record-2026-06-03.md`
+- Readiness reconciliation: `_bmad-output/initiative-tenants/implementation-readiness-report-2026-07-19-v2/implementation-readiness-report-2026-07-19-v2.md`
 - Project rules: `AGENTS.md`, `_bmad-output/project-context.md`, `references/Hexalith.FrontComposer/_bmad-output/project-context.md`
 
 ## Dev Agent Record
@@ -275,12 +281,65 @@ OpenAI Codex (GPT-5)
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/1-0-reverify-frontcomposer-shell-and-fluent-contracts.md`
-- `_bmad-output/implementation-artifacts/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-reverify-frontcomposer-shell-and-fluent-contracts-plan.md`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-frontcomposer-fluent-reverification-2026-07-19.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 ### Change Log
 
 - 2026-07-19 - Created the corrected Story 1.0 reverification handoff against FrontComposer source `064b886d`, package baseline `4.0.1`, Fluent UI rc.4, AD-1 through AD-4, AD-7, and AD-12.
 - 2026-07-19 - Established the implementation-time baseline and successor gate record against FrontComposer source `d3761fa0`, Builds source `9ec0a032`, and resolved Fluent UI rc.4 assemblies.
 - 2026-07-19 - Completed contract reverification, recorded verified/changed/blocked promotion gates, and moved the story to review after all focused and full UI checks passed.
+
+
+## Accepted scope from the v6 epic
+
+As a Tenants UI maintainer protecting operator outcomes,
+I want the shared FrontComposer and Fluent contracts reverified against the corrected architecture and pinned dependencies,
+So that operators receive a stable, accessible, projection-honest workspace and subsequent stories build only on demonstrated capabilities and honest fallback boundaries.
+
+**Acceptance Criteria:**
+
+**Given** the current FrontComposer source/package baseline and the existing Story 1.0 evidence
+**When** the shell integration contract is reverified
+**Then** the exact supported registration, single-module navigation, full-width operational layout, and constrained-inner-region APIs are documented with their source and version
+**And** any divergence from AD-1 through AD-4 is recorded as a blocker rather than hidden by Tenants-owned replacement infrastructure.
+
+**Given** the shared command-feedback and concurrency capabilities
+**When** their corrected behavior is reverified
+**Then** the evidence demonstrates distinct submitted, accepted, projection-pending, confirmed, audit-pending, and audit-available states
+**And** confirms that SignalR is only a re-query nudge and locking is scoped by `(interactive circuit, AggregateIdentity)` while unrelated aggregates may proceed.
+
+**Given** the FrontComposer accessibility, localization, and documentation contracts
+**When** their available APIs and reference material are inspected
+**Then** `FC-A11Y`, `FC-L10N`, and `FC-DOC` are classified as verified, changed, or blocked with reproducible evidence
+**And** story-specific keyboard, focus, live-region, localization, responsive, and documentation evidence remains mandatory rather than being waived by this verification.
+
+**Given** the generated FrontComposer grid capability
+**When** it is compared with Tenants' cursor pagination, safety-column pinning, stable action slots, and six-state requirements
+**Then** the Tenants-specific `TenantDataGrid` boundary remains explicit
+**And** reusable generic grid capability is not reimplemented inside Tenants.
+
+**Given** `FC-AUD`, `FC-CNS`, and `FC-TOK` readiness
+**When** the fallback posture is reviewed
+**Then** flat `AuditDataGrid` and inline full-content Consequence Preview remain the only approved local fallbacks
+**And** missing shared token capability is handled through verified Fluent semantic/icon mappings without inventing token names.
+
+**Given** the centrally pinned Fluent UI Blazor version
+**When** badge colors, Size20 status icons, grid pinning, MessageBar behavior, focus behavior, and ARIA parameters are checked against that exact version
+**Then** every relied-upon name and behavior is recorded as verified or blocked
+**And** no assumption from an earlier release candidate is presented as current evidence.
+
+**Given** the repository's dependency boundaries
+**When** this reverification is performed
+**Then** no root-declared submodule source is modified without a separately authorized task
+**And** any shared-platform gap is assigned to its owning module rather than implemented as Tenants boilerplate.
+
+**Given** the completed reverification
+**When** the focused contract and conformance checks are run
+**Then** the exact commands and results are recorded
+**And** any blocked check identifies its command, blocker, affected downstream stories, and approved conservative behavior.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/1-0-reverify-frontcomposer-shell-and-fluent-contracts.md)

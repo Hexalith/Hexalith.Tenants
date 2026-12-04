@@ -1,4 +1,7 @@
 ---
+type: "readiness"
+title: "Implementation Readiness Assessment Report"
+created: "2026-06-30"
 stepsCompleted:
   - step-01-document-discovery
   - step-02-prd-analysis
@@ -8,72 +11,72 @@ stepsCompleted:
   - step-06-final-assessment
 includedFiles:
   prd:
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-a11y-l10n.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-audit-recovery.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-frontcomposer-depmap.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-operations-shell.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-phase-2-backlog.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-remove-user-journey.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-responsive-visual.md
-    - _bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/reconcile-truth-state.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-a11y-l10n.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-audit-recovery.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-frontcomposer-depmap.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-operations-shell.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-phase-2-backlog.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-remove-user-journey.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-responsive-visual.md
+    - _bmad-output/initiative-tenants/prd-tenants-2026-06-02/reconcile-truth-state.md
   architecture:
     - _bmad-output/planning-artifacts/architecture/architecture-tenants-2026-06-25/ARCHITECTURE-SPINE.md
   epics:
-    - _bmad-output/planning-artifacts/epics.md
+    - _bmad-output/initiative-tenants/archive-v6/epics.md
   sprintChangeProposals:
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-03.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-05.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-06-tenant-query-routing.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-06.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-17-global-administrators-nav-accordions.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-17.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-18-fluent-layout-page-layout.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-18-fluent-only-components-and-styles.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-18-page-header-frontcomposer.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-18.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-19-deferred-work.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-20-eventstore-test-harness-extraction.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-20.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-21-deferred-and-pending-work-implementation.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-21-reusable-aggregate-pages-and-tenant-search.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-22-eventstore-aspire-platform-projects-helper.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-22-memories-tenants-aspire-helpers.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-24-frontcomposer-accordion-header.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-24.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-25-collapse-duplicate-ui-command-request-dtos.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-25-tenant-read-model-freshness-adoption.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-25-tenants-list-ergonomics.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-26-submodule-references.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-26.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-27-implementation-readiness-remediation.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-27.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-28-aspire-dashboard-look.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-28.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-apphost-project-references.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-command-lock-retention-guard.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-configuration-preview-scope.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-debug-release-hexalith-references.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-epic-3-doc-drift-audit.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-global-administrator-correction-verification.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-high-impact-destructive-focus-checklist.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-historical-ui-evidence-doc-drift.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-reason-honesty-regression-checks.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-support-safety-terminology-guards.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-terminal-correction-focus.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-command-lock-retention-guard-closure.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-reason-honesty-regression-checks-closure.md
-    - _bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-03/sprint-change-proposal-2026-06-03.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-05/sprint-change-proposal-2026-06-05.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-06-tenant-query-routing/sprint-change-proposal-2026-06-06-tenant-query-routing.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-06/sprint-change-proposal-2026-06-06.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-17-global-administrators-nav-accordions/sprint-change-proposal-2026-06-17-global-administrators-nav-accordions.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-17/sprint-change-proposal-2026-06-17.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-18-fluent-layout-page-layout/sprint-change-proposal-2026-06-18-fluent-layout-page-layout.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-18-fluent-only-components-and-styles/sprint-change-proposal-2026-06-18-fluent-only-components-and-styles.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-18-page-header-frontcomposer/sprint-change-proposal-2026-06-18-page-header-frontcomposer.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-18/sprint-change-proposal-2026-06-18.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-19-deferred-work/sprint-change-proposal-2026-06-19-deferred-work.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-20-eventstore-test-harness-extraction/sprint-change-proposal-2026-06-20-eventstore-test-harness-extraction.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-20/sprint-change-proposal-2026-06-20.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-21-deferred-and-pending-work-implementation/sprint-change-proposal-2026-06-21-deferred-and-pending-work-implementation.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-21-reusable-aggregate-pages-and-tenant-search/sprint-change-proposal-2026-06-21-reusable-aggregate-pages-and-tenant-search.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-22-eventstore-aspire-platform-projects-helper/sprint-change-proposal-2026-06-22-eventstore-aspire-platform-projects-helper.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-22-memories-tenants-aspire-helpers/sprint-change-proposal-2026-06-22-memories-tenants-aspire-helpers.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-24-frontcomposer-accordion-header/sprint-change-proposal-2026-06-24-frontcomposer-accordion-header.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-24/sprint-change-proposal-2026-06-24.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-25-collapse-duplicate-ui-command-request-dtos/sprint-change-proposal-2026-06-25-collapse-duplicate-ui-command-request-dtos.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-25-tenant-read-model-freshness-adoption/sprint-change-proposal-2026-06-25-tenant-read-model-freshness-adoption.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-25-tenants-list-ergonomics/sprint-change-proposal-2026-06-25-tenants-list-ergonomics.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-26-submodule-references/sprint-change-proposal-2026-06-26-submodule-references.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-26/sprint-change-proposal-2026-06-26.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-27-implementation-readiness-remediation/sprint-change-proposal-2026-06-27-implementation-readiness-remediation.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-27/sprint-change-proposal-2026-06-27.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-28-aspire-dashboard-look/sprint-change-proposal-2026-06-28-aspire-dashboard-look.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-28/sprint-change-proposal-2026-06-28.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-apphost-project-references/sprint-change-proposal-2026-06-29-apphost-project-references.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-command-lock-retention-guard/sprint-change-proposal-2026-06-29-command-lock-retention-guard.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-configuration-preview-scope/sprint-change-proposal-2026-06-29-configuration-preview-scope.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-debug-release-hexalith-references/sprint-change-proposal-2026-06-29-debug-release-hexalith-references.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-epic-3-doc-drift-audit/sprint-change-proposal-2026-06-29-epic-3-doc-drift-audit.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-global-administrator-correction-verification/sprint-change-proposal-2026-06-29-global-administrator-correction-verification.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-high-impact-destructive-focus-checklist/sprint-change-proposal-2026-06-29-high-impact-destructive-focus-checklist.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-historical-ui-evidence-doc-drift/sprint-change-proposal-2026-06-29-historical-ui-evidence-doc-drift.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-reason-honesty-regression-checks/sprint-change-proposal-2026-06-29-reason-honesty-regression-checks.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-support-safety-terminology-guards/sprint-change-proposal-2026-06-29-support-safety-terminology-guards.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-terminal-correction-focus/sprint-change-proposal-2026-06-29-terminal-correction-focus.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29/sprint-change-proposal-2026-06-29.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-command-lock-retention-guard-closure/sprint-change-proposal-2026-06-30-command-lock-retention-guard-closure.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-reason-honesty-regression-checks-closure/sprint-change-proposal-2026-06-30-reason-honesty-regression-checks-closure.md
+    - _bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30/sprint-change-proposal-2026-06-30.md
   ux:
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md
-    - _bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md
+    - _bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md
 excludedFiles:
   architecture:
-    - _bmad-output/planning-artifacts/architecture.md
+    - _bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md
 ---
 
 # Implementation Readiness Assessment Report
@@ -90,7 +93,7 @@ excludedFiles:
 **Whole Documents:** none found.
 
 **Sharded Documents:**
-- Folder: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/`
+- Folder: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/`
   - `.decision-log.md`
   - `addendum.md`
   - `prd.md`
@@ -110,7 +113,7 @@ excludedFiles:
 #### Architecture Files Found
 
 **Whole Documents:**
-- `_bmad-output/planning-artifacts/architecture.md` (58,706 bytes, modified 2026-06-29 15:59 CEST) - excluded by user selection.
+- `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md` (58,706 bytes, modified 2026-06-29 15:59 CEST) - excluded by user selection.
 
 **Sharded Documents:**
 - Folder: `_bmad-output/planning-artifacts/architecture/architecture-tenants-2026-06-25/` - selected by user.
@@ -124,61 +127,61 @@ excludedFiles:
 #### Epics & Stories Files Found
 
 **Whole Documents:**
-- `_bmad-output/planning-artifacts/epics.md` (126,857 bytes, modified 2026-06-29 16:46 CEST)
+- `_bmad-output/initiative-tenants/archive-v6/epics.md` (126,857 bytes, modified 2026-06-29 16:46 CEST)
 
 **Additional Sprint Change Proposal Files Included By User Request:**
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-03.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-05.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-06-tenant-query-routing.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-06.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-17-global-administrators-nav-accordions.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-17.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-18-fluent-layout-page-layout.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-18-fluent-only-components-and-styles.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-18-page-header-frontcomposer.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-18.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-19-deferred-work.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-20-eventstore-test-harness-extraction.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-20.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-21-deferred-and-pending-work-implementation.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-21-reusable-aggregate-pages-and-tenant-search.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-22-eventstore-aspire-platform-projects-helper.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-22-memories-tenants-aspire-helpers.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-24-frontcomposer-accordion-header.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-24.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-25-collapse-duplicate-ui-command-request-dtos.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-25-tenant-read-model-freshness-adoption.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-25-tenants-list-ergonomics.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-26-submodule-references.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-26.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-27-implementation-readiness-remediation.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-27.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-28-aspire-dashboard-look.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-28.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-apphost-project-references.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-command-lock-retention-guard.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-configuration-preview-scope.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-debug-release-hexalith-references.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-epic-3-doc-drift-audit.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-global-administrator-correction-verification.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-high-impact-destructive-focus-checklist.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-historical-ui-evidence-doc-drift.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-reason-honesty-regression-checks.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-support-safety-terminology-guards.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29-terminal-correction-focus.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-29.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-command-lock-retention-guard-closure.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-reason-honesty-regression-checks-closure.md`
-- `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-03/sprint-change-proposal-2026-06-03.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-05/sprint-change-proposal-2026-06-05.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-06-tenant-query-routing/sprint-change-proposal-2026-06-06-tenant-query-routing.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-06/sprint-change-proposal-2026-06-06.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-17-global-administrators-nav-accordions/sprint-change-proposal-2026-06-17-global-administrators-nav-accordions.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-17/sprint-change-proposal-2026-06-17.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-18-fluent-layout-page-layout/sprint-change-proposal-2026-06-18-fluent-layout-page-layout.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-18-fluent-only-components-and-styles/sprint-change-proposal-2026-06-18-fluent-only-components-and-styles.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-18-page-header-frontcomposer/sprint-change-proposal-2026-06-18-page-header-frontcomposer.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-18/sprint-change-proposal-2026-06-18.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-19-deferred-work/sprint-change-proposal-2026-06-19-deferred-work.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-20-eventstore-test-harness-extraction/sprint-change-proposal-2026-06-20-eventstore-test-harness-extraction.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-20/sprint-change-proposal-2026-06-20.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-21-deferred-and-pending-work-implementation/sprint-change-proposal-2026-06-21-deferred-and-pending-work-implementation.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-21-reusable-aggregate-pages-and-tenant-search/sprint-change-proposal-2026-06-21-reusable-aggregate-pages-and-tenant-search.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-22-eventstore-aspire-platform-projects-helper/sprint-change-proposal-2026-06-22-eventstore-aspire-platform-projects-helper.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-22-memories-tenants-aspire-helpers/sprint-change-proposal-2026-06-22-memories-tenants-aspire-helpers.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-24-frontcomposer-accordion-header/sprint-change-proposal-2026-06-24-frontcomposer-accordion-header.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-24/sprint-change-proposal-2026-06-24.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-25-collapse-duplicate-ui-command-request-dtos/sprint-change-proposal-2026-06-25-collapse-duplicate-ui-command-request-dtos.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-25-tenant-read-model-freshness-adoption/sprint-change-proposal-2026-06-25-tenant-read-model-freshness-adoption.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-25-tenants-list-ergonomics/sprint-change-proposal-2026-06-25-tenants-list-ergonomics.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-26-submodule-references/sprint-change-proposal-2026-06-26-submodule-references.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-26/sprint-change-proposal-2026-06-26.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-27-implementation-readiness-remediation/sprint-change-proposal-2026-06-27-implementation-readiness-remediation.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-27/sprint-change-proposal-2026-06-27.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-28-aspire-dashboard-look/sprint-change-proposal-2026-06-28-aspire-dashboard-look.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-28/sprint-change-proposal-2026-06-28.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-apphost-project-references/sprint-change-proposal-2026-06-29-apphost-project-references.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-command-lock-retention-guard/sprint-change-proposal-2026-06-29-command-lock-retention-guard.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-configuration-preview-scope/sprint-change-proposal-2026-06-29-configuration-preview-scope.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-debug-release-hexalith-references/sprint-change-proposal-2026-06-29-debug-release-hexalith-references.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-epic-3-doc-drift-audit/sprint-change-proposal-2026-06-29-epic-3-doc-drift-audit.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through/sprint-change-proposal-2026-06-29-epic-5-retro-follow-through.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-global-administrator-correction-verification/sprint-change-proposal-2026-06-29-global-administrator-correction-verification.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-high-impact-destructive-focus-checklist/sprint-change-proposal-2026-06-29-high-impact-destructive-focus-checklist.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-historical-ui-evidence-doc-drift/sprint-change-proposal-2026-06-29-historical-ui-evidence-doc-drift.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-reason-honesty-regression-checks/sprint-change-proposal-2026-06-29-reason-honesty-regression-checks.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-support-safety-terminology-guards/sprint-change-proposal-2026-06-29-support-safety-terminology-guards.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29-terminal-correction-focus/sprint-change-proposal-2026-06-29-terminal-correction-focus.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-29/sprint-change-proposal-2026-06-29.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-command-lock-retention-guard-closure/sprint-change-proposal-2026-06-30-command-lock-retention-guard-closure.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure/sprint-change-proposal-2026-06-30-configuration-preview-scope-closure.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-reason-honesty-regression-checks-closure/sprint-change-proposal-2026-06-30-reason-honesty-regression-checks-closure.md`
+- `_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30/sprint-change-proposal-2026-06-30.md`
 
 #### UX Design Files Found
 
 **Whole Documents:** none found.
 
 **Sharded Documents:**
-- Folder: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/`
+- Folder: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/`
   - `.decision-log.md`
   - `.working/prd-ux-digest.md`
   - `DESIGN.md`
@@ -192,7 +195,7 @@ excludedFiles:
 ### Discovery Decisions
 
 - Use the sharded architecture artifact folder as authoritative.
-- Exclude `_bmad-output/planning-artifacts/architecture.md` from assessment.
+- Exclude `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md` from assessment.
 - Include all `sprint-change-proposal*.md` files in addition to `epics.md`.
 
 ## Step 2: PRD Analysis
@@ -376,7 +379,7 @@ Sprint change proposals included in the inventory confirm that recent scope amen
 
 ### UX Document Status
 
-Found. UX is sharded under `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/` with `DESIGN.md`, `EXPERIENCE.md`, `.decision-log.md`, `review-accessibility.md`, `review-rubric.md`, and illustrative mockups. The current DESIGN/EXPERIENCE spines are the authoritative behavior/visual source; the review files are treated as validation history and regression/evidence context.
+Found. UX is sharded under `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/` with `DESIGN.md`, `EXPERIENCE.md`, `.decision-log.md`, `review-accessibility.md`, `review-rubric.md`, and illustrative mockups. The current DESIGN/EXPERIENCE spines are the authoritative behavior/visual source; the review files are treated as validation history and regression/evidence context.
 
 ### UX -> PRD Alignment
 
@@ -422,7 +425,7 @@ Previously recorded UX review issues have largely been remediated in the current
 
 ### Review Scope
 
-Reviewed `_bmad-output/planning-artifacts/epics.md` against create-epics-and-stories quality standards, with sprint proposal files used as context for approved corrections and follow-up stories.
+Reviewed `_bmad-output/initiative-tenants/archive-v6/epics.md` against create-epics-and-stories quality standards, with sprint proposal files used as context for approved corrections and follow-up stories.
 
 Inventory reviewed:
 
@@ -461,7 +464,7 @@ None found. There is no technical epic with no user value, no Epic N dependency 
 
 1. Story 3.5 is readiness-significant but not fully represented in `epics.md`.
 
-   Evidence: Epic 3 references completed defect-fix Story 3.5 at `epics.md` lines 296 and 1013-1016, while the full acceptance criteria and evidence live in `_bmad-output/implementation-artifacts/3-5-tenant-query-gateway-rest-routing.md`, `tests/test-summary.md`, and sprint proposals such as `sprint-change-proposal-2026-06-29.md`.
+   Evidence: Epic 3 references completed defect-fix Story 3.5 at `epics.md` lines 296 and 1013-1016, while the full acceptance criteria and evidence live in `_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-tenant-query-gateway-rest-routing-plan.md`, `tests/test-summary.md`, and sprint proposals such as `sprint-change-proposal-2026-06-29.md`.
 
    Impact: `epics.md` is not fully self-contained for Epic 3 readiness. A future implementer can see that Story 3.5 matters, but must leave the epic source to understand its acceptance contract.
 

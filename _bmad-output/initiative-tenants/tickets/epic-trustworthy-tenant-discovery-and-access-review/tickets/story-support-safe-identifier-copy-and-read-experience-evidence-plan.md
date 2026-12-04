@@ -1,9 +1,11 @@
 ---
+ticket: 8
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-1-8-support-safe-identifier-copy-and-read-experience-evidence.md
+baseline_revision: c0451deaa02a67c852a5222b75a3564795460d0b
 title: 'Story 1.8: Support-Safe Identifier Copy and Read-Experience Evidence'
-type: 'feature'
 created: '2026-07-21'
-status: 'done'
-baseline_revision: 'c0451deaa02a67c852a5222b75a3564795460d0b'
 final_revision: 'f08da0f8ffa52d1d6cc4eade585c32edb52ab92a'
 review_loop_iteration: 0
 followup_review_recommended: true
@@ -15,6 +17,7 @@ context:
 warnings:
   - oversized
 ---
+
 
 <intent-contract>
 
@@ -61,7 +64,7 @@ warnings:
 - `src/Hexalith.Tenants.UI/Components/Pages/GlobalAdministratorsPage.razor`, `Components/Tenants/Audit/AuditDataGrid.razor`, and `Components/Tenants/Audit/AuditEvidenceReceipt.razor` -- migrate shared-component calls to explicit approval without changing their product behavior; full UI regression evidence guards this compatibility-only edit.
 - `src/Hexalith.Tenants.UI/Resources/TenantsResources.resx` and `.fr.resx` -- keep exact key parity and add complete result/recovery strings without raw values or failure internals.
 - `tests/Hexalith.Tenants.UI.Tests/Components/SupportSafeCopyButtonTests.cs`, `TenantListSurfaceTests.cs`, `TenantDetailSurfaceTests.cs`, `MyTenantsSurfaceTests.cs`, `UserMembershipLookupSurfaceTests.cs`, `DomainUiFluentConformanceTests.cs`, and `TenantsUiCompositionTests.cs` -- cover the edge matrix, activate copy through every outer surface, prove exact/alternate-value behavior, source safety, selectors, focus/live-region semantics, EN/FR parity, responsive/forced-colors/reduced-motion hooks, and shared-consumer compatibility.
-- `_bmad-output/implementation-artifacts/story-1-8-support-safe-identifier-copy-and-read-experience-evidence-2026-07-21.md`, the historical Story 1.8 artifact, and `tests/test-summary.md` -- retain history, add a supersession pointer, and record immutable pins, exact commands/results, per-AC and per-surface/channel evidence, browser artifacts, and honest blocked cells.
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-8-support-safe-identifier-copy-and-read-experience-evidence-2026-07-21.md`, the historical Story 1.8 artifact, and `tests/test-summary.md` -- retain history, add a supersession pointer, and record immutable pins, exact commands/results, per-AC and per-surface/channel evidence, browser artifacts, and honest blocked cells.
 
 **Acceptance Criteria:**
 - Given an approved identifier on any Stories 1.2-1.8 read surface, when copy is activated, then the clipboard receives exactly the complete visible caller-supplied literal and focus remains on the same control.
@@ -148,11 +151,11 @@ Completed a fresh four-layer review of the support-safe copy implementation. The
 
 ### Files Changed
 
-- `_bmad-output/implementation-artifacts/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md` -- points historical completion claims to the superseding evidence report.
-- `_bmad-output/implementation-artifacts/deferred-work.md` -- appends five new pre-existing review findings without altering existing entries.
-- `_bmad-output/implementation-artifacts/spec-1-8-support-safe-identifier-copy-and-read-experience-evidence.md` -- records the fresh review triage, verification, recommendation, and result.
-- `_bmad-output/implementation-artifacts/sprint-status.yaml` -- records Story 1.8 as done.
-- `_bmad-output/implementation-artifacts/story-1-8-support-safe-identifier-copy-and-read-experience-evidence-2026-07-21.md` -- records current pins, matrices, test evidence, and honest blockers.
+- `_bmad-output/initiative-tenants/archive-v6/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md` -- points historical completion claims to the superseding evidence report.
+- `_bmad-output/initiative-tenants/deferred-work.md` -- appends five new pre-existing review findings without altering existing entries.
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-support-safe-identifier-copy-and-read-experience-evidence-plan.md` -- records the fresh review triage, verification, recommendation, and result.
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml` -- records Story 1.8 as done.
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-8-support-safe-identifier-copy-and-read-experience-evidence-2026-07-21.md` -- records current pins, matrices, test evidence, and honest blockers.
 - `src/Hexalith.Tenants.UI/Components/Pages/GlobalAdministratorsPage.razor` -- migrates the authorized identifier copy consumer to explicit approval.
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor` -- explicitly approves the authorized detail identifier.
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor.css` -- preserves significant identifier whitespace visibly.
@@ -221,9 +224,9 @@ Files changed in this review pass:
 - `tests/Hexalith.Tenants.UI.Tests/Components/SupportSafeCopyButtonTests.cs` -- updated cancellation outcome coverage for the truthful recovery copy.
 - `tests/Hexalith.Tenants.UI.Tests/TenantsUiCompositionTests.cs` -- updated exact EN/FR resource assertions.
 - `tests/test-summary.md` -- distinguished component/workflow evidence from browser E2E evidence and separated current validation from retained history.
-- `_bmad-output/implementation-artifacts/story-1-8-support-safe-identifier-copy-and-read-experience-evidence-2026-07-21.md` -- refreshed authoritative focused, component, and full-suite totals.
-- `_bmad-output/implementation-artifacts/deferred-work.md` -- appended one new configuration-key exposure entry; existing entries were not modified, reopened, or rewritten.
-- `_bmad-output/implementation-artifacts/spec-1-8-support-safe-identifier-copy-and-read-experience-evidence.md` -- recorded this review pass, verification, recommendation, and result.
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-8-support-safe-identifier-copy-and-read-experience-evidence-2026-07-21.md` -- refreshed authoritative focused, component, and full-suite totals.
+- `_bmad-output/initiative-tenants/deferred-work.md` -- appended one new configuration-key exposure entry; existing entries were not modified, reopened, or rewritten.
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-support-safe-identifier-copy-and-read-experience-evidence-plan.md` -- recorded this review pass, verification, recommendation, and result.
 
 Review findings: 3 medium patches applied; 6 pre-existing items deferred, of which 5 were already present in the ledger and 1 was appended as new; 7 findings rejected as design preference, workflow-transient state, out-of-scope compatibility coverage, or already disclosed external evidence gaps.
 
@@ -238,3 +241,82 @@ Verification performed:
 - `git diff --check` passed.
 
 Residual risks: Story 1.6 positive configuration approval, authenticated browser focus/responsive proof, and human NVDA evidence remain explicitly blocked in the dated report. Six pre-existing issues remain deferred; only the newly identified configuration-key exposure was appended during this pass.
+
+
+## Accepted scope from the v6 epic
+
+As an operator or tenant user,
+I want to copy complete support-safe identifiers and rely on verified read-surface quality,
+So that I can communicate about tenant access accurately without leaking internal or sensitive data.
+
+**Acceptance Criteria:**
+
+**Given** a visible TenantId, UserId, or approved support-safe reference is visually truncated
+**When** the user activates its Fluent copy affordance
+**Then** the exact complete literal caller-supplied string is copied without normalization, reparsing, or loss
+**And** the value is never required to parse as a GUID, ULID, email address, or other invented identifier format.
+
+**Given** an identifier contains Unicode, whitespace significant to the stored value, reserved URL characters, visually similar glyphs, or the maximum supported length
+**When** it is displayed and copied
+**Then** the monospace display and copy result preserve the authorized literal value safely
+**And** tests prove no alternate hidden value, decoded form, or transport representation is copied.
+
+**Given** a field contains or could contain a protected cursor, ETag, bearer token, decoded JWT content, command/event payload, raw `NarrativePayload`, EventStore metadata, message/correlation id, stack trace, or PII
+**When** copy actions and component state are composed
+**Then** no copy affordance is offered and the unsafe value is unrenderable, uncopyable, unannounceable, unloggable, and absent from serialized component state
+**And** only explicitly classified support-safe references cross the BFF boundary.
+
+**Given** a keyboard or screen-reader user activates copy
+**When** the clipboard operation succeeds or fails
+**Then** focus remains on the launching control and a concise localized polite announcement describes the copy result
+**And** the feedback does not reuse domain command `confirmed`/Success semantics or expose the copied value unnecessarily.
+
+**Given** copy is unavailable because of browser/circuit capability or permission
+**When** the user attempts the action
+**Then** an honest localized failure and safe recovery are presented without a dead end
+**And** no fallback writes the value into unsafe markup, query strings, logs, or telemetry.
+
+**Given** the read surfaces delivered by Stories 1.2 through 1.8 in English and French
+**When** resource parity and whole-string usage are checked
+**Then** navigation, statuses, roles, timestamps, loading/empty/error/stale/degraded/unknown states, unavailable reasons, copy feedback, and recovery text have parity
+**And** no runtime sentence-fragment assembly or prohibited support-unsafe wording is present.
+
+**Given** the read surfaces delivered by Stories 1.2 through 1.8 at desktop, tablet, mobile, high contrast, forced colors, and reduced motion
+**When** responsive and accessibility evidence is collected
+**Then** keyboard navigation, visible focus, screen-reader semantics, absolute timestamps, no-color-only status, navigation collapse, horizontal grid overflow, and safe mobile read behavior are demonstrated
+**And** NVDA plus at least one documented browser/screen-reader pairing is included where applicable.
+
+**Given** the automation and documentation contracts of the surfaces delivered by Stories 1.2 through 1.8
+**When** focused evidence is reviewed
+**Then** stable `data-testid` selectors cover every interactive/status surface without localized-text, color, or incidental-markup dependence
+**And** applicable FrontComposer/Fluent reference evidence and any approved row-specific fallback are cited with owner and replacement path.
+
+**Given** support-safety regression inputs containing token-like strings, raw payload fragments, internal ids, and stack-trace patterns
+**When** DOM, announcement, clipboard, logging, telemetry-tag, and serialized-state tests run
+**Then** forbidden values are absent across all channels
+**And** failures identify the exact unsafe path rather than weakening the guard.
+
+**Given** the completed Story 1.8 slice
+**When** focused copy, bUnit, localization-parity, responsive, accessibility, support-safety, conformance, and relevant E2E checks run
+**Then** all configured read-surface checks pass or report exact environment blockers
+**And** evidence is recorded for the in-scope surfaces only; Stories 1.9 through 1.11 carry their own equivalent evidence gates, and historical completion never becomes a readiness waiver for them.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-1-8-support-safe-identifier-copy-and-read-experience-evidence.md)
+
+## Prior builds
+
+### 1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/1-8-support-safe-identifier-copy-and-epic-1-readiness-evidence.md)
+
+## Acceptance Criteria
+
+1. Given a tenant id, user id, configuration key, safe configuration value, or approved support-safe reference is visually truncated on an Epic 1 surface, when the user copies it, then the copied value is the literal caller-supplied string or approved reference, and it is not parsed, normalized, shortened, enriched, case-changed, or reformatted as a GUID or ULID.
+2. Given a value may expose payloads, bearer tokens, decoded JWT contents, command payloads, raw EventStore metadata, internal correlation ids, stack traces, cursors, backend problem details, infrastructure names, or real PII, when copy eligibility is evaluated, then the UI blocks or redacts the unsafe value with localized explanation, and unsafe values are not copied, logged, announced, or displayed in feedback.
+3. Given copy succeeds, fails, or is unavailable because the browser disallows clipboard access, the Blazor Server circuit is disconnected, the value is unsafe, or the value is empty, when feedback is rendered, then the feedback uses Tenants-owned localized copy, appropriate live-region politeness, and no false Success for unavailable or failed copy.
+4. Given copy controls appear in tenant list, tenant detail, My Tenants, user lookup, read-only configuration, or member table surfaces, when the user navigates by keyboard or screen reader, then each control has an accessible name, stable footprint, visible focus, forced-colors support, and stable selectors such as `data-testid="tenants-copy-reference"`, without causing row or table layout shift.
+5. Given copy is launched from a row, summary, detail identity, configuration entry, or member row, when copy finishes or fails, then focus remains on or returns to the launching control and no unrelated row, filter, paging, stale/degraded, or command-unavailable state is reset.
+6. Given Epic 1 readiness evidence is reviewed, when Story 1.8 is complete, then the story artifact maps `FR1` through `FR9` and applicable `UX-DR` items to stories `1.0` through `1.8`, and records remaining gates, read BFF assumptions, accessibility/localization/responsive obligations, documentation evidence, and test coverage expectations.
+7. Given verification is run, then unit or component tests cover safe-copy eligibility, blocked unsafe values, localized feedback states, focus behavior, live-region politeness, selector stability, no direct browser backend/token access, and copy controls across at least tenant list, tenant detail, and member table surfaces; CSS/component coverage verifies forced-colors and no-overlap behavior.

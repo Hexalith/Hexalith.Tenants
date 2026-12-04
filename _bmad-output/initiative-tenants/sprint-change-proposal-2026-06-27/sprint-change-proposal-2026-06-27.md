@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal - 2026-06-27"
+created: "2026-06-27"
+---
+
 # Sprint Change Proposal - 2026-06-27
 
 Approval: approved by Administrator on 2026-06-27.

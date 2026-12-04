@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal - FrontComposer Page Header Component"
+created: "2026-06-18"
+---
+
 # Sprint Change Proposal - FrontComposer Page Header Component
 
 Date: 2026-06-18

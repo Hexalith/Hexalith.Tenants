@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — 2026-06-24"
+created: "2026-06-24"
+---
+
 # Sprint Change Proposal — 2026-06-24
 
 **Trigger:** UI presentation issue on the Tenants list page — the "Create tenant" block dominates the viewport.

@@ -1,0 +1,83 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Create Tenant with Projection Confirmation"
+description = "To create a tenant through a projection-confirmed command flow"
+verify = "Fluent controls collect required tenant id and name plus optional description with Tenants-owned localized labels, accessible descriptions, field validation, and stable selectors"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-1-create-tenant-with-projection-confirmation"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Edit Tenant Metadata with Recorded Updates"
+description = "To edit tenant metadata through a projection-confirmed command flow"
+verify = "the literal tenant identity is fixed and visible while Fluent controls edit name and optional description using the last-confirmed metadata baseline"
+covers = ["R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-2-edit-tenant-metadata-with-recorded-updates"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Lifecycle and Configuration Availability Guardrail"
+description = "To see whether lifecycle and configuration actions are available and why they may be blocked"
+verify = "enable, disable, set configuration, and remove configuration are calculated separately from server-reflected permission, tenant lifecycle, projection freshness, namespace scope, command support, aggregate admission, preview readiness, and viewport safety"
+covers = ["R3", "R4", "R5"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-3-lifecycle-and-configuration-availability-guardrail"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Disable or Enable Tenant with Complete Preview"
+description = "To disable or enable a tenant through complete high-impact confirmation"
+verify = "the BFF assembles all ten required support-safe items: tenant identity, requested lifecycle state, current lifecycle state, owner-count/membership impact, specific operational availability change, authoritative freshness, recovery path, audit expectation, caller/platform scope, and known consequences versus known unknowns"
+covers = ["R3"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "3-4-disable-or-enable-tenant-with-complete-preview"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Set Namespaced Configuration with Complete Preview"
+description = "To set a namespaced configuration key and value through a complete preview"
+verify = "Fluent controls collect authorized namespace/prefix, key, and value while preserving last-confirmed configuration, tenant identity, status, and freshness context"
+covers = ["R4"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "3-5-set-namespaced-configuration-with-complete-preview"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Remove Configuration Key with Complete Preview"
+description = "To remove a namespaced configuration key through a complete preview"
+verify = "it is associated with the literal tenant, authorized namespace/prefix, selected key, current freshness, and destructive nature of removal"
+covers = ["R5"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "3-6-remove-configuration-key-with-complete-preview"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Tenant query gateway rest routing"
+description = "Tenant query gateway rest routing"
+verify = "Verify the completed behavior against the acceptance and evidence recorded in the imported plan."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-5-tenant-query-gateway-rest-routing"

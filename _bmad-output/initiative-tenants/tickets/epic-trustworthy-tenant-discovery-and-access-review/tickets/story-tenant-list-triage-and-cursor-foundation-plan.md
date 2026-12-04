@@ -1,18 +1,24 @@
 ---
+ticket: 2
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/1-2-tenant-list-triage-and-cursor-foundation.md
+baseline_revision: 088232a7255698e20105594d9e0ef12a0f09c73e
 created: 2026-07-19T23:21:31+02:00
 baseline_commit: 088232a7255698e20105594d9e0ef12a0f09c73e
 frontcomposer_source_commit: d3761fa08ce2f4bf004e8adc7f500822d04276f8
 builds_source_commit: 9ec0a032d785dd0abdc14276e8784d6fdd826fd0
 frontcomposer_package_baseline: 4.0.1
 fluent_ui_pin: 5.0.0-rc.4-26180.1
-historical_story_evidence: _bmad-output/implementation-artifacts/1-2-tenant-list-triage.md
-prerequisite_story: _bmad-output/implementation-artifacts/1-1-reverify-ui-host-bootstrap-and-canonical-workspace.md
+historical_story_evidence: _bmad-output/initiative-tenants/archive-v6/1-2-tenant-list-triage.md
+prerequisite_story: _bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-reverify-ui-host-bootstrap-and-canonical-workspace-plan.md
 external_gates:
   - PLAT-FRESH-1
   - HOST-REF-1
   - UI-READ-1
   - SEARCH-CURSOR-1
 ---
+
 
 # Story 1.2: Tenant List Triage and Cursor Foundation
 
@@ -288,26 +294,26 @@ Follow `_bmad-output/project-context.md`, root `AGENTS.md`, and the Hexalith LLM
 
 ### References
 
-- [Source: `_bmad-output/planning-artifacts/epics.md#Story 1.2: Tenant List Triage and Cursor Foundation`]
-- [Source: `_bmad-output/planning-artifacts/epics.md#NonFunctional Requirements`]
-- [Source: `_bmad-output/planning-artifacts/epics.md#Story 1.9: Authoritative Memories Search with Protected Paging`]
-- [Source: `_bmad-output/planning-artifacts/epics.md#Story 1.10: Direct Tenants Reads and Authoritative Freshness`]
-- [Source: `_bmad-output/planning-artifacts/architecture.md#Canonical Architecture Spine`]
-- [Source: `_bmad-output/planning-artifacts/architecture.md#Core Architectural Decisions`]
-- [Source: `_bmad-output/planning-artifacts/architecture.md#Data Architecture`]
-- [Source: `_bmad-output/planning-artifacts/architecture.md#Implementation Patterns & Consistency Rules`]
-- [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#7.1 Tenant Discovery & Triage`]
-- [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md#8. Non-Functional Requirements`]
-- [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md#B. FrontComposer dependency readiness`]
-- [Source: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md#I. Prerequisite work packages`]
-- [Source: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/DESIGN.md#tenant-data-grid`]
-- [Source: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#State Patterns`]
-- [Source: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md#Responsive & Platform`]
-- [Source: `_bmad-output/planning-artifacts/implementation-readiness-report-2026-07-19-v2.md`]
-- [Source: `_bmad-output/planning-artifacts/sprint-change-proposal-2026-07-19-v2.md#CC-1 — Make the shared NFR10 evidence gate authoritative`]
-- [Source: `_bmad-output/implementation-artifacts/1-0-reverify-frontcomposer-shell-and-fluent-contracts.md`]
-- [Source: `_bmad-output/implementation-artifacts/1-1-reverify-ui-host-bootstrap-and-canonical-workspace.md`]
-- [Source: `_bmad-output/implementation-artifacts/1-2-tenant-list-triage.md`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.2: Tenant List Triage and Cursor Foundation`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#NonFunctional Requirements`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.9: Authoritative Memories Search with Protected Paging`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/epics.md#Story 1.10: Direct Tenants Reads and Authoritative Freshness`]
+- [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Canonical Architecture Spine`]
+- [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Core Architectural Decisions`]
+- [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Data Architecture`]
+- [Source: `_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md#Implementation Patterns & Consistency Rules`]
+- [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#7.1 Tenant Discovery & Triage`]
+- [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#8. Non-Functional Requirements`]
+- [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md#B. FrontComposer dependency readiness`]
+- [Source: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md#I. Prerequisite work packages`]
+- [Source: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/DESIGN.md#tenant-data-grid`]
+- [Source: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#State Patterns`]
+- [Source: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md#Responsive & Platform`]
+- [Source: `_bmad-output/initiative-tenants/implementation-readiness-report-2026-07-19-v2/implementation-readiness-report-2026-07-19-v2.md`]
+- [Source: `_bmad-output/initiative-tenants/sprint-change-proposal-2026-07-19-v2/sprint-change-proposal-2026-07-19-v2.md#CC-1 — Make the shared NFR10 evidence gate authoritative`]
+- [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-reverify-frontcomposer-shell-and-fluent-contracts-plan.md`]
+- [Source: `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-reverify-ui-host-bootstrap-and-canonical-workspace-plan.md`]
+- [Source: `_bmad-output/initiative-tenants/archive-v6/1-2-tenant-list-triage.md`]
 - [Source: `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`; `Components/Tenants/TenantDataGrid.razor`; `Components/Shared/ListSurfaceStates.razor`; `Components/Shared/TruthStateBadge.razor`]
 - [Source: `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs`; `UnavailableTenantQueryGateway.cs`]
 - [Source: `src/Hexalith.Tenants.UI/State/TenantList/TenantWorkspaceState.cs`; `TenantListNavigationContext.cs`; `TenantListSnapshot.cs`]
@@ -354,9 +360,9 @@ GPT-5 Codex (initial implementation, tests, and 2026-07-20 baseline evidence); C
 
 ### File List
 
-- `_bmad-output/implementation-artifacts/1-2-tenant-list-triage-and-cursor-foundation.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
-- `_bmad-output/implementation-artifacts/story-1-2-tenant-list-triage-and-cursor-foundation-evidence-2026-07-20.md`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-tenant-list-triage-and-cursor-foundation-plan.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-2-tenant-list-triage-and-cursor-foundation-evidence-2026-07-20.md`
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor`
 - `src/Hexalith.Tenants.UI/Components/Shared/ListSurfaceStates.razor`
 - `src/Hexalith.Tenants.UI/Components/Shared/TruthStateBadge.razor`
@@ -436,3 +442,83 @@ _Adversarial review (Blind Hunter + Edge Case Hunter + Acceptance Auditor) over 
 - Page size absent from the canonical URL — mandated by AD-2 (page size is circuit-local); opaque anchor cursors don't encode page size, so a restored cursor + default size returns the correct anchored page (no window corruption).
 - Package-governance churn (OpenTelemetry / Diagnostics.Abstractions expected-deps) — tracks the working-tree submodule-pointer drift (EventStore/FrontComposer) and keeps the guard accurate; no `.csproj`/`Directory.Packages.props` version added.
 - Pending/refreshing "Informative" deviation — for the only rendered value (Unknown) `Important` is the correct locked mapping, not a deviation.
+
+
+## Accepted scope from the v6 epic
+
+As a platform operator,
+I want to scan, filter, sort, and cursor-page authorized tenants with visible trust context,
+So that I can identify the tenant requiring attention without acting on hidden or misleading state.
+
+**Acceptance Criteria:**
+
+**Given** an authorized operator opens the Tenants tab
+**When** tenant summaries are available
+**Then** a full-width Fluent `TenantDataGrid` shows tenant identity, status, member count, owner count, pending state, and a freshness-aware `TruthStateBadge`
+**And** identity, status, and freshness remain pinned safety columns with stable cell and action footprints.
+
+**Given** more tenant rows exist than fit on one page
+**When** the operator moves forward or backward through results
+**Then** paging uses the server-side opaque cursor contract rather than offset/limit
+**And** no cursor value appears in visible copy, DOM attributes, logs, telemetry tags, or copy actions.
+
+**Given** the operator changes status filter, sort field, sort direction, scope, or page size
+**When** the new list request is issued
+**Then** the cursor resets and deterministic results are returned from the first page
+**And** invalid cursor state restarts at page 1 with an honest localized list-refreshed notice rather than a generic failure.
+
+**Given** the list is loading, empty, filtered-empty, in error, stale, or degraded
+**When** that state is rendered
+**Then** all six states remain visually, semantically, and programmatically distinct
+**And** filtered-empty offers reset, stale offers refresh, degraded explains what is unavailable and what still works, and empty/error copy reveals no out-of-scope tenant existence.
+
+**Given** a tenant has a pending or stale marker
+**When** the operator sorts, filters, pages, or horizontally scrolls the grid
+**Then** the marker remains associated with the correct row and cannot be hidden by layout or state collapse
+**And** a pending state is never styled, copied, or announced as confirmed success.
+
+**Given** authoritative projection freshness cannot yet be measured for a row or response
+**When** the list renders trust state
+**Then** freshness is `unknown` rather than inferred from `ServedAt` or request recency
+**And** the UI does not claim `current` or `aging` without supported read-model provenance.
+
+**Given** a non-empty search term is entered while protected whole-set search is unavailable or degraded
+**When** the list handles the request
+**Then** the normal authorization-safe cursor list remains usable with a non-blocking localized search-unavailable notice
+**And** no in-memory filter over the loaded page is misrepresented as whole-set search.
+
+**Given** desktop, tablet, and mobile viewport widths
+**When** the grid is rendered and navigated by keyboard or assistive technology
+**Then** headers, sort state, row relationships, pinned-column meaning, visible focus, and horizontal overflow remain accessible
+**And** safety-critical columns are never removed merely to fit a narrow viewport.
+
+**Given** a typical tenant set on a warm projection
+**When** the list interaction performance is measured in the documented reference environment
+**Then** the surface targets interactive rendering within approximately one second
+**And** any unmet target is recorded with reproducible measurements rather than hidden by reducing safety or freshness behavior.
+
+**Given** the tenant-list implementation
+**When** focused bUnit, gateway, localization-parity, authorization-safety, responsive, forced-colors, and conformance tests run
+**Then** stable `data-testid` selectors validate each state without depending on row text, color, or incidental Fluent markup
+**And** the exact test commands and results are recorded.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/1-2-tenant-list-triage-and-cursor-foundation.md)
+
+## Prior builds
+
+### 1-2-tenant-list-triage.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/1-2-tenant-list-triage.md)
+
+## Acceptance Criteria
+
+1. Given the Tenants UI host is available through the FrontComposer shell, when an authorized operator opens the Tenants workspace, then the UI queries tenants through a server-side BFF query gateway bound to `Hexalith.Tenants.Client` and `Hexalith.Tenants.Contracts` types, and the browser never calls `GET /api/tenants` directly and never stores backend access tokens.
+2. Given tenant projection data is available from `GET /api/tenants`, when the tenant list renders, then each row shows tenant identity, lifecycle/status, member count, owner count, pending state, and a Truth State Badge with freshness, and tenant ids remain caller-supplied strings that are not parsed or displayed as ULIDs or GUIDs.
+3. Given the operator searches, filters, sorts, or cursor-pages the tenant list, when new results are loaded, then the list preserves distinct pending and stale markers on every affected row, and sorting or paging never hides safety-critical columns or truth-state indicators.
+4. Given the list is loading, empty, filtered-empty, stale, degraded, or errored, when that state occurs, then the UI renders a distinct accessible state with Tenants-owned localized copy, and no state is collapsed into generic failure or false Success.
+5. Given freshness information is measurable, when the BFF receives unchanged tenant data or a freshness marker, then the UI reflects current, stale, degraded, or unknown freshness honestly, and conditional read behavior such as `If-None-Match`/`304` is handled server-side without exposing backend mechanics to the browser.
+6. Given the caller is not authorized to see some or all tenants, when the list result is authorization-scoped, then unauthorized tenants are not rendered, and an authorized-empty result is shown as an explicit empty state, not as an error or hidden failure.
+7. Given the list is rendered at desktop, tablet, or mobile widths, when available width changes, then safety-critical columns and status meaning remain visible or the view fails closed with a visible reason, and color is never the only state signal; icon, text, semantic label, forced-colors support, and stable layout are preserved.
+8. Given the tenant list contains interactive controls and statuses, when bUnit or Playwright tests inspect the UI, then controls and statuses expose stable selectors such as `data-testid="tenants-list-grid"`, `data-testid="tenants-list-refresh"`, and `data-testid="tenants-list-truth-state"`, and tests do not depend on row text or color.

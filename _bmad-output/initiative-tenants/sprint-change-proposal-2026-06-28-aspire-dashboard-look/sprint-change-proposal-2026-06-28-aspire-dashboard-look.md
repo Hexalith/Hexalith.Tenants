@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Tenants `/tenants` page: Aspire-dashboard look & rendering fixes"
+created: "2026-06-28"
+---
+
 # Sprint Change Proposal — Tenants `/tenants` page: Aspire-dashboard look & rendering fixes
 
 - **Date:** 2026-06-28

@@ -1,8 +1,14 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Deferred-Work Backlog (Tenants-Owned, Actionable)"
+created: "2026-06-30"
+---
+
 # Sprint Change Proposal — Deferred-Work Backlog (Tenants-Owned, Actionable)
 
 - **Date:** 2026-06-30
 - **Author:** Correct Course workflow (Administrator)
-- **Trigger artifact:** `_bmad-output/implementation-artifacts/deferred-work.md`
+- **Trigger artifact:** `_bmad-output/initiative-tenants/deferred-work.md`
 - **Scope chosen:** Tenants-owned, actionable (this repo only). Cross-submodule handoffs and Product/IA-blocked items stay deferred.
 - **Review mode:** Batch.
 - **Change scope classification:** **Minor** (direct developer implementation — bounded UI hardening + regression tests; no epic/PRD/architecture change).
@@ -183,5 +189,5 @@ return snapshot?.Freshness is ReadModelFreshnessState.Current ? snapshot.Detail 
 
 - **Recipient:** Developer agent (direct implementation) — scope is **Minor**.
 - **Deliverables:** Edits A–F + regression tests; full `Hexalith.Tenants.UI.Tests` green; Release `-warnaserror` clean.
-- **Tracking:** register the closed/deferred dispositions in `_bmad-output/implementation-artifacts/sprint-status.yaml action_items`; update `deferred-work.md` routing notes (close items 1–8 as resolved/covered, keep pagination + watch-items + IA + cross-submodule deferred).
+- **Tracking:** register the closed/deferred dispositions in `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml action_items`; update `deferred-work.md` routing notes (close items 1–8 as resolved/covered, keep pagination + watch-items + IA + cross-submodule deferred).
 - **Success criteria:** tenant-domain correction path reaches parity with the shipped global-administrator hardening (fail-closed on stale, invariant-culture time-tie-back proof, all-terminal-state focus); audit page survives a supplementary global-admin read fault; no new analyzer warnings; no contract/server/topology change.

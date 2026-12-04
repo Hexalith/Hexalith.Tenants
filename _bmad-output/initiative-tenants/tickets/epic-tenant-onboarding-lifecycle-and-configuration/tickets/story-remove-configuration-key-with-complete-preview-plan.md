@@ -1,9 +1,11 @@
 ---
+ticket: 6
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-3-6-remove-configuration-key-with-complete-preview.md
+baseline_revision: c3b213689571d47e2b3b82facb181007134aaa2d
 title: 'Remove Configuration Key with Complete Preview'
-type: 'feature'
 created: '2026-08-27'
-status: 'done'
-baseline_revision: 'c3b213689571d47e2b3b82facb181007134aaa2d'
 baseline_commit: 'c3b213689571d47e2b3b82facb181007134aaa2d'
 review_loop_iteration: 0
 followup_review_recommended: true
@@ -53,6 +55,7 @@ deferred:
     severity: low
 ---
 
+
 <intent-contract>
 
 ## Intent
@@ -67,7 +70,7 @@ deferred:
 
 **Block If:** A new endpoint, domain-contract or aggregate change, submodule edit, preview bypass decision, or disclosure of a raw configuration value becomes necessary.
 
-**Never:** Write or revert `_bmad-output/implementation-artifacts/sprint-status.yaml`; expose a current/raw value outside the command payload boundary; treat pre-submit absence or `ConfigurationKeyNotFound` as `AlreadyApplied`; optimistically remove a row; confirm from status, SignalR, pre-existing absence, an unchanged version, or unrelated projection movement; weaken server/API/domain authorization.
+**Never:** Write or revert `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`; expose a current/raw value outside the command payload boundary; treat pre-submit absence or `ConfigurationKeyNotFound` as `AlreadyApplied`; optimistically remove a row; confirm from status, SignalR, pre-existing absence, an unchanged version, or unrelated projection movement; weaken server/API/domain authorization.
 
 ## I/O & Edge-Case Matrix
 
@@ -176,7 +179,7 @@ Removal has no NoOp success path. A pre-submit absent target is stale/missing ev
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj --configuration Release --no-restore -warnaserror -m:1 -nr:false` -- expected: zero warnings and errors.
 - `tests/Hexalith.Tenants.UI.Tests/bin/Release/net10.0/Hexalith.Tenants.UI.Tests -noLogo -noColor -parallel none` -- expected: all UI tests pass.
 - `dotnet build Hexalith.Tenants.slnx --configuration Release --no-restore -warnaserror -m:1 -nr:false` -- expected: solution builds cleanly.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-3-6-remove-configuration-key-with-complete-preview.md` -- expected: no undeclared gitlink movement.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-remove-configuration-key-with-complete-preview-plan.md` -- expected: no undeclared gitlink movement.
 - `git diff --check` -- expected: no whitespace errors.
 
 ## Auto Run Result
@@ -203,7 +206,7 @@ Pass: follow-up review of a completed run (`review_loop_iteration` reset to 0). 
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj --configuration Release --no-restore -warnaserror -m:1 -nr:false` -- Build succeeded, 0 Warning(s), 0 Error(s).
 - `tests/Hexalith.Tenants.UI.Tests/bin/Release/net10.0/Hexalith.Tenants.UI.Tests -noLogo -noColor -parallel none` -- Total: 2540, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0.
 - `dotnet build Hexalith.Tenants.slnx --configuration Release --no-restore -warnaserror -m:1 -nr:false` -- Build succeeded, 0 Warning(s), 0 Error(s).
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-3-6-remove-configuration-key-with-complete-preview.md` -- RESULT: PASS, no `references/` pointer changes in range.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-remove-configuration-key-with-complete-preview-plan.md` -- RESULT: PASS, no `references/` pointer changes in range.
 - `git diff --check` -- clean.
 - Mutation verification, each run against the single named test: reinstating `LastConfigurationProof = proof` on the non-matching branch fails `Proof_for_another_exact_intent_cannot_confirm`; dropping the tenant id from the flow's `TenantCommandTrackingHandle` fails `Page_remount_adopts_retained_remove_attempt_without_redispatch`; replacing the ambiguous branch with a non-retaining `Blocked` snapshot, and separately reverting `DisplaySafeMessage` to `_snapshot.SafeMessage`, each fail `Ambiguous_remove_submission_retains_the_attempt_without_redispatch_and_renders_its_safe_message`; reverting the `CanRefresh` correlation guard fails `Refresh_is_not_offered_while_a_retained_attempt_has_no_correlation_to_read`.
 
@@ -212,3 +215,123 @@ Pass: follow-up review of a completed run (`review_loop_iteration` reset to 0). 
 - The aggregate-lease guard on `OnRemoveConfigurationOwnershipExpired` ships without a dedicated regression test. Reproducing it needs a composed page where a lifecycle surface holds the tenant lease while a real 500 ms remove-retention timer expires, and the only observable difference is page-private bookkeeping, which this repository's data-testid test convention does not reach. The full suite proves no regression; the guard mirrors the already-tested `TryReclaimExpiredRemoveConfigurationLease`.
 - The attempt tracker is registered `Scoped`, so the intent matrix's *refresh* and *reconnect* interruptions start a new circuit and are not adopted. This is not specific to removal: all four attempt trackers (`Create`, `Lifecycle`, `SetConfiguration`, `RemoveConfiguration`) are circuit-local, and `TenantsUiCompositionTests` pins that lifetime deliberately. Durable cross-circuit adoption would need a server-side per-user retention seam, which the intent's Block-If clause puts outside this story.
 - One of the ten preview facts remains a constant and roughly two dozen enum-keyed EN/FR strings remain unreachable while `PreviewItems` returns `[]` unless the preview `IsComplete`. Already recorded in `deferred` and untouched by this pass.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized tenant user,
+I want to remove a namespaced configuration key through a complete preview,
+So that obsolete configuration is removed deliberately without exposing unauthorized or sensitive data.
+
+**Acceptance Criteria:**
+
+**Given** an authorized user reviews a configuration key visible in their authorized projection scope
+**When** the removal entry point renders
+**Then** it is associated with the literal tenant, authorized namespace/prefix, selected key, current freshness, and destructive nature of removal
+**And** removal cannot start from free-form hidden keys, out-of-scope namespaces, bulk selection, or an inferred exhaustive configuration inventory.
+
+**Given** the key is outside authorized scope or namespace evidence is missing or indeterminate
+**When** removal availability is evaluated
+**Then** the action fails closed with the canonical `missing permission` reason and request-permission or escalation recovery
+**And** the UI does not reveal whether an unauthorized key exists, its value, its namespace membership, or its removal eligibility.
+
+**Given** the target key is absent from the current authorized projection, freshness is stale/unknown, the tenant is disabled, command support is unavailable, or another high-impact prerequisite is incomplete
+**When** availability is evaluated
+**Then** removal remains unavailable with the applicable canonical reason and refresh, continue-read-only, wait, or escalation recovery
+**And** pre-submit absence is treated as missing/stale target evidence rather than success or an `already applied` NoOp.
+
+**Given** Story 3.3 reports the action eligible
+**When** the BFF assembles the consequence preview
+**Then** it supplies all ten configuration-removal items: tenant identity, authorized namespace/prefix, selected key, current known state, intended removal effect, authoritative freshness, recovery path, audit expectation, authorization/scope evidence, and known consequences versus known unknowns
+**And** the preview uses redacted support-safe fields, introduces no new backend endpoint, and blocks confirmation if any required item is missing.
+
+**Given** every eligible configuration removal is evaluated in v1
+**When** preview policy is applied
+**Then** the complete consequence preview is required with no low-risk-key bypass
+**And** current or sensitive values are not echoed into preview, lifecycle, audit-handoff, recovery, announcement, logging, or copied feedback.
+
+**Given** the complete removal preview is displayed
+**When** the user reviews, cancels, presses Escape, or explicitly confirms
+**Then** focus is trapped while confirmation is open, cancel and Escape dispatch nothing, destructive confirmation cannot occur accidentally, and focus returns to the launching key control
+**And** removal is never presented as a casual primary row action and remains unavailable on layouts that cannot preserve all safety context.
+
+**Given** preview data remains current and the authorized user confirms removal
+**When** the server-side gateway submits
+**Then** it dispatches `RemoveTenantConfiguration(TenantId, Key)` through fixed `POST /api/v1/commands` with the retained idempotent attempt id in the literal tenant aggregate scope
+**And** the aggregate lock prevents overlapping set/remove configuration, metadata, membership, or lifecycle commands for that tenant while unrelated aggregates remain usable.
+
+**Given** the target key is missing when the domain handles the command
+**When** `ConfigurationKeyNotFound` is returned
+**Then** the lifecycle shows a safe localized rejected state with refresh or inspect-current-configuration recovery and preserves unrelated visible keys
+**And** the result is never represented as success, `already applied`, a NoOp, duplicate confirmation, or proof that this attempt removed the key.
+
+**Given** permission is lost, the tenant is missing/disabled, the key becomes unauthorized, or another rejection occurs
+**When** the BFF maps the result
+**Then** the applicable support-safe localized outcome appears while last-confirmed configuration remains unchanged
+**And** raw values, Problem Details, payloads, tokens, correlations, claims, metadata, ETags, cursors, stack traces, or PII are not disclosed.
+
+**Given** a removal command is accepted
+**When** status polling or SignalR produces a nudge
+**Then** submitted, accepted, and projection-pending remain distinct while the BFF authoritatively re-queries the matching tenant configuration
+**And** status completion, SignalR, removal intent, or optimistic row deletion cannot confirm removal.
+
+**Given** authoritative configuration is re-queried after submission
+**When** removal reconciliation evaluates the result
+**Then** `confirmed` requires the selected key to be absent plus projection-version advancement or safe command-specific audit provenance beyond the pre-submit baseline that proved the key present
+**And** unrelated projection changes cannot confirm, absence without qualifying provenance becomes `unable to verify`, and no unrelated row is removed.
+
+**Given** projection and audit evidence become available independently
+**When** lifecycle feedback renders
+**Then** accepted, projection-pending, confirmed, rejected, audit-pending, audit-delayed, audit-unavailable, and missing-support states remain distinct with applicable recovery
+**And** this story fabricates neither an Audit Evidence Receipt nor `audit available` without an authorized evidence source.
+
+**Given** refresh, rerender, circuit reconnect, retry, or duplicate interaction occurs during preview or command tracking
+**When** state is restored
+**Then** the flow preserves the support-safe target reference, preview baseline, last-confirmed configuration, attempt identity, aggregate lock, and honest lifecycle without double-dispatching
+**And** stale preview data blocks confirmation and no sensitive value or command internals leak through rendered state or diagnostics.
+
+**Given** failure, rejection, timeout, concurrency conflict, authorization loss, degradation, or unable-to-verify occurs
+**When** recovery is presented
+**Then** the flow offers the applicable refresh, wait, retry status lookup, continue read-only, request permission, inspect audit, deliberate new attempt, or escalation path
+**And** it never promises undo, rollback, hidden editing, history deletion, or automatic recreation of the removed key.
+
+**Given** desktop, tablet, mobile, keyboard, screen-reader, forced-colors, high-contrast, and reduced-motion use
+**When** entry, preview, confirmation, lifecycle, and recovery render
+**Then** supported layouts preserve tenant/scope/key context, all ten preview items, reading order, focus, modal semantics, lock state, no-color-only feedback, and dedicated live-region intent while mobile/unsafe widths fail closed visibly
+**And** routine progress is polite, destructive blockers/failures are appropriately assertive, and success is announced only after qualified projection confirmation.
+
+**Given** English and French cultures
+**When** preview, confirmation, rejection, lifecycle, unavailable-reason, and recovery copy render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware formatting
+**And** stable selectors identify row entry, all ten preview items, confirm/cancel, lock, lifecycle states, and recoveries without depending on namespace/key/value text or color.
+
+**Given** historical Story 3.4 implementation evidence
+**When** this corrected Story 3.6 contract is verified
+**Then** existing configuration read/set behavior, remove flow, gateway, preview, state model, localization, redaction, and tests are retained where they satisfy the current contract
+**And** historical completion does not waive missing-key rejection semantics, preview completeness, aggregate locking, provenance-qualified confirmation, reconnect, sensitive-value support safety, accessibility, or current evidence requirements.
+
+**Given** the completed remove-configuration flow
+**When** focused authorized-row entry, namespace isolation, preview completeness, missing-key rejection, disabled tenant, idempotency, aggregate-lock, lifecycle, projection-provenance, audit handoff, reconnect, localization, accessibility, responsive, sensitive-value, support-safety, and E2E tests run
+**Then** removal, safe refusal, duplicate, degraded, and unconfirmable scenarios pass with exact commands/results recorded
+**And** no test accepts partial preview, pre-existing absence, `ConfigurationKeyNotFound`, command acceptance, optimistic deletion, or unrelated projection activity as removal success.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-3-6-remove-configuration-key-with-complete-preview.md)
+
+## Prior builds
+
+### 3-4-remove-tenant-configuration-key-with-consequence-preview.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/3-4-remove-tenant-configuration-key-with-consequence-preview.md)
+
+## Acceptance Criteria
+
+1. Given an authorized user opens remove-configuration for a visible configuration key, when validation, freshness, authorization, lifecycle, and preview data are eligible, then the UI renders a Consequence Preview naming tenant identity, namespace, key, current known state, consequence, known unknowns, audit/evidence expectation, and recovery path, and submission is blocked if any required preview item is unavailable.
+2. Given the key is outside the caller's authorized namespace or prefix, when remove availability is evaluated, then the action is unavailable with visible localized reason, and unauthorized key existence is not revealed.
+3. Given the target key is missing, when the backend returns `ConfigurationKeyNotFound`, then the lifecycle panel shows a safe localized rejected state, and it does not show Success or remove unrelated visible state.
+4. Given the user confirms removal for an eligible key, when the command is submitted, then the command gateway uses the existing command endpoint, one-at-a-time locking, command-status polling, SignalR freshness nudges, and tenant projection re-query, and the key is shown as removed only after projection confirmation.
+5. Given removal is accepted, pending, rejected, failed, degraded, unable to verify, audit pending, audit delayed, or audit unavailable, when the result renders, then the UI shows the exact state with localized text and accessible semantics, and it does not edit, delete, rewrite, or fabricate event/projection history.
+6. Given the remove flow is cancelled, fails, or is unavailable, when the user exits the flow, then focus returns to the launching control and no action is committed on cancel or Escape, and copy/log/error output remains support-safe.
+7. Given this story is complete, when verification is run, then unit/component tests cover preview completeness, namespace scope, hidden unauthorized keys, `ConfigurationKeyNotFound`, projection-confirmed removal, one-at-a-time locking, audit unavailable states, and no optimistic deletion.
+8. Given accessibility verification is run, then Playwright or component tests verify destructive confirmation keyboard behavior, focus trap/return, live-region politeness, forced-colors status rendering, stable selectors, and support-safe errors.

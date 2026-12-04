@@ -1,8 +1,11 @@
 ---
+ticket: 12
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-1-12-projection-lifecycle-badges.md
+baseline_revision: 25bdff041e88ae206d9647c8a7d3597a899b5ac2
 title: 'Story 1.12: Projection Lifecycle Badges'
-type: 'feature'
 created: '2026-07-31'
-status: 'done'
 baseline_commit: '25bdff0'
 final_revision: '33abe27'
 review_loop_iteration: 1
@@ -14,6 +17,7 @@ context:
 warnings:
   - authored-after-the-fact
 ---
+
 
 <intent-contract>
 
@@ -220,3 +224,8 @@ are recorded unchecked: this story still owes its first review pass, and these a
   [src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor:178]
 
 Story 1.10 records both as re-attributed rather than resolved; neither is closed by 1.10's completion.
+
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-1-12-projection-lifecycle-badges.md)

@@ -1,9 +1,11 @@
 ---
+ticket: 9
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-1-9-authoritative-memories-search-with-protected-paging.md
+baseline_revision: 85838fbbb4efcd131a44d4ac4535110b1a9d3217
 title: 'Story 1.9: Authoritative Memories Search with Protected Paging'
-type: 'feature'
 created: '2026-07-21'
-status: 'done'
-baseline_revision: '85838fbbb4efcd131a44d4ac4535110b1a9d3217'
 final_revision: '7d4007638612eef4a74f067e45f40bdd53a653b3'
 review_loop_iteration: 4
 followup_review_recommended: false
@@ -14,6 +16,7 @@ context:
 warnings:
   - oversized
 ---
+
 
 <intent-contract>
 
@@ -170,8 +173,8 @@ Implemented authoritative whole-set tenant search using Memories only for ordere
 
 ### Files Changed
 
-- `_bmad-output/implementation-artifacts/spec-1-9-authoritative-memories-search-with-protected-paging.md` — workflow state, review triage, verification, and final run result.
-- `_bmad-output/implementation-artifacts/deferred-work.md` — one pre-existing accessible-label mismatch deferred for separate attention.
+- `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-authoritative-memories-search-with-protected-paging-plan.md` — workflow state, review triage, verification, and final run result.
+- `_bmad-output/initiative-tenants/deferred-work.md` — one pre-existing accessible-label mismatch deferred for separate attention.
 - `_bmad-output/implementation-artifacts/story-1-9-authoritative-memories-search-with-protected-paging-evidence-2026-07-21.md` — dated acceptance evidence, exact gates, negative proof, and external blockers.
 - `src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor` — protected paging continuity, cancellation, scoped recovery, honest notices, and sparse pager behavior.
 - `src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs` — validated Memories search, authoritative hydration, bounded concurrency, sorting, recovery, and ordinary-list fallback.
@@ -461,8 +464,8 @@ below as the first two items.
 - [x] [Review][Patch] Stop claiming the page-granular disclosure is closed: only the all-hidden case is, and the partial-window channel must be recorded as an open risk [src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs:857]
 - [x] [Review][Patch] The reset button added to the empty-search surface is wired to nothing and clicking it does nothing [src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor:194]
 - [x] [Review][Patch] Neither fail-closed test drives an actually-hidden window; the evidence report cites the wrong pair as proof of the central non-disclosure equivalence [tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantQueryGatewayTests.cs:3412]
-- [x] [Review][Patch] Evidence report's immutable source pins are wrong at HEAD, and the commit that added the report bumped the two gitlinks it pins [_bmad-output/implementation-artifacts/story-1-9-authoritative-memories-search-with-protected-paging-evidence-2026-07-27.md:18]
-- [x] [Review][Patch] Evidence report is materially stale: describes `d59dd59` and none of the four commits after it (452/1222/21-unapplied against 461/1231/7) [_bmad-output/implementation-artifacts/story-1-9-authoritative-memories-search-with-protected-paging-evidence-2026-07-27.md:16]
+- [x] [Review][Patch] Evidence report's immutable source pins are wrong at HEAD, and the commit that added the report bumped the two gitlinks it pins [_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-9-authoritative-memories-search-with-protected-paging-evidence-2026-07-27.md:18]
+- [x] [Review][Patch] Evidence report is materially stale: describes `d59dd59` and none of the four commits after it (452/1222/21-unapplied against 461/1231/7) [_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-9-authoritative-memories-search-with-protected-paging-evidence-2026-07-27.md:16]
 - [x] [Review][Patch] `Reason` overrides the new single-cause copy, re-distinguishing a dropped-candidate window from a genuine no-match [src/Hexalith.Tenants.UI/Components/Shared/ListSurfaceStates.razor:80]
 - [x] [Review][Patch] `status=Unknown`: dropping the index push-down does not deliver the claimed cross-surface agreement because the authoritative recheck still filters it out [src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs:942]
 - [x] [Review][Patch] Terminal Error/Unauthorized surface carries "You can continue browsing the authorized tenant list" over a list that just failed [src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs:1016]
@@ -475,8 +478,8 @@ below as the first two items.
 - [x] [Review][Patch] `MoveNext`'s null-cursor refusal and `MaximumRetainedHistoryDepth` are asserted only by prose; every call site discards the new bool [src/Hexalith.Tenants.UI/State/TenantList/TenantSearchPagingState.cs:82]
 - [x] [Review][Patch] The `detail.Name is null` reclassification has zero coverage; `TenantDetail.Name` is non-nullable and no test constructs `Name = null!` [src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs:938]
 - [x] [Review][Patch] Pending-recovery scope: the `Dispose` removal is unpinned, the surviving clear is a guaranteed no-op on the path that needs it, and the pass-2 reversal is unrecorded [src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor:1092]
-- [x] [Review][Patch] Verification and finding-count bookkeeping is inconsistent four ways and the checklist totals do not match the claims [_bmad-output/implementation-artifacts/spec-1-9-authoritative-memories-search-with-protected-paging.md:309]
-- [x] [Review][Patch] The per-page dedup reclassification was recorded as deferred in the spec but never entered the deferred-work ledger [_bmad-output/implementation-artifacts/deferred-work.md:421]
+- [x] [Review][Patch] Verification and finding-count bookkeeping is inconsistent four ways and the checklist totals do not match the claims [_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/tickets/story-authoritative-memories-search-with-protected-paging-plan.md:309]
+- [x] [Review][Patch] The per-page dedup reclassification was recorded as deferred in the spec but never entered the deferred-work ledger [_bmad-output/initiative-tenants/deferred-work.md:421]
 - [x] [Review][Patch] The two 256-character search bounds are an unenforced "mirror": neither constant is pinned, the 257 boundary is untested, and nothing ties them [src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs:40]
 - [x] [Review][Patch] The browser-Back discard notice claims a protected search page was unavailable when it was available, and uses that copy for fallback-mode discards too [src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor:584]
 - [x] [Review][Patch] `ListSurfaceStates.HasMore` is read by nothing but documented as retained for callers and layout decisions, and is still computed and passed [src/Hexalith.Tenants.UI/Components/Shared/ListSurfaceStates.razor:39]
@@ -520,7 +523,7 @@ below as the first two items.
 - [x] [Review][Patch] The split-local support-safety scanner still misses `text.Contains(...).ShouldBeFalse()` after `text = value.ToString()` [tests/Hexalith.Tenants.UI.Tests/SupportSafetyEvidenceGateTests.cs:194]
 - [x] [Review][Patch] The component-to-Memories boundary guard is bypassed by an alias or neutrally named service-locator wrapper outside the scanned component tree [tests/Hexalith.Tenants.UI.Tests/TenantsUiCompositionTests.cs:513]
 - [x] [Review][Patch] The storage-sink proof inspects JS invocation names but cannot observe `indexedDB` or cookie use inside the imported clipboard module [tests/Hexalith.Tenants.UI.Tests/Components/TenantListSurfaceTests.cs:1824]
-- [x] [Review][Patch] The evidence report's revision and three submodule pins are stale, and its blocker attribution excludes the Story 1.9 commit that introduced the unpublished catalog [_bmad-output/implementation-artifacts/story-1-9-authoritative-memories-search-with-protected-paging-evidence-2026-07-27.md:16]
+- [x] [Review][Patch] The evidence report's revision and three submodule pins are stale, and its blocker attribution excludes the Story 1.9 commit that introduced the unpublished catalog [_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-9-authoritative-memories-search-with-protected-paging-evidence-2026-07-27.md:16]
 - [x] [Review][Patch] The candidate-existence guard that omits `Reason` from SearchPageEmpty has no regression test with a non-None reason [src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor:201]
 - [x] [Review][Patch] SearchAndListUnavailable reaches gateway snapshots but its terminal rendered message and stable selector are unverified [src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor:478]
 - [x] [Review][Patch] Ordinary-fallback retained-position recovery stores its paging mode but no rendered test proves it selects SearchPagingRestarted copy [src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor:705]
@@ -531,3 +534,71 @@ below as the first two items.
 All 12 patch findings were applied. Default restore and solution build pass without a version override;
 the focused four-class run passed 419/419, the full UI suite passed 1,276/1,276, contracts passed
 115/115, and the sample suite passed 39/39.
+
+
+## Accepted scope from the v6 epic
+
+As a platform operator,
+I want to search the complete tenant set by name or identifier without trusting stale index data as row truth,
+So that I can find the right tenant quickly while preserving authorization, freshness, and paging safety.
+
+**Acceptance Criteria:**
+
+**Given** the operator submits a non-empty normalized search term
+**When** the server-side BFF performs tenant search
+**Then** it calls `MemoriesClient.SearchAsync` against `tenants-index` using the approved syntactic/BM25 mode and treats results only as ordered tenant-id candidates
+**And** no browser component calls Memories or receives a Memories credential, raw response, score payload, or internal offset.
+
+**Given** Memories returns candidate hits
+**When** the BFF processes the page
+**Then** tenant ids are parsed from the approved `tenant:{id}` source identity, malformed ids are dropped, duplicates are removed in first-returned order, and every surviving candidate is authorization-filtered and hydrated through the authoritative Tenants read path
+**And** Memories content, score, attributes, or lag never supplies displayed tenant name, status, counts, pending state, or freshness.
+
+**Given** hydrated authorized candidates are available
+**When** the visible page is composed
+**Then** the requested deterministic sort is applied to the authoritative rows within the page and exact status filtering uses the supported structured attribute when available or authoritative hydrated status in the documented interim
+**And** status filtering is never implemented as fuzzy text matching.
+
+**Given** malformed, duplicate, unauthorized, missing, or unhydrated hits occur
+**When** the next search position is calculated
+**Then** the internal offset advances by every raw Memories hit consumed, including dropped hits, and dropped rows are not backfilled from later offsets
+**And** partial hydration produces an honest degraded state explaining what still works without revealing hidden candidate existence.
+
+**Given** a search page has a next position
+**When** the paging cursor is issued
+**Then** the raw Memories offset is wrapped by the approved server-side cursor codec/DataProtection path and bound to authenticated user, normalized query, exact status, sort, direction, and page size
+**And** neither the raw offset nor protected cursor appears in visible copy, DOM attributes, clipboard values, logs, telemetry tags, or client-readable state.
+
+**Given** a cursor is tampered with, decoded by another user, used with a different search scope, expired, or invalidated
+**When** the next page is requested
+**Then** the server rejects cursor reuse, restarts the search from page 1, and shows an honest localized list-refreshed notice
+**And** no cross-user candidates, cursor contents, cryptographic details, or generic unsafe error are disclosed.
+
+**Given** the operator submits an empty or whitespace-only term
+**When** search state is normalized
+**Then** the unchanged authorization-safe cursor list from Story 1.2 is used
+**And** no Memories request or in-memory loaded-page re-filter is performed.
+
+**Given** Memories is unavailable, times out, returns invalid data, or is degraded
+**When** search handles the failure
+**Then** the normal cursor list remains usable with a non-blocking localized notice and distinct degraded/error behavior
+**And** tenant list access is never blocked by search-index availability.
+
+**Given** a tenant is newly created, renamed, disabled, or absent from a lagging index
+**When** search results are rendered
+**Then** the UI honestly tolerates eventual search-index consistency while every rendered row reflects current authorized Tenants data
+**And** index lag cannot resurrect deleted/hidden row truth or suppress freshness warnings on hydrated data.
+
+**Given** keyboard, screen-reader, responsive, localization, and support-safety requirements
+**When** the search, paging, notices, loading, partial, empty, error, and fallback states render
+**Then** controls use Fluent/FrontComposer primitives, focus and announcements are appropriate, safety columns remain visible, and EN/FR whole-string parity holds
+**And** stable selectors do not depend on tenant text, search results, scores, or color.
+
+**Given** the protected search implementation
+**When** focused unit, gateway, cursor-codec, cross-user isolation, tampering, scope-mismatch, malformed/duplicate/drop-accounting, authorization, hydration, fallback, bUnit, localization, responsive, accessibility, and support-safety tests run
+**Then** the SEARCH-CURSOR-1 contract and every edge path pass
+**And** exact commands, results, and any Memories-server handoff blocker are recorded without weakening fallback behavior.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-1-9-authoritative-memories-search-with-protected-paging.md)

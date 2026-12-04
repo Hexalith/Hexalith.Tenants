@@ -1,0 +1,59 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Reverify Projection-Confirmed Membership Command Foundation"
+description = "Every membership command to expose an honest, recoverable lifecycle"
+verify = "it uses the fixed `POST /api/v1/commands` endpoint, existing command contracts, and a client-generated ULID `messageId` idempotency key"
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-1-reverify-projection-confirmed-membership-command-foundation"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Add User to Tenant with Explicit Role"
+description = "To add a user directly to a tenant with an explicit role"
+verify = "Fluent controls collect the literal caller-supplied UserId and an explicit valid `TenantRole`"
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-2-add-user-to-tenant-with-explicit-role"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Change Tenant Member Role"
+description = "To change a tenant member's role"
+verify = "it identifies the target member, displays the last-confirmed current role and freshness context, and offers only valid supported `TenantRole` values through Fluent controls"
+covers = ["R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-3-change-tenant-member-role"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Remove Tenant Member with Complete Preview and Proof"
+description = "To remove a tenant member through a complete, evidence-backed flow"
+verify = "the target member, current tenant role, authoritative freshness, and destructive nature of the action are clear before interaction"
+covers = ["R3"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "2-4-remove-tenant-member-with-complete-preview-and-proof"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Wp 2a removal proof and audit available"
+description = "Wp 2a removal proof and audit available"
+verify = "Verify the completed behavior against the acceptance and evidence recorded in the imported plan."
+covers = ["R3"]
+after = []
+hitl = false
+risk = "high"
+v6_key = "2-4b-wp-2a-removal-proof-and-audit-available"

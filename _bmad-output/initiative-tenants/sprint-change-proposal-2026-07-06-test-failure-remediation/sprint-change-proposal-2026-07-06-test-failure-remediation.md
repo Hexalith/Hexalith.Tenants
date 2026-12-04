@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-07-06"
 title: "Sprint Change Proposal - Test Failure Remediation"
 date: "2026-07-06"
 project_name: "Hexalith.Tenants"

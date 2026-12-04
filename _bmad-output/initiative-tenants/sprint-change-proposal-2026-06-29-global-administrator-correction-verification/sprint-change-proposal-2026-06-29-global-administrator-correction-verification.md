@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal: Global Administrator Correction Verification"
+created: "2026-06-29"
+---
+
 # Sprint Change Proposal: Global Administrator Correction Verification
 
 Date: 2026-06-29
@@ -12,7 +18,7 @@ The Epic 5 retrospective refresh identified a changed dependency: global-adminis
 
 Evidence:
 
-- `_bmad-output/implementation-artifacts/epic-5-retro-2026-06-29.md` records the action item: "Create a focused global-administrator correction verification story before enabling global-administrator correction."
+- `_bmad-output/initiative-tenants/archive-v6/epic-5-retro-2026-06-29.md` records the action item: "Create a focused global-administrator correction verification story before enabling global-administrator correction."
 - `TenantCorrectionStartIntent` can model global-admin correction when command support is explicitly true, but the live path still passes `HasGlobalAdministratorCommandSupport: false`.
 - `CorrectionStartPanel` currently submits tenant-domain corrections only. Global-admin intents still fall through to command-support unavailable.
 - Story 4.3 and Story 4.4 provide reusable global-admin grant/remove command gateway methods and projection-confirmed page behavior.
@@ -86,7 +92,7 @@ So that platform authority recovery cannot be inferred from tenant-domain correc
 
 Rationale: Tenant-domain correction evidence cannot prove global-administrator correction safety. A story-level gate is required before enablement.
 
-Story: `_bmad-output/implementation-artifacts/5-7-global-administrator-correction-verification.md`
+Story: `_bmad-output/initiative-tenants/archive-v6/5-7-global-administrator-correction-verification.md`
 Section: New story file
 
 OLD:
@@ -105,7 +111,7 @@ last-admin safety, platform-governance rejection copy, proof lookup, and fail-cl
 
 Rationale: The Developer agent needs direct implementation context rather than a retrospective action item.
 
-Story: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+Story: `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 Section: Epic 5 status and action item tracking
 
 OLD:
@@ -180,9 +186,9 @@ Route to: Developer agent.
 
 Deliverables:
 
-- `_bmad-output/implementation-artifacts/5-7-global-administrator-correction-verification.md`
-- Updated `_bmad-output/planning-artifacts/epics.md`
-- Updated `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/archive-v6/5-7-global-administrator-correction-verification.md`
+- Updated `_bmad-output/initiative-tenants/archive-v6/epics.md`
+- Updated `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 Success criteria:
 

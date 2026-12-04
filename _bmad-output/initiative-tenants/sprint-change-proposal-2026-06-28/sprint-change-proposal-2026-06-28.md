@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal - 2026-06-28"
+created: "2026-06-28"
+---
+
 # Sprint Change Proposal - 2026-06-28
 
 Approval: approved by Administrator on 2026-06-28 (Correct Course — "Apply pre-approved syncs now").

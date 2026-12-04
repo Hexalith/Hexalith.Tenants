@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-06-06"
 title: "Sprint Change Proposal - FR15 Disable/Enable Soft Delete Reclassification"
 date: "2026-06-06"
 project_name: "Hexalith.Tenants"
@@ -12,18 +14,18 @@ approval:
   approved_at: "2026-06-06T10:54:05+02:00"
   approval_note: "Disable/enable is a reversible soft delete / availability-control flow. Hard delete will be added in a future release as an independent administrators-only CLI tool."
 affectedArtifacts:
-  - "_bmad-output/planning-artifacts/fallback-approval-record-2026-06-03.md"
-  - "_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md"
-  - "_bmad-output/planning-artifacts/epics.md"
-  - "_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md"
-  - "_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md"
+  - "_bmad-output/initiative-tenants/fallback-approval-record-2026-06-03.md"
+  - "_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md"
+  - "_bmad-output/initiative-tenants/archive-v6/epics.md"
+  - "_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md"
+  - "_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md"
   - "docs/tenants-ui-frontcomposer-dependency-map.md"
   - "docs/tenants-ui-phase-2-story-backlog.md"
   - "docs/tenants-ui-truth-state-and-action-availability-spec.md"
-  - "_bmad-output/planning-artifacts/implementation-readiness-report-2026-06-05-v2.md"
-  - "_bmad-output/implementation-artifacts/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md"
-  - "_bmad-output/implementation-artifacts/3-3-set-tenant-configuration-key-value-with-consequence-preview.md"
-  - "_bmad-output/implementation-artifacts/sprint-status.yaml"
+  - "_bmad-output/initiative-tenants/implementation-readiness-report-2026-06-05-v2/implementation-readiness-report-2026-06-05-v2.md"
+  - "_bmad-output/initiative-tenants/archive-v6/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md"
+  - "_bmad-output/initiative-tenants/archive-v6/3-3-set-tenant-configuration-key-value-with-consequence-preview.md"
+  - "_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml"
 ---
 
 # Sprint Change Proposal: FR15 Disable/Enable Soft Delete Reclassification
@@ -68,7 +70,7 @@ Update the affected artifacts, then refresh Story 3.2 and promote it from blocke
 
 ### 4.1 Fallback Approval Record
 
-File: `_bmad-output/planning-artifacts/fallback-approval-record-2026-06-03.md`
+File: `_bmad-output/initiative-tenants/fallback-approval-record-2026-06-03.md`
 
 Update the prior shared-blocker statement with language that distinguishes FR15 from hard destructive deletion:
 
@@ -78,7 +80,7 @@ This approval does not authorize hard destructive tenant deletion or global-admi
 
 ### 4.2 UX Experience Readiness Split
 
-File: `_bmad-output/planning-artifacts/ux-designs/ux-tenants-2026-06-02/EXPERIENCE.md`
+File: `_bmad-output/initiative-tenants/ux-tenants-2026-06-02/EXPERIENCE.md`
 
 Replace the readiness severity split that classifies FR15 as categorically blocked:
 
@@ -88,7 +90,7 @@ Readiness severity split. Reversible high-impact lifecycle controls, specificall
 
 ### 4.3 Epics
 
-File: `_bmad-output/planning-artifacts/epics.md`
+File: `_bmad-output/initiative-tenants/archive-v6/epics.md`
 
 Update the global blocked-action note:
 
@@ -104,7 +106,7 @@ Given lifecycle disable/enable is approved as a reversible soft-delete availabil
 
 ### 4.4 PRD
 
-File: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/prd.md`
+File: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md`
 
 Add this clarification to FR15:
 
@@ -114,7 +116,7 @@ For this phase, disable/enable is a reversible lifecycle soft-delete / availabil
 
 ### 4.5 PRD Addendum
 
-File: `_bmad-output/planning-artifacts/prds/prd-tenants-2026-06-02/addendum.md`
+File: `_bmad-output/initiative-tenants/prd-tenants-2026-06-02/addendum.md`
 
 Add this correction near promotion or fallback gate language:
 
@@ -139,8 +141,8 @@ Status rationale: Reversible lifecycle availability control, not hard destructiv
 
 Files:
 
-- `_bmad-output/implementation-artifacts/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/archive-v6/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 
 Applied after approval and artifact updates:
 

@@ -1,4 +1,5 @@
 ---
+type: "change-proposal"
 title: "Adopt HexalithEventStoreSecurityExtensions in Tenants AppHost"
 status: implemented
 created: 2026-06-26

@@ -1,7 +1,13 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Epic 1 Retrospective Follow-Through (Verify & Close)"
+created: "2026-06-30"
+---
+
 # Sprint Change Proposal — Epic 1 Retrospective Follow-Through (Verify & Close)
 
 - **Date:** 2026-06-30
-- **Trigger artifact:** `_bmad-output/implementation-artifacts/epic-1-retro-2026-06-06.md`
+- **Trigger artifact:** `_bmad-output/initiative-tenants/archive-v6/epic-1-retro-2026-06-06.md`
 - **Workflow:** Correct Course (`bmad-correct-course`)
 - **Mode:** Verify & close (residual-gap audit), batch review
 - **Facilitator:** Amelia (Developer)
@@ -81,7 +87,7 @@ None. No code, schema, API, or CI change. Documentation + tracking only.
 
 ### Edit 2 — Traceability registration (governance)
 
-- **File:** `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- **File:** `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - **Section:** `action_items` (append after the last entry, line 175)
 - **Rationale:** Register the five Epic 1 retro action items with their verified closure status so the retrospective→action-item→closure chain is complete and `sprint-status` surfaces nothing falsely open. Schema mirrors the existing Epic 3 / Epic 5 entries.
 
@@ -92,32 +98,32 @@ None. No code, schema, API, or CI change. Documentation + tracking only.
     action: "Update verified documentation drift from Epic 1 implementation so architecture, README, and UI planning specs no longer contradict InteractiveServer, contextual Users, literal IDs, or resolved FC-LYT/FC-TBL decisions."
     owner: "Paige (Technical Writer)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-1-retro-2026-06-06.md"
-    resolution_source: "_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-30-epic-1-retro-follow-through.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-1-retro-2026-06-06.md"
+    resolution_source: "_bmad-output/initiative-tenants/sprint-change-proposal-2026-06-30-epic-1-retro-follow-through/sprint-change-proposal-2026-06-30-epic-1-retro-follow-through.md"
   - id: epic-1-retro-2026-06-06-command-foundation-readiness
     epic: 1
     action: "Add an Epic 2 command-foundation readiness check before Story 2.1 (command gateway, lifecycle states, one-at-a-time admission, projection re-query confirmation, safe rejection mapping, audit handoff)."
     owner: "Amelia (Developer) and Winston (System Architect)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-1-retro-2026-06-06.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-1-retro-2026-06-06.md"
   - id: epic-1-retro-2026-06-06-ui-pre-review-checklist
     epic: 1
     action: "Promote repeated review findings into a pre-review checklist for UI stories (row headers, aria-describedby, resource parity, surface-specific selectors, false-success fallthroughs, support-safe source checks, File List vs git reality)."
     owner: "Murat (Test Architect)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-1-retro-2026-06-06.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-1-retro-2026-06-06.md"
   - id: epic-1-retro-2026-06-06-test-env-blockers
     epic: 1
     action: "Track pre-existing test-environment blockers separately from Epic 1 UI quality (.NET 10 MTP/VSTest behavior, NuGet audit network access, AppHost DAPR component evidence, Server/Integration prerequisite failures)."
     owner: "Winston (System Architect)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-1-retro-2026-06-06.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-1-retro-2026-06-06.md"
   - id: epic-1-retro-2026-06-06-support-safe-copy-reuse
     epic: 1
     action: "Keep support-safe copy and redaction patterns (classifier-first) available for Epic 2 command/audit references."
     owner: "Amelia (Developer)"
     status: done
-    source: "_bmad-output/implementation-artifacts/epic-1-retro-2026-06-06.md"
+    source: "_bmad-output/initiative-tenants/archive-v6/epic-1-retro-2026-06-06.md"
 ```
 
 ---

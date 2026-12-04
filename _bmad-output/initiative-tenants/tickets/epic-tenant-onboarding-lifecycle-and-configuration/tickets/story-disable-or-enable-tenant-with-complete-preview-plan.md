@@ -1,14 +1,18 @@
 ---
+ticket: 4
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-3-4-disable-or-enable-tenant-with-complete-preview.md
+baseline_revision: 536e5c33230f2c2b04b80fb07ed0be631db9b5db
 title: 'Disable or Enable Tenant with Complete Preview'
-type: 'feature'
 created: '2026-08-22'
-status: 'done'
 baseline_commit: '536e5c33230f2c2b04b80fb07ed0be631db9b5db'
 review_loop_iteration: 7
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-3-context.md'
   - '{project-root}/docs/tenants-ui-truth-state-and-action-availability-spec.md'
 ---
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -49,8 +53,8 @@ context:
 
 ## File List
 
-- `_bmad-output/implementation-artifacts/deferred-work.md`
-- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/initiative-tenants/deferred-work.md`
+- `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`
 - `docs/tenants-ui-truth-state-and-action-availability-spec.md`
 - `references/Hexalith.Builds`
 - `references/Hexalith.Commons`
@@ -146,17 +150,17 @@ Lifecycle proof is conjunctive: exact tracked-command event evidence AND intende
 **Commands:**
 - `dotnet build tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj --configuration Release --no-restore -warnaserror -m:1 -nr:false` -- expected: zero warnings and errors.
 - `tests/Hexalith.Tenants.UI.Tests/bin/Release/net10.0/Hexalith.Tenants.UI.Tests -noLogo -noColor -parallel none` -- expected: all UI tests pass.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-3-4-disable-or-enable-tenant-with-complete-preview.md` -- expected: no undeclared gitlink movement.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-disable-or-enable-tenant-with-complete-preview-plan.md` -- expected: no undeclared gitlink movement.
 
 ## Initial Review Order
 
 **Submit boundary and preview integrity**
 
 - Revalidates captured authoritative facts and serializes dispatch before any command leaves the UI.
-  [`TenantLifecycleCommandFlow.razor:489`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L489)
+  [`TenantLifecycleCommandFlow.razor:489`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L489)
 
 - Rejects every preview/proof mismatch against the immutable preview snapshot.
-  [`TenantLifecycleCommandFlow.razor:710`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L710)
+  [`TenantLifecycleCommandFlow.razor:710`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L710)
 
 **Causal reconciliation and retained ownership**
 
@@ -167,32 +171,32 @@ Lifecycle proof is conjunctive: exact tracked-command event evidence AND intende
   [`TenantCreateCommandModels.cs:2103`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs#L2103)
 
 - Prevents stale renders from replacing a newer retained logical attempt.
-  [`TenantLifecycleAttemptTracker.cs:45`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleAttemptTracker.cs#L45)
+  [`TenantLifecycleAttemptTracker.cs:45`](../../../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleAttemptTracker.cs#L45)
 
 **Proof and command identity boundaries**
 
 - Fetches lifecycle proof independently from mutable page state.
-  [`TenantQueryGateway.cs:296`](../../src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs#L296)
+  [`TenantQueryGateway.cs:296`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs#L296)
 
 - Cancels route-stale proof reads before returning evidence to the flow.
-  [`TenantDetailPage.razor:2075`](../../src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor#L2075)
+  [`TenantDetailPage.razor:2075`](../../../../../src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor#L2075)
 
 - Verifies returned message and aggregate identity for lifecycle status.
-  [`TenantCommandGateway.cs:432`](../../src/Hexalith.Tenants.UI/Services/Gateways/TenantCommandGateway.cs#L432)
+  [`TenantCommandGateway.cs:432`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/TenantCommandGateway.cs#L432)
 
 **Regression evidence and localized states**
 
 - Exercises remount adoption without redispatch or dismissing retained ownership.
-  [`TenantLifecycleActionAvailabilityTests.cs:354`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L354)
+  [`TenantLifecycleActionAvailabilityTests.cs:354`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L354)
 
 - Proves every changed preview fact blocks before activity and dispatch.
-  [`TenantLifecycleActionAvailabilityTests.cs:931`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L931)
+  [`TenantLifecycleActionAvailabilityTests.cs:931`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L931)
 
 - Covers conjunctive proof, pending propagation, and terminal monotonicity.
-  [`TenantLifecycleCommandSnapshotTests.cs:18`](../../tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleCommandSnapshotTests.cs#L18)
+  [`TenantLifecycleCommandSnapshotTests.cs:18`](../../../../../tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleCommandSnapshotTests.cs#L18)
 
 - Keeps EN/FR pending and rejection outcomes whole-string and support-safe.
-  [`TenantsResources.resx:927`](../../src/Hexalith.Tenants.UI/Resources/TenantsResources.resx#L927)
+  [`TenantsResources.resx:927`](../../../../../src/Hexalith.Tenants.UI/Resources/TenantsResources.resx#L927)
 
 ## Review Findings
 
@@ -215,7 +219,7 @@ Lifecycle proof is conjunctive: exact tracked-command event evidence AND intende
 - [x] [Review][Patch] Deleted snapshot coverage was not replaced [tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleCommandSnapshotTests.cs:1] — `Blocked_and_duplicate_lifecycle_states_are_assertive_non_success_states` was removed and nothing replaced it, so `TenantLifecycleCommandSnapshot.Blocked` and lifecycle `DuplicatePrevented` now have zero test coverage despite both being reachable from `SubmitCoreAsync` (and `Blocked` being implicated in three findings above). The per-status `LiveRegionPoliteness` column was also dropped from the status theory; only one politeness assertion survives in the whole file, so politeness regressions in the rewritten `ApplyStatus` switch go undetected. Severity: medium.
 - [x] [Review][Patch] The flow-level `TrackingMismatch` path is unreachable in tests [tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs:1] — `StubTenantCommandGateway.GetStatusAsync` unconditionally returns `Status with { HasVerifiedCommandIdentity = true }` whenever `Status.Status` is non-null, so no bUnit test drives `ApplyStatus`'s `!status.HasVerifiedCommandIdentity → TrackingMismatch` branch (`TenantCreateCommandModels.cs:2011-2014`) through the real component. It is covered only at the isolated snapshot and gateway levels, though it is the story's central "no success without exact-command evidence" guarantee. Severity: medium.
 - [x] [Review][Patch] Submit-time re-evaluation is skipped entirely when `Availability.Evidence` is null [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:602] — `currentAuthorization` is computed at `:563-576` and then discarded unless `Availability.Evidence is not null`, so the null path dispatches with no authority re-verification. Not reachable through `TenantDetailPage` today (it always supplies `HighImpactEvidence(...)`, and `HighImpactAvailability` throws on null), but it is a latent fail-open: a future caller omitting evidence silently disables the entire submit-time gate. Make the null case block rather than skip. Severity: medium.
-- [x] [Review][Patch] Undeclared `references/Hexalith.Builds` gitlink movement, plus two status contradictions [_bmad-output/implementation-artifacts/spec-3-4-disable-or-enable-tenant-with-complete-preview.md:1] — `python3 scripts/validate-story-gitlinks.py <this file>` exits 1: `references/Hexalith.Builds 4eb3392 -> 2f46aae` is `[UNDECLARED]` (the File List declares only `Hexalith.FrontComposer`), which the spec's own Verification section says must not happen and which "Ask First: touching a submodule" covers. Separately, this file's frontmatter says `status: 'done'` while `sprint-status.yaml:103` says `review`. Also, the `536e5c33..HEAD` range bundles Story 3.3's review closure (commit `d3527c84`: the `TenantHighImpactActionAvailabilityEvaluator` domain-outcome gating, FR diacritics across ~30 strings, the two configuration-flow CSS restorations, and removal of the `{action}-domain-outcome` stable selector) without 3.4's File List or Completion Notes acknowledging that the range is not 3.4-only. Severity: medium.
+- [x] [Review][Patch] Undeclared `references/Hexalith.Builds` gitlink movement, plus two status contradictions [_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-disable-or-enable-tenant-with-complete-preview-plan.md:1] — `python3 scripts/validate-story-gitlinks.py <this file>` exits 1: `references/Hexalith.Builds 4eb3392 -> 2f46aae` is `[UNDECLARED]` (the File List declares only `Hexalith.FrontComposer`), which the spec's own Verification section says must not happen and which "Ask First: touching a submodule" covers. Separately, this file's frontmatter says `status: 'done'` while `sprint-status.yaml:103` says `review`. Also, the `536e5c33..HEAD` range bundles Story 3.3's review closure (commit `d3527c84`: the `TenantHighImpactActionAvailabilityEvaluator` domain-outcome gating, FR diacritics across ~30 strings, the two configuration-flow CSS restorations, and removal of the `{action}-domain-outcome` stable selector) without 3.4's File List or Completion Notes acknowledging that the range is not 3.4-only. Severity: medium.
 - [x] [Review][Patch] Dead resource key added in EN, FR, and the test stub [src/Hexalith.Tenants.UI/Resources/TenantsResources.resx:906] — `Tenants.Lifecycle.ProjectionVersion.Unknown` is referenced by zero production code paths; its only other occurrence is the bUnit localizer stub at `TenantLifecycleActionAvailabilityTests.cs:1350`. Either wire it to the missing-version state or remove all three. (EN/FR key parity itself is clean: 1344/1344, and all 20 touched keys carry distinct French values.) Severity: low.
 - [x] [Review][Patch] Transport-failure copy duplicates the state line instead of using the message added for it [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:697] — the catch sets `SafeMessageKey = "Tenants.Lifecycle.State.Failed"`, a state-description string, so the safe-message paragraph repeats verbatim what the state paragraph already says. The gateway-result failure branch immediately above (`:678`) uses the newly added `Tenants.Lifecycle.Message.Failed`. Two different strings for the same user-visible situation. Severity: low.
 - [x] [Review][Patch] Narrow-viewport `display: none` hides a `tabindex="-1"` focus target [src/Hexalith.Tenants.UI/Components/Tenants/Configuration/SetTenantConfigurationFlow.razor.css:123] — the restored rule hides `.tenants-config-set__open-focus`, which is the `@ref="_openElement"` span at `SetTenantConfigurationFlow.razor:23`. `FocusAsync()` on a `display: none` element is a no-op, so focus falls back to the document body. `RemoveTenantConfigurationFlow.razor.css` has no counterpart rule because that flow has no `__open-focus` element, so the asymmetry itself is fine. Both files belong to Stories 3.5/3.6 and appear in neither spec's File List. Severity: low.
@@ -244,7 +248,7 @@ Lifecycle proof is conjunctive: exact tracked-command event evidence AND intende
 - [x] [Review][Patch] An unavailable proof snapshot is reported as "the preview changed" [src/Hexalith.Tenants.UI/Services/Gateways/ITenantQueryGateway.cs:48] — the default `GetLifecycleProjectionProofAsync` returns a non-null `TenantDetailSnapshot.Unavailable(...)`, which passes `SubmitCoreAsync`'s `submitProof is null` check and then fails `IsMatchingPreviewProof`, telling the user "Tenant identity, lifecycle, freshness, or projection evidence changed while the preview was open" when nothing changed and the read simply failed. Loop 1 fixed the `null` variant; this is the non-null-but-unavailable variant. Test the snapshot's availability before the match check and route it to `Tenants.Lifecycle.Unavailable.ProofRead`.
 - [x] [Review][Patch] `MergeSameAttempt` silently discards same-rank forward updates [src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleAttemptTracker.cs:143] — when the incoming snapshot has the same `ProgressRank` and the same `PendingStatusPollCount`, the **retained** one wins. `SetSnapshot` calls `Remember` on every state change, including a `ConfirmProjection` result that stays `ProjectionPending` while carrying an updated `LastConfirmedStatus`/`LastConfirmedProjection`. Those fields are dropped (and `Remember` still returns `true`), so a remount can adopt a staler last-confirmed projection than the flow had. `Late_same_message_snapshot_cannot_regress_...` pins only that progress does not go backwards.
 - [x] [Review][Defer] Narrow viewport hides the Set-configuration flow's only visible exit [src/Hexalith.Tenants.UI/Components/Tenants/Configuration/SetTenantConfigurationFlow.razor.css:123] — the new `.tenants-config-set__form { display: none; }` at `max-width: 767px` hides an action stack that contains submit, refresh **and cancel**, so an editor opened wide and then narrowed has no visible exit control. `RemoveTenantConfigurationFlow.razor:113` carries an explicit comment that Cancel deliberately lives *outside* the form for exactly this reason; the Set flow was not given the same treatment. Escape still exits, so this is degradation rather than a trap. Both new rules also omit the `/* fc-css-exception: ... */` comment every neighbouring layout rule in the same media block carries. (These files belong to Stories 3.5/3.6 — Boundaries fences them under "Ask First".)
-- [x] [Review][Patch] File List declares 12 of the 23 changed `src/` files [_bmad-output/implementation-artifacts/spec-3-4-disable-or-enable-tenant-with-complete-preview.md:50] — undeclared but changed by this story's own commits (`d3527c84`, `f516817e`, `ee02d7f7`): `Services/Gateways/{ITenantCommandGateway,TenantCommandGateway,ITenantQueryGateway,TenantQueryGateway,UnavailableTenantCommandGateway}.cs` (all five are named in the Code Map, so the work is intended — only the declaration is missing), `Extensions/TenantsUiServiceCollectionExtensions.cs`, `State/TenantCommands/TenantAggregateCommandAdmissionGate.cs`, `Services/Configuration/TenantConfigurationSafeComposer.cs`, `State/TenantDetail/TenantConfigurationManagementContext.cs`, `State/TenantDetail/TenantHighImpactSupportEvidence.cs`, `Components/Tenants/Configuration/RemoveTenantConfigurationFlow.razor.css`. The Completion Notes attribute the range's extra content to submodule pointer movement only. The gitlink validator passes, but it only checks `references/` — the same declaration discipline is failing one level down.
+- [x] [Review][Patch] File List declares 12 of the 23 changed `src/` files [_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-disable-or-enable-tenant-with-complete-preview-plan.md:50] — undeclared but changed by this story's own commits (`d3527c84`, `f516817e`, `ee02d7f7`): `Services/Gateways/{ITenantCommandGateway,TenantCommandGateway,ITenantQueryGateway,TenantQueryGateway,UnavailableTenantCommandGateway}.cs` (all five are named in the Code Map, so the work is intended — only the declaration is missing), `Extensions/TenantsUiServiceCollectionExtensions.cs`, `State/TenantCommands/TenantAggregateCommandAdmissionGate.cs`, `Services/Configuration/TenantConfigurationSafeComposer.cs`, `State/TenantDetail/TenantConfigurationManagementContext.cs`, `State/TenantDetail/TenantHighImpactSupportEvidence.cs`, `Components/Tenants/Configuration/RemoveTenantConfigurationFlow.razor.css`. The Completion Notes attribute the range's extra content to submodule pointer movement only. The gitlink validator passes, but it only checks `references/` — the same declaration discipline is failing one level down.
 - [x] [Review][Patch] `ApplyStatus`'s rejection/degraded/timeout message keys are never asserted [tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleCommandSnapshotTests.cs:102] — `ApplyStatus` now selects its own key via a four-way `RejectionCode` switch (`TenantCreateCommandModels.cs:2069-2076`) plus `Tenants.Lifecycle.Message.Degraded` (`:2088`) and `.UnableToVerify` (`:2099`). `Command_status_results_remain_distinct_before_projection_confirmation` drives `Rejected`/`PublishFailed`/`TimedOut` but asserts only `State`, `AuditState`, and `LiveRegionPoliteness`. Mapping `"TenantNotFound"` to the `InsufficientPermissions` key leaves the whole suite green. Consequence: an operator whose command was rejected because the tenant no longer exists is told they lack permission. Add the expected `SafeMessageKey` as a column on that theory, plus rows for the remaining codes and an unknown code.
 - [x] [Review][Patch] The Refresh re-baseline branch has no test [tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs:692] — `RefreshStatusCoreAsync:909-921` re-previews from a fresh proof while still `Previewed`, and it is the only writer of `PreviewProjectionVersion` after the initial `OnParametersSet` preview. Every `tenants-lifecycle-refresh` click in the suite happens *after* acceptance, so the branch is never entered; deleting it leaves the suite green while the UI's own recovery copy ("Refresh and review a new complete preview before submitting") stops working and the preview becomes permanently unsubmittable. Add a test that opens a preview, advances the proof version, clicks Refresh, and asserts submit dispatches once.
 - [x] [Review][Patch] The `RetainedDifferentIntent` guard has no test [tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs:1865] — `SubmitCoreAsync:557-561` is the last guard before dispatch for an opposite-direction submit over a retained attempt, and the only `tests/` hit for that key is a `StubTenantsLocalizer` dictionary entry. The nearest test (`Pending_attempt_cannot_be_dismissed_and_remount_adopts_handle_without_redispatch`) has Enable ineligible for an unrelated reason (`LifecycleStateAlreadySet`), so it never exercises this path. Removing the guard dispatches a second lifecycle command while an attempt is retained — breaking the one-attempt-per-tenant invariant the tracker exists to enforce — with nothing failing. Add a test seeding a retained attempt for one operation and submitting the opposite.
@@ -332,7 +336,7 @@ Gitlink guard PASS (4 declared pointers). Independent baseline on a clean tree: 
 - [x] [Review][Patch] No test covers a refused aggregate-admission lease — `Tenants.Commands.Unavailable.AggregateInFlight` has zero test hits repo-wide. Every lifecycle submit test either leaves `CommandActivityLease` null or returns `true`, so both the submit-time guard and the retained-remount reacquisition guard can be deleted without a failing test. [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:1070,646] — APPLIED 2026-08-25.
 - [x] [Review][Patch] Dead lifecycle code — `SubmitCoreAsync`'s `if (_isSubmitting)` block is unreachable (`SubmitAsync` already returns at :807), `SetSnapshot(..., preserveDispatchIdentity: true)` is never called, and `TenantLifecycleAvailability.ForConfirmation` is superseded by `EvaluateSubmitProof`. [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:847,661] — APPLIED 2026-08-25.
 - [x] [Review][Patch] Relocated domain-outcome `<small>` lost its styled container — moved out of `p.tenant-lifecycle__reason`, so it no longer inherits `overflow-wrap: anywhere` or the governed grid exception, and the `@media (forced-colors: active)` block does not name it. [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor:104] — APPLIED 2026-08-25.
-- [x] [Review][Patch] Spec Tasks item 1 checks off `TenantMembershipCommandProvenance.cs`, but its diff against the baseline is empty and it is absent from the File List; Loop 2 moved lifecycle ordering into `TenantLifecycleProjectionVersion` instead. [_bmad-output/implementation-artifacts/spec-3-4-disable-or-enable-tenant-with-complete-preview.md:108] — APPLIED 2026-08-25.
+- [x] [Review][Patch] Spec Tasks item 1 checks off `TenantMembershipCommandProvenance.cs`, but its diff against the baseline is empty and it is absent from the File List; Loop 2 moved lifecycle ordering into `TenantLifecycleProjectionVersion` instead. [_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-disable-or-enable-tenant-with-complete-preview-plan.md:108] — APPLIED 2026-08-25.
 
 - [x] [Review][Defer] `UnavailableTenantCommandGateway` returns raw English `Failed("Tenant command gateway configuration is missing.")` instead of the interface's localized `FailedWithKey` default — deferred, pre-existing pattern across all 13 members; the two new tracked overrides match their siblings and fixing only those would split the file. [src/Hexalith.Tenants.UI/Services/Gateways/UnavailableTenantCommandGateway.cs:7]
 - [x] [Review][Defer] `TenantsResources.fr.resx` is only partially re-accented — this diff fixed ~30 `Tenants.HighImpact.*` entries while ~175 other lines keep unaccented text. Key parity holds (1356/1356) — deferred, pre-existing and outside this story's surface. [src/Hexalith.Tenants.UI/Resources/TenantsResources.fr.resx]
@@ -343,22 +347,22 @@ Gitlink guard PASS (4 declared pointers). Independent baseline on a clean tree: 
 **Coherent preview, dispatch, and reconciliation**
 
 - Captures immutable intent and evidence before bounded preflight awaits.
-  [`TenantLifecycleCommandFlow.razor:912`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L912)
+  [`TenantLifecycleCommandFlow.razor:912`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L912)
 
 - Revalidates context after asynchronous admission before dispatching.
-  [`TenantLifecycleCommandFlow.razor:1079`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1079)
+  [`TenantLifecycleCommandFlow.razor:1079`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1079)
 
 - Rejects expired dispatch before invoking the tracked gateway.
-  [`TenantLifecycleCommandFlow.razor:1137`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1137)
+  [`TenantLifecycleCommandFlow.razor:1137`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1137)
 
 - Serializes initial reconciliation and concurrent SignalR replay.
-  [`TenantLifecycleCommandFlow.razor:1297`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1297)
+  [`TenantLifecycleCommandFlow.razor:1297`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1297)
 
 - Preserves event-evidenced last-chance proof after status timeout.
-  [`TenantLifecycleCommandFlow.razor:1436`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1436)
+  [`TenantLifecycleCommandFlow.razor:1436`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1436)
 
 - Bounds retained I/O to ownership and configured deadlines.
-  [`TenantLifecycleCommandFlow.razor:1661`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1661)
+  [`TenantLifecycleCommandFlow.razor:1661`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1661)
 
 **Monotonic proof and retained ownership**
 
@@ -369,50 +373,50 @@ Gitlink guard PASS (4 declared pointers). Independent baseline on a clean tree: 
   [`TenantCreateCommandModels.cs:2266`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs#L2266)
 
 - Merges same-attempt progress while freezing immutable dispatch evidence.
-  [`TenantLifecycleAttemptTracker.cs:277`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleAttemptTracker.cs#L277)
+  [`TenantLifecycleAttemptTracker.cs:277`](../../../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleAttemptTracker.cs#L277)
 
 - Orders terminal tombstones so expired late attempts cannot overwrite newer ownership.
-  [`TenantLifecycleAttemptTracker.cs:378`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleAttemptTracker.cs#L378)
+  [`TenantLifecycleAttemptTracker.cs:378`](../../../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleAttemptTracker.cs#L378)
 
 - Releases tracker-owned gates after remount observes bounded ownership expiry.
-  [`TenantDetailPage.razor:558`](../../src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor#L558)
+  [`TenantDetailPage.razor:558`](../../../../../src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor#L558)
 
 **Support safety and accessibility**
 
 - Exposes tracked capability before confirmation and uses unambiguous stable-id methods.
-  [`ITenantCommandGateway.cs:7`](../../src/Hexalith.Tenants.UI/Services/Gateways/ITenantCommandGateway.cs#L7)
+  [`ITenantCommandGateway.cs:7`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/ITenantCommandGateway.cs#L7)
 
 - Rejects blank tracked identifiers before transport.
-  [`TenantCommandGateway.cs:338`](../../src/Hexalith.Tenants.UI/Services/Gateways/TenantCommandGateway.cs#L338)
+  [`TenantCommandGateway.cs:338`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/TenantCommandGateway.cs#L338)
 
 - Restores lifecycle launcher focus safely across disconnected browser circuits.
-  [`TenantLifecycleActionAvailability.razor:362`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor#L362)
+  [`TenantLifecycleActionAvailability.razor:362`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor#L362)
 
 **Regression evidence**
 
 - Covers never-completing authority and projection preflight providers.
-  [`TenantLifecycleActionAvailabilityTests.cs:75`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L75)
+  [`TenantLifecycleActionAvailabilityTests.cs:75`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L75)
 
 - Covers dispatch, status, and proof deadline lease release.
-  [`TenantLifecycleActionAvailabilityTests.cs:760`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L760)
+  [`TenantLifecycleActionAvailabilityTests.cs:760`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L760)
 
 - Proves submit reconciliation replays concurrent SignalR safely.
-  [`TenantLifecycleActionAvailabilityTests.cs:1604`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L1604)
+  [`TenantLifecycleActionAvailabilityTests.cs:1604`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L1604)
 
 - Blocks unsupported tracked gateways before confirmation or provider calls.
-  [`TenantLifecycleActionAvailabilityTests.cs:1740`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L1740)
+  [`TenantLifecycleActionAvailabilityTests.cs:1740`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L1740)
 
 - Preserves last-chance proof when an event-evidenced status read hangs.
-  [`TenantLifecycleActionAvailabilityTests.cs:2035`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L2035)
+  [`TenantLifecycleActionAvailabilityTests.cs:2035`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L2035)
 
 - Covers tombstone ordering, immutable evidence, and version-only merge precedence.
-  [`TenantLifecycleAttemptTrackerTests.cs:347`](../../tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleAttemptTrackerTests.cs#L347)
+  [`TenantLifecycleAttemptTrackerTests.cs:347`](../../../../../tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleAttemptTrackerTests.cs#L347)
 
 - Covers monotonic proof and saturating evidence revisions.
-  [`TenantLifecycleCommandSnapshotTests.cs:645`](../../tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleCommandSnapshotTests.cs#L645)
+  [`TenantLifecycleCommandSnapshotTests.cs:645`](../../../../../tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleCommandSnapshotTests.cs#L645)
 
 - Proves remount releases an expired tracker-owned aggregate gate.
-  [`TenantDetailSurfaceTests.cs:823`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs#L823)
+  [`TenantDetailSurfaceTests.cs:823`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs#L823)
 
 ### Review Findings
 
@@ -428,7 +432,7 @@ Gitlink guard PASS (4 declared pointers). Independent baseline on a clean tree: 
 - [x] [Review][Patch] `AwaitWithinAttemptAsync`/`AwaitWithinDeadlineAsync` time out the await, never the operation [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:1631] — both end in `task.WaitAsync(remaining)`, and none of the eight call sites (`:917`, `:954`, `:1144`, `:1345`, `:1410`, `:1470`, `:1496`) passes a `CancellationToken`, although `GetLifecycleProjectionProofAsync`, `GetStatusAsync`, and `Enable/DisableTenantTrackedAsync` all accept one and `TenantDetailPage.BeginLifecycleProof` already builds a CTS that is never cancelled on timeout. A hung call keeps running server-side and its eventual fault surfaces as an unobserved task exception. Severity: medium.
 - [x] [Review][Patch] `UnavailableTenantCommandGateway` overrides this change's own localized interface defaults with raw English [src/Hexalith.Tenants.UI/Services/Gateways/UnavailableTenantCommandGateway.cs:64] — `ITenantCommandGateway.EnableTenantTrackedAsync`/`DisableTenantTrackedAsync` were added with `FailedWithKey("Tenants.Lifecycle.Unavailable.CommandSurface")` (`ITenantCommandGateway.cs:58-76`), but the registered fallback (`TenantsUiServiceCollectionExtensions.cs:186`) overrides both with `Failed("Tenant command gateway configuration is missing.")`, making the localized default dead code. `DisplaySafeMessage` (`TenantLifecycleCommandFlow.razor:352-355`) falls back to the raw `SafeMessage`, so the untranslated string reaches the operator in both EN and FR. Severity: medium.
 - [x] [Review][Patch] The non-retained "in-flight or command surface" recovery branch is unverified [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor:286] — `Tenants.Lifecycle.Unavailable.InFlightOrCommandSurface.Recovery` appears in the test tree only in the stub localizer (`TenantLifecycleActionAvailabilityTests.cs:2932`); the four `*-recovery` assertions (`:1845`, `:1884`, `:2202`, `:2513`) cover StaleData, the *retained* branch, a not-null-or-whitespace check, and the eligible case. Deleting the branch so it falls through to `Localizer[highImpact.RecoveryKey]` leaves the suite green while an operator blocked purely by a sibling command or a disconnected surface is told "No recovery is needed." Add the assertion to `Command_surface_unavailable_disables_lifecycle_action_without_gateway_call` (`:1741`). Severity: medium.
-- [x] [Review][Patch] Four changed `src/` files are undeclared in the File List, including a public API removal [_bmad-output/implementation-artifacts/spec-3-4-disable-or-enable-tenant-with-complete-preview.md:60] — the range changes 30 `src/` files; the File List declares 26. Undeclared: `State/TenantDetail/TenantLifecycleAvailability.cs` (the **public** `ForConfirmation(bool, TenantLifecycleAuthorizationReflectionState?)` was deleted, and it is absent from the Code Map too), `Components/Tenants/Configuration/SetTenantConfigurationFlow.razor`, `Components/Tenants/Configuration/RemoveTenantConfigurationFlow.razor` (both Story 3.5/3.6 markup — only their `.razor.css` siblings are declared, so the spec reads as if the CSS moved without the markup), and `Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor.css`. Severity: medium.
+- [x] [Review][Patch] Four changed `src/` files are undeclared in the File List, including a public API removal [_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-disable-or-enable-tenant-with-complete-preview-plan.md:60] — the range changes 30 `src/` files; the File List declares 26. Undeclared: `State/TenantDetail/TenantLifecycleAvailability.cs` (the **public** `ForConfirmation(bool, TenantLifecycleAuthorizationReflectionState?)` was deleted, and it is absent from the Code Map too), `Components/Tenants/Configuration/SetTenantConfigurationFlow.razor`, `Components/Tenants/Configuration/RemoveTenantConfigurationFlow.razor` (both Story 3.5/3.6 markup — only their `.razor.css` siblings are declared, so the spec reads as if the CSS moved without the markup), and `Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor.css`. Severity: medium.
 - [x] [Review][Patch] No `ILogger` on any new lifecycle failure path [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:691] — `SubmitCoreAsync`, `DispatchTrackedAttemptAsync`, `RefreshStatusCoreAsync`, `SetSnapshot`'s `catch (ArgumentException)`, and `RenderIfAliveAsync` all discard the exception, so a production `UnableToVerify` on a high-impact enable/disable is undiagnosable. The project already injects `ILogger` in UI pages including `TenantDetailPage.razor`, so this is a gap against an existing convention, not a new dependency. Severity: medium.
 - [x] [Review][Patch] `CompareSequences` overloads `0` for both "equal" and "not comparable" [src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleProjectionVersion.cs:52] — its own doc comment admits it, and both callers treat `0` as no-preference: the regression guard at `TenantCreateCommandModels.cs:2292` (`< 0`) never rejects an opaque marker that went backwards, and `TenantLifecycleAttemptTracker.MergeSameAttempt:283` falls through to the `preferred` tie-break. No false confirmation today, because the strict `Compare` returns `PrefixMismatch` for non-`tenant-sequence:` markers — but the guard silently stops working if `Compare` is ever loosened. Return a tri-state instead. Severity: low.
 - [x] [Review][Patch] `ForUnavailableReason` throws `ArgumentOutOfRangeException` from a render path [src/Hexalith.Tenants.UI/State/TenantDetail/TenantHighImpactReasonCategoryNames.cs:24] — called from `ReasonCategory` during component render; in Blazor Server an undefined enum value would tear down the circuit. Unreachable today (every producer is the evaluator, which only emits defined members), but the sibling `StatusText`/`FreshnessText` in the same component use the `Enum.IsDefined(x) ? x : Fallback` idiom. Severity: low.
@@ -456,7 +460,7 @@ Gitlink guard PASS (4 declared pointers). Independent baseline on a clean tree: 
 <!-- bmad-code-review 2026-08-26 (loop 6, scope = bfc62b21 only, the "close remaining Loop 5 production-source patches" commit) — layers: blind-hunter, edge-case-hunter, verification-gap, acceptance-auditor (all completed, none failed) -->
 <!-- Adversarial focus this pass: verify the 15 Loop 5 patch findings + 2 decisions this commit claims to close actually hold, rather than trusting the [x] markers. Gitlink guard PASS (5 declared pointers). -->
 
-- [x] [Review][Patch] **[Resolved 2026-08-27 (Loop 7): frontmatter set to `in-progress`]** Spec frontmatter `status: 'done'` contradicts `sprint-status.yaml`'s `review` for the same story, set in this same commit [_bmad-output/implementation-artifacts/spec-3-4-disable-or-enable-tenant-with-complete-preview.md:5] — this is a recurrence of the exact defect class ("two status contradictions") a Loop 3 finding raised and marked resolved in this same spec. It also reads false on the evidence: the K&R-braces finding below shows this commit did not fully close everything the Loop 5 checklist claims, so `review` is the accurate state, not `done`. Fix: set frontmatter `status` back to `'review'` (or `in-progress`) to match the tracker.
+- [x] [Review][Patch] **[Resolved 2026-08-27 (Loop 7): frontmatter set to `in-progress`]** Spec frontmatter `status: 'done'` contradicts `sprint-status.yaml`'s `review` for the same story, set in this same commit [_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-disable-or-enable-tenant-with-complete-preview-plan.md:5] — this is a recurrence of the exact defect class ("two status contradictions") a Loop 3 finding raised and marked resolved in this same spec. It also reads false on the evidence: the K&R-braces finding below shows this commit did not fully close everything the Loop 5 checklist claims, so `review` is the accurate state, not `done`. Fix: set frontmatter `status` back to `'review'` (or `in-progress`) to match the tracker.
 - [x] [Review][Patch] **[Resolved 2026-08-27]** Allman braces applied at `TenantCreateCommandModels.cs:82,124`. The "K&R braces" Loop 5 finding is marked `[x]` resolved but 2 of its 3 named files were not actually fixed [src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs:82] — the finding named `TenantCommandGateway.cs`, `ITenantQueryGateway.cs`, and `TenantCreateCommandModels.cs`. This commit reformatted the first two to Allman but left two story-added K&R braces in `TenantCreateCommandModels.cs` untouched (`:82` `bool IsAmbiguousFailure = false) {` and `:124` `bool HasVerifiedCommandIdentity = false) {`), even though the same commit touched this file elsewhere (`MergeObservedProjectionVersion`). The Spec Change Log entry silently narrows the claim to "gateway/query defaults" while the checklist item is marked fully closed. No build/runtime impact (style only, not enforced), but the closure claim is false as written. Fix: apply Allman braces at both lines, or correct the checklist/changelog wording to reflect the narrower scope actually delivered.
 - [x] [Review][Patch] **[Resolved 2026-08-27: guarded on `when (_disposed)`, non-disposal cancellation now falls into the safe `catch (Exception)` sibling]** Preflight `catch (OperationCanceledException) { throw; }` (both added this commit) rethrows unconditionally, including cancellation unrelated to the deadline it's meant to guard [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:947] — `AwaitWithinDeadlineAsync`'s own catch only converts cancellation to `TimeoutException` `when (timeoutCts.IsCancellationRequested)` (`:1711`); the same OperationCanceledException clause at `:982` has the identical gap. If either injected provider (`AuthorizationReflectionProvider`/`ProjectionEvidenceProvider`) throws `OperationCanceledException`/`TaskCanceledException` for a reason unrelated to `timeoutCts` (e.g. an internal HttpClient timeout), it propagates through `SubmitCoreAsync`'s bare `throw` and `SubmitAsync`'s try/finally (no catch) straight out of the button-click event handler — the same "unhandled exception tears down the Blazor circuit" hazard class this codebase has hit before. Every other exception path added in this same commit was hardened with `LogLifecycleFailure` and a blocked/UnableToVerify snapshot; this one was not. Fix: catch the stray case (e.g. `catch (OperationCanceledException) when (!token.IsCancellationRequested)`) and convert it to a safe blocked/UnableToVerify state like its siblings.
 - [x] [Review][Patch] **[Resolved 2026-08-27: abandoned task now carries a fault-logging continuation that disposes `timeoutCts` on settlement]** `AwaitWithinDeadlineAsync`'s new timeout path abandons the running operation without ever observing its eventual outcome, and disposes `timeoutCts` under it [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:1683] — on timeout it cancels `timeoutCts`, throws `TimeoutException`, and returns; the `using var timeoutCts` then disposes on the way out while the abandoned `task` (the actual gateway call) keeps running server-side with a reference to that now-disposed token. A later non-cancellation fault from that task is silently lost (unobserved task exception), and any internal code path in the operation that touches the token after this point (e.g. a fresh `Register`) risks `ObjectDisposedException` in a background continuation nobody awaits. This is the same "hung call keeps running, eventual fault is unobserved" hazard the original finding raised — narrowed but not fully closed by this commit's fix. Fix: attach a fire-and-forget continuation on the abandoned task (`ContinueWith(..., TaskContinuationOptions.OnlyOnFaulted)`) that logs via `LogLifecycleFailure` before the method returns, and avoid disposing `timeoutCts` while that continuation could still touch it.
@@ -470,29 +474,29 @@ Gitlink guard PASS (4 declared pointers). Independent baseline on a clean tree: 
 - [x] [Review][Patch] **[Dismissed 2026-08-27: "unlike the sibling idiom" premise verified FALSE]** `ForUnavailableReason`'s new fallback silently and permanently misclassifies an undefined enum value with no logging [src/Hexalith.Tenants.UI/State/TenantDetail/TenantHighImpactReasonCategoryNames.cs:20] — it now returns `nameof(TenantHighImpactUnavailableReason.HighImpactFlowNotReady)` instead of throwing `ArgumentOutOfRangeException`; unreachable today (every producer is the evaluator, which only emits defined members), but if an actually-unexpected reason ever reaches render — the scenario the original throw existed to catch — it is now invisibly mis-categorized with zero diagnostic signal, unlike the sibling `StatusText`/`FreshnessText` idiom in the same file. Fix: keep the fail-safe fallback but log via the same `LogLifecycleFailure`-style path (or an injected logger) when the fallback triggers.
   Verification note: re-checked `TenantLifecycleActionAvailability.razor:328-332` — `StatusText`/`FreshnessText` fall back to `TenantStatus.Unknown`/an unknown-freshness label with `Enum.IsDefined(...)` guards and **no logging either**. This fallback is already consistent with the established silent-fallback idiom in the same file, not a deviation from it. `TenantHighImpactReasonCategoryNames` is also a static pure-formatting utility with no DI access, so adding logging here would introduce a pattern (static service location) not used anywhere else in this codebase. No code change made; a defensive branch confirmed unreachable today does not warrant new infrastructure.
 - [x] [Review][Patch] **[Resolved 2026-08-27: added the action-button `aria-describedby` assertion to the existing test]** No test asserts the enable/disable launcher button's own composed `aria-describedby` includes the new abandon hint [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor:64] — `describedBy = $"{describedBy} {abandonHintId}"` is new this commit, but the existing `Retained_attempt_blocked_from_resume_offers_a_launcher_abandon_control` test only asserts the *abandon button's* own `aria-describedby`, never the launcher action button's composed value that this change actually introduced. Fix: add an assertion on the action button's `aria-describedby` in that same test.
-- [x] [Review][Patch] **[Resolved 2026-08-27: three entries added to the Loop 6 Suggested Review Order]** The new "Suggested Review Order" section omits three files this commit meaningfully changes [_bmad-output/implementation-artifacts/spec-3-4-disable-or-enable-tenant-with-complete-preview.md:452] — it never mentions `UnavailableTenantCommandGateway.cs` (the localized-default fix), `TenantHighImpactReasonCategoryNames.cs` (the throw→fallback change), or `TenantLifecycleAttemptTracker.cs` (the `int`→`TenantLifecycleSequenceRelation` switch in `MergeSameAttempt`), so a reviewer following the list end-to-end would skip these production changes. Fix: add entries for the three files under the relevant existing groupings.
+- [x] [Review][Patch] **[Resolved 2026-08-27: three entries added to the Loop 6 Suggested Review Order]** The new "Suggested Review Order" section omits three files this commit meaningfully changes [_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-disable-or-enable-tenant-with-complete-preview-plan.md:452] — it never mentions `UnavailableTenantCommandGateway.cs` (the localized-default fix), `TenantHighImpactReasonCategoryNames.cs` (the throw→fallback change), or `TenantLifecycleAttemptTracker.cs` (the `int`→`TenantLifecycleSequenceRelation` switch in `MergeSameAttempt`), so a reviewer following the list end-to-end would skip these production changes. Fix: add entries for the three files under the relevant existing groupings.
 
 ## Suggested Review Order
 
 **Preview, submit, and named recovery**
 
 - Capture immutable submit context before bounded preflight awaits.
-  [`TenantLifecycleCommandFlow.razor:847`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L847)
+  [`TenantLifecycleCommandFlow.razor:847`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L847)
 
 - Keep blocked-dialog recovery on the same captured evidence as the reason.
-  [`TenantLifecycleCommandFlow.razor:413`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L413)
+  [`TenantLifecycleCommandFlow.razor:413`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L413)
 
 - Queue SignalR replay while submit is in flight instead of dropping the nudge.
-  [`TenantLifecycleCommandFlow.razor:1317`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1317)
+  [`TenantLifecycleCommandFlow.razor:1317`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1317)
 
 - Log support-safe lifecycle failures with the exception object, not UI stacks.
-  [`TenantLifecycleCommandFlow.razor:1740`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1740)
+  [`TenantLifecycleCommandFlow.razor:1740`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor#L1740)
 
 - Return the localized command-surface key instead of raw English on the unavailable-gateway fallback.
-  [`UnavailableTenantCommandGateway.cs:64`](../../src/Hexalith.Tenants.UI/Services/Gateways/UnavailableTenantCommandGateway.cs#L64)
+  [`UnavailableTenantCommandGateway.cs:64`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/UnavailableTenantCommandGateway.cs#L64)
 
 - Fall back to a defined reason-category name instead of throwing on render.
-  [`TenantHighImpactReasonCategoryNames.cs:20`](../../src/Hexalith.Tenants.UI/State/TenantDetail/TenantHighImpactReasonCategoryNames.cs#L20)
+  [`TenantHighImpactReasonCategoryNames.cs:20`](../../../../../src/Hexalith.Tenants.UI/State/TenantDetail/TenantHighImpactReasonCategoryNames.cs#L20)
 
 **Causal proof and monotonic versions**
 
@@ -503,13 +507,13 @@ Gitlink guard PASS (4 declared pointers). Independent baseline on a clean tree: 
   [`TenantCreateCommandModels.cs:2470`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs#L2470)
 
 - Distinguish incomparable from older/newer/equal sequence relations.
-  [`TenantLifecycleProjectionVersion.cs:52`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleProjectionVersion.cs#L52)
+  [`TenantLifecycleProjectionVersion.cs:52`](../../../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleProjectionVersion.cs#L52)
 
 - Break same-attempt merge ties by the tri-state sequence relation, not raw rank.
-  [`TenantLifecycleAttemptTracker.cs:283`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleAttemptTracker.cs#L283)
+  [`TenantLifecycleAttemptTracker.cs:283`](../../../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantLifecycleAttemptTracker.cs#L283)
 
 - Fetch lifecycle proof independently from mutable page state.
-  [`ITenantQueryGateway.cs:53`](../../src/Hexalith.Tenants.UI/Services/Gateways/ITenantQueryGateway.cs#L53)
+  [`ITenantQueryGateway.cs:53`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/ITenantQueryGateway.cs#L53)
 
 **Retained ownership and lease reclaim**
 
@@ -517,36 +521,36 @@ Gitlink guard PASS (4 declared pointers). Independent baseline on a clean tree: 
   [`TenantCreateCommandModels.cs:1890`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs#L1890)
 
 - Reclaim expired page leases only when the tenant route actually changes.
-  [`TenantDetailPage.razor:577`](../../src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor#L577)
+  [`TenantDetailPage.razor:577`](../../../../../src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor#L577)
 
 - Same-route expiry lowers the lease from the launcher present-to-absent transition.
-  [`TenantLifecycleActionAvailability.razor:387`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor#L387)
+  [`TenantLifecycleActionAvailability.razor:387`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor#L387)
 
 - Surface a launcher abandon control when resume is blocked.
-  [`TenantLifecycleActionAvailability.razor:64`](../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor#L64)
+  [`TenantLifecycleActionAvailability.razor:64`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleActionAvailability.razor#L64)
 
 - Dispatch with a stable tracked message id, not a fresh ULID.
-  [`ITenantCommandGateway.cs:58`](../../src/Hexalith.Tenants.UI/Services/Gateways/ITenantCommandGateway.cs#L58)
+  [`ITenantCommandGateway.cs:58`](../../../../../src/Hexalith.Tenants.UI/Services/Gateways/ITenantCommandGateway.cs#L58)
 
 **Regression evidence**
 
 - Blocked open preview names refresh recovery instead of inviting submit.
-  [`TenantLifecycleActionAvailabilityTests.cs:1762`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L1762)
+  [`TenantLifecycleActionAvailabilityTests.cs:1762`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L1762)
 
 - Cancel and Escape still unmount when launcher focus restore throws.
-  [`TenantLifecycleActionAvailabilityTests.cs:497`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L497)
+  [`TenantLifecycleActionAvailabilityTests.cs:497`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L497)
 
 - Remount adopts the retained handle without a second dispatch.
-  [`TenantLifecycleActionAvailabilityTests.cs:537`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L537)
+  [`TenantLifecycleActionAvailabilityTests.cs:537`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs#L537)
 
 - Confirmation withholds success unless every causal conjunct is present.
-  [`TenantLifecycleCommandSnapshotTests.cs:18`](../../tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleCommandSnapshotTests.cs#L18)
+  [`TenantLifecycleCommandSnapshotTests.cs:18`](../../../../../tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleCommandSnapshotTests.cs#L18)
 
 - Incomparable markers cannot collapse LastObserved or skip IncomingOlder.
-  [`TenantLifecycleProjectionVersionTests.cs:52`](../../tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleProjectionVersionTests.cs#L52)
+  [`TenantLifecycleProjectionVersionTests.cs:52`](../../../../../tests/Hexalith.Tenants.UI.Tests/State/TenantLifecycleProjectionVersionTests.cs#L52)
 
 - Narrow config Cancel/Refresh stay outside the hidden EditForm.
-  [`SetTenantConfigurationFlow.razor.css:128`](../../src/Hexalith.Tenants.UI/Components/Tenants/Configuration/SetTenantConfigurationFlow.razor.css#L128)
+  [`SetTenantConfigurationFlow.razor.css:128`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Configuration/SetTenantConfigurationFlow.razor.css#L128)
 
 ### Review Findings
 
@@ -558,3 +562,112 @@ Gitlink guard PASS (4 declared pointers). Independent baseline on a clean tree: 
 - [x] [Review][Patch] **`UnavailableReason` still sources three branches from live `Detail` while its sibling `UnavailableRecoveryKey` was fixed this same commit to use the frozen preview snapshot** [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:284] — this commit changed `UnavailableRecoveryKey` (`:415,419-420`) from live `Detail`/`IsCommandSurfaceAvailable` to `_preview`/`PreviewDetail`, closing a "preview gap" the Spec Change Log credits to this commit. The adjacent `UnavailableReason` property, which supplies the reason text shown beside that same recovery text, was not given the same fix: it still reads `Detail.TenantId` (`:284,286`) and `Detail.Status` (`:291-292`) directly. While the dialog is open with an immutable `_preview` snapshot, a live `Detail` change underneath (e.g. a SignalR-driven projection update) can now make the reason and recovery text disagree -- reintroducing the class of "computed from two different snapshots" defect the earlier "one authoritative snapshot" hardening was meant to close. Fix: source `UnavailableReason` from `_preview`/`PreviewDetail`/`_preview?.IsCommandSurfaceAvailable` consistently with `UnavailableRecoveryKey`. Severity: medium.
 - [x] [Review][Patch] **No test proves the authority-preflight cancellation token is forwarded and actually cancelled on timeout** [src/Hexalith.Tenants.UI/Components/Tenants/Lifecycle/TenantLifecycleCommandFlow.razor:933] — `ReauthorizeLifecycleAsync` (`TenantDetailPage.razor:2178`) now takes and forwards a `CancellationToken` to `BffComposition.ResolveLifecycleAuthorizationAsync`, mirroring the dispatch/status/proof stages. But `Attempt_deadline_terminalizes_and_releases_activity_for_never_completing_io`'s `[InlineData]` set (`TenantLifecycleActionAvailabilityTests.cs:835-837`) only covers `"dispatch"`, `"status"`, and `"proof"` -- there is no `"authority"` case -- and the older `Submit_preflight_deadline_rejects_never_completing_providers_and_recovers_controls` test discards the token entirely (`_ => neverAuthority.Task`). Reverting `ReauthorizeLifecycleAsync` to pass `CancellationToken.None` would not fail any existing test. Fix: add an `"authority"` case to that theory, mirroring the existing dispatch/status/proof cancellation assertions. Severity: medium.
 - [x] [Review][Patch] **Neither new abandon/lapse-release test exercises the production `CommandActivityLease is not null` branch** [tests/Hexalith.Tenants.UI.Tests/Components/TenantLifecycleActionAvailabilityTests.cs] — `Retained_attempt_blocked_from_resume_offers_a_launcher_abandon_control` and `Same_route_retained_attempt_expiry_lowers_the_command_activity_lease` both wire only `OnCommandActivityChanged`, but every production call site (`TenantDetailPage.razor`) wires `CommandActivityLease` instead -- the actual production code path in `AbandonRetainedAttemptAsync` and the new `OnAfterRenderAsync` lapse handling that takes that branch is untested. Fix: add a `CommandActivityLease`-wired variant of each test. Severity: low.
+
+
+## Accepted scope from the v6 epic
+
+As an authorized global administrator,
+I want to disable or enable a tenant through complete high-impact confirmation,
+So that tenant availability changes are deliberate, reversible, and proven by authoritative projection truth.
+
+**Acceptance Criteria:**
+
+**Given** Story 3.3 reports a lifecycle operation eligible
+**When** the global administrator opens its consequence preview
+**Then** the BFF assembles all ten required support-safe items: tenant identity, requested lifecycle state, current lifecycle state, owner-count/membership impact, specific operational availability change, authoritative freshness, recovery path, audit expectation, caller/platform scope, and known consequences versus known unknowns
+**And** no new backend endpoint is introduced and any missing item blocks confirmation with a canonical inline reason.
+
+**Given** the disable preview describes the requested operational change
+**When** consequences are presented
+**Then** it states that disabled status is an eventually-consistent availability signal and tenant-scoped commands against a confirmed disabled tenant are rejected as `TenantDisabled`
+**And** it does not claim immediate session/token invalidation, data deletion, membership removal, retention changes, or other behavior that is not proven.
+
+**Given** an enable preview is presented for a confirmed disabled tenant
+**When** recovery consequences are described
+**Then** it states that enablement is a forward reversible lifecycle operation whose availability is confirmed only after projection truth shows active
+**And** it does not promise restoration of unrelated failed commands, sessions, external integrations, or state beyond the lifecycle transition.
+
+**Given** the complete high-impact preview is shown
+**When** the administrator reviews, cancels, presses Escape, or confirms
+**Then** focus is trapped while open, cancel and Escape dispatch nothing, exact typed tenant identity or approved operation phrase provides elevated confirmation friction, and focus returns to the launching control
+**And** disable/enable is never styled or positioned as a casual primary action and is unavailable on layouts that cannot preserve all safety context.
+
+**Given** current authoritative state already equals the requested active or disabled state
+**When** availability or the backend evaluates the request
+**Then** the flow is unavailable or reports the safe `TenantLifecycleStateAlreadySet` rejection
+**And** it is never treated as a NoOp, `already applied`, duplicate success, or newly confirmed lifecycle transition.
+
+**Given** preview data remains current, global-administrator authority is reflected, and explicit confirmation succeeds
+**When** the user submits
+**Then** the server-side gateway dispatches `DisableTenant(TenantId)` or `EnableTenant(TenantId)` through fixed `POST /api/v1/commands` with the retained idempotent attempt id in the literal tenant aggregate scope
+**And** the aggregate lock keeps metadata, membership, lifecycle, and configuration commands for that tenant unavailable while unrelated aggregates may proceed.
+
+**Given** permission is lost, the tenant is missing, state changes concurrently, `TenantDisabled` applies to an affected non-enable command path, or another rejection occurs
+**When** the BFF maps the result
+**Then** it displays the precise support-safe localized outcome and keeps last-confirmed lifecycle truth unchanged
+**And** raw Problem Details, payloads, tokens, correlations, claims, metadata, ETags, cursors, stack traces, or PII are not disclosed.
+
+**Given** a lifecycle command is accepted
+**When** status polling or SignalR produces a nudge
+**Then** submitted, accepted, and projection-pending remain distinct while an authoritative tenant-detail re-query runs
+**And** status completion, SignalR, intended state, or an optimistic badge cannot confirm the transition.
+
+**Given** authoritative tenant detail is re-queried after submission
+**When** lifecycle reconciliation evaluates the result
+**Then** disable confirms only when status is disabled and enable confirms only when status is active, with projection-version advancement or safe command-specific audit provenance beyond the pre-submit baseline
+**And** unrelated projection changes cannot confirm, a target state without qualifying provenance cannot become success, and unavailable evidence becomes `unable to verify`.
+
+**Given** projection confirmation and audit evidence become available at different times
+**When** the inline lifecycle panel updates
+**Then** submitted, accepted, projection-pending, confirmed, audit-pending, audit-delayed, audit-unavailable, and audit-available remain honest distinct states
+**And** audit handoff uses existing authorized paths without fabricating proof or making audit availability a prerequisite for truthful projection confirmation.
+
+**Given** refresh, rerender, circuit reconnect, retry, or duplicate interaction occurs during preview or command tracking
+**When** state is restored
+**Then** the flow preserves the preview baseline, explicit intended operation, last-confirmed lifecycle, attempt identity, aggregate lock, and honest lifecycle without double-dispatching
+**And** stale preview data blocks confirmation and never overwrites newer authoritative status.
+
+**Given** failure, rejection, concurrency conflict, timeout, degradation, authorization loss, or unable-to-verify occurs
+**When** recovery is presented
+**Then** the flow offers the applicable refresh, wait, retry status lookup, continue read-only, request permission, inspect audit, retry as a deliberate new attempt, or escalation path
+**And** it never promises undo, rollback, hard deletion reversal, hidden editing, or automatic replay.
+
+**Given** desktop, tablet, mobile, keyboard, screen-reader, forced-colors, high-contrast, and reduced-motion use
+**When** preview, confirmation, lifecycle, and recovery render
+**Then** supported layouts preserve tenant identity, all ten items, reading order, focus, modal semantics, absolute timestamps, no-color-only status, and dedicated live-region intent while mobile/unsafe widths fail closed visibly
+**And** routine progress is polite, destructive blockers/failures are appropriately assertive, and success is announced only after qualified projection confirmation.
+
+**Given** English and French cultures
+**When** preview, risk, confirmation, lifecycle, rejection, unavailable-reason, and recovery copy render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware formatting
+**And** stable selectors identify both actions, all ten preview items, typed confirmation, cancel/confirm, lock, lifecycle states, and recoveries without depending on tenant text or color.
+
+**Given** historical Story 3.2 implementation evidence and the approved reversible-lifecycle correction
+**When** this corrected Story 3.4 contract is verified
+**Then** the existing lifecycle availability, gateway, preview, command state, localization, and tests are retained where they satisfy the current contract
+**And** historical completion does not waive complete preview, aggregate locking, provenance-qualified confirmation, reconnect, support-safety, accessibility, or current evidence requirements.
+
+**Given** the completed disable/enable flow
+**When** focused preview-completeness, authorization, same-state rejection, disabled-command context, typed confirmation, idempotency, aggregate-lock, lifecycle, projection-provenance, audit handoff, reconnect, localization, accessibility, responsive, support-safety, and E2E tests run
+**Then** disable, enable, safe refusal, duplicate, degraded, and unconfirmable scenarios pass with exact commands/results recorded
+**And** no test accepts partial preview, command acceptance, intended state, target state without provenance, or audit availability alone as lifecycle success.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-3-4-disable-or-enable-tenant-with-complete-preview.md)
+
+## Prior builds
+
+### 3-2-disable-or-enable-tenant-with-high-impact-confirmation.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/3-2-disable-or-enable-tenant-with-high-impact-confirmation.md)
+
+## Acceptance Criteria
+
+1. Given `FC-CMD`, high-impact governance, authorization, freshness, lifecycle support, and preview support are confirmed, when an authorized global administrator starts enable or disable, then the UI opens a high-impact Consequence Preview with tenant identity, current lifecycle, intended lifecycle, known consequences, known unknowns, audit/evidence expectation, and recovery path, and submission is blocked if any required preview item is unavailable.
+2. Given the lifecycle confirmation surface is open, when the user cancels, presses Escape, submits, or encounters an error, then focus is trapped while open and returns to the launching control afterward, and cancel or Escape does not commit any action.
+3. Given the user confirms a valid lifecycle change, when the command is submitted, then the existing command gateway submits through `POST /api/v1/commands`, enforces one-at-a-time command policy, tracks status and SignalR nudges, and re-queries the tenant projection, and the tenant is shown as enabled or disabled only after authoritative projection confirmation.
+4. Given the backend returns `TenantLifecycleStateAlreadySet` or `TenantDisabled`, when the lifecycle panel renders the result, then the UI shows safe localized rejection text and the correct non-Success lifecycle state, and it does not expose raw command payloads, metadata, stack traces, tokens, internal correlation ids, cursors, ETags, decoded claims, or PII.
+5. Given the lifecycle outcome is accepted, pending, rejected, failed, degraded, unable to verify, audit pending, audit delayed, audit unavailable, or missing support, when the result is displayed, then every state remains distinct and accessible, and audit/evidence handoff is honest and never fabricated.
+6. Given lifecycle disable/enable is approved as a reversible soft-delete availability control, when this story is selected for implementation, then the story is ready only when global-admin authorization reflection, complete consequence preview, one-at-a-time command policy, projection-confirmed lifecycle feedback, accessibility, localization, and responsive evidence are present, and hard destructive tenant deletion remains out of scope for this UI story and is reserved for future independent administrators-only CLI tooling.
+7. Given this story is complete after gate clearance, when verification is run, then unit/component tests cover gate readiness, preview completeness, one-at-a-time locking, `TenantLifecycleStateAlreadySet`, `TenantDisabled`, projection confirmation, audit unavailable states, and no optimistic lifecycle transition, and Playwright or component tests verify destructive confirmation focus behavior, keyboard complete-or-exit, live-region politeness, forced-colors status rendering, responsive fail-closed behavior, support-safe copy, and stable selectors.

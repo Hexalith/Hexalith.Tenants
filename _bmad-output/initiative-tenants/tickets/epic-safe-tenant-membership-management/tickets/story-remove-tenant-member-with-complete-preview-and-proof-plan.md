@@ -1,8 +1,11 @@
 ---
+ticket: 4
+status: done
+type: feature
+migrated_from: _bmad-output/implementation-artifacts/spec-2-4-remove-tenant-member-with-complete-preview-and-proof.md
+baseline_revision: 29c4aec965e9cba4165a8844a86edc67ba7d756b
 title: 'Remove Tenant Member with Complete Preview and Proof'
-type: 'feature'
 created: '2026-08-08'
-status: 'done'
 baseline_commit: '29c4aec965e9cba4165a8844a86edc67ba7d756b'
 gitlink_audit_ref: 'b2b80941df874c2ee6772ca316841c480e0e493b'
 review_loop_iteration: 3
@@ -10,6 +13,7 @@ context:
   - '{project-root}/_bmad-output/project-context.md'
   - '{project-root}/_bmad-output/implementation-artifacts/epic-2-context.md'
 ---
+
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -69,7 +73,7 @@ context:
 - [x] `src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor` (+ `MemberAccessReview.razor`) -- wire live target-GA standing; fail-closed on incomplete preview/narrow layout; keep AggregateIdentity lock / SignalR nudge-only
 - [x] `src/Hexalith.Tenants.UI/Resources/TenantsResources.resx` (+ `.fr.resx`) -- friction/unavailable/dialog copy parity as needed
 - [x] `tests/Hexalith.Tenants.UI.Tests/Components/RemoveTenantMemberFlowTests.cs` (+ surface/gateway as needed) -- incomplete preview, friction, Escape/focus, lock, dispatch; do not assert WP-2A complete
-- [x] `_bmad-output/implementation-artifacts/sprint-status.yaml` -- advance `2-4-remove-tenant-member-with-complete-preview-and-proof` with this slice (incomplete until 2.4b)
+- [x] `_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml` -- advance `2-4-remove-tenant-member-with-complete-preview-and-proof` with this slice (incomplete until 2.4b)
 
 ### Review Findings
 
@@ -89,14 +93,14 @@ context:
 - [x] [Review][Patch] Forward audit inspection distinctly and render only recovery actions backed by real delegates [src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditEvidenceReceipt.razor:71]
 - [x] [Review][Patch] Remove escalation/navigation semantic substitution and align EN/FR recovery copy with rendered actions [src/Hexalith.Tenants.UI/Resources/TenantsResources.resx:2208]
 - [x] [Review][Patch] Cover stale, mismatched, missing, cyclic, capped, cancelled, coalesced, late-route, and callback fail-closed paths [tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs:285]
-- [x] [Review][Defer] Default HEAD-based gitlink validation includes seven post-story dependency bumps [_bmad-output/implementation-artifacts/spec-2-4-remove-tenant-member-with-complete-preview-and-proof.md:1] — deferred, pre-existing
+- [x] [Review][Defer] Default HEAD-based gitlink validation includes seven post-story dependency bumps [_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-remove-tenant-member-with-complete-preview-and-proof-plan.md:1] — deferred, pre-existing
 
 #### Loop 3 (2026-08-21) — chunk A: removal-proof lifecycle & command state
 
 - [x] [Review][Decision] **RESOLVED (2026-08-21): ASSIGN AN ORDERED READ-MODEL VERSION.** `TenantProjectionHandler` now persists `tenant-sequence:<n>` from the aggregate-local EventStore `SequenceNumber`, preserving a later stored version during older replay. `TenantQueryResult` therefore uses store ETags only for legacy read models. Verification also disproved the zero-padding sub-premise: the current parser consumes the complete trailing digit run, so `0009` → `0010` already compares correctly; GUID/hash ETags were the remaining portability defect. [src/Hexalith.Tenants/Projections/TenantProjectionHandler.cs:88]
 - [x] [Review][Decision] **RESOLVED (2026-08-21): WEAKEN THE RECEIPT CLAIM.** A time-window match still supplies authorized current removal evidence, but the receipt no longer stamps the current attempt's `MessageId` onto a row whose command causation is absent from the audit contract. Inspect-audit navigation retains the attempt reference as search context without presenting it as proof ownership. [src/Hexalith.Tenants.UI/Components/Tenants/Members/RemoveTenantMemberFlow.razor:1038]
 - [x] [Review][Decision] **RESOLVED (2026-08-21): WIRE METADATA IN ITS OWNING STORY.** Story 3.2 now supplies `AuditEvidenceProvider` for same-value metadata attempts and passes the returned row into `TenantUpdateMetadataCommandSnapshot.ConfirmProjection`; no remove-member confirmation arm was added from the weaker time-window proof. [src/Hexalith.Tenants.UI/Components/Tenants/Metadata/EditTenantMetadataFlow.razor:755]
-- [x] [Review][Decision] **RESOLVED (2026-08-21): DECLARE THE EVENTSTORE POINTER.** The File List now declares the `references/Hexalith.EventStore` pointer moved by story commit `d3f74f58`; later unrelated root-submodule drift remains called out separately and is not attributed to this story. [_bmad-output/implementation-artifacts/spec-2-4-remove-tenant-member-with-complete-preview-and-proof.md:1]
+- [x] [Review][Decision] **RESOLVED (2026-08-21): DECLARE THE EVENTSTORE POINTER.** The File List now declares the `references/Hexalith.EventStore` pointer moved by story commit `d3f74f58`; later unrelated root-submodule drift remains called out separately and is not attributed to this story. [_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-remove-tenant-member-with-complete-preview-and-proof-plan.md:1]
 
 - [x] [Review][Patch] Refresh rendered on the WP-2A receipt regresses a confirmed removal to projection-pending and drops audit_available [src/Hexalith.Tenants.UI/Components/Tenants/Members/RemoveTenantMemberFlow.razor:200]
 - [x] [Review][Patch] Receipt Close destroys the confirmed outcome, the proof, and the tracking identifiers [src/Hexalith.Tenants.UI/Components/Tenants/Members/RemoveTenantMemberFlow.razor:1101]
@@ -162,7 +166,7 @@ context:
 - [x] [Review][Defer] MemberAccessReview sets child lease ownership after the await, so two concurrent callers can both be granted [src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor:754] — deferred, pre-existing
 - [x] [Review][Defer] CreateTenantFlow and TenantsWorkspace findings (fail-open absence baseline, empty-string tracking ids, confirmed-to-UnableToVerify downgrade, stale-empty-list absence proof) were raised against files a peer session rewrote mid-review [src/Hexalith.Tenants.UI/Components/Tenants/CreateTenantFlow.razor:435] — deferred, pre-existing
 - [x] [Review][Defer] TenantsWorkspace resolves ITenantsBffComposition per render with the untyped overload and duplicates its own absence predicate [src/Hexalith.Tenants.UI/Components/Pages/TenantsWorkspace.razor:418] — deferred, pre-existing
-- [x] [Review][Defer] An eighth undeclared references/ pointer move (Hexalith.EventStore c890235 -> f8b514f) appeared in the working tree during this review, extending the open chunk-A gitlink decision [_bmad-output/implementation-artifacts/spec-2-4-remove-tenant-member-with-complete-preview-and-proof.md:1] — deferred, pre-existing
+- [x] [Review][Defer] An eighth undeclared references/ pointer move (Hexalith.EventStore c890235 -> f8b514f) appeared in the working tree during this review, extending the open chunk-A gitlink decision [_bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-remove-tenant-member-with-complete-preview-and-proof-plan.md:1] — deferred, pre-existing
 
 #### Loop 3 (2026-08-21) — final adversarial verification
 
@@ -278,7 +282,7 @@ The audit checks the supplied current Markdown against the historical Git tree;
 `--ref` does not load the old Markdown. Run from the repository root:
 
 ```bash
-python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-2-4-remove-tenant-member-with-complete-preview-and-proof.md --ref b2b80941df874c2ee6772ca316841c480e0e493b
+python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-remove-tenant-member-with-complete-preview-and-proof-plan.md --ref b2b80941df874c2ee6772ca316841c480e0e493b
 ```
 
 Expected: seven exact declared targets and `RESULT: PASS`. The recorded
@@ -291,8 +295,8 @@ The complete ordered first-parent landing chain contains 13 pointer-bearing comm
 34 pointer changes. Merge landings are compared with their first parents; merged branch
 commits remain evidence and are not counted again. Changed-file attribution and controls
 are in
-[the validation evidence](dw-198-246-343-360-384-validation-evidence.md) and
-[the history manifest](dw-198-246-343-360-384-history.json).
+[the validation evidence](../../../evidence/dw-198-246-343-360-384-validation-evidence.md) and
+[the history manifest](../../../../implementation-artifacts/dw-198-246-343-360-384-history.json).
 
 The final endpoint includes the later removal/projection fixes and pointer
 changes in `b2b80941df874c2ee6772ca316841c480e0e493b`. The initial
@@ -334,7 +338,7 @@ The metadata audit-proof read (`TenantDetailPage.GetUpdateMetadataAuditEvidenceA
 - `dotnet build src/Hexalith.Tenants.UI/Hexalith.Tenants.UI.csproj -c Release` (loop 3 chunk B) -- passed with 0 warnings and 0 errors
 - Mutation-verified the three new behavioural tests: removing `MemberAccessReview.DisposeAsync`'s release, bypassing the change-role refresh coalescing, and restoring the escalate-only recovery-copy rule each turn the corresponding test red. The change-role test was strengthened after its first form let the mutant survive -- coalescing and non-coalescing issue the same number of status lookups, so the assertion had to move from call count to maximum observed concurrency.
 - BLOCKER (external, not caused by these patches): `dotnet test` cannot restore at the working-tree `references/Hexalith.Builds` pointer `744b282` ("build: merge origin/dependabot/nuget/Props/xunit.v3-4.0.0"), which sets `xunit.v3` to 4.0.0 while leaving `xunit.v3.assert` and `xunit.v3.extensibility.core` at 3.2.2 -- `error NU1107: Version conflict detected for xunit.v3.common`. The suite above was run with the submodule temporarily checked out at the HEAD-committed `eadddc7`, where the pins are coherent at 3.2.2; the submodule was then restored to `744b282` exactly. Either advance the sibling xunit pins in Builds or revert that gitlink before CI can pass.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-2-4-remove-tenant-member-with-complete-preview-and-proof.md` (loop 3 before chunk-A decision resolution) -- failed with the story-owned EventStore pointer undeclared plus later dependency drift.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-remove-tenant-member-with-complete-preview-and-proof-plan.md` (loop 3 before chunk-A decision resolution) -- failed with the story-owned EventStore pointer undeclared plus later dependency drift.
 - `dotnet test tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj --no-restore --filter "FullyQualifiedName~TenantProjectionHandlerTests|FullyQualifiedName~TenantQueryFreshnessTests"` (chunk A decisions) -- 41 passed, 0 failed, 0 skipped
 - `dotnet test tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj --no-restore` (chunk A decisions) -- 742 passed, 0 failed, 0 skipped
 - `dotnet test tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj --no-restore --filter "FullyQualifiedName~RemoveTenantMemberFlowTests|FullyQualifiedName~TenantMembershipCommandProvenanceTests"` (chunk A decisions) -- 56 passed, 0 failed, 0 skipped
@@ -343,62 +347,174 @@ The metadata audit-proof read (`TenantDetailPage.GetUpdateMetadataAuditEvidenceA
 - `dotnet build src/Hexalith.Tenants/Hexalith.Tenants.csproj --configuration Release --no-restore` and `dotnet build src/Hexalith.Tenants.UI/Hexalith.Tenants.UI.csproj --configuration Release --no-restore` (chunk A decisions) -- both passed with 0 warnings and 0 errors
 - BROAD UI BLOCKER (unrelated to Story 2.4 files): `dotnet test tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj --no-restore` -- 2167 passed, 1 failed; `GlobalAdministratorsPageTests.Grant_requery_does_not_confirm_from_a_superseded_snapshot` confirms from a superseded snapshot and fails identically in isolation.
 - SOLUTION BLOCKER (pre-existing submodule): `dotnet build Hexalith.Tenants.slnx --configuration Release --no-restore` -- fails in `references/Hexalith.Memories` with three CS0618 errors and one SER301 error, followed by solution-level MSB4181; owned Tenants projects build successfully.
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-2-4-remove-tenant-member-with-complete-preview-and-proof.md` (chunk A decisions) -- EventStore is now declared; still fails for six post-story pointers (`AI.Tools`, `Builds`, `Commons`, `FrontComposer`, `Memories`, `PolymorphicSerializations`) intentionally not attributed to this story.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-remove-tenant-member-with-complete-preview-and-proof-plan.md` (chunk A decisions) -- EventStore is now declared; still fails for six post-story pointers (`AI.Tools`, `Builds`, `Commons`, `FrontComposer`, `Memories`, `PolymorphicSerializations`) intentionally not attributed to this story.
 - `dotnet test tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj --no-restore --filter "FullyQualifiedName~TenantProjectionHandlerTests|FullyQualifiedName~TenantQueryFreshnessTests|FullyQualifiedName~ProjectionWriteConformanceTests"` (final adversarial verification) -- 57 passed, 0 failed, 0 skipped
 - `dotnet test tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj --no-restore --filter "FullyQualifiedName~RemoveTenantMemberFlowTests|FullyQualifiedName~TenantRemoveMemberCommandSnapshotTests|FullyQualifiedName~TenantMembershipCommandProvenanceTests|FullyQualifiedName~AuditEvidenceReceiptTests|FullyQualifiedName~TenantDetailSurfaceTests"` (final adversarial verification) -- 300 passed, 0 failed, 0 skipped
 - `dotnet test tests/Hexalith.Tenants.Server.Tests/Hexalith.Tenants.Server.Tests.csproj --no-restore` (final adversarial verification) -- 746 passed, 0 failed, 0 skipped
 - `dotnet test tests/Hexalith.Tenants.UI.Tests/Hexalith.Tenants.UI.Tests.csproj --no-restore` (final adversarial verification) -- 2188 passed, 0 failed, 0 skipped
 - Release builds for `src/Hexalith.Tenants`, `src/Hexalith.Tenants.UI`, both owned test projects, and `Hexalith.Tenants.slnx`, all with `--no-restore` (final adversarial verification) -- passed with 0 warnings and 0 errors. The solution-level Memories blocker recorded above was removed by a concurrent, unrelated solution-filter edit and is not attributed to Story 2.4.
 - `git diff --check` (final adversarial verification) -- passed
-- `python3 scripts/validate-story-gitlinks.py _bmad-output/implementation-artifacts/spec-2-4-remove-tenant-member-with-complete-preview-and-proof.md` (final adversarial verification) -- expected fail remains limited to the six undeclared post-story pointers listed above; EventStore remains declared
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/initiative-tenants/tickets/epic-safe-tenant-membership-management/tickets/story-remove-tenant-member-with-complete-preview-and-proof-plan.md` (final adversarial verification) -- expected fail remains limited to the six undeclared post-story pointers listed above; EventStore remains declared
 
 ## Suggested Review Order
 
 **Removal command and proof lifecycle**
 
 - Entry: retain command identity, acquire admission, then reconcile authoritative proof.
-  [`RemoveTenantMemberFlow.razor:670`](../../src/Hexalith.Tenants.UI/Components/Tenants/Members/RemoveTenantMemberFlow.razor#L670)
+  [`RemoveTenantMemberFlow.razor:670`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Members/RemoveTenantMemberFlow.razor#L670)
 
 - Preserve non-collapse lifecycle while requiring causal projection advancement.
   [`TenantCreateCommandModels.cs:979`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantCreateCommandModels.cs#L979)
 
 - Bound audit paging and promote only current projection-backed removal evidence.
-  [`RemoveTenantMemberFlow.razor:941`](../../src/Hexalith.Tenants.UI/Components/Tenants/Members/RemoveTenantMemberFlow.razor#L941)
+  [`RemoveTenantMemberFlow.razor:941`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Members/RemoveTenantMemberFlow.razor#L941)
 
 **Projection causality**
 
 - Skip persisted replay without discarding accepted same-sequence batch events.
-  [`TenantProjectionHandler.cs:81`](../../src/Hexalith.Tenants/Projections/TenantProjectionHandler.cs#L81)
+  [`TenantProjectionHandler.cs:81`](../../../../../src/Hexalith.Tenants/Projections/TenantProjectionHandler.cs#L81)
 
 - Permit one-way legacy upgrades only alongside exact command-event evidence.
-  [`TenantMembershipCommandProvenance.cs:34`](../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantMembershipCommandProvenance.cs#L34)
+  [`TenantMembershipCommandProvenance.cs:34`](../../../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantMembershipCommandProvenance.cs#L34)
 
 **Admission and dialog safety**
 
 - Reserve child ownership before awaiting the aggregate admission boundary.
-  [`MemberAccessReview.razor:756`](../../src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor#L756)
+  [`MemberAccessReview.razor:756`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor#L756)
 
 - Key destructive flows by target so retargeting cannot retain stale intent.
-  [`MemberAccessReview.razor:243`](../../src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor#L243)
+  [`MemberAccessReview.razor:243`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Members/MemberAccessReview.razor#L243)
 
 - Focus visible recovery first and close after continuing read-only.
-  [`RemoveTenantMemberFlow.razor:1148`](../../src/Hexalith.Tenants.UI/Components/Tenants/Members/RemoveTenantMemberFlow.razor#L1148)
+  [`RemoveTenantMemberFlow.razor:1148`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Members/RemoveTenantMemberFlow.razor#L1148)
 
 **Eligibility and recovery evidence**
 
 - Resolve complete GA and audit evidence without blocking primary detail.
-  [`TenantDetailPage.razor:1406`](../../src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor#L1406)
+  [`TenantDetailPage.razor:1406`](../../../../../src/Hexalith.Tenants.UI/Components/Pages/TenantDetailPage.razor#L1406)
 
 - Render every wired Ready-receipt action without inventing unavailable recovery.
-  [`AuditEvidenceReceipt.razor:189`](../../src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditEvidenceReceipt.razor#L189)
+  [`AuditEvidenceReceipt.razor:189`](../../../../../src/Hexalith.Tenants.UI/Components/Tenants/Audit/AuditEvidenceReceipt.razor#L189)
 
 **Verification**
 
 - Pin same-sequence batches and older/equal persisted replay behavior.
-  [`TenantProjectionHandlerTests.cs:226`](../../tests/Hexalith.Tenants.Server.Tests/Projections/TenantProjectionHandlerTests.cs#L226)
+  [`TenantProjectionHandlerTests.cs:226`](../../../../../tests/Hexalith.Tenants.Server.Tests/Projections/TenantProjectionHandlerTests.cs#L226)
 
 - Verify receipt navigation, responsive markup, and read-only exit behavior.
-  [`RemoveTenantMemberFlowTests.cs:170`](../../tests/Hexalith.Tenants.UI.Tests/Components/RemoveTenantMemberFlowTests.cs#L170)
+  [`RemoveTenantMemberFlowTests.cs:170`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/RemoveTenantMemberFlowTests.cs#L170)
 
 - Exercise retargeting, delayed admission, and blank-reason fail-closed launchers.
-  [`TenantDetailSurfaceTests.cs:3377`](../../tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs#L3377)
+  [`TenantDetailSurfaceTests.cs:3377`](../../../../../tests/Hexalith.Tenants.UI.Tests/Components/TenantDetailSurfaceTests.cs#L3377)
+
+
+## Accepted scope from the v6 epic
+
+As an authorized tenant owner or operator,
+I want to remove a tenant member through a complete, evidence-backed flow,
+So that access is withdrawn deliberately, safely, and with supportable proof.
+
+**Delivery sizing decision:** Story 2.4 remains one acceptance and completion contract because fail-closed eligibility, preview, dispatch, projection confirmation, and WP-2A proof form one user-visible vertical outcome. If iteration planning cannot contain the work, use child delivery tasks **2.4a** (eligibility, preview, confirmation, dispatch) and **2.4b** (reconciliation, WP-2A proof, evidence/recovery), but keep Story 2.4 incomplete until both pass. These are task labels, not canonical story IDs; they do not change `sprint-status.yaml` without a separately approved reorganization.
+
+**Acceptance Criteria:**
+
+**Given** an authorized user reviews an eligible tenant member row
+**When** the removal entry point is displayed
+**Then** the target member, current tenant role, authoritative freshness, and destructive nature of the action are clear before interaction
+**And** removal is never the primary row action, never offered as a bulk action, and never conflated with global-administrator authority.
+
+**Given** validation, current membership, authoritative freshness, caller authorization, tenant lifecycle eligibility, preview completeness, or proof capability is stale, missing, unknown, or indeterminate
+**When** removal availability is calculated
+**Then** the action fails closed before dispatch with a canonical localized inline unavailable reason and named recovery
+**And** mobile or any layout that cannot preserve the complete preview, risk context, and lifecycle also keeps removal unavailable.
+
+**Given** the user opens an eligible removal preview
+**When** the BFF assembles the consequence model from existing authorized read paths
+**Then** it presents all ten required items: tenant identity, target identity, current role, owner-count impact, specific access being removed, current freshness, recovery path, audit expectation, platform-standing context, and known consequences versus unknowns
+**And** the model is redacted and support-safe, introduces no new backend endpoint, and blocks confirmation when any required item is unavailable or incomplete.
+
+**Given** the preview evaluates removal risk
+**When** the target is the last tenant owner or also holds global-administrator authority
+**Then** the corresponding last-owner or target-global-administrator condition is stated explicitly and adds elevated confirmation friction
+**And** last-owner removal remains permitted when otherwise authorized, target global-administrator standing remains unchanged by the tenant command, and no unrelated last-global-administrator invariant is invented.
+
+**Given** the complete preview is shown in a destructive confirmation modal
+**When** the user reviews, cancels, dismisses safely, or confirms
+**Then** focus is trapped within the modal, Escape and cancel perform no command, confirmation requires the specified elevated interaction when risk is high, and focus returns to the launching row control
+**And** the destructive action is visually and semantically distinct without relying on color, position, or pointer interaction alone.
+
+**Given** the complete preview remains current and the authorized user confirms removal
+**When** the server-side gateway submits the attempt
+**Then** it dispatches `RemoveUserFromTenant(TenantId, UserId)` in the tenant aggregate scope through `POST /api/v1/commands` with the retained idempotent attempt id
+**And** the aggregate-scoped lock prevents overlapping commands for that tenant while refresh, reconnect, retry, or duplicate interaction cannot apply the removal twice.
+
+**Given** the target was already absent before qualifying post-submit provenance or the domain reports the removal as a NoOp
+**When** reconciliation evaluates the outcome
+**Then** the lifecycle reports `already applied` with inspect/continue recovery
+**And** pre-existing absence is not represented as a newly confirmed removal, rejection, or validation error.
+
+**Given** the command is submitted and accepted
+**When** its lifecycle advances
+**Then** `submitted`, `accepted`, `projection_pending`, `confirmed`, `audit_pending`, and `audit_available` remain distinct visible states
+**And** status polling or SignalR can only nudge authoritative re-query and cannot collapse acceptance, projection confirmation, and audit proof into one success state.
+
+**Given** authoritative member data is re-queried after submission
+**When** removal reconciliation runs
+**Then** `confirmed` requires the target to be absent plus qualifying projection-version advancement or safe command-specific audit provenance beyond the pre-submit baseline
+**And** unrelated projection changes cannot confirm, pre-existing absence becomes `already applied`, and missing provenance becomes `unable to verify`.
+
+**Given** projection confirmation has occurred or audit evidence may become available independently
+**When** the minimum WP-2A removal proof is assembled by the BFF from the existing authorized audit read path
+**Then** proof state remains explicitly pending, delayed, unavailable, or available and an available proof contains only support-safe actor, target, tenant, outcome, absolute timestamp, projection marker, and reference data
+**And** no new receipt endpoint is introduced and raw narrative, payload, token, internal correlation, metadata, cursor, ETag, or stack detail is rendered, copied, announced, logged, or serialized into component state.
+
+**Given** audit proof is pending, delayed, unavailable, denied, or arrives after projection confirmation
+**When** the lifecycle panel updates
+**Then** the confirmed access outcome remains distinct from audit availability and displays an honest named recovery such as wait, retry status, inspect audit, request permission, or escalate
+**And** missing proof is never silently treated as available or used to reverse a projection-confirmed outcome.
+
+**Given** validation failure, stale data, authorization loss, domain rejection, concurrency conflict, transport failure, duplicate handling, timeout, unable-to-verify, or proof failure occurs
+**When** the flow presents recovery
+**Then** it offers the applicable refresh, wait, retry status lookup, request permission, inspect audit, continue read-only, or escalation path, and offers `restore intended access` only when the separately delivered correction capability is available
+**And** otherwise it states the correction capability is not ready without promising undo, rollback, hidden editing, automatic re-addition, or any recovery the platform does not support; Story 2.4 still completes FR12 and WP-2A without an Epic 5 dependency.
+
+**Given** a rerender, refresh, or circuit reconnect occurs during preview, submission, projection waiting, or audit waiting
+**When** state is restored
+**Then** the flow preserves only support-safe attempt identity, last-confirmed membership, preview baseline, aggregate lock, and honest lifecycle required for reconciliation
+**And** stale preview data cannot authorize dispatch and the UI does not resubmit or disclose sensitive command/audit data.
+
+**Given** desktop, tablet, mobile, keyboard, screen-reader, forced-colors, high-contrast, and reduced-motion use
+**When** the preview, modal, lifecycle, proof, and recovery states render
+**Then** supported widths preserve complete reading order, headings, member context, focus visibility, modal semantics, absolute timestamps, dedicated live-region intent, and touch/keyboard safety
+**And** destructive blockers, failures, and unable-to-verify use appropriate assertive announcements while progress and proof availability use non-disruptive intent.
+
+**Given** English and French cultures
+**When** preview labels, risk language, confirmation, lifecycle, proof, unavailable reasons, timestamps, and recovery copy render
+**Then** Tenants-owned whole-string resources remain parity-checked with named placeholders and culture-aware formatting
+**And** stable selectors identify the trigger, all ten preview items, risk conditions, confirm/cancel controls, lock, lifecycle steps, proof states, and recoveries without depending on identity text or color.
+
+**Given** the completed member-removal flow
+**When** focused completeness, stale-data, authorization, last-owner, target-global-administrator, modal, idempotency, aggregate-lock, NoOp, lifecycle, projection-confirmation, WP-2A proof, delayed/unavailable audit, reconnect, localization, accessibility, responsive, support-safety, and E2E tests run
+**Then** standard, elevated-risk, already-applied, rejected, duplicate, and unconfirmable scenarios pass with exact commands/results recorded
+**And** no test accepts an incomplete preview, command acceptance, pre-existing absence, unrelated projection change, or missing proof as a fully completed removal.
+
+## Migration evidence
+
+- [Unchanged original record](../../../archive-v6/spec-2-4-remove-tenant-member-with-complete-preview-and-proof.md)
+
+## Prior builds
+
+### 2-4-remove-tenant-member-with-consequence-preview.md
+
+[Full prior build, review, and implementation history](../../../archive-v6/2-4-remove-tenant-member-with-consequence-preview.md)
+
+## Acceptance Criteria
+
+1. Given an authorized user opens remove-member for a tenant member, when validation, freshness, authorization, and lifecycle support are all eligible, then the UI opens a Consequence Preview using the approved inline structured-text fallback, and submission is blocked if any required preview item is unavailable.
+2. Given the preview renders, when the target removal would leave zero owners or the target also holds global-administrator authority, then the UI shows elevated friction and risk context with visible localized text, icon, and accessible label, and last-owner removal remains allowed with extra friction while last-global-administrator rules remain outside tenant membership.
+3. Given the user confirms removal, when the command is submitted, then the command gateway uses the existing command endpoint, enforces one-at-a-time submission, tracks command status and SignalR nudges, and re-queries the member projection, and the member is shown as removed only after authoritative projection confirmation.
+4. Given the removal is duplicate, already applied, rejected, failed, degraded, or unable to verify, when the lifecycle panel renders, then the UI shows the exact safe state and does not display Success, and last-confirmed member data is not overwritten by in-flight intent.
+5. Given audit evidence is pending, delayed, unavailable, missing implementation support, or not yet implemented by Epic 5, when the command reaches a terminal or unverifiable state, then the UI provides only an honest audit/evidence handoff state and appropriate recovery action such as wait, retry, inspect audit, continue read-only, or escalate, and it shows `audit available` or renders an Audit Evidence Receipt only when the Epic 5 evidence source is implemented and available, and the original event is not edited, deleted, or rewritten.
+6. Given the destructive flow uses a modal, panel, or preview surface, when the user cancels, presses Escape, submits, or encounters failure, then focus remains trapped while open and returns to the launching control afterward, and no action commits on cancel or Escape.
+7. Given this story is complete, when verification is run, then unit/component tests cover fail-closed gating, complete preview content, last-owner elevated friction, target-global-admin friction, duplicate/already-applied handling, projection confirmation, audit unavailable states, no optimistic removal, and the rule that audit proof/receipt UI is not asserted before the Epic 5 evidence source exists.
+8. Given accessibility verification is run, then Playwright or component tests verify destructive confirmation focus behavior, keyboard complete-or-exit, live-region announcements, forced-colors-safe status rendering, stable selectors, and one-command-at-a-time locking.

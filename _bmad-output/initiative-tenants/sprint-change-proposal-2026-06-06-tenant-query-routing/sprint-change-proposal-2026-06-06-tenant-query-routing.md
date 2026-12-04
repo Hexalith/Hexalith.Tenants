@@ -1,4 +1,6 @@
 ---
+type: "change-proposal"
+created: "2026-06-06"
 title: "Sprint Change Proposal - Tenant Query Gateway REST Routing (Retired Projection Actor)"
 date: "2026-06-06"
 project_name: "Hexalith.Tenants"
@@ -19,10 +21,10 @@ affectedArtifacts:
   - "src/Hexalith.Tenants.Contracts/TenantProjectionRouting.cs"
   - "src/Hexalith.Tenants.AppHost/Program.cs"
   - "tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantQueryGatewayTests.cs"
-  - "_bmad-output/planning-artifacts/architecture.md"
+  - "_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md"
   - "_bmad-output/project-context.md"
-  - "_bmad-output/implementation-artifacts/3-5-tenant-query-gateway-rest-routing.md"
-  - "_bmad-output/implementation-artifacts/sprint-status.yaml"
+  - "_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-tenant-query-gateway-rest-routing-plan.md"
+  - "_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml"
 ---
 
 # Sprint Change Proposal: Tenant Query Gateway REST Routing
@@ -159,9 +161,9 @@ None. This restores already-specified MVP behavior; it does not add or remove sc
 
 ### Planning / documentation artifacts
 
-9. **New fix story** `_bmad-output/implementation-artifacts/3-5-tenant-query-gateway-rest-routing.md`.
-10. **`_bmad-output/implementation-artifacts/sprint-status.yaml`** — add the fix story under Epic 3.
-11. **`_bmad-output/planning-artifacts/architecture.md`** — add a regression-guard note: the
+9. **New fix story** `_bmad-output/initiative-tenants/tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-tenant-query-gateway-rest-routing-plan.md`.
+10. **`_bmad-output/initiative-tenants/archive-v6/sprint-status.yaml`** — add the fix story under Epic 3.
+11. **`_bmad-output/initiative-tenants/architecture-tenants/architecture-tenants.md`** — add a regression-guard note: the
     EventStore generic gateway (`POST /api/v1/queries` + `HandlerAwareQueryRouter`) is **not** the
     Tenants UI transport; the BFF wraps `GET /api/tenants*`.
 12. **`_bmad-output/project-context.md`** — correct the stale "registers only

@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — Extract DAPR/Aspire Test Harness to EventStore Platform"
+created: "2026-06-20"
+---
+
 # Sprint Change Proposal — Extract DAPR/Aspire Test Harness to EventStore Platform
 
 Date: 2026-06-20

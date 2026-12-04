@@ -1,3 +1,9 @@
+---
+type: "change-proposal"
+title: "Sprint Change Proposal — 2026-07-19 v2 (Readiness Polish)"
+created: "2026-07-19"
+---
+
 # Sprint Change Proposal — 2026-07-19 v2 (Readiness Polish)
 
 **Trigger:** Post-SCP Implementation Readiness Assessment v2 (`implementation-readiness-report-2026-07-19-v2.md`) — READY with 0 Critical, 0 Major, 10 Minor epic-quality findings, and 3 minor cross-document observations  
