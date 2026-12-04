@@ -1,7 +1,7 @@
 ---
 type: migration
 title: BMad Method v6 to v7 migration for Tenants
-status: in-progress
+status: done
 created: 2026-12-04
 ---
 
@@ -169,17 +169,27 @@ Tracked references outside the BMad output and customization follow. Historical 
 
 Record each Method checklist result here. Reconcile all source files, all 32 tracked sprint stories and the four additional historical records. Record missing baselines and unresolved links separately. Verify that no submodule pointer changed. Run the existing production Story Guards check against the proposed commit range.
 
-- [ ] Every file from the v6 source folders is under an initiative (its `archive-v6/` included), `backlog/`, or `archive/`, or the plan and report list it as left in place, with the reason.
-- [ ] Every moved document folder kept its v6 name and every file in it, and holds a main file named after the folder or a router. `initiative-<slug>/`, `backlog/`, and `archive/` exist, each with a `.gitkeep` when otherwise empty.
-- [ ] Dated or numbered versions of one document are all present under their own names, unless the user chose to archive the older ones, as the plan records.
-- [ ] `uv run <project-root>/_bmad/method/scripts/tickets.py --project-root <project-root> status <initiative folder>` exits 0 for every initiative; story counts match the archived tracking sources, excluding epic and retrospective keys, with backlog counted separately.
-- [ ] Every classic or spec story is one entry, every story's build records one plan (or, when folded, its entry plus archived files), and no epic story files were written. `find` returns each expected plan, joined by id in an epic and by file stem in backlog.
-- [ ] Every plan has a build type and a mapped status; done stays done, review stays in-review, nothing is relabeled built, supported baselines are kept, and missing ones are disclosed. Retrospectives sit directly in their epic with `epic`, only an evidenced verdict, and no ticket or leaf type.
-- [ ] Every epic `covers` id is a line in the initiative's Requirements, every entry `covers` id one in its epic's Requirements, and every requirement in the PRD's coverage map has at least one entry.
-- [ ] No `spec-<slug>/` folder holding `spec-<slug>.md` remains under the output folder; each ticket it folded into holds the spec's lines in Requirements and Constraints, its companions beside it as References lines, and one `.memlog.md` with the spec's entries in order, and no `CAP-` id remains outside `archive-v6/`, `archive/`, a Requirements line's parentheses or `.memlog.md`.
-- [ ] Every live path in `inputDocuments:`, `sources:`, `companions:`, References sections, and prose links resolves to a file from the folder that holds it now; archived files and files left in place keep their original paths. A path already dead in v6 is listed apart and does not fail the item; one the migration broke does.
-- [ ] `_bmad/custom/config.user.toml` names the active initiative under `[core]`, and `core.output_folder` resolves to the store.
-- [ ] Every module config key whose folder moved with the renamed planning folder names its new location.
-- [ ] The store is under git as the user answered, no file is tracked by two repositories, and in a new workspace `bmad status` at its root reports the installation current.
-- [ ] `.v6-v7-migration-backup-<datetime>/` holds every file the source folders held before the migration, and no commit includes it.
-- [ ] The plan records every question, its answer and reason, the backup's path, every file the user identified, and each item's result.
+- [x] Reconciled all 5,940 original source files. Moved 5,456, and classified each of the 484 retained files in the local accounting log.
+- [x] Verified the PRD, architecture and UX folders with their companions and main files or routers. The initiative, archive and backlog are present.
+- [x] All dated and numbered versions were retained. No older reports were deleted.
+- [x] The v7 status command exited 0 with five epics and 36 done tickets. The archived sprint lists 32 stories. The other four historic entries are identified in the ticket map.
+- [x] All 36 find calls returned their plan, no leaf story files were written, and all 72 numbered snapshots matched the backup byte for byte.
+- [x] All 36 plans have a build type and status done. Retro files are at epic level and preserve the original reports without assigning an unevidenced verdict. Three plans lack a proven baseline, as disclosed below.
+- [x] All 25 mapped PRD requirements have epic coverage and at least one covering entry. All entry coverage IDs belong to the correct epic.
+- [x] No 6.13 pre-release folders required a fold. No matching source was found in the initiative after the migration.
+- [x] Rebased the live planning and plan links and checked known moved targets. The local link log records 31 legacy or unverifiable targets and 410 links within frozen evidence. The deferred ledger was preserved byte for byte as specified. Its legacy links are listed separately below and were not repointed.
+- [x] The existing personal customization was preserved and the local active initiative now resolves to initiative-tenants. The default output folder stays _bmad-output.
+- [x] The team override now resolves the design system to the new UX asset path. The installer-managed configuration was not changed.
+- [x] The store remains in the same repository. No new store or workspace was created and no submodule Gitlink changed.
+- [x] The source backup was checksum-verified at creation, retained and ignored. Its archived story and tracking copies were checked byte for byte. No commit includes the backup.
+- [x] The plan records scope and approvals, the full ticket map and verification results. Local detail logs and the original backup remain available.
+
+
+## Closeout
+
+- Production Story Guards passed over the full migration range from the pre-migration revision through eb192c9c. It checked 111 story identities with zero failures. The focused guard suite passed six tests, and the tenant audit source provenance suite passed 19.
+- Git followed every normalized primary plan through its pure-rename commit into v6 history. All seven migration commit messages, including this report's commit, were validated with the pinned commitlint CLI. The full migration diff contains no whitespace errors or changes to submodule pointers.
+- Missing proven baselines are limited to Epic 4 entries 2 and 3 (grant and remove global administrator revision records) and Epic 5 entry 8 (correction projection refresh cleanup). The migrated plans do not fabricate one. Earlier builds with historical metadata remain in the archive.
+- Retained legacy consumers include the deployment-readiness test summary and the existing standalone build inputs. External paths and the unchanged deferred ledger may still refer to the v6 directories. Use the local file map to resolve them. This migration did not update external consumers.
+- Archived legacy sources now live under the initiative's archive-v6 folder. The original verified backup remains local and ignored. It is the user's to remove once satisfied.
+- Sofia, the Product Owner, handles initiative, ticket and board work in v7. The plan status, baseline, and prior build history live beside the ticket entries. No commit was pushed.
