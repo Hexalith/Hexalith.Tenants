@@ -599,18 +599,17 @@ public class TenantAggregateTests {
 
     // ===== Story 3.1: User-Role Management Handle Method Tests =====
 
-    // Test 13: AddUserToTenant on active tenant → Success for all 3 roles (AC #1)
-    // Note: Empty Users dict → bootstrap exception applies, RBAC is skipped
+    // A verified global administrator can bootstrap any assignable role.
     [Theory]
     [InlineData(TenantRole.TenantOwner)]
     [InlineData(TenantRole.TenantContributor)]
     [InlineData(TenantRole.TenantReader)]
-    public async Task AddUserToTenant_on_active_tenant_produces_UserAddedToTenant(TenantRole role) {
+    public async Task AddUserToTenant_by_global_administrator_bootstraps_first_member(TenantRole role) {
         var aggregate = new TenantAggregate();
         var state = new TenantState();
         state.Apply(new TenantCreated("acme", "Acme Corp", "Test", DateTimeOffset.Parse("2026-01-15T10:30:00+00:00")));
 
-        CommandEnvelope cmd = CreateCommand(new AddUserToTenant("acme", "user-1", role));
+        CommandEnvelope cmd = CreateCommand(new AddUserToTenant("acme", "user-1", role), isGlobalAdmin: true);
 
         DomainResult result = await aggregate.ProcessAsync(cmd, currentState: state);
 
@@ -747,15 +746,14 @@ public class TenantAggregateTests {
         rejection.ExistingRole.ShouldBe(TenantRole.TenantReader);
     }
 
-    // Test 17: AddUserToTenant with undefined role → RoleEscalationRejection (AC #6)
-    // Note: Empty Users dict → bootstrap exception applies, RBAC is skipped → undefined role check fires
+    // Test 17: An authorized add with undefined role produces RoleEscalationRejection (AC #6).
     [Fact]
     public async Task AddUserToTenant_with_undefined_role_produces_RoleEscalationRejection() {
         var aggregate = new TenantAggregate();
         var state = new TenantState();
         state.Apply(new TenantCreated("acme", "Acme Corp", "Test", DateTimeOffset.Parse("2026-01-15T10:30:00+00:00")));
 
-        CommandEnvelope cmd = CreateCommand(new AddUserToTenant("acme", "user-1", (TenantRole)99));
+        CommandEnvelope cmd = CreateCommand(new AddUserToTenant("acme", "user-1", (TenantRole)99), isGlobalAdmin: true);
 
         DomainResult result = await aggregate.ProcessAsync(cmd, currentState: state);
 
@@ -1677,22 +1675,29 @@ public class TenantAggregateTests {
         evt.NewRole.ShouldBe(TenantRole.TenantReader);
     }
 
-    // R20: AddUserToTenant on empty tenant (bootstrap) by non-member → Success (AC #5 exception)
-    [Fact]
-    public async Task RBAC_AddUserToTenant_on_empty_tenant_bootstrap_succeeds() {
+    [Theory]
+    [InlineData(TenantRole.TenantOwner)]
+    [InlineData(TenantRole.TenantContributor)]
+    [InlineData(TenantRole.TenantReader)]
+    public async Task AddUserToTenant_refuses_first_membership_without_global_administrator(TenantRole role) {
         var aggregate = new TenantAggregate();
         var state = new TenantState();
         state.Apply(new TenantCreated("acme", "Acme Corp", "Test", DateTimeOffset.Parse("2026-01-15T10:30:00+00:00")));
-        // Users dict is empty — first user bootstrap
 
-        CommandEnvelope cmd = CreateCommand(
-            new AddUserToTenant("acme", "first-owner", TenantRole.TenantOwner),
-            actorUserId: "any-user");
+        CommandEnvelope cmd = CreateCommand(new AddUserToTenant("acme", "new-user", role), actorUserId: "ordinary-user");
 
         DomainResult result = await aggregate.ProcessAsync(cmd, currentState: state);
 
-        result.IsSuccess.ShouldBeTrue();
-        _ = result.Events[0].ShouldBeOfType<UserAddedToTenant>();
+        result.IsRejection.ShouldBeTrue();
+        InsufficientPermissionsRejection rejection = result.Events.ShouldHaveSingleItem().ShouldBeOfType<InsufficientPermissionsRejection>();
+        rejection.TenantId.ShouldBe("acme");
+        rejection.ActorUserId.ShouldBe("ordinary-user");
+        rejection.ActorRole.ShouldBeNull();
+        rejection.CommandName.ShouldBe(nameof(AddUserToTenant));
+
+        state.Apply(rejection);
+        state.Users.ShouldBeEmpty();
+        state.HasMembershipHistory.ShouldBeFalse();
     }
 
     // R20b: After bootstrap, non-owner is rejected
@@ -2566,15 +2571,14 @@ public class TenantAggregateTests {
         _ = result.Events[0].ShouldBeOfType<TenantConfigurationSet>();
     }
 
-    // TEN-1: AddUserToTenant with the Unknown sentinel role → RoleEscalationRejection.
-    // Empty Users dict → bootstrap exception applies, RBAC is skipped → assignable-role check fires.
+    // TEN-1: An authorized add with the Unknown sentinel role produces RoleEscalationRejection.
     [Fact]
     public async Task AddUserToTenant_with_Unknown_role_produces_RoleEscalationRejection() {
         var aggregate = new TenantAggregate();
         var state = new TenantState();
         state.Apply(new TenantCreated("acme", "Acme Corp", "Test", DateTimeOffset.Parse("2026-01-15T10:30:00+00:00")));
 
-        CommandEnvelope cmd = CreateCommand(new AddUserToTenant("acme", "user-1", TenantRole.Unknown));
+        CommandEnvelope cmd = CreateCommand(new AddUserToTenant("acme", "user-1", TenantRole.Unknown), isGlobalAdmin: true);
 
         DomainResult result = await aggregate.ProcessAsync(cmd, currentState: state);
 

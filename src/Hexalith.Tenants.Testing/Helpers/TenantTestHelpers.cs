@@ -109,8 +109,7 @@ public static class TenantTestHelpers {
 
         DomainResult createResult = service.ProcessCommand(new CreateTenant(tenantId, tenantName, null));
 
-        // First user on a new tenant bypasses RBAC (empty tenant bootstrap).
-        // Use isGlobalAdmin: true to guarantee success regardless of state.
+        // A first membership requires administrator authority. Supply it with the test-only fixture flag.
         DomainResult addOwnerResult = service.ProcessCommand(
             new AddUserToTenant(tenantId, ownerUserId, TenantRole.TenantOwner),
             userId: ownerUserId,

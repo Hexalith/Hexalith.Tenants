@@ -9,7 +9,7 @@ Multi-tenant management for the Hexalith ecosystem. Built on event sourcing, DAP
 ## Features
 
 - **Tenant Lifecycle Management** — Create, update, enable, and disable tenants through commands that produce auditable domain events
-- **User-Role Management** — Add and remove users from tenants with role-based access (Owner, Contributor, Reader) and role behavior enforcement
+- **User-Role Management** — Add and remove users with Owner, Contributor, and Reader roles. Only a verified global administrator can add the first member. A current TenantOwner can add subsequent members.
 - **Global Administration** — Bootstrap a global administrator to authorize initial tenant operations
 - **Tenant Configuration** — Set and manage per-tenant key-value configuration with domain events for every change
 - **Tenant Query and Audit APIs** — Query tenant lists, tenant details, user memberships, and tenant audit history through protected cursor-paginated endpoints

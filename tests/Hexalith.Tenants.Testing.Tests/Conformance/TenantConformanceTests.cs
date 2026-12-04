@@ -196,9 +196,11 @@ public sealed class TenantConformanceTests {
             ctx.AddUser("acme", "owner", TenantRole.TenantOwner);
             ctx.ExecuteTenant(new AddUserToTenant("acme", "alice", TenantRole.TenantReader), "acme", "owner");
         });
-        yield return Scenario("AddUserToTenant empty-tenant first-user bootstrap success", typeof(AddUserToTenant), ctx => {
+        yield return Scenario("AddUserToTenant first membership requires global administrator authority", typeof(AddUserToTenant), ctx => {
             ctx.CreateActiveTenant("acme");
-            ctx.ExecuteTenant(new AddUserToTenant("acme", "owner", TenantRole.TenantOwner), "acme", "owner");
+            ctx.ExecuteTenant(new AddUserToTenant("acme", "owner", TenantRole.TenantOwner), "acme", "outsider");
+            ctx.ExecuteTenant(new AddUserToTenant("acme", "owner", TenantRole.TenantOwner), "acme", "admin", isGlobalAdmin: true);
+            ctx.ExecuteTenant(new AddUserToTenant("acme", "reader", TenantRole.TenantReader), "acme", "owner");
         });
         yield return Scenario("AddUserToTenant unauthorized rejection", typeof(AddUserToTenant), ctx => {
             ctx.CreateActiveTenant("acme");

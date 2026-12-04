@@ -130,9 +130,8 @@ public class TenantAggregate : EventStoreAggregate<TenantState> {
         return state switch {
             null => DomainResult.Rejection([new TenantNotFoundRejection(tenantId)]),
             { Status: not TenantStatus.Active } => DomainResult.Rejection([new TenantDisabledRejection(tenantId)]),
-            // RBAC: Owner only (skip if GlobalAdmin OR first user bootstrap on empty tenant)
+            // A tenant without an owner can only receive members from a verified global administrator.
             _ when !IsGlobalAdmin(envelope)
-                && state.HasMembershipHistory
                 && !IsAuthorized(state, envelope.UserId, TenantRole.TenantOwner)
                 => DomainResult.Rejection([new InsufficientPermissionsRejection(
                     tenantId, envelope.UserId,
@@ -374,10 +373,9 @@ public class TenantAggregate : EventStoreAggregate<TenantState> {
         };
 
     // SECURITY (EventStore Story 5.5, FR28): "actor:globalAdmin" is an untrusted wire hint, never authority on its own.
-    // The gateway sets it only from the authenticated human principal, and the EventStore domain-service SDK removes it
-    // at the /process boundary unless TenantsGlobalAdministratorVerifier confirms that the acting user is a current
-    // member of the Tenants global-administrators read model. The aggregate therefore only sees a value rebuilt from
-    // verified, current authorization; an envelope processed outside that boundary must apply the same verification.
+    // The EventStore domain-service SDK removes it at the /process boundary unless TenantsGlobalAdministratorVerifier
+    // confirms the acting user's current authority from the native global-administrators source. An envelope processed
+    // outside that boundary must apply the same verification.
     private static bool IsGlobalAdmin(CommandEnvelope envelope)
         => envelope.Extensions?.TryGetValue(GlobalAdminExtensionKey, out string? value) == true
            && string.Equals(value, "true", StringComparison.Ordinal);

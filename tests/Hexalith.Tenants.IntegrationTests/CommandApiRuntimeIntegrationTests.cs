@@ -680,6 +680,58 @@ public partial class CommandApiRuntimeIntegrationTests {
     }
 
     [Fact]
+    public async Task Process_endpoint_requires_verified_global_administrator_for_first_membership() {
+        await using var factory = new CommandApiWebApplicationFactory(useTestAuthentication: true);
+        using HttpClient client = factory.CreateClient();
+        var created = new TenantCreated("acme", "Acme Corp", null, DateTimeOffset.UtcNow);
+        var state = new TenantState();
+        state.Apply(created);
+        byte[] payload = JsonSerializer.SerializeToUtf8Bytes(new AddUserToTenant("acme", "new-owner", TenantRole.TenantOwner));
+
+        DomainServiceWireResult denied = await PostProcessAsync(
+            client,
+            CreateProcessRequest(nameof(AddUserToTenant), payload, state, "ordinary-user"));
+
+        denied.IsRejection.ShouldBeTrue();
+        denied.Events.ShouldHaveSingleItem().EventTypeName.ShouldEndWith(nameof(InsufficientPermissionsRejection));
+        InsufficientPermissionsRejection rejection = DeserializeEvent<InsufficientPermissionsRejection>(denied);
+        rejection.TenantId.ShouldBe("acme");
+        rejection.ActorUserId.ShouldBe("ordinary-user");
+        rejection.ActorRole.ShouldBeNull();
+        rejection.CommandName.ShouldBe(nameof(AddUserToTenant));
+        state.Apply(rejection);
+        state.Users.ShouldBeEmpty();
+        state.HasMembershipHistory.ShouldBeFalse();
+        var creation = new ProjectionEventDto(typeof(TenantCreated).FullName!, JsonSerializer.SerializeToUtf8Bytes(created),
+            "json", 1, created.CreatedAt, "created", "created-event", "external-global-admin");
+        var refusal = new ProjectionEventDto(denied.Events[0].EventTypeName, denied.Events[0].Payload,
+            "json", 2, created.CreatedAt, "denied", "denied-event", "ordinary-user");
+        (await ProjectMembershipAsync([creation, refusal])).Members.ShouldBeEmpty();
+
+        DomainServiceWireResult accepted = await PostProcessAsync(
+            client,
+            CreateProcessRequest(nameof(AddUserToTenant), payload, state, "external-global-admin", extensions: GlobalAdminExtensions()));
+
+        accepted.IsRejection.ShouldBeFalse();
+        accepted.Events.ShouldHaveSingleItem().EventTypeName.ShouldEndWith(nameof(UserAddedToTenant));
+        UserAddedToTenant added = DeserializeEvent<UserAddedToTenant>(accepted);
+        added.TenantId.ShouldBe("acme");
+        state.Apply(added);
+        var addition = new ProjectionEventDto(accepted.Events[0].EventTypeName, accepted.Events[0].Payload,
+            "json", 3, created.CreatedAt, "accepted", "accepted-event", "external-global-admin");
+        (await ProjectMembershipAsync([creation, refusal, addition])).Members
+            .ShouldHaveSingleItem().ShouldBe(new KeyValuePair<string, TenantRole>("new-owner", TenantRole.TenantOwner));
+
+        async Task<TenantReadModel> ProjectMembershipAsync(ProjectionEventDto[] events) {
+            using HttpResponseMessage response = await client.PostAsJsonAsync("/project",
+                new ProjectionRequest("system", "tenants", "acme", events));
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            return (await factory.ReadModelStore.GetAsync<TenantReadModel>("statestore", "projection:tenants:acme"))
+                .Value.ShouldNotBeNull();
+        }
+    }
+
+    [Fact]
     public async Task Process_endpoint_applies_contributor_and_owner_role_boundaries() {
         await using var factory = new CommandApiWebApplicationFactory(useTestAuthentication: true);
         using HttpClient client = factory.CreateClient();

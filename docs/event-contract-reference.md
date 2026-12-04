@@ -125,7 +125,7 @@ The package also declares the Hexalith McpCli module `tenants` (String identifie
 | `DisableTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId` | Trusted global administrator | `TenantDisabled`; `TenantNotFoundRejection`, `TenantLifecycleStateAlreadySetRejection`, `InsufficientPermissionsRejection` |
 | `EnableTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId` | Trusted global administrator | `TenantEnabled`; `TenantNotFoundRejection`, `TenantLifecycleStateAlreadySetRejection`, `InsufficientPermissionsRejection` |
 | `RefreshTenantAccess` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId` | Current tenant owner or verified global administrator, including disabled tenants | `TenantAccessRefreshed`; `TenantNotFoundRejection`, `InsufficientPermissionsRejection`, `TenantAccessSnapshotLimitExceededRejection`, `TenantAccessStateMalformedRejection` |
-| `AddUserToTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `UserId`, `Role` | Tenant owner or trusted global administrator; first tenant member bootstrap is allowed | `UserAddedToTenant`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `UserAlreadyInTenantRejection`, `RoleEscalationRejection`, `InsufficientPermissionsRejection` |
+| `AddUserToTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `UserId`, `Role` | Current tenant owner or verified global administrator. Only a verified global administrator can add the first member. | `UserAddedToTenant`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `UserAlreadyInTenantRejection`, `RoleEscalationRejection`, `InsufficientPermissionsRejection` |
 | `RemoveUserFromTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `UserId` | Tenant owner or trusted global administrator | `UserRemovedFromTenant`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `UserNotInTenantRejection`, `InsufficientPermissionsRejection` |
 | `ChangeUserRole` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `UserId`, `NewRole` | Tenant owner or trusted global administrator | `UserRoleChanged`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `UserNotInTenantRejection`, `RoleEscalationRejection`, `InsufficientPermissionsRejection` |
 | `SetTenantConfiguration` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `Key`, `Value` | Tenant owner or trusted global administrator | `TenantConfigurationSet`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationKeyRequiredRejection`, `ConfigurationLimitExceededRejection`, `InsufficientPermissionsRejection` |
@@ -485,7 +485,7 @@ Published on topic: `tenants.events`
 
 #### AddUserToTenant
 
-Adds a user to a tenant with a specified role.
+Adds a user to an active tenant with a specified role. A verified global administrator or a current tenant owner can add members. Only a verified global administrator can add the first member or add members when the tenant has no current owner. The server verifies administrator authority against the native global-administrator source. The requested role describes the member being added, not the caller's authority. A refused command emits only the rejection and leaves membership unchanged.
 
 **Command fields:**
 
