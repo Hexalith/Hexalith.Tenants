@@ -64,8 +64,5 @@ Before working in a Hexalith repository, locate, read, and follow
 
 ## Shared Entry Points
 
-- Keep `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md`
-  synchronized as normalized text when intentionally updating this shared
-  baseline.
-- Keep repository-specific instructions in repository documentation or
-  configuration, not in these universal entry points.
+- `AGENTS.md` is the canonical agent instruction file for this repository; read `AGENTS.md` for repository-specific `Hexalith.Tenants` context, commands, conventions, and pitfalls.
+- Keep the shared Hexalith baseline above `<!-- bmad:context -->` in `AGENTS.md` synchronized with this file when intentionally updating the shared baseline.

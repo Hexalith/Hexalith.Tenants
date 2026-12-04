@@ -64,8 +64,58 @@ Before working in a Hexalith repository, locate, read, and follow
 
 ## Shared Entry Points
 
-- Keep `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md`
-  synchronized as normalized text when intentionally updating this shared
-  baseline.
-- Keep repository-specific instructions in repository documentation or
-  configuration, not in these universal entry points.
+- `AGENTS.md` is the canonical agent instruction file for this repository; `CLAUDE.md` imports `@AGENTS.md`, and `.github/copilot-instructions.md` carries this shared baseline plus a pointer to `AGENTS.md`.
+- Keep the shared Hexalith baseline above `<!-- bmad:context -->` synchronized with `.github/copilot-instructions.md` when intentionally updating the shared baseline.
+
+<!-- bmad:context -->
+<!-- Verified 2026-12-04 against 02711fd6. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
+
+## Hexalith.Tenants
+
+Multi-tenant lifecycle, membership, configuration, and audit domain module for the Hexalith ecosystem. Built on .NET 11 (`net11.0`, SDK `11.0.100`), DAPR, .NET Aspire (`17.0.1`), Hexalith.EventStore, and FrontComposer with Fluent UI Blazor V5. Planning artifacts and stories live in `_bmad-output/planning-artifacts/` and `_bmad-output/implementation-artifacts/`; contract, timing, auth, and operations guides live in `docs/`.
+
+## Policy
+
+- Keep `Hexalith.Tenants` domain-focused, simple, pragmatic, and infrastructure-agnostic; never re-implement capabilities owned by `Hexalith.EventStore`, `Hexalith.Memories`, `Hexalith.FrontComposer`, `Hexalith.Commons`, or `Hexalith.Builds` — consume or extend the owning module instead.
+- Keep the published NuGet surface to the five packages in `tools/release-packages.json` (`Contracts`, `Client`, `Server`, `Testing`, `Aspire`); `Hexalith.Tenants`, `Hexalith.Tenants.Api`, and `Hexalith.Tenants.UI` are container hosts, not NuGet packages.
+- Never add `SonarAnalyzer`, `StyleCop`, `Roslynator`, or import `Hexalith.Build.props` (omitted intentionally in `Directory.Build.props`); rely on built-in .NET 11 analyzers and `.editorconfig`.
+- Never add Dockerfiles for module services; configure .NET SDK container support (`EnableContainer=true`) in `.csproj` and `Directory.Build.targets`.
+- Never edit, delete, or rewrite events, projections, or state-store data to fix business state; issue compensating commands through `POST /api/v1/commands` and verify projection evidence (see `docs/compensating-commands.md`).
+- Run `python3 scripts/validate-story-gitlinks.py <story-file>` before finishing a story so no `references/` gitlink moves silently; declare intentional bumps in the story File List or revert and commit separately as `build(deps)`.
+- Omit copyright/license headers from new source files.
+- Consult official DAPR docs (`https://docs.dapr.io/`) and Microsoft Learn (`https://learn.microsoft.com/`) rather than guessing platform APIs.
+
+## Where things are
+
+- Service hosts: `src/Hexalith.Tenants/Program.cs` (internal DAPR domain service: `/process`, `/replay-state`, `/query`, `/project`), `src/Hexalith.Tenants.Api/Program.cs` (source-generated REST API forwarding bearer tokens), `src/Hexalith.Tenants.UI/` (Blazor InteractiveServer + FrontComposer admin UI).
+- Domain & test packages: `src/Hexalith.Tenants.Contracts/`, `src/Hexalith.Tenants.Server/` (aggregates, projections, validators), `src/Hexalith.Tenants.Client/`, `src/Hexalith.Tenants.Testing/` (`InMemoryTenantService`, `InMemoryTenantProjection`, `TenantTestHelpers`, `TenantIsolationTestHelpers`), `src/Hexalith.Tenants.Aspire/`.
+- Topology & DAPR config: `src/Hexalith.Tenants.AppHost/Program.cs`, `src/Hexalith.Tenants.AppHost/DaprComponents/`, `deploy/dapr/`, `module/hexalith.module-manifest.v2.json`.
+- Changing events, idempotency, timing, auth claims, UI config display, or route catalogs? Read `docs/event-contract-reference.md`, `docs/idempotent-event-processing.md`, `docs/cross-aggregate-timing.md`, `docs/production-auth-claim-contract.md`, `docs/tenant-configuration-read-policy.md`, or `docs/development-route-catalog.md` first.
+
+## Running and verifying
+
+- Require .NET SDK `11.0.100` (`global.json`), Node `^22.14.0 || >=24.10.0` (`package.json`), Docker, and full `dapr init` (not `--slim`, which omits placement/scheduler/Redis needed by Aspire/actor tests).
+- Use `Hexalith.Tenants.slnx` for restore/build only (`Hexalith.Tenants.Standalone.slnx` for standalone Release package validation); never create `.sln` files or run solution-level `dotnet test` — run per-project `dotnet test <csproj> --configuration Release` with Microsoft.Testing.Platform flags (`--filter-class`, `--filter-method`, `--fail-skips on`).
+- Keep `MSBuild.rsp` and `Directory.Solution.*` serialized (`-m:1`, `BuildInParallel=false`); never re-enable parallel solution restore/build.
+- Keep default Debug and Release builds on pinned NuGet packages (`UseNuGetDeps=true`), including FrontComposer in UI; pass `-p:UseHexalithProjectReferences=true` (or `-p:UseNuGetDeps=false`) only for intentional source-debug sessions, and preserve Release package-only consumer validation.
+- Restart `aspire run` after any AppHost, DAPR component, topic, or sidecar change (the app model builds at startup). With `EnableKeycloak=false`, supply `Authentication:JwtBearer:SigningKey` (>=32 UTF-8 bytes) — AppHost has no hardcoded default key and owns its own self-hosted DAPR mTLS placement/scheduler plane.
+- Maintain CI coverage gates (`scripts/validate-coverage.py`): `>80%` unioned line coverage across `Contracts`, `Client`, `Server`, and `Testing`, plus `100%` branch coverage on `TenantAggregate.cs`, `GlobalAdministratorsAggregate.cs`, `ChangeUserRoleValidator.cs`, and `TenantAuditOwnership.cs` (add new isolation/auth logic to that gate).
+
+## Conventions that differ from defaults
+
+- Treat `TenantId` and `UserId` as caller-supplied strings (never run `Guid.TryParse` or `Ulid.TryParse` on them); construct aggregate identities via `TenantIdentity.ForTenant(id)` / `ForGlobalAdministrators()`, and deduplicate DAPR events on EventStore `MessageId` (never treat `SequenceNumber` as global ordering).
+- Keep `TenantAggregate` and `GlobalAdministratorsAggregate` pure: static `Handle(...) -> DomainResult` with no I/O, async, or mutation, changing state only in `Apply(...)`; return structured `IRejectionEvent` records (no prose `Message`/`Reason`/`Detail`, tokens, or stack traces) for business failures and `DomainResult.NoOp()` only for explicitly modeled same-state requests.
+- Keep `src/Hexalith.Tenants/` as a domain service (`AddEventStoreDomainService` / `UseEventStoreDomainService`) with in-process `IDomainQueryHandler`s; never call `AddEventStoreServer`, host `AggregateActor`, or reintroduce a projection actor.
+- Keep MediatR pipeline order `ValidationBehavior` before `AuthorizationBehavior` and RFC 7807 exception handlers specific-before-generic in `src/Hexalith.Tenants/Program.cs`.
+- Keep query cursors opaque via `IQueryCursorCodec` (never parse, expose, or log cursors, ETags, tokens, JWT payloads, or raw EventStore metadata); measure `IReadModelFreshness` from `ProjectedAt` (never `ServedAt`), and keep `Hexalith.Tenants.Client` on its in-memory projection default unless a consumer opts into durable checkpointed storage.
+- Update deny-by-default DAPR access-control YAML (`src/Hexalith.Tenants.AppHost/DaprComponents/`, `deploy/dapr/`) and route tests together whenever changing sidecars, app IDs, or topics.
+- In `src/Hexalith.Tenants.UI/`: keep command lifecycle truth states distinct (SignalR and HTTP 202 are nudges only — confirm success from projection evidence), hydrate `MemoriesClient.SearchAsync` results through Tenants REST queries (1,000-position budget with authorized-list fallback; never call experimental Memories APIs), enforce FR-6 fail-closed UI configuration display policy without restricting API reads, and keep `TenantsResources.resx` / `.fr.resx` as whole strings with placeholders rather than concatenated fragments.
+- In `tests/`: use Shouldly (`ShouldBe`, `ShouldThrow`, `Should.ThrowAsync`) instead of raw `Assert.*`, prefer `Hexalith.Tenants.Testing` fakes for domain tests, derive Fluent bUnit tests from `FluentBunitContext`, and assert persisted read-model, header, or topology end state in integration tests rather than HTTP status alone.
+
+## Known pitfalls
+
+- Write breaking-change commits with a space-spelled `BREAKING CHANGE:` footer (never `feat!:` or `BREAKING-CHANGE:`): `.releaserc.json` uses `@semantic-release/commit-analyzer`'s default Angular preset where `feat!:` produces no release bump and `BREAKING-CHANGE:` produces only a patch, even though `commitlint` accepts both.
+- Run maintained test lanes via `dotnet test <csproj>` (never substitute direct xUnit assembly runs as lane acceptance evidence), and note MTP deduplicates identical `MemberData` cases compared to direct xUnit execution.
+- Use MSBuild root properties (`$(HexalithEventStoreRoot)`, `$(HexalithFrontComposerRoot)`, `$(HexalithMemoriesRoot)`, `$(HexalithMcpCliRoot)`, `$(HexalithCommonsRoot)`, `$(HexalithPlatformRoot)`) instead of hardcoded local paths across submodules.
+
+<!-- /bmad:context -->

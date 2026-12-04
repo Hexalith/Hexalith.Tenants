@@ -6,7 +6,7 @@ Thank you for your interest in contributing to Hexalith.Tenants! This guide cove
 
 ### Prerequisites
 
-- **.NET SDK 11.0.100** — [Download](https://dot.net/download). Verify the `global.json` selection: `dotnet --version` → `11.0.100` (or its latest patch). Retain the **.NET 10 and ASP.NET Core 10 runtimes** for the `net10.0` applications and tests; verify both with `dotnet --list-runtimes`.
+- **.NET SDK 11.0.100** — [Download](https://dot.net/download). Verify the `global.json` selection: `dotnet --version` → `11.0.100` (or its latest patch). Install the **.NET 11 and ASP.NET Core 11 runtimes** for the `net11.0` applications and tests; verify both with `dotnet --list-runtimes`.
 - **DAPR CLI + Runtime** — [Getting Started](https://docs.dapr.io/getting-started/). Run `dapr init` (**full init, NOT `--slim`** — the Aspire topology requires the full DAPR runtime with placement service for actors). Verify: `dapr --version`
 - **Docker** — [Download](https://docs.docker.com/get-started/get-docker/). Docker Desktop must be running. Allocate at least 4 GB of memory
 
@@ -74,7 +74,7 @@ Format: `<type>(<optional scope>): <description>`
 | `chore:` | Build process, CI, tooling | None |
 | `perf:` | Performance improvement | Patch |
 
-For breaking changes, add `BREAKING CHANGE:` in the commit body or append `!` after the type (e.g., `feat!:`). This triggers a **major** version bump.
+For breaking changes, add a space-spelled `BREAKING CHANGE:` footer in the commit body (required by the default Angular preset in `.releaserc.json` to trigger a **major** version bump; `feat!:` triggers no release and `BREAKING-CHANGE:` triggers only a patch).
 
 Examples:
 
@@ -83,7 +83,9 @@ feat(contracts): add TenantConfigurationSet command
 fix(server): prevent duplicate user addition to tenant
 docs: update quickstart with DAPR init prerequisites
 chore(ci): replace MinVer with semantic-release
-feat!: rename TenantAggregate state shape
+feat(contracts): rename TenantAggregate state shape
+
+BREAKING CHANGE: rename TenantAggregate state properties.
 ```
 
 ## Pull Request Process
