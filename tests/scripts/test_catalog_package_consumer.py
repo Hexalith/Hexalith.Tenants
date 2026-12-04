@@ -46,7 +46,7 @@ class CatalogPackageMetadataTests(unittest.TestCase):
             ('net10.0', '4.2.0', '2.0.1', 'approved-route-ids-net10.txt', 23),
         )
         for framework, sdk, mcp, manifest, route_count in profiles:
-            with self.subTest(framework=framework, sdk=sdk), tempfile.TemporaryDirectory(prefix='tenants-catalog-framework-') as temporary:
+            with self.subTest(framework=framework, sdk=sdk, mcp=mcp), tempfile.TemporaryDirectory(prefix='tenants-catalog-framework-') as temporary:
                 root = Path(temporary)
                 for package_id in CONSUMER.IDS:
                     self.write_package(root, package_id, sdk=sdk, mcp=mcp, framework=framework)
@@ -269,6 +269,11 @@ class CatalogPackageMetadataTests(unittest.TestCase):
         self.reject(server={'mcp': '2.0.1'}, message='coordinated McpCli 3.0.0 or 5.0.0 or 5.0.2 or 5.0.3')
         self.reject(contracts={'mcp': '3.0.0'}, server={'mcp': '2.0.1'}, message='coordinated McpCli 3.0.0 or 5.0.0 or 5.0.2 or 5.0.3')
         self.reject(contracts={'mcp': '3.0.0'}, server={'mcp': '5.0.0'}, message='coordinated McpCli 3.0.0 or 5.0.0 or 5.0.2 or 5.0.3')
+        for contracts_mcp, server_mcp in (('5.0.2', '5.0.3'), ('5.0.3-preview.1', '5.0.4')):
+            with self.subTest(contracts_mcp=contracts_mcp, server_mcp=server_mcp):
+                self.reject(contracts={'sdk': '5.8.0', 'mcp': contracts_mcp},
+                            server={'sdk': '5.8.0', 'mcp': server_mcp},
+                            message='coordinated McpCli 3.0.0 or 5.0.0 or 5.0.2 or 5.0.3')
 
     def test_mixed_sdk_cohort_refuses_before_restore(self):
         for sdk in ('3.129.1', '3.130.2', '3.131.0', '3.132.0', '3.132.1', '3.132.2', '3.133.0'):

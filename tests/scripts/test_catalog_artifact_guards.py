@@ -103,10 +103,23 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     compatible = run('build', 'PackFixtures.slnx', *common, '-warnaserror',
                                      '-p:HexalithEventStoreVersion=' + sdk)
                     self.assertEqual(compatible.returncode, 0, compatible.stdout + compatible.stderr)
-            # The ordinary default remains the current public SDK.
-            selected = run('msbuild', project('Contracts'), '-nologo', '-getProperty:HexalithEventStoreVersion')
-            self.assertEqual(selected.returncode, 0, selected.stdout + selected.stderr)
-            self.assertEqual(selected.stdout.strip(), '5.8.0')
+            # Ordinary defaults remain the current public SDK and CLI cohorts.
+            for property_name, version in (('HexalithEventStoreVersion', '5.8.0'), ('HexalithMcpCliVersion', '5.0.3')):
+                with self.subTest(default=property_name):
+                    selected = run('msbuild', project('Contracts'), '-nologo', f'-getProperty:{property_name}')
+                    self.assertEqual(selected.returncode, 0, selected.stdout + selected.stderr)
+                    self.assertEqual(selected.stdout.strip(), version)
+            for selected_mcp, catalog_mcp, should_pass in (
+                    ('5.0.4', '5.0.4', True),
+                    ('5.0.4', '5.0.3', False),
+                    ('5.0.4-preview.1', '5.0.4-preview.1', False)):
+                with self.subTest(selected_mcp=selected_mcp, catalog_mcp=catalog_mcp):
+                    guard = run('msbuild', project('Contracts'), '-nologo', '-target:ValidateCanonicalBoundaryPackageCohort',
+                                '-p:Configuration=Release', '-p:UseHexalithProjectReferences=false', '-p:UseNuGetDeps=true',
+                                f'-p:HexalithMcpCliVersion={selected_mcp}', f'-p:HexalithCatalogMcpCliVersion={catalog_mcp}')
+                    self.assertEqual(guard.returncode == 0, should_pass, guard.stdout + guard.stderr)
+                    if not should_pass:
+                        self.assertIn('Canonical Tenants packages require McpCli.Abstractions 5.0.3', guard.stdout + guard.stderr)
             for package in PACKAGES:
                 with self.subTest(old_mcpcli_current_package=package):
                     output = parent / ('old-mcpcli-rejected-' + package)
