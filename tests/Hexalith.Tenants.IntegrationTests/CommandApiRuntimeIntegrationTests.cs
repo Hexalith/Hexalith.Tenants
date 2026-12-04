@@ -485,12 +485,27 @@ public partial class CommandApiRuntimeIntegrationTests {
         using var statusRequest = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/commands/status/{messageId}");
         statusRequest.Headers.Add("X-Hexalith-Scope", TenantPlatformScopes.Tenants);
         using HttpResponseMessage response = await client.SendAsync(statusRequest);
-        response.StatusCode.ShouldBe(invalidProof is "missing-domain" or "wrong-domain" or "wrong-tenant"
-            ? HttpStatusCode.NotFound : HttpStatusCode.OK);
+        bool hasInvalidMessageId = invalidProof is "missing-message" or "wrong-message";
+        bool shouldRejectStatus = invalidProof is "missing-domain" or "wrong-domain" or "wrong-tenant";
+#if HEXALITH_DEVELOPMENT_CATALOG_SOURCE_REFERENCE
+        // The pinned source requires an exact message ID. The published package still has a legacy direct-record fallback.
+        shouldRejectStatus |= hasInvalidMessageId;
+#endif
+        response.StatusCode.ShouldBe(shouldRejectStatus ? HttpStatusCode.NotFound : HttpStatusCode.OK);
+        if (hasInvalidMessageId)
+        {
+            _ = await store.Received().ReadStatusAsync(authorizedTenant, messageId, Arg.Any<CancellationToken>());
+        }
 
         var gateway = new TenantCommandGateway(Substitute.For<Hexalith.EventStore.Client.Gateway.IEventStoreGatewayClient>(), new UlidFactory(), client);
         TenantCommandStatusResult result = await gateway.GetStatusAsync(
             new TenantCommandTrackingHandle(messageId, correlationId, "tenant.contract"));
+        if (shouldRejectStatus)
+        {
+            result.IsPending.ShouldBeTrue();
+            result.HasVerifiedCommandIdentity.ShouldBeFalse();
+        }
+
         result.CommittedEventSequence.ShouldBeNull("invalid producer fields must withhold committed-sequence proof");
     }
 
