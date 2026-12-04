@@ -52,6 +52,14 @@ class StoryMigrationTests(unittest.TestCase):
         with patch.object(guard, "snapshot", side_effect=self.snapshots):
             self.assertFalse(guard.is_historical_import(ARCHIVE, ORIGINAL, "base", "head", True))
 
+    def test_exact_relocated_evidence_snapshot_is_not_new_story_work(self):
+        source = guard.ARTIFACT_ROOT + "evidence/run/spec-example.md"
+        destination = "_bmad-output/initiative-tenants/evidence/run/spec-example.md"
+        with patch.object(guard, "snapshot", side_effect=lambda ref, p, **_: ORIGINAL if (ref, p) == ("base", source) else None):
+            self.assertTrue(guard.is_historical_import(destination, ORIGINAL, "base", "head", False))
+            self.assertFalse(guard.is_historical_import(destination, ORIGINAL, "base", "head", True))
+            self.assertFalse(guard.is_historical_import(destination, ORIGINAL + "\n", "base", "head", False))
+
     @staticmethod
     def snapshots(commit, path, regular=False):
         return {

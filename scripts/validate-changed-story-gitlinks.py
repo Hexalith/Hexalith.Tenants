@@ -22,6 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 GUARD_PATH = REPO_ROOT / "scripts" / "validate-story-gitlinks.py"
 ARTIFACT_ROOT = "_bmad-output/implementation-artifacts/"
 V7_ARCHIVE = re.compile(r"_bmad-output/initiative-[^/]+/archive-v6/[^/]+\.md")
+V7_EVIDENCE = re.compile(r"_bmad-output/initiative-[^/]+/(evidence/.+\.md)")
 V7_PLAN = re.compile(
     r"_bmad-output/(?:backlog|(?:[^/]+/)*tickets)/(?:story|bug|spike)-[^/]+-plan\.md",
 )
@@ -390,6 +391,11 @@ def is_historical_import(path: str, text: str, base: str, head: str, moved: bool
         return False
     if V7_ARCHIVE.fullmatch(path):
         source = ARTIFACT_ROOT + Path(path).name
+        original = snapshot(base, source, regular=True)
+        return original is not None and is_story(source, original) and text == original
+    evidence = V7_EVIDENCE.fullmatch(path)
+    if evidence:
+        source = ARTIFACT_ROOT + evidence[1]
         original = snapshot(base, source, regular=True)
         return original is not None and is_story(source, original) and text == original
     if not V7_PLAN.fullmatch(path):

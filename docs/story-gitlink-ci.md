@@ -31,8 +31,10 @@ artifact paths. A Method v7 import can add a completed plan with
 checks that the destination initiative contains a byte-identical v6 snapshot
 under `archive-v6/`. Original snapshots and initial plans that satisfy this
 check do not need a new historical baseline audit when **no** commit in the
-event changes a gitlink. Any event with pointer changes, or any later edit to an
-imported plan, uses the regular audit rules.
+event changes a gitlink. The same rule allows byte-identical copies of historical
+evidence relocated to the initiative's `evidence/` subtree at the same relative
+path. Any event with pointer changes, or any later edit to an imported plan,
+uses the regular audit rules.
 
 The runner materializes each story from the event's head tree and invokes
 `validate-story-gitlinks.py <snapshot> --ref <full-head-commit>`. It preserves the
