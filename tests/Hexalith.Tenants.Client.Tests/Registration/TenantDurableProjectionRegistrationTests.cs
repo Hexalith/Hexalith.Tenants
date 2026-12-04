@@ -65,8 +65,9 @@ public sealed class TenantDurableProjectionRegistrationTests {
         _ = services.AddHexalithTenants();
         using ServiceProvider provider = services.BuildServiceProvider();
 
-        TenantProjectionTransition.RejectionEventTypes.Count.ShouldBe(13);
+        TenantProjectionTransition.RejectionEventTypes.Count.ShouldBe(14);
         TenantProjectionTransition.RejectionEventTypes.ShouldContain(typeof(TenantDisabledRejection));
+        TenantProjectionTransition.RejectionEventTypes.ShouldContain(typeof(ConfigurationKeyRequiredRejection));
         TenantProjectionTransition.RejectionEventTypes.ShouldContain(typeof(InsufficientPermissionsRejection));
         TenantProjectionTransition.RejectionEventTypes.ShouldContain(typeof(SyntheticTenantIdInvalidRejection));
         TenantProjectionTransition.RejectionEventTypes.ShouldContain(typeof(TenantAccessStateMalformedRejection));

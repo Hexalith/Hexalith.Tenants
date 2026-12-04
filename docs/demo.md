@@ -16,7 +16,7 @@ dotnet run --project src/Hexalith.Tenants.AppHost/Hexalith.Tenants.AppHost.cspro
 
 Open the Aspire dashboard URL printed by the AppHost. In the dashboard, collect these dynamic endpoints:
 
-- `eventstore`: EventStore command gateway base URL for `POST /api/v1/commands` and `GET /api/v1/commands/status/{correlationId}`
+- `eventstore`: EventStore command gateway base URL for `POST /api/v1/commands` and `GET /api/v1/commands/status/{messageId}`
 - `tenants`: Tenants query API base URL for `GET /api/tenants/{tenantId}` and `GET /api/tenants/{tenantId}/audit`
 - `sample`: Sample subscribing service base URL for `/access/{tenantId}/{userId}`
 - `security`: local Keycloak-backed identity provider base URL, unless you intentionally started with `EnableKeycloak=false`
@@ -39,7 +39,7 @@ Use stable synthetic IDs for the narrated proof:
 - User: `jane-doe`
 - Actor: `11111111-1111-1111-1111-111111111111`
 
-Submit each command to `POST {eventstore-url}/api/v1/commands`. The response is `202 Accepted` with a `correlationId` and a `Location` header. Poll `GET {eventstore-url}/api/v1/commands/status/{correlationId}` until the command reaches a terminal status such as `Completed` or `Rejected`.
+Submit each command to `POST {eventstore-url}/api/v1/commands`. The response is `202 Accepted` with a `messageId`, a `correlationId` for diagnostics, and a `Location` header. Poll the returned location or `GET {eventstore-url}/api/v1/commands/status/{messageId}` until the command reaches a terminal status such as `Completed` or `Rejected`.
 
 ### 1. Bootstrap Global Admin
 

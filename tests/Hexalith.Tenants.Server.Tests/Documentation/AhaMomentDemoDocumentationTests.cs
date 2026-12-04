@@ -41,7 +41,7 @@ public class AhaMomentDemoDocumentationTests {
             "eventstore",
             "sample",
             "POST /api/v1/commands",
-            "GET /api/v1/commands/status/{correlationId}",
+            "GET /api/v1/commands/status/{messageId}",
             "/api/v1/commands/status",
             "/access/{tenantId}/{userId}",
             "tenants.events",
@@ -201,7 +201,7 @@ public class AhaMomentDemoDocumentationTests {
         aspireTests.ShouldContain("AddUserToTenant");
         aspireTests.ShouldContain("RemoveUserFromTenant");
         aspireTests.ShouldContain("\"/api/v1/commands\"");
-        aspireTests.ShouldContain("\"/api/v1/commands/status/{correlationId}\"");
+        aspireTests.ShouldContain("\"/api/v1/commands/status/{Uri.EscapeDataString(messageId)}\"");
         aspireTests.ShouldContain("\"granted\"");
         aspireTests.ShouldContain("\"denied\"");
         aspireTests.ShouldContain("TenantContributor");

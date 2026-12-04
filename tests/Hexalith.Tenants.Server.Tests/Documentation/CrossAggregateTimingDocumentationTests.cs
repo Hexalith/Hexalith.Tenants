@@ -15,7 +15,7 @@ public class CrossAggregateTimingDocumentationTests {
         [
             "sequenceDiagram",
             "POST /api/v1/commands",
-            "GET /api/v1/commands/status/{correlationId}",
+            "GET /api/v1/commands/status/{messageId}",
             "EventsStored",
             "EventsPublished",
             "Completed",
