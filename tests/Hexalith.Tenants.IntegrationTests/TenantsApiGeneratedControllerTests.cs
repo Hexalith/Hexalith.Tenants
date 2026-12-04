@@ -510,9 +510,10 @@ public sealed class TenantsApiGeneratedControllerTests
     }
 
     [Theory]
-    [InlineData(null)]
-    [InlineData("stored-validator")]
-    public async Task PersistedIndexAuthoritySurvivesProjectionRestAndUiWithoutStoreTags(string? storeTag)
+    [InlineData(null, "reader")]
+    [InlineData("stored-validator", "reader")]
+    [InlineData(null, "index")]
+    public async Task PersistedIndexAuthoritySurvivesProjectionRestAndUiWithoutStoreTags(string? storeTag, string targetUserId)
     {
         DateTimeOffset now = new(2026, 10, 26, 12, 0, 0, TimeSpan.Zero);
         IReadModelStore store = Substitute.For<IReadModelStore>();
@@ -525,7 +526,7 @@ public sealed class TenantsApiGeneratedControllerTests
         _ = await new TenantProjectionHandler(store, NullLogger<TenantProjectionHandler>.Instance, new FixedTimeProvider(now))
             .ProjectAsync(new("system", "tenants", "tenant-alpha",
             [ProjectionEvent(new TenantCreated("tenant-alpha", "Alpha", null, now), "created", 1, now),
-             ProjectionEvent(new UserAddedToTenant("tenant-alpha", "reader", TenantRole.TenantReader), "reader", 2, now)]));
+             ProjectionEvent(new UserAddedToTenant("tenant-alpha", targetUserId, TenantRole.TenantReader), "reader", 2, now)]));
         TenantIndexReadModel index = persisted["projection:tenant-index:singleton"].ShouldBeOfType<TenantIndexReadModel>();
         index.AggregateSequences["tenant-alpha"].ShouldBe(2);
         index.ProjectionVersion.ShouldBe(TenantIndexProjectionVersion.Create(index));
@@ -537,7 +538,7 @@ public sealed class TenantsApiGeneratedControllerTests
         using var gateway = new HandlerRoutedEventStoreGatewayClient(handler);
         await using var factory = new TenantsApiWebApplicationFactory(gateway);
         using HttpClient serviceClient = CreateAuthenticatedClient(factory);
-        using HttpResponseMessage response = await serviceClient.GetAsync("/api/users/reader/tenants");
+        using HttpResponseMessage response = await serviceClient.GetAsync($"/api/users/{targetUserId}/tenants", TestContext.Current.CancellationToken);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         response.Headers.ETag.ShouldBe(new EntityTagHeaderValue($"\"{storeTag ?? index.ProjectionVersion}\""));
         response.Headers.GetValues("X-Hexalith-Projection-Version").ShouldHaveSingleItem().ShouldBe(index.ProjectionVersion);
@@ -546,7 +547,7 @@ public sealed class TenantsApiGeneratedControllerTests
             Options.Create(new MemoriesClientOptions()), NullLogger<MemoriesClient>.Instance);
         var snapshot = await new TenantQueryGateway(new TenantsRestQueryClient(replayClient),
             new FixedUserContextAccessor("admin.current"), memoriesClient,
-            new TenantSearchCursorCodec(new EphemeralDataProtectionProvider())).GetUserTenantsAsync(new("reader"), null);
+            new TenantSearchCursorCodec(new EphemeralDataProtectionProvider())).GetUserTenantsAsync(new(targetUserId), null, TestContext.Current.CancellationToken);
         snapshot.ProjectionVersion.ShouldBe(index.ProjectionVersion);
         snapshot.ETag.ShouldBe(storeTag ?? index.ProjectionVersion);
         snapshot.Freshness.ShouldBe(ReadModelFreshnessState.Current);

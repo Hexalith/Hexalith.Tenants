@@ -2,6 +2,8 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Schema;
 using System.Text.Json.Serialization;
 
 using Hexalith.EventStore.Contracts.Commands;
@@ -214,6 +216,19 @@ public class McpCliDecorationTests {
 
         object? payload = JsonSerializer.Deserialize(example, type, McpCliPayloadOptions);
         _ = payload.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void Get_user_tenants_payload_schema_requires_the_clr_user_id() {
+        JsonNode schema = McpCliPayloadOptions.GetJsonSchemaAsNode(typeof(GetUserTenantsQuery));
+
+        schema["required"].ShouldBeOfType<JsonArray>()
+            .Select(property => property!.GetValue<string>()).ShouldBe([nameof(GetUserTenantsQuery.UserId)]);
+        JsonException missing = Should.Throw<JsonException>(() =>
+            JsonSerializer.Deserialize<GetUserTenantsQuery>("{}", McpCliPayloadOptions));
+        missing.Message.ShouldContain(nameof(GetUserTenantsQuery.UserId));
+        JsonSerializer.Deserialize<GetUserTenantsQuery>("""{"UserId":"index"}""", McpCliPayloadOptions)
+            .ShouldNotBeNull().UserId.ShouldBe("index");
     }
 
     [Theory]
