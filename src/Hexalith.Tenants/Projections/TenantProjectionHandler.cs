@@ -47,7 +47,7 @@ public sealed class TenantProjectionHandler {
         typeof(TenantAlreadyExistsRejection), typeof(TenantNotFoundRejection), typeof(TenantDisabledRejection),
         typeof(TenantLifecycleStateAlreadySetRejection), typeof(InsufficientPermissionsRejection),
         typeof(RoleEscalationRejection), typeof(UserAlreadyInTenantRejection), typeof(UserNotInTenantRejection),
-        typeof(ConfigurationLimitExceededRejection), typeof(ConfigurationKeyNotFoundRejection),
+        typeof(ConfigurationLimitExceededRejection), typeof(ConfigurationKeyRequiredRejection), typeof(ConfigurationKeyNotFoundRejection),
         typeof(SyntheticTenantIdInvalidRejection),
         typeof(TenantAccessRefreshed), typeof(TenantAccessSnapshotLimitExceededRejection),
         typeof(TenantAccessStateMalformedRejection),

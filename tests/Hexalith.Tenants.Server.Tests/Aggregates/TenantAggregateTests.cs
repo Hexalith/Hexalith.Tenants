@@ -1905,6 +1905,86 @@ public class TenantAggregateTests {
         evt.Value.ShouldBe("value");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SetTenantConfiguration_EmptyKeyRejectsWithoutMutationAndPreservesLegacyRemoval(bool hasLegacyKey)
+    {
+        var aggregate = new TenantAggregate();
+        List<IEventPayload> history =
+        [
+            new TenantCreated("acme", "Acme", null, DateTimeOffset.UtcNow),
+            new UserAddedToTenant("acme", "owner-user", TenantRole.TenantOwner),
+        ];
+        if (hasLegacyKey)
+        {
+            history.Add(new TenantConfigurationSet("acme", string.Empty, "legacy"));
+        }
+
+        CommandEnvelope set = CreateCommand(
+            new SetTenantConfiguration("acme", string.Empty, "legacy"), actorUserId: "owner-user")
+            with { CommandType = SetTenantConfiguration.CommandType };
+
+        DomainResult result = await aggregate.ProcessAsync(set, currentState: history);
+
+        result.IsRejection.ShouldBeTrue();
+        result.Events.Single().ShouldBeOfType<ConfigurationKeyRequiredRejection>().TenantId.ShouldBe("acme");
+        // Verify native replay, not whether an HTTP route accepts an empty path segment.
+        CommandEnvelope remove = CreateCommand(
+            new RemoveTenantConfiguration("acme", string.Empty), actorUserId: "owner-user")
+            with { CommandType = RemoveTenantConfiguration.CommandType };
+        DomainResult recovery = await aggregate.ProcessAsync(remove, currentState: (IReadOnlyList<IEventPayload>)[.. history, .. result.Events]);
+        if (hasLegacyKey)
+        {
+            recovery.IsSuccess.ShouldBeTrue();
+            recovery.Events.Single().ShouldBeOfType<TenantConfigurationRemoved>().Key.ShouldBeEmpty();
+        }
+        else
+        {
+            recovery.IsRejection.ShouldBeTrue();
+            recovery.Events.Single().ShouldBeOfType<ConfigurationKeyNotFoundRejection>().Key.ShouldBeEmpty();
+        }
+    }
+
+    [Fact]
+    public async Task SetTenantConfiguration_EmptyKeyDoesNotOverrideStateOrPermissionsChecks()
+    {
+        var aggregate = new TenantAggregate();
+        var command = new SetTenantConfiguration("acme", string.Empty, "value");
+        TenantState active = CreateStateWithRolesAndConfig();
+        TenantState disabled = CreateStateWithRolesAndConfig();
+        disabled.Apply(new TenantDisabled("acme", DateTimeOffset.UtcNow));
+        CommandEnvelope owner = CreateCommand(command, actorUserId: "owner-user")
+            with { CommandType = SetTenantConfiguration.CommandType };
+        CommandEnvelope reader = CreateCommand(command, actorUserId: "reader-user")
+            with { CommandType = SetTenantConfiguration.CommandType };
+
+        DomainResult absentResult = await aggregate.ProcessAsync(owner, currentState: null);
+        DomainResult disabledResult = await aggregate.ProcessAsync(owner, currentState: disabled);
+        DomainResult readerResult = await aggregate.ProcessAsync(reader, currentState: active);
+
+        absentResult.Events.Single().ShouldBeOfType<TenantNotFoundRejection>();
+        disabledResult.Events.Single().ShouldBeOfType<TenantDisabledRejection>();
+        readerResult.Events.Single().ShouldBeOfType<InsufficientPermissionsRejection>();
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(256)]
+    public async Task SetTenantConfiguration_InRangeKeyLengthAllowsEmptyValue(int keyLength)
+    {
+        string key = new('k', keyLength);
+        CommandEnvelope command = CreateCommand(new SetTenantConfiguration("acme", key, string.Empty), actorUserId: "owner-user")
+            with { CommandType = SetTenantConfiguration.CommandType };
+
+        DomainResult result = await new TenantAggregate().ProcessAsync(command, currentState: CreateStateWithRoles());
+
+        result.IsSuccess.ShouldBeTrue();
+        TenantConfigurationSet written = result.Events.Single().ShouldBeOfType<TenantConfigurationSet>();
+        written.Key.ShouldBe(key);
+        written.Value.ShouldBeEmpty();
+    }
+
     // C4: SetTenantConfiguration null state → TenantNotFoundRejection (AC #1)
     [Fact]
     public async Task SetTenantConfiguration_null_state_produces_TenantNotFoundRejection() {

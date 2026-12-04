@@ -170,8 +170,8 @@ Use `SetTenantConfiguration` to overwrite a key with the intended value. Use `Re
 
 Expected rejection or no-op cases:
 
-- `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationLimitExceededRejection`, `ConfigurationKeyNotFoundRejection`, or `InsufficientPermissionsRejection`.
-- `NoOp` when `SetTenantConfiguration` submits the same key and same value already stored.
+- `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationKeyRequiredRejection`, `ConfigurationLimitExceededRejection`, `ConfigurationKeyNotFoundRejection`, or `InsufficientPermissionsRejection`.
+- `NoOp` when `SetTenantConfiguration` submits the same key and same value already stored, provided the key is valid.
 
 ### Tenant Lifecycle Correction
 

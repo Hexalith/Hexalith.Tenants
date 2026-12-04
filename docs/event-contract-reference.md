@@ -128,7 +128,7 @@ The package also declares the Hexalith McpCli module `tenants` (String identifie
 | `AddUserToTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `UserId`, `Role` | Tenant owner or trusted global administrator; first tenant member bootstrap is allowed | `UserAddedToTenant`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `UserAlreadyInTenantRejection`, `RoleEscalationRejection`, `InsufficientPermissionsRejection` |
 | `RemoveUserFromTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `UserId` | Tenant owner or trusted global administrator | `UserRemovedFromTenant`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `UserNotInTenantRejection`, `InsufficientPermissionsRejection` |
 | `ChangeUserRole` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `UserId`, `NewRole` | Tenant owner or trusted global administrator | `UserRoleChanged`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `UserNotInTenantRejection`, `RoleEscalationRejection`, `InsufficientPermissionsRejection` |
-| `SetTenantConfiguration` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `Key`, `Value` | Tenant owner or trusted global administrator | `TenantConfigurationSet`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationLimitExceededRejection`, `InsufficientPermissionsRejection` |
+| `SetTenantConfiguration` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `Key`, `Value` | Tenant owner or trusted global administrator | `TenantConfigurationSet`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationKeyRequiredRejection`, `ConfigurationLimitExceededRejection`, `InsufficientPermissionsRejection` |
 | `RemoveTenantConfiguration` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `Key` | Tenant owner or trusted global administrator | `TenantConfigurationRemoved`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationKeyNotFoundRejection`, `InsufficientPermissionsRejection` |
 | `BootstrapGlobalAdmin` | `Hexalith.Tenants.Contracts` | `GlobalAdministratorsAggregate` / `global-administrators` | `UserId` | Startup/bootstrap host configuration or operator bootstrap path, not a public REST shortcut | `GlobalAdministratorSet`; `GlobalAdminAlreadyBootstrappedRejection` |
 | `SetGlobalAdministrator` | `Hexalith.Tenants.Contracts` | `GlobalAdministratorsAggregate` / `global-administrators` | `UserId` | Existing global administrator | `GlobalAdministratorSet`; `InsufficientPermissionsRejection`, `GlobalAdministratorAlreadyExistsRejection` |
@@ -637,10 +637,14 @@ Published on topic: `tenants.events`
 
 </details>
 
-**Rejections:** `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationLimitExceededRejection`, `InsufficientPermissionsRejection`
-**NoOp:** If the key already exists with the same value, no event is produced.
+**Rejections:** `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationKeyRequiredRejection`, `ConfigurationLimitExceededRejection`, `InsufficientPermissionsRejection`
+**NoOp:** If a valid key already exists with the same value, no event is produced.
 
-**Configuration limits:** A tenant can store up to 100 configuration keys. A key can contain up to 256 characters. A value can contain up to 1024 `string.Length` characters. `ConfigurationLimitExceededRejection.LimitType` uses `KeyCount`, `KeyLength`, or `ValueSize`; `CurrentCount` reports the current key count or submitted key/value length, and `MaxAllowed` reports the configured limit. Oversized values are not stored in the rejection payload.
+The empty-key rejection applies in the aggregate, including when a native
+`set-tenant-configuration` command reaches it. REST route or payload validation
+can reject an empty key earlier. This does not change which keys a removal route accepts.
+
+**Configuration limits:** A tenant can store up to 100 configuration keys. A key must contain 1 to 256 `string.Length` characters. An empty key produces `ConfigurationKeyRequiredRejection` without changing configuration. A value can contain 0 to 1024 `string.Length` characters. `ConfigurationLimitExceededRejection.LimitType` uses `KeyCount`, `KeyLength`, or `ValueSize`; `CurrentCount` reports the current key count or submitted key/value length, and `MaxAllowed` reports the configured limit. Oversized values are not stored in the rejection payload.
 
 ---
 
@@ -829,6 +833,7 @@ Rejection events are produced when a command violates a business rule. All rejec
 | `UserNotInTenantRejection`                     | `TenantId`, `UserId`                                         | 422         | Review the rejection detail, correct the request, and retry when appropriate.                    |
 | `RoleEscalationRejection`                      | `TenantId`, `UserId`, `AttemptedRole`                        | 422         | Review the rejection detail, correct the request, and retry when appropriate.                    |
 | `InsufficientPermissionsRejection`             | `TenantId`, `ActorUserId`, `ActorRole?`, `CommandName`        | 422         | Review the rejection detail, correct the request, and retry when appropriate.                    |
+| `ConfigurationKeyRequiredRejection`           | `TenantId`                                                   | 422         | Supply a key with at least one character. |
 | `ConfigurationLimitExceededRejection`          | `TenantId`, `LimitType`, `CurrentCount`, `MaxAllowed`         | 422         | Review the rejection detail, correct the request, and retry when appropriate.                    |
 | `TenantAccessSnapshotLimitExceededRejection` | `TenantId`, `Limit`, `Actual`, `Maximum` | 422 | Reduce source access snapshot size before starting a fresh recovery. |
 | `TenantAccessStateMalformedRejection` | `TenantId`, `Field` | 422 | Remediate malformed historical tenant access state before starting a fresh recovery. |
@@ -940,7 +945,7 @@ Public tenant audit reads isolate their canonical tenant. Global-administrator a
 | `AddUserToTenant`           | `UserAddedToTenant`          | `TenantNotFoundRejection`, `TenantDisabledRejection`, `UserAlreadyInTenantRejection`, `RoleEscalationRejection`, `InsufficientPermissionsRejection` |
 | `RemoveUserFromTenant`      | `UserRemovedFromTenant`      | `TenantNotFoundRejection`, `TenantDisabledRejection`, `UserNotInTenantRejection`, `InsufficientPermissionsRejection`                                |
 | `ChangeUserRole`            | `UserRoleChanged`            | `TenantNotFoundRejection`, `TenantDisabledRejection`, `UserNotInTenantRejection`, `RoleEscalationRejection`, `InsufficientPermissionsRejection`     |
-| `SetTenantConfiguration`    | `TenantConfigurationSet`     | `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationLimitExceededRejection`, `InsufficientPermissionsRejection`                     |
+| `SetTenantConfiguration`    | `TenantConfigurationSet`     | `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationKeyRequiredRejection`, `ConfigurationLimitExceededRejection`, `InsufficientPermissionsRejection`                     |
 | `RemoveTenantConfiguration` | `TenantConfigurationRemoved` | `TenantNotFoundRejection`, `TenantDisabledRejection`, `ConfigurationKeyNotFoundRejection`, `InsufficientPermissionsRejection`                       |
 | `BootstrapGlobalAdmin`      | `GlobalAdministratorSet`     | `GlobalAdminAlreadyBootstrappedRejection`                                                                                                           |
 | `SetGlobalAdministrator`    | `GlobalAdministratorSet`     | `InsufficientPermissionsRejection`, `GlobalAdministratorAlreadyExistsRejection`                                                                      |

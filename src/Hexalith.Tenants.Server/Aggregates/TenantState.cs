@@ -81,6 +81,14 @@ public sealed class TenantState {
         MarkReplayOnlyEventHandled();
     }
 
+    /// <summary>Replays a rejected configuration write without changing state.</summary>
+    /// <param name="e">The empty configuration key rejection.</param>
+    public void Apply(ConfigurationKeyRequiredRejection e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        MarkReplayOnlyEventHandled();
+    }
+
     public void Apply(ConfigurationKeyNotFoundRejection e) {
         ArgumentNullException.ThrowIfNull(e);
         MarkReplayOnlyEventHandled();

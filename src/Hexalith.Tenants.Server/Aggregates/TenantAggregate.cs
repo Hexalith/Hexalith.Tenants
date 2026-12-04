@@ -183,6 +183,8 @@ public class TenantAggregate : EventStoreAggregate<TenantState> {
                     GetActorRole(state, envelope.UserId),
                     nameof(SetTenantConfiguration))]),
             // Limit: key length (FR23)
+            _ when command.Key.Length == 0
+                => DomainResult.Rejection([new ConfigurationKeyRequiredRejection(tenantId)]),
             _ when command.Key.Length > MaxKeyLength
                 => DomainResult.Rejection([new ConfigurationLimitExceededRejection(
                     tenantId, "KeyLength", command.Key.Length, MaxKeyLength)]),
