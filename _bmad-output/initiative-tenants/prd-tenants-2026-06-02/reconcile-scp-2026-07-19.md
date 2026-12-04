@@ -1,8 +1,8 @@
 # Input Reconciliation — Sprint Change Proposal 2026-07-19
 
-**Input:** `_bmad-output/initiative-tenants/sprint-change-proposal-2026-07-19/sprint-change-proposal-2026-07-19.md`  
-**Compared artifacts:** `prd.md`, `addendum.md`  
-**Reconciliation date:** 2026-07-19  
+**Input:** `_bmad-output/initiative-tenants/sprint-change-proposal-2026-07-19/sprint-change-proposal-2026-07-19.md`
+**Compared artifacts:** `prd.md`, `addendum.md`
+**Reconciliation date:** 2026-07-19
 **Verdict:** **SATISFIED WITH AUTHORITATIVE SOURCE CORRECTION** — the approved actor/authorization intent is fully preserved; one rejection-vocabulary defect in the input is deliberately not propagated.
 
 ## 1. Authorized input contract

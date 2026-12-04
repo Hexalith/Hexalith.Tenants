@@ -11,9 +11,9 @@ title: Trustworthy Tenant Discovery and Access Review retrospective
 
 # Epic 1 Retrospective: Tenant Workspace Triage and Read-Only Insight
 
-Date: 2026-06-06  
-Mode: YOLO autonomous retrospective  
-Facilitator: Amelia (Developer)  
+Date: 2026-06-06
+Mode: YOLO autonomous retrospective
+Facilitator: Amelia (Developer)
 Project lead: Administrator
 
 ## Epic Summary
@@ -96,24 +96,24 @@ Epic 1 did not invalidate the Epic 2 product direction, but it did refine the im
 
 ## Action Items
 
-1. Update verified documentation drift from Epic 1 implementation.  
-   Owner: Paige (Technical Writer)  
+1. Update verified documentation drift from Epic 1 implementation.
+   Owner: Paige (Technical Writer)
    Success criteria: architecture, README, and UI planning specs no longer contradict InteractiveServer, contextual Users, literal IDs, or resolved FC-LYT/FC-TBL decisions.
 
-2. Add an Epic 2 command-foundation readiness check before Story 2.1 development.  
-   Owner: Amelia (Developer) and Winston (System Architect)  
+2. Add an Epic 2 command-foundation readiness check before Story 2.1 development.
+   Owner: Amelia (Developer) and Winston (System Architect)
    Success criteria: command gateway, command lifecycle states, one-at-a-time admission, projection re-query confirmation, safe rejection mapping, and audit handoff states are either implemented or Story 2.1 is explicitly split.
 
-3. Promote repeated review findings into a pre-review checklist for UI stories.  
-   Owner: Murat (Test Architect)  
+3. Promote repeated review findings into a pre-review checklist for UI stories.
+   Owner: Murat (Test Architect)
    Success criteria: checklist covers row headers, `aria-describedby`, resource parity, surface-specific selectors, false-success fallthroughs, support-safe source checks, and File List vs. git reality.
 
-4. Track pre-existing test-environment blockers separately from Epic 1 UI quality.  
-   Owner: Winston (System Architect)  
+4. Track pre-existing test-environment blockers separately from Epic 1 UI quality.
+   Owner: Winston (System Architect)
    Success criteria: `dotnet test` MTP/VSTest behavior, NuGet audit network behavior, missing AppHost DAPR component evidence, and Server/Integration prerequisite failures have explicit issue/story ownership.
 
-5. Keep support-safe copy and redaction patterns available for Epic 2 command/audit references.  
-   Owner: Amelia (Developer)  
+5. Keep support-safe copy and redaction patterns available for Epic 2 command/audit references.
+   Owner: Amelia (Developer)
    Success criteria: later command surfaces reuse the classifier-first pattern and never expose payloads, tokens, cursor contents, stack traces, internal correlation IDs, or raw EventStore metadata.
 
 ## Critical Path Before Epic 2
