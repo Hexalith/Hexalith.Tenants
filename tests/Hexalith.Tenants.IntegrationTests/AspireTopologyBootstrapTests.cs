@@ -346,6 +346,7 @@ public sealed class AspireTopologyBootstrapTests
         var command = AspireTopologyTests.CreateCommand("global-administrators", "global-administrators",
             "BootstrapGlobalAdmin", new { });
         string statusKey = acceptedMessageId ?? command.MessageId;
+        int polls = 0;
         using HttpClient client = Client((request, _) =>
         {
             request.Headers.GetValues("X-Hexalith-Scope").ShouldBe([command.Tenant]);
@@ -355,12 +356,14 @@ public sealed class AspireTopologyBootstrapTests
                 { Content = JsonContent.Create(new { correlationId = "bootstrap-correlation", messageId = acceptedMessageId }) });
 
             request.Method.ShouldBe(HttpMethod.Get);
+            polls++;
             request.RequestUri!.AbsolutePath.ShouldBe($"/api/v1/commands/status/{statusKey}");
             return Task.FromResult(Terminal(statusKey, "Completed", 1));
         });
 
         var status = await AspireTopologyTests.SubmitAndWaitForTerminalStatusAsync(
             client, command, "credential-sentinel", TestContext.Current.CancellationToken);
+        polls.ShouldBe(1);
         status.CorrelationId.ShouldBe("bootstrap-correlation");
         status.MessageId.ShouldBe(statusKey);
     }
@@ -557,6 +560,7 @@ public sealed class AspireTopologyBootstrapTests
             {
                 request.RequestUri!.AbsolutePath.ShouldBe($"/api/v1/commands/status/{messageId}");
                 request.Headers.Authorization?.Parameter.ShouldBe("credential-sentinel");
+                request.Headers.GetValues("X-Hexalith-Scope").ShouldBe(["platform:global-administrators"]);
                 return terminal(messageId!);
             }
             using JsonDocument body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));

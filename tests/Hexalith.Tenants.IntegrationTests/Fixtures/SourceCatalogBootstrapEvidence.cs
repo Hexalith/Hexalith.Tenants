@@ -64,6 +64,7 @@ internal static class SourceCatalogBootstrapEvidence
                 {
                     if (receipt.AttemptId != state.Committed!.AttemptId || receipt.RootDigest != state.Committed.RootDigest
                         || receipt.PrincipalId != AuthenticatedRouteState.CallerId || receipt.Phase != "accepted"
+                        || string.IsNullOrWhiteSpace(receipt.MessageId)
                         || receipt.HttpStatus != (int)HttpStatusCode.Accepted)
                         return (null, "bootstrap-owned-receipt-invalid");
                     var status = await AspireTopologyTests.WaitForTerminalStatusAsync(commandApi, receipt.MessageId, humanToken,
