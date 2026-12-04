@@ -21,6 +21,10 @@ import tempfile
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GUARD_PATH = REPO_ROOT / "scripts" / "validate-story-gitlinks.py"
 ARTIFACT_ROOT = "_bmad-output/implementation-artifacts/"
+V7_ARCHIVE = re.compile(r"_bmad-output/initiative-[^/]+/archive-v6/[^/]+\.md")
+V7_PLAN = re.compile(
+    r"_bmad-output/(?:backlog|(?:[^/]+/)*tickets)/(?:story|bug|spike)-[^/]+-plan\.md",
+)
 
 _spec = importlib.util.spec_from_file_location("story_gitlink_guard", GUARD_PATH)
 assert _spec is not None and _spec.loader is not None
@@ -81,10 +85,10 @@ def event_range(event: dict, event_name: str) -> tuple[str, str]:
 
 
 def changed_paths(base: str, head: str, *, artifacts_only: bool = True) -> list[tuple[str | None, str | None]]:
-    """Return old/new paths, limiting event selection to artifacts by default."""
+    """Detect renames before filtering so a story can cross directory boundaries."""
     fields = git(
         "diff", "--name-status", "-z", "--find-renames", "--diff-filter=AMRDT",
-        base, head, "--", *([ARTIFACT_ROOT] if artifacts_only else []),
+        base, head, "--",
     ).split("\0")
     changes = []
     index = 0
@@ -97,7 +101,10 @@ def changed_paths(base: str, head: str, *, artifacts_only: bool = True) -> list[
             changes.append((path, new_path))
         else:
             changes.append((None if status == "A" else path, None if status == "D" else path))
-    return changes
+    return [
+        pair for pair in changes
+        if not artifacts_only or any(name and is_artifact_path(name) for name in pair)
+    ]
 
 
 def snapshot(commit: str, path: str | None, regular: bool = False) -> str | None:
@@ -116,13 +123,19 @@ def snapshot(commit: str, path: str | None, regular: bool = False) -> str | None
     return git("cat-file", "blob", oid)
 
 
+def is_artifact_path(path: str) -> bool:
+    return path.startswith(ARTIFACT_ROOT) or bool(V7_PLAN.fullmatch(path) or V7_ARCHIVE.fullmatch(path))
+
+
 def is_story(path: str | None, text: str | None) -> bool:
     """Require conventional specs even if their baseline metadata was removed."""
-    if path is None or not path.endswith(".md"):
+    if path is None or not path.endswith(".md") or not is_artifact_path(path):
         return False
+    if V7_PLAN.fullmatch(path):
+        return True
     name = Path(path).name
     fields = guard.read_frontmatter(text or "")
-    return name.startswith("spec-") or bool(re.match(r"\d+-\d+-", name)) or "baseline_commit" in fields
+    return name.startswith("spec-") or bool(re.match(r"\d+-\d+[a-z]?-", name)) or "baseline_commit" in fields
 
 
 def touched_stories(base: str, head: str) -> list[set[str]]:
@@ -134,12 +147,15 @@ def touched_stories(base: str, head: str) -> list[set[str]]:
         if not parents:
             raise guard.CheckError("Event includes an unrelated root commit; no audit parent is available.")
         parent = parents[0]
-        for old_path, path in changed_paths(parent, commit):
+        for old_path, path in changed_paths(parent, commit, artifacts_only=False):
             names = {name for name in (old_path, path) if name is not None}
             group = names | set().union(*(identities.get(name, set()) for name in names))
             for name in group:
                 identities[name] = group
-            if is_story(old_path, snapshot(parent, old_path)) or is_story(path, snapshot(commit, path)):
+            if (
+                old_path and is_artifact_path(old_path) and is_story(old_path, snapshot(parent, old_path))
+                or path and is_artifact_path(path) and is_story(path, snapshot(commit, path))
+            ):
                 marked.update(names)
     groups = {frozenset(identities[name]) for name in marked}
     return [set(group) for group in sorted(groups, key=lambda group: sorted(group))]
@@ -313,8 +329,9 @@ def audit_ref(text: str, names: set[str], path: str, base: str, head: str, moved
     require_start_identity(text, names, path, baseline)
     for name in names:
         old = snapshot(base, name)
-        if old is not None and guard.read_frontmatter(old).get("baseline_commit"):
-            if correction and guard.read_frontmatter(old)["baseline_commit"] == fields["gitlink_original_baseline"]:
+        old_fields = guard.read_frontmatter(old or "")
+        if old_fields.get("baseline_commit") or old_fields.get("baseline_revision"):
+            if correction and old_fields.get("baseline_commit") == fields["gitlink_original_baseline"]:
                 continue  # Independently verify this preserved provenance below.
             previous_baseline = guard.resolve_baseline(Path(name), old)
             # Corrections can broaden the audit, never narrow away existing work.
@@ -367,6 +384,36 @@ def audit_ref(text: str, names: set[str], path: str, base: str, head: str, moved
     return endpoint
 
 
+def is_historical_import(path: str, text: str, base: str, head: str, moved: bool) -> bool:
+    """Permit original snapshots and initial done plans only in a pointer-free import."""
+    if moved or snapshot(base, path) is not None:
+        return False
+    if V7_ARCHIVE.fullmatch(path):
+        source = ARTIFACT_ROOT + Path(path).name
+        original = snapshot(base, source, regular=True)
+        return original is not None and is_story(source, original) and text == original
+    if not V7_PLAN.fullmatch(path):
+        return False
+    fields = guard.read_frontmatter(text)
+    source = fields.get("migrated_from", "")
+    if fields.get("status") != "done" or not re.fullmatch(
+        re.escape(ARTIFACT_ROOT) + r"[^/]+\.md", source,
+    ):
+        return False
+    original = snapshot(base, source, regular=True)
+    if original is None or not is_story(source, original):
+        return False
+    old_status = guard.read_frontmatter(original).get("status")
+    if old_status != "done" and (old_status or not re.search(r"^Status:\s*done\s*$", original, re.M)):
+        return False
+    destination = Path(path)
+    initiative = next((p for p in destination.parents if p.name.startswith("initiative-")), None)
+    if initiative is None:
+        return False
+    archive = (initiative / "archive-v6" / Path(source).name).as_posix()
+    return snapshot(head, archive, regular=True) == original
+
+
 def check_range(base: str, head: str) -> int:
     """Audit all selected snapshots and aggregate failures rather than stopping early."""
     print(f"Event range: {base}..{head}", flush=True)
@@ -382,6 +429,9 @@ def check_range(base: str, head: str) -> int:
                 raise guard.CheckError(f"Removed story {label} cannot be audited; preserve its Markdown identity.")
             refused = False
             for path, current in surviving:
+                if is_historical_import(path, current, base, head, moved):
+                    print(f"Historical import: {path} (original snapshot retained, no event gitlinks)", flush=True)
+                    continue
                 endpoint = audit_ref(current, names, path, base, head, moved)
                 print(f"Audit: {path} at {endpoint}", flush=True)
                 # Preserve every known basename, so a rename cannot erase the

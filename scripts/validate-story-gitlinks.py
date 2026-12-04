@@ -435,10 +435,10 @@ def baseline_is_mid_story(baseline: str, story_key: str) -> bool:
 
 def resolve_baseline(story_path: Path, story_text: str) -> str:
     fields = read_frontmatter(story_text)
-    baseline = fields.get("baseline_commit", "").strip()
+    baseline = (fields.get("baseline_commit") or fields.get("baseline_revision", "")).strip()
     if not baseline:
         raise CheckError(
-            f"{story_path.name} has no `baseline_commit` in its frontmatter.\n"
+            f"{story_path.name} has no `baseline_commit` or `baseline_revision` in its frontmatter.\n"
             "  The gitlink check cannot prove which pointer changes belong to this story.\n"
             "  Record the story's starting commit as `baseline_commit:` in the frontmatter,\n"
             "  or explicitly declare every references/ pointer this story intends to change."

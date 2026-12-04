@@ -16,12 +16,23 @@ established comparison history; they do not silently pass.
 Markdown touched in **any commit** of the event beneath
 `_bmad-output/implementation-artifacts/` is a story when
 its filename starts with `spec-` or a numeric epic/story pair, or either snapshot
-has `baseline_commit` frontmatter. Evidence documents without these markers are
+has `baseline_commit` frontmatter. BMad v7 story, bug and spike plans in a
+`tickets/` or `backlog/` directory are also selected and can record their
+start in `baseline_revision`. Evidence documents without these markers are
 excluded before regular-file enforcement; symlink targets are never followed.
 Renames retain their old/new identity, including original basenames for baseline
 checks. Restoring a story's original contents before the head does not remove it
 from selection. Removed stories fail closed: retain their Markdown identity so
 an undetected rewrite/rename cannot silently become untracked evidence.
+
+Git detects renames across the repository before the runner limits selection to
+artifact paths. A Method v7 import can add a completed plan with
+`migrated_from` pointing to its done v6 source at the event base. The runner
+checks that the destination initiative contains a byte-identical v6 snapshot
+under `archive-v6/`. Original snapshots and initial plans that satisfy this
+check do not need a new historical baseline audit when **no** commit in the
+event changes a gitlink. Any event with pointer changes, or any later edit to an
+imported plan, uses the regular audit rules.
 
 The runner materializes each story from the event's head tree and invokes
 `validate-story-gitlinks.py <snapshot> --ref <full-head-commit>`. It preserves the
