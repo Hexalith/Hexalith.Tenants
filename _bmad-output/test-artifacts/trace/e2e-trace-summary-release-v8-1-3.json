@@ -1,0 +1,183 @@
+{
+  "schema_version": "0.3.0",
+  "snapshot_at": "2026-12-06T10:39:52Z",
+  "repo": "tenants",
+  "collection_mode": "contract_static",
+  "collection_status": "COLLECTED",
+  "inventory_basis": "acceptance_criteria",
+  "gate_basis": "priority_thresholds",
+  "source_sha": "f17defc35e4de083e655be1316a81cf2db7bc455",
+  "target": {
+    "type": "release",
+    "id": "v8.1.3",
+    "label": "Release v8.1.3 (initiative-tenants)"
+  },
+  "decision_mode": "deterministic",
+  "evaluator": "BMad",
+  "confidence": "high",
+  "oracle": {
+    "resolution_mode": "formal_requirements",
+    "confidence": "high",
+    "sources": [
+      "_bmad-output/initiative-tenants/initiative-tenants.md",
+      "_bmad-output/initiative-tenants/prd-tenants-2026-06-02/prd-tenants-2026-06-02.md"
+    ],
+    "external_pointer_status": "not_used",
+    "synthetic": false,
+    "granularity": "criteria"
+  },
+  "coverage": {
+    "inventory": {
+      "covered": 25,
+      "total": 25,
+      "pct": 100
+    },
+    "priority_breakdown": {
+      "P0": {
+        "total": 12,
+        "covered": 12,
+        "pct": 100
+      },
+      "P1": {
+        "total": 11,
+        "covered": 11,
+        "pct": 100
+      },
+      "P2": {
+        "total": 2,
+        "covered": 2,
+        "pct": 100
+      },
+      "P3": {
+        "total": 0,
+        "covered": 0,
+        "pct": 100
+      }
+    },
+    "by_level": {
+      "e2e": {
+        "tests": 9,
+        "criteria_covered": 9
+      },
+      "api": {
+        "tests": 2,
+        "criteria_covered": 1
+      },
+      "component": {
+        "tests": 37,
+        "criteria_covered": 24
+      },
+      "unit": {
+        "tests": 31,
+        "criteria_covered": 18
+      },
+      "live": {
+        "tests": 0,
+        "criteria_covered": 0
+      },
+      "other": {
+        "tests": 0,
+        "criteria_covered": 0
+      }
+    }
+  },
+  "tests": {
+    "files": 43,
+    "cases": 79,
+    "skipped_cases": 0,
+    "fixme_cases": 0,
+    "pending_cases": 0
+  },
+  "risk_summary": {
+    "critical_open": 0,
+    "high_open": 0,
+    "medium_open": 0,
+    "low_open": 0
+  },
+  "heuristics": {
+    "endpoint_gaps": 0,
+    "auth_negative_path_status": "present",
+    "error_path_status": "present",
+    "ui_journey_status": "not_applicable",
+    "ui_state_status": "not_applicable"
+  },
+  "live_evidence": {
+    "present": false,
+    "results_file": "_bmad-output/test-artifacts/live-verification-results.json",
+    "freshness": "not_present",
+    "recorded_source_sha": "",
+    "current_source_sha": "f17defc35e4de083e655be1316a81cf2db7bc455",
+    "producer": "",
+    "counted": 0,
+    "stale": 0,
+    "unverifiable": 0,
+    "failed": 0,
+    "contradicted": 0,
+    "blocked": 0,
+    "skipped": 0,
+    "unmatched": 0,
+    "invalid": 0,
+    "requirements_live_only": 0
+  },
+  "blockers": [],
+  "rejected_evidence": [],
+  "recommendations": [
+    {
+      "priority": "P0",
+      "action": "Collect target-environment runtime evidence for the 3 open deployment checks (audit-2026-11-20-consumer-rollout, audit-2026-11-20-identity-rollout, audit-2026-11-20-index-capacity) and close runtime sign-off with Sofia (bmad-agent-po).",
+      "requirements": [
+        "R6",
+        "R12",
+        "R18"
+      ]
+    },
+    {
+      "priority": "P1",
+      "action": "Execute the dedicated tenant-audit performance CI job (tests/performance/tenant-audit/audit-performance.spec.ts), which was skipped on the v8.1.3 CI run, before final release-candidate promotion.",
+      "requirements": [
+        "R20"
+      ]
+    },
+    {
+      "priority": "P2",
+      "action": "Refactor oversized UI/integration test files (>1,000 lines, e.g., TenantDetailSurfaceTests.cs at 12,093 lines and GlobalAdministratorsPageTests.cs at 10,628 lines) into focused partial/topic suites and replace the 3s Thread.Sleep in TenantReadRefreshSubscriptionTests.cs:1060 with deterministic synchronization.",
+      "requirements": [
+        "R5",
+        "R8",
+        "R18",
+        "R20"
+      ]
+    }
+  ],
+  "links": {
+    "trace_report_path": "_bmad-output/test-artifacts/trace/traceability-matrix-release-v8-1-3.md",
+    "trace_report_url": "",
+    "artifact_url": "",
+    "journey_evidence_url": ""
+  },
+  "gate_status": "PASS",
+  "gate_policy": {
+    "p0_required": 100,
+    "p1_target": 90,
+    "p1_minimum": 80,
+    "overall_minimum": 80,
+    "sources": {
+      "p0_required": "skill defaults",
+      "p1_target": "skill defaults",
+      "p1_minimum": "skill defaults",
+      "overall_minimum": "skill defaults"
+    }
+  },
+  "gate_criteria": {
+    "p0_coverage_required": "100%",
+    "p0_coverage_actual": "100%",
+    "p0_status": "MET",
+    "p1_coverage_target": "90%",
+    "p1_coverage_minimum": "80%",
+    "p1_coverage_actual": "100%",
+    "p1_status": "MET",
+    "overall_coverage_minimum": "80%",
+    "overall_coverage_actual": "100%",
+    "overall_status": "MET"
+  }
+}
