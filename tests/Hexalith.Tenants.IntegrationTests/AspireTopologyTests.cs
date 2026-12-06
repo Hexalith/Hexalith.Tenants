@@ -391,11 +391,7 @@ public class AspireTopologyTests : IDisposable {
             createCommand,
             commandToken,
             timeout.Token);
-        if (createStatus.Status == "PublishFailed") {
-            Assert.Skip($"Aspire pub/sub publication is unavailable: {createStatus.FailureReason ?? "unknown reason"}");
-        }
-
-        createStatus.Status.ShouldBe("Completed");
+        createStatus.Status.ShouldBe("Completed", "The tenant creation command must publish before the demo can verify projected access.");
         createStatus.TenantId.ShouldBe("system");
         createStatus.Domain.ShouldBe("tenants");
         createStatus.AggregateId.ShouldBe(tenantId);

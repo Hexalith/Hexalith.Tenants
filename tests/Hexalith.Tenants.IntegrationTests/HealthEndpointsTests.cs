@@ -83,6 +83,23 @@ public class HealthEndpointsTests {
         readyResponse.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
     }
 
+    /// <summary>Verifies that development liveness omits downstream readiness diagnostics.</summary>
+    [Fact]
+    public async Task AliveInDevelopmentReturnsOnlyTheProcessHealthStatusAsync()
+    {
+        await using var factory = new HealthWebApplicationFactory(
+            HealthStatus.Unhealthy,
+            environment: "Development",
+            description: "Synthetic readiness failure");
+        using HttpClient client = factory.CreateClient();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        using HttpResponseMessage response = await client.GetAsync("/alive", cancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync(cancellationToken)).ShouldBe("Healthy");
+    }
+
     [Fact]
     public async Task Ready_development_json_response_is_support_safe_and_hides_exception_internals() {
         // A failing dependency's health data can carry raw adapter internals or stack traces.

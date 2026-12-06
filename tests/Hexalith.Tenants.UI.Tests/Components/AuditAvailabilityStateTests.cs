@@ -568,17 +568,30 @@ public sealed class AuditAvailabilityStateTests : FluentBunitContext
     public async Task Disposed_focus_handoff_contains_renderer_teardown(Exception exception)
     {
         RegisterLocalizer();
-        JSInterop.SetupVoid("Blazor._internal.domWrapper.focus", _ => true).SetException(exception);
+        var focus = JSInterop.SetupVoid("Blazor._internal.domWrapper.focus", _ => true);
         IRenderedComponent<AuditAvailabilityState> cut = Render<AuditAvailabilityState>(parameters => parameters
             .Add(component => component.AuditState, TenantCommandAuditState.AuditPending));
         AuditAvailabilityState instance = cut.Instance;
+        ElementReference stateLine = CapturedStateLineReference(instance);
         typeof(AuditAvailabilityState)
             .GetField("_focusStateLinePending", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
             .SetValue(instance, true);
         instance.Dispose();
         cut.Dispose();
 
-        await InvokeAfterRenderAsync(instance);
+        Task afterRender = InvokeAfterRenderAsync(instance);
+        try
+        {
+            _ = JSInterop.VerifyFocusAsyncInvoke();
+            afterRender.IsCompleted.ShouldBeFalse("The lifecycle must still be awaiting the focus call.");
+        }
+        finally
+        {
+            focus.SetException(exception);
+        }
+
+        await afterRender.WaitAsync(TimeSpan.FromSeconds(5));
+        JSInterop.VerifyFocusAsyncInvoke().Arguments[0].ShouldBe(stateLine);
     }
 
     /// <summary>

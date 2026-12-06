@@ -120,9 +120,9 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.IntegrationTests/AspireTopologyTests.cs:395`
 **Row**: C1
 
-**Issue**: This case explicitly converts its own PublishFailed command result into a skip, omitting all persisted-projection and UI end-state assertions. Maintained CI uses --fail-skips on, so this is not evidence that CI accepts the regression, but ordinary runs can report a skip instead of a failed case.
+**Issue**: This case explicitly converts its own `PublishFailed` command result into a skip, omitting all persisted-projection and UI end-state assertions. Maintained CI uses `--fail-skips on`, so this is not evidence that CI accepts the regression, but ordinary runs can report a skip instead of a failed case.
 
-**Fix**: Handle independently verified missing infrastructure in fixture setup and assert Completed for every submitted command in the case.
+**Fix**: Handle independently verified missing infrastructure in fixture setup and assert `Completed` for every submitted command in the case.
 
 ---
 
@@ -132,7 +132,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.Contracts.Tests/ScaffoldingSmokeTests.cs:8`
 **Row**: C3
 
-**Issue**: Assert.True(true) cannot fail and adds a passing case without checking a contract, domain behavior, or integration outcome. The runner discovering the method is separate from the assertion.
+**Issue**: `Assert.True(true)` cannot fail and adds a passing case without checking a contract, domain behavior, or integration outcome. The runner discovering the method is separate from the assertion.
 
 **Fix**: Delete the scaffolding case after updating any deliberately maintained count, or replace it with a small real smoke assertion.
 
@@ -144,7 +144,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.IntegrationTests/ScaffoldingSmokeTests.cs:8`
 **Row**: C3
 
-**Issue**: Assert.True(true) cannot fail and adds a passing case without checking a contract, domain behavior, or integration outcome. The runner discovering the method is separate from the assertion.
+**Issue**: `Assert.True(true)` cannot fail and adds a passing case without checking a contract, domain behavior, or integration outcome. The runner discovering the method is separate from the assertion.
 
 **Fix**: Delete the scaffolding case after updating any deliberately maintained count, or replace it with a small real smoke assertion.
 
@@ -156,7 +156,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.Server.Tests/ScaffoldingSmokeTests.cs:8`
 **Row**: C3
 
-**Issue**: Assert.True(true) cannot fail and adds a passing case without checking a contract, domain behavior, or integration outcome. The runner discovering the method is separate from the assertion.
+**Issue**: `Assert.True(true)` cannot fail and adds a passing case without checking a contract, domain behavior, or integration outcome. The runner discovering the method is separate from the assertion.
 
 **Fix**: Delete the scaffolding case after updating any deliberately maintained count, or replace it with a small real smoke assertion.
 
@@ -1046,7 +1046,7 @@ Grade:                   F
 **Location**: `samples/Hexalith.Tenants.Sample.Tests/Endpoints/AccessCheckEndpointsTests.cs:258`
 **Row**: M2
 
-**Issue**: The same inline TenantCreated payload is built 5 times across 5 test methods (lines 258, 279, 303). There are 1 other repeated literal forms in this file, including UserAddedToTenant. Shared defaults will drift independently as the contracts or representative fixtures change.
+**Issue**: The same inline TenantCreated payload is built 5 times across 5 test methods (lines 258, 279, 303). The file has one other repeated literal form, including UserAddedToTenant. Shared defaults will drift independently as the contracts or representative fixtures change.
 
 **Fix**: Extract a named TenantCreated test-data factory or fixture preset for the shared defaults, keeping the fields under test explicit as overrides. Extract other repeated payloads by feature only where it improves the arrange step.
 
@@ -1142,7 +1142,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.Server.Tests/Projections/ProjectionWriteConformanceTests.cs:78`
 **Row**: M2
 
-**Issue**: The same inline TenantCreated payload is built 3 times across 3 test methods (lines 78, 349, 755). There are 1 other repeated literal forms in this file, including UserAddedToTenant. Shared defaults will drift independently as the contracts or representative fixtures change.
+**Issue**: The same inline TenantCreated payload is built 3 times across 3 test methods (lines 78, 349, 755). The file has one other repeated literal form, including UserAddedToTenant. Shared defaults will drift independently as the contracts or representative fixtures change.
 
 **Fix**: Extract a named TenantCreated test-data factory or fixture preset for the shared defaults, keeping the fields under test explicit as overrides. Extract other repeated payloads by feature only where it improves the arrange step.
 
@@ -1286,7 +1286,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.UI.Tests/Components/ChangeTenantMemberRoleFlowTests.cs:42`
 **Row**: M2
 
-**Issue**: The same inline TenantMember payload is built 22 times across 22 test methods (lines 42, 71, 101). There are 1 other repeated literal forms in this file. Shared defaults will drift independently as the contracts or representative fixtures change.
+**Issue**: The same inline TenantMember payload is built 22 times across 22 test methods (lines 42, 71, 101). The file has one other repeated literal form. Shared defaults will drift independently as the contracts or representative fixtures change.
 
 **Fix**: Extract a named TenantMember test-data factory or fixture preset for the shared defaults, keeping the fields under test explicit as overrides. Extract other repeated payloads by feature only where it improves the arrange step.
 
@@ -1298,7 +1298,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.UI.Tests/Components/CorrectionStartPanelTests.cs:1473`
 **Row**: M2
 
-**Issue**: The same inline TenantMember payload is built 6 times across 6 test methods (lines 1473, 1634, 1899). There are 1 other repeated literal forms in this file. Shared defaults will drift independently as the contracts or representative fixtures change.
+**Issue**: The same inline TenantMember payload is built 6 times across 6 test methods (lines 1473, 1634, 1899). The file has one other repeated literal form. Shared defaults will drift independently as the contracts or representative fixtures change.
 
 **Fix**: Extract a named TenantMember test-data factory or fixture preset for the shared defaults, keeping the fields under test explicit as overrides. Extract other repeated payloads by feature only where it improves the arrange step.
 
@@ -1310,7 +1310,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.UI.Tests/Components/CreateTenantFlowTests.cs:1004`
 **Row**: M2
 
-**Issue**: The same inline TenantSummary payload is built 6 times across 6 test methods (lines 1004, 1051, 1364). There are 1 other repeated literal forms in this file, including TenantDetail. Shared defaults will drift independently as the contracts or representative fixtures change.
+**Issue**: The same inline TenantSummary payload is built 6 times across 6 test methods (lines 1004, 1051, 1364). The file has one other repeated literal form, including TenantDetail. Shared defaults will drift independently as the contracts or representative fixtures change.
 
 **Fix**: Extract a named TenantSummary test-data factory or fixture preset for the shared defaults, keeping the fields under test explicit as overrides. Extract other repeated payloads by feature only where it improves the arrange step.
 
@@ -1322,7 +1322,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.UI.Tests/Components/GlobalAdministratorsPageTests.cs:7193`
 **Row**: M2
 
-**Issue**: The same inline SetGlobalAdministrator payload is built 3 times across 3 test methods (lines 7193, 7297, 7383). There are 1 other repeated literal forms in this file, including RemoveGlobalAdministrator. Shared defaults will drift independently as the contracts or representative fixtures change.
+**Issue**: The same inline SetGlobalAdministrator payload is built 3 times across 3 test methods (lines 7193, 7297, 7383). The file has one other repeated literal form, including RemoveGlobalAdministrator. Shared defaults will drift independently as the contracts or representative fixtures change.
 
 **Fix**: Extract a named SetGlobalAdministrator test-data factory or fixture preset for the shared defaults, keeping the fields under test explicit as overrides. Extract other repeated payloads by feature only where it improves the arrange step.
 
@@ -1430,7 +1430,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.UI.Tests/State/TenantAddMemberCommandSnapshotTests.cs:46`
 **Row**: M2
 
-**Issue**: The same inline AddUserToTenant payload is built 7 times across 7 test methods (lines 46, 68, 89). There are 1 other repeated literal forms in this file, including TenantMember. Shared defaults will drift independently as the contracts or representative fixtures change.
+**Issue**: The same inline AddUserToTenant payload is built 7 times across 7 test methods (lines 46, 68, 89). The file has one other repeated literal form, including TenantMember. Shared defaults will drift independently as the contracts or representative fixtures change.
 
 **Fix**: Extract a named AddUserToTenant test-data factory or fixture preset for the shared defaults, keeping the fields under test explicit as overrides. Extract other repeated payloads by feature only where it improves the arrange step.
 
@@ -1442,7 +1442,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.UI.Tests/State/TenantChangeRoleCommandSnapshotTests.cs:72`
 **Row**: M2
 
-**Issue**: The same inline ChangeUserRole payload is built 7 times across 7 test methods (lines 72, 94, 109). There are 1 other repeated literal forms in this file, including TenantMember. Shared defaults will drift independently as the contracts or representative fixtures change.
+**Issue**: The same inline ChangeUserRole payload is built 7 times across 7 test methods (lines 72, 94, 109). The file has one other repeated literal form, including TenantMember. Shared defaults will drift independently as the contracts or representative fixtures change.
 
 **Fix**: Extract a named ChangeUserRole test-data factory or fixture preset for the shared defaults, keeping the fields under test explicit as overrides. Extract other repeated payloads by feature only where it improves the arrange step.
 
@@ -1454,7 +1454,7 @@ Grade:                   F
 **Location**: `tests/Hexalith.Tenants.UI.Tests/State/TenantCreateCommandSnapshotTests.cs:100`
 **Row**: M2
 
-**Issue**: The same inline CreateTenant payload is built 9 times across 9 test methods (lines 100, 120, 160). There are 1 other repeated literal forms in this file, including TenantSummary. Shared defaults will drift independently as the contracts or representative fixtures change.
+**Issue**: The same inline CreateTenant payload is built 9 times across 9 test methods (lines 100, 120, 160). The file has one other repeated literal form, including TenantSummary. Shared defaults will drift independently as the contracts or representative fixtures change.
 
 **Fix**: Extract a named CreateTenant test-data factory or fixture preset for the shared defaults, keeping the fields under test explicit as overrides. Extract other repeated payloads by feature only where it improves the arrange step.
 
