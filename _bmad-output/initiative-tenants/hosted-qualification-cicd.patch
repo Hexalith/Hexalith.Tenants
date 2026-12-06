@@ -1,0 +1,13 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -281,8 +281,8 @@
+         shell: bash
+         run: |
+           set -euo pipefail
++          # Let Builds select EventStore so its shipping catalog marker remains set.
+           restore_properties=(
+-            -p:HexalithEventStoreVersion="$TENANTS_SOURCE_SDK_PRODUCER_VERSION"
+             -p:HexalithMcpCliVersion="$TENANTS_SHIPPING_MCPCLI_VERSION" -p:HexalithEventStoreFromSource=false
+             -p:UseHexalithProjectReferences=false -p:UseNuGetDeps=true
+             -p:HexalithFrontComposerFromSource=false -p:HexalithMemoriesFromSource=false
