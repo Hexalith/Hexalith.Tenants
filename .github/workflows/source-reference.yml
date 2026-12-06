@@ -133,12 +133,12 @@ jobs:
       - name: Install the Dapr CLI
         uses: dapr/setup-dapr@8d980918fd43a2765c143ce7f687665b2d46a6b9 # v2
         with:
-          version: '1.18.2'
+          version: '1.19.1'
       - name: Initialize Dapr with a job-owned receipt
         shell: bash
         env:
           DAPR_DEFAULT_IMAGE_REGISTRY: ghcr
-          DAPR_RUNTIME_VERSION: '1.18.7'
+          DAPR_RUNTIME_VERSION: '1.19.3'
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
