@@ -74,8 +74,18 @@ Users can understand current access, change it safely, and prove the outcome wit
 - [Experience](ux-tenants-2026-06-02/EXPERIENCE.md)
 - [Deployment readiness test summary (legacy path retained for consumers)](../implementation-artifacts/tests/test-summary.md)
 
-## Notes
+## Deployment handoff
 
-- Action item: audit-2026-11-20-consumer-rollout (owner Consumer deployment owner, epic 2). Verify the first enforcement consumer against its durable state store and authorized history service. Record denial during the gap, the repaired checkpoint, and continued denial after restart and replay of the earlier grant.
-- Action item: audit-2026-11-20-identity-rollout (owner Deployment owner, epic 1). Verify issuer, audience, discovery TLS, signing-key rotation and protected responses through the deployed ingress. Record the environment alias and redacted outcomes.
-- Action item: audit-2026-11-20-index-capacity (owner Deployment owner, epic 1). Measure index size, write conflicts, exhausted retries and p95 update latency at representative deployment load. Compare latency with the deployment freshness target before deciding on partitioning.
+**4 December 2026 — Ready for deployment-owner verification. Runtime sign-off is pending.** The delivery board is done. The latest published release is `v8.1.3` at `793d805d7220fc0e40f8d4bedcd371bd480e9927`. The GitHub `production` job published packages and containers. It did not verify a running deployment, and the target environment and its installed revision have not been confirmed for this handoff. [Published release](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.1.3) · [Publication job](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/46633421124/job/142598196127)
+
+All four hosted CI suites (`rest`, `persisted`, `anonymous-ui`, and `authenticated-ui`) passed on that release revision. The dedicated performance job was skipped. CI results do not close any target-environment check below. [Exact-revision CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/46627446936)
+
+The deployment owner records the target environment alias and exact revision or package version first. The owners can then collect the three existing checks independently. [Original handoff](sprint-change-proposal-2026-11-21/sprint-change-proposal-2026-11-21.md#deployment-handoff) · [Open action records](archive-v6/sprint-status.yaml)
+
+| Open check | Owner | Evidence needed to close it |
+| --- | --- | --- |
+| First enforcing consumer (`audit-2026-11-20-consumer-rollout`) | Consumer deployment owner | On the deployed durable shared store and authorized history service, show denied access during a sequence gap, record the repaired checkpoint sequence, and show that access remains denied after restart and replay of the earlier grant. [Consumer walkthrough](../../docs/sample-consuming-service-walkthrough.md#production-store-guidance) |
+| Production identity (`audit-2026-11-20-identity-rollout`) | Deployment owner | Through the deployed ingress, verify issuer, audience, TLS discovery, signing-key rotation, and authorized and denied requests. [Production auth guide](../../docs/production-auth-readiness.md) |
+| Tenant-index capacity (`audit-2026-11-20-index-capacity`) | Deployment owner | Record tenant and membership counts, index size, change rate, concurrent writers, write conflicts, exhausted retries, and p95 update latency over a representative window. Compare p95 with the deployment freshness target before deciding whether to partition. [Capacity guide](../../docs/deployment-readiness.md#shared-tenant-index-capacity) |
+
+Return a redacted evidence link for each check with the environment alias, exact revision or package, UTC observation time, and reviewer. The Product Owner updates each existing action once its evidence is accepted. Keep runtime sign-off pending while a required check lacks evidence. [Deployment evidence template](../../docs/deployment-readiness.md#evidence-template)
