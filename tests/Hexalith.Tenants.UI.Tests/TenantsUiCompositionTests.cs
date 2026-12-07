@@ -1661,7 +1661,10 @@ public sealed class TenantsUiCompositionTests
         string report = File.ReadAllText(Path.Combine(
             ProjectRoot(),
             "_bmad-output",
-            "implementation-artifacts",
+            "initiative-tenants",
+            "tickets",
+            "epic-trustworthy-tenant-discovery-and-access-review",
+            "evidence",
             "story-1-8-support-safe-identifier-copy-and-read-experience-evidence-2026-07-21.md"));
 
         string configurationRecord = EvidenceRecord(report, "CFG-1.6-SAFE-MODEL");
@@ -2059,6 +2062,7 @@ public sealed class TenantsUiCompositionTests
         startInfo.ArgumentList.Add($"-property:Configuration={(useProjectReferences ? "Debug" : "Release")}");
         startInfo.ArgumentList.Add(
             $"-property:BaseIntermediateOutputPath={isolatedIntermediatePath}{Path.DirectorySeparatorChar}");
+        startInfo.ArgumentList.Add("-property:HexalithFrontComposerFromSource=false");
         startInfo.ArgumentList.Add("-property:HexalithMemoriesFromSource=false");
         startInfo.ArgumentList.Add("-property:HexalithCommonsFromSource=false");
         startInfo.ArgumentList.Add("-property:HexalithMcpCliFromSource=false");

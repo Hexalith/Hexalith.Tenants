@@ -104,7 +104,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
                                      '-p:HexalithEventStoreVersion=' + sdk)
                     self.assertEqual(compatible.returncode, 0, compatible.stdout + compatible.stderr)
             # Ordinary defaults remain the current public SDK and CLI cohorts.
-            for property_name, version in (('HexalithEventStoreVersion', '5.8.0'), ('HexalithMcpCliVersion', '5.0.3')):
+            for property_name, version in (('HexalithEventStoreVersion', '6.0.0'), ('HexalithMcpCliVersion', '5.0.3')):
                 with self.subTest(default=property_name):
                     selected = run('msbuild', project('Contracts'), '-nologo', f'-getProperty:{property_name}')
                     self.assertEqual(selected.returncode, 0, selected.stdout + selected.stderr)
