@@ -17,8 +17,9 @@ public sealed class GetGlobalAdministratorAuditQueryHandler(
     TenantTelemetry telemetry,
     ILogger<GetTenantAuditQueryHandler> logger,
     IOptions<ReadModelFreshnessOptions>? freshnessOptions = null,
-    TimeProvider? timeProvider = null)
-    : GetTenantAuditQueryHandler(store, administratorAuthority, cursorCodec, telemetry, logger, freshnessOptions, timeProvider)
+    TimeProvider? timeProvider = null,
+    IOptions<TenantReadModelStorageOptions>? storageOptions = null)
+    : GetTenantAuditQueryHandler(store, administratorAuthority, cursorCodec, telemetry, logger, freshnessOptions, timeProvider, storageOptions)
 {
     public static new Hexalith.EventStore.Contracts.Routing.RouteContractDeclaration CatalogDeclaration =>
         Hexalith.Tenants.Server.Routing.TenantCatalogCapabilities.HandlerQueries.Single(route => route.MessageType == GetGlobalAdministratorAuditQuery.QueryType);

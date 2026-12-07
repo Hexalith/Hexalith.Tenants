@@ -22,8 +22,9 @@ public class GetTenantAuditQueryHandler(
     TenantTelemetry telemetry,
     ILogger<GetTenantAuditQueryHandler> logger,
     IOptions<ReadModelFreshnessOptions>? freshnessOptions = null,
-    TimeProvider? timeProvider = null)
-    : TenantQueryHandlerBase(store, administratorAuthority, cursorCodec, telemetry, logger, freshnessOptions, timeProvider) {
+    TimeProvider? timeProvider = null,
+    IOptions<TenantReadModelStorageOptions>? storageOptions = null)
+    : TenantQueryHandlerBase(store, administratorAuthority, cursorCodec, telemetry, logger, freshnessOptions, timeProvider, storageOptions) {
     // Stable EventStore wire value: the current source symbol is absent from the pinned package.
     private const string ResponseMismatch = "actor-response-mismatch";
 
@@ -83,7 +84,7 @@ public class GetTenantAuditQueryHandler(
         {
             bool available;
             (model, eTag, available) = await TenantSystemAuditReader.ReadAsync(
-                ReadModelStore, StateStoreName, query.Stream, cancellationToken).ConfigureAwait(false);
+                ReadModelStore, ConfiguredStateStoreName, query.Stream, cancellationToken).ConfigureAwait(false);
             if (!available)
             {
                 return new QueryResult(false, default, ErrorMessage: ResponseMismatch);

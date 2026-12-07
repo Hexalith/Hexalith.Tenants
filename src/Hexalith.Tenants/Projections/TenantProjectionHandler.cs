@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Contracts.Projections;
+using Hexalith.Tenants.Configuration;
 using Hexalith.Tenants.Contracts.Enums;
 using Hexalith.Tenants.Contracts.Events;
 using Hexalith.Tenants.Contracts.Events.Rejections;
@@ -25,7 +26,6 @@ namespace Hexalith.Tenants.Projections;
 /// the full-replay projection contract; the singleton-index read-and-merge path is independent.
 /// </remarks>
 public sealed class TenantProjectionHandler {
-    private const string StateStoreName = "statestore";
     private const string TenantAuditKeyCategory = "tenant audit";
     private const string TenantIndexKeyCategory = "tenant index";
     private const string TenantIndexProjectionKey = "projection:tenant-index:singleton";
@@ -54,6 +54,7 @@ public sealed class TenantProjectionHandler {
     ];
 
     private readonly ILogger<TenantProjectionHandler> _logger;
+    private readonly string _stateStoreName;
     private readonly IReadModelStore _store;
     private readonly TimeProvider _timeProvider;
 
@@ -65,7 +66,18 @@ public sealed class TenantProjectionHandler {
         : this(store, logger, TimeProvider.System) {
     }
 
-    public TenantProjectionHandler(IReadModelStore store, ILogger<TenantProjectionHandler> logger, TimeProvider timeProvider) {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TenantProjectionHandler"/> class.
+    /// </summary>
+    /// <param name="store">The persisted read-model store.</param>
+    /// <param name="logger">The logger used for projection diagnostics.</param>
+    /// <param name="timeProvider">The clock used for persisted projection freshness.</param>
+    /// <param name="stateStoreName">Optional DAPR state store name override (defaults to <c>"statestore"</c>).</param>
+    public TenantProjectionHandler(
+        IReadModelStore store,
+        ILogger<TenantProjectionHandler> logger,
+        TimeProvider timeProvider,
+        string? stateStoreName = null) {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(timeProvider);
@@ -73,6 +85,7 @@ public sealed class TenantProjectionHandler {
         _store = store;
         _logger = logger;
         _timeProvider = timeProvider;
+        _stateStoreName = TenantReadModelStorageOptions.Resolve(stateStoreName);
     }
 
     public async Task<ProjectionResponse> ProjectAsync(ProjectionRequest request, CancellationToken cancellationToken = default) {
@@ -98,7 +111,7 @@ public sealed class TenantProjectionHandler {
         // Refuse unsafe initialization before the first detail/audit write. The shared-key
         // transform repeats this check after every reload in case a competing writer changed it.
         ReadModelEntry<TenantIndexReadModel> initialIndex = await _store.GetAsync<TenantIndexReadModel>(
-            StateStoreName, TenantIndexProjectionKey, cancellationToken).ConfigureAwait(false);
+            _stateStoreName, TenantIndexProjectionKey, cancellationToken).ConfigureAwait(false);
         ValidateIndexOwner(initialIndex.Value, events, request.AggregateId);
         DateTimeOffset projectedAt = _timeProvider.GetUtcNow();
         incomingAuditModel.ProjectedAt = projectedAt;
@@ -119,7 +132,7 @@ public sealed class TenantProjectionHandler {
         TenantReadModel state = await ReadModelWritePolicy
             .UpdateAsync<TenantReadModel>(
                 _store,
-                StateStoreName,
+                _stateStoreName,
                 TenantProjectionKeyPrefix + request.AggregateId,
                 current => {
                     TenantReadModel model = current ?? new TenantReadModel();
@@ -163,7 +176,7 @@ public sealed class TenantProjectionHandler {
         _ = await ReadModelWritePolicy
             .MergeAsync(
                 _store,
-                StateStoreName,
+                _stateStoreName,
                 TenantAuditStreams.GetTenantKey(request.AggregateId),
                 incomingAuditModel,
                 static () => new TenantAuditReadModel(),
@@ -179,7 +192,7 @@ public sealed class TenantProjectionHandler {
         _ = await ReadModelWritePolicy
             .UpdateAsync<TenantIndexReadModel>(
                 _store,
-                StateStoreName,
+                _stateStoreName,
                 TenantIndexProjectionKey,
                 current =>
                 {

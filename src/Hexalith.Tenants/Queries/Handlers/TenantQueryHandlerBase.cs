@@ -44,6 +44,7 @@ public abstract partial class TenantQueryHandlerBase : IDomainQueryHandler {
     };
 
     private readonly ReadModelFreshnessThresholds _freshnessThresholds;
+    private readonly string _stateStoreName;
     private readonly IReadModelStore _store;
     private readonly ITenantsGlobalAdministratorAuthority _administratorAuthority;
     private readonly TenantTelemetry _telemetry;
@@ -67,7 +68,8 @@ public abstract partial class TenantQueryHandlerBase : IDomainQueryHandler {
         TenantTelemetry telemetry,
         ILogger logger,
         IOptions<ReadModelFreshnessOptions>? freshnessOptions = null,
-        TimeProvider? timeProvider = null) {
+        TimeProvider? timeProvider = null,
+        IOptions<TenantReadModelStorageOptions>? storageOptions = null) {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(cursorCodec);
         ArgumentNullException.ThrowIfNull(telemetry);
@@ -79,6 +81,7 @@ public abstract partial class TenantQueryHandlerBase : IDomainQueryHandler {
         Logger = logger;
         _freshnessThresholds = (freshnessOptions?.Value ?? new ReadModelFreshnessOptions()).ToThresholds();
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _stateStoreName = TenantReadModelStorageOptions.Resolve(storageOptions?.Value.ReadModelStateStoreName);
     }
 
     /// <inheritdoc/>
@@ -89,6 +92,9 @@ public abstract partial class TenantQueryHandlerBase : IDomainQueryHandler {
 
     /// <summary>Gets the persisted read-model store for domain-specific read composition.</summary>
     private protected IReadModelStore ReadModelStore => _store;
+
+    /// <summary>Gets the configured DAPR state store name for Tenants read-model queries.</summary>
+    private protected string ConfiguredStateStoreName => _stateStoreName;
 
     /// <summary>Gets the protected pagination cursor codec.</summary>
     protected IQueryCursorCodec CursorCodec { get; }
@@ -555,7 +561,7 @@ public abstract partial class TenantQueryHandlerBase : IDomainQueryHandler {
 
     private protected async Task<ReadModelEntry<TValue>?> GetStateEntryAsync<TValue>(string key, CancellationToken cancellationToken)
         where TValue : class => await _store
-            .GetAsync<TValue>(StateStoreName, key, cancellationToken)
+            .GetAsync<TValue>(_stateStoreName, key, cancellationToken)
             .ConfigureAwait(false);
 
     private protected async Task<bool> IsAuthorizedForTenantAsync(QueryEnvelope envelope, TenantReadModel model, CancellationToken cancellationToken) {

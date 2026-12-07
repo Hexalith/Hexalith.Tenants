@@ -2,6 +2,7 @@ using System.Diagnostics;
 
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Contracts.Projections;
+using Hexalith.Tenants.Configuration;
 using Hexalith.Tenants.Contracts.Events;
 using Hexalith.Tenants.Telemetry;
 
@@ -18,7 +19,8 @@ public sealed partial class ProjectionDispatcher(
     IReadModelStore store,
     TenantTelemetry telemetry,
     ILoggerFactory? loggerFactory = null,
-    TimeProvider? timeProvider = null) {
+    TimeProvider? timeProvider = null,
+    string? stateStoreName = null) {
     /// <summary>Gets metadata for this custom dispatcher, including secondary outputs without granting independent dispatch.</summary>
     public static Hexalith.EventStore.DomainService.LegacyProjectionCatalogRegistration CatalogRegistration { get; } =
         Hexalith.Tenants.Server.Routing.TenantCatalogCapabilities.Projections;
@@ -54,6 +56,7 @@ public sealed partial class ProjectionDispatcher(
     ], StringComparer.Ordinal);
 
     private readonly ILoggerFactory _loggerFactory = loggerFactory ?? NullLoggerFactory.Instance;
+    private readonly string _stateStoreName = TenantReadModelStorageOptions.Resolve(stateStoreName);
     private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
 
     public async Task<IResult> DispatchAsync(ProjectionRequest request, CancellationToken cancellationToken = default) {
@@ -95,7 +98,8 @@ public sealed partial class ProjectionDispatcher(
                     ProjectionResponse tenantsResponse = await new TenantProjectionHandler(
                         store,
                         _loggerFactory.CreateLogger<TenantProjectionHandler>(),
-                        _timeProvider)
+                        _timeProvider,
+                        _stateStoreName)
                         .ProjectAsync(request, cancellationToken).ConfigureAwait(false);
                     outcome = CompletedOutcome;
                     return Results.Ok(tenantsResponse);
@@ -110,8 +114,11 @@ public sealed partial class ProjectionDispatcher(
                             title: "Invalid global administrator projection identity");
                     }
 
-                    ProjectionResponse globalAdminResponse = await new GlobalAdministratorProjectionHandler(store, _timeProvider,
-                        _loggerFactory.CreateLogger<GlobalAdministratorProjectionHandler>())
+                    ProjectionResponse globalAdminResponse = await new GlobalAdministratorProjectionHandler(
+                        store,
+                        _timeProvider,
+                        _loggerFactory.CreateLogger<GlobalAdministratorProjectionHandler>(),
+                        _stateStoreName)
                         .ProjectAsync(request, cancellationToken).ConfigureAwait(false);
                     outcome = CompletedOutcome;
                     return Results.Ok(globalAdminResponse);

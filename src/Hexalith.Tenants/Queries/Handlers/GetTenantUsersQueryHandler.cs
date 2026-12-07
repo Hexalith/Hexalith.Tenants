@@ -24,8 +24,9 @@ public sealed class GetTenantUsersQueryHandler(
     TenantTelemetry telemetry,
     ILogger<GetTenantUsersQueryHandler> logger,
     IOptions<ReadModelFreshnessOptions>? freshnessOptions = null,
-    TimeProvider? timeProvider = null)
-    : TenantQueryHandlerBase(store, administratorAuthority, cursorCodec, telemetry, logger, freshnessOptions, timeProvider) {
+    TimeProvider? timeProvider = null,
+    IOptions<TenantReadModelStorageOptions>? storageOptions = null)
+    : TenantQueryHandlerBase(store, administratorAuthority, cursorCodec, telemetry, logger, freshnessOptions, timeProvider, storageOptions) {
     /// <inheritdoc/>
     /// <summary>Gets the offline route declaration from the same owner metadata as runtime dispatch.</summary>
     public static Hexalith.EventStore.Contracts.Routing.RouteContractDeclaration CatalogDeclaration =>

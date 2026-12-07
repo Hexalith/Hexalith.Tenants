@@ -23,8 +23,9 @@ public sealed class GetGlobalAdministratorsQueryHandler(
     TenantTelemetry telemetry,
     ILogger<GetGlobalAdministratorsQueryHandler> logger,
     IOptions<ReadModelFreshnessOptions>? freshnessOptions = null,
-    TimeProvider? timeProvider = null)
-    : TenantQueryHandlerBase(store, administratorAuthority, cursorCodec, telemetry, logger, freshnessOptions, timeProvider) {
+    TimeProvider? timeProvider = null,
+    IOptions<TenantReadModelStorageOptions>? storageOptions = null)
+    : TenantQueryHandlerBase(store, administratorAuthority, cursorCodec, telemetry, logger, freshnessOptions, timeProvider, storageOptions) {
     /// <inheritdoc/>
     public override string Domain => GetGlobalAdministratorsQuery.Domain;
 

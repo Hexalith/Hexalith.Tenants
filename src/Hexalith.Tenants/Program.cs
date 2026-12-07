@@ -44,6 +44,10 @@ builder.AddEventStoreDomainService(typeof(TenantAggregate).Assembly, typeof(GetT
 builder.Services.Configure<EventStoreServiceDefaultsOptions>(
     options => options.DevelopmentHealthResponseWriter = WriteSupportSafeDevelopmentHealthResponseAsync);
 builder.Services.AddDaprClient();
+string readModelStateStoreName = TenantReadModelStorageOptions.Resolve(
+    builder.Configuration[TenantReadModelStorageOptions.ConfigurationKey]);
+builder.Services.AddOptions<TenantReadModelStorageOptions>()
+    .Configure(options => options.ReadModelStateStoreName = readModelStateStoreName);
 // Readiness dependency: a Tenants instance is only "ready" for traffic once its DAPR state
 // store is reachable. The platform DAPR state-store health check (Epic A5) self-reports Unhealthy
 // on failure; registering the failure status as Unhealthy (not Degraded) guarantees that even an
@@ -52,6 +56,7 @@ builder.Services.AddDaprClient();
 builder.Services.AddHealthChecks()
     .AddEventStoreDomainStateStoreHealthCheck(
         "tenants",
+        stateStoreName: readModelStateStoreName,
         failureStatus: HealthStatus.Unhealthy,
         tags: ["ready"]);
 // Persisted multi-read-model store for the tenant /project build path (platform A8 abstraction,
@@ -178,8 +183,16 @@ app.MapPost("/project", async (
     TenantTelemetry telemetry,
     ILoggerFactory loggerFactory,
     TimeProvider timeProvider,
+    IOptions<TenantReadModelStorageOptions> storageOptions,
     CancellationToken cancellationToken)
-    => await new ProjectionDispatcher(readModelStore, telemetry, loggerFactory, timeProvider).DispatchAsync(request, cancellationToken).ConfigureAwait(false))
+    => await new ProjectionDispatcher(
+        readModelStore,
+        telemetry,
+        loggerFactory,
+        timeProvider,
+        storageOptions.Value.ReadModelStateStoreName)
+        .DispatchAsync(request, cancellationToken)
+        .ConfigureAwait(false))
     .RequireEventStoreDomainServicePolicy("/project");
 // Canonical DAPR-invoked domain-service endpoints from the SDK: /process (keyed domain processor),
 // /replay-state, /query (in-process IDomainQueryHandler dispatch), and /admin/operational-index-metadata

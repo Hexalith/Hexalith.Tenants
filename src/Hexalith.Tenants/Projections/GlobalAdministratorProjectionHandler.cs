@@ -2,6 +2,7 @@ using System.Text.Json;
 
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Contracts.Projections;
+using Hexalith.Tenants.Configuration;
 using Hexalith.Tenants.Contracts.Events;
 using Hexalith.Tenants.Contracts.Enums;
 using Hexalith.Tenants.Contracts.Events.Rejections;
@@ -32,6 +33,7 @@ public sealed class GlobalAdministratorProjectionHandler {
     };
 
     private readonly ILogger<GlobalAdministratorProjectionHandler> _logger;
+    private readonly string _stateStoreName;
     private readonly IReadModelStore _store;
     private readonly TimeProvider _timeProvider;
 
@@ -43,12 +45,24 @@ public sealed class GlobalAdministratorProjectionHandler {
         : this(store, timeProvider, NullLogger<GlobalAdministratorProjectionHandler>.Instance) {
     }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GlobalAdministratorProjectionHandler"/> class
+    /// with an explicit DAPR read-model state store name.
+    /// </summary>
+    /// <param name="store">The persisted read-model store.</param>
+    /// <param name="timeProvider">The clock used for persisted projection freshness.</param>
+    /// <param name="stateStoreName">Optional DAPR state store name override (defaults to <c>"statestore"</c>).</param>
+    public GlobalAdministratorProjectionHandler(IReadModelStore store, TimeProvider timeProvider, string? stateStoreName)
+        : this(store, timeProvider, NullLogger<GlobalAdministratorProjectionHandler>.Instance, stateStoreName) {
+    }
+
     /// <summary>Initializes the handler with the dispatcher's typed policy diagnostics logger.</summary>
     /// <param name="store">The persisted read-model store.</param>
     /// <param name="timeProvider">The clock used for persisted projection freshness.</param>
     /// <param name="logger">The typed logger for guarded write diagnostics.</param>
+    /// <param name="stateStoreName">Optional DAPR state store name override (defaults to <c>"statestore"</c>).</param>
     internal GlobalAdministratorProjectionHandler(IReadModelStore store, TimeProvider timeProvider,
-        ILogger<GlobalAdministratorProjectionHandler> logger) {
+        ILogger<GlobalAdministratorProjectionHandler> logger, string? stateStoreName = null) {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(timeProvider);
 
@@ -56,6 +70,7 @@ public sealed class GlobalAdministratorProjectionHandler {
         _logger = logger;
         _store = store;
         _timeProvider = timeProvider;
+        _stateStoreName = TenantReadModelStorageOptions.Resolve(stateStoreName);
     }
 
     public async Task<ProjectionResponse> ProjectAsync(ProjectionRequest request, CancellationToken cancellationToken = default) {
@@ -71,7 +86,7 @@ public sealed class GlobalAdministratorProjectionHandler {
         TenantAuditReadModel auditState = TenantAuditProjection.ProjectAuditEvents(events.OfType<ProjectionEventDto>());
         TenantAuditStreams.ValidateIncoming(auditState, SystemTenantId, TenantAuditStreams.GlobalAdministrators);
         ReadModelEntry<GlobalAdministratorReadModel> initialAuthority = await _store.GetAsync<GlobalAdministratorReadModel>(
-            StateStoreName, GlobalAdministratorsProjectionKey, cancellationToken).ConfigureAwait(false);
+            _stateStoreName, GlobalAdministratorsProjectionKey, cancellationToken).ConfigureAwait(false);
         ValidateAuthorityVersion(initialAuthority.Value);
         DateTimeOffset projectedAt = _timeProvider.GetUtcNow();
         auditState.ProjectedAt = projectedAt;
@@ -103,7 +118,7 @@ public sealed class GlobalAdministratorProjectionHandler {
         cancellationToken.ThrowIfCancellationRequested();
         _ = await ReadModelWritePolicy.MergeAsync(
             _store,
-            StateStoreName,
+            _stateStoreName,
             TenantAuditStreams.GlobalAdministratorsKey,
             auditState,
             static () => new TenantAuditReadModel(),
@@ -116,7 +131,7 @@ public sealed class GlobalAdministratorProjectionHandler {
         GlobalAdministratorReadModel incomingState = state;
         state = await ReadModelWritePolicy.UpdateAsync<GlobalAdministratorReadModel>(
             _store,
-            StateStoreName,
+            _stateStoreName,
             GlobalAdministratorsProjectionKey,
             persisted =>
             {
