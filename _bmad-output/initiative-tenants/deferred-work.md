@@ -6041,6 +6041,8 @@ review-verification: On the final runner blob `a66d433c181c7793993cdb9aa3b49d10e
 - source_spec: none
   summary: Adopt governed CI in Memories.
   evidence: Split from DW-718 because the Memories owner cutover has its own CiCd delivery and governed contract and provenance gates, independent of enabling package-consumer validation.
+  status: done 2026-12-07
+  resolution: Upstream `Hexalith.Memories` (`01678d5bebe99a2d17d96a2f9dfd488ce3c057a3`) adopted governed CI (`.github/hexalith-ci.json` with `schema: hexalith.ci.v1`, `buildsTag: v6.16.2`, and `.github/workflows/ci.yml` delegating to `Hexalith/Hexalith.Builds/.github/workflows/ci.yml@v6.16.2`); `CI` runs `47823522567` and `47838672778` passed on `main`.
 - source_spec: none
   summary: Update Tenants package pins to the next published FrontComposer and Memories releases.
   evidence: Split from DW-718 because package alignment depends on two published product releases and is not part of either CI cutover.
