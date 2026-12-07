@@ -33,7 +33,7 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
         raise ValueError("The catalog consumer framework is not qualified.")
     retained = target_framework == 'net10.0'
     # Retain the McpCli versions used by earlier published net11 archives.
-    allowed_mcp = ('2.0.0', '2.0.1') if retained else ('3.0.0', '5.0.0', '5.0.2', '5.0.3')
+    allowed_mcp = ('2.0.0', '2.0.1') if retained else ('3.0.0', '5.0.0', '5.0.2', '5.0.3', '6.0.0')
     archives = {}
     version = None
     sdk = None
@@ -86,9 +86,12 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
                         raise ValueError('Catalog SDK dependency is not one inclusive qualified stable cohort.') from error
                     selected = sdk_range[1:].split(',')[0].rstrip(']') if sdk_range.startswith('[') else ''
                     normalized = re.fullmatch(r'(3\.129\.[01]|3\.130\.[012]|3\.131\.0|3\.132\.[012]|3\.133\.0|4\.0\.[01234]|4\.[12]\.0|5\.0\.1|5\.1\.[01]|5\.2\.0|5\.3\.[01]|5\.4\.0|5\.5\.[12]|5\.6\.0|5\.7\.1|5\.8\.0)', selected)
-                    if not normalized or sdk is not None and normalized[1] != sdk:
+                    qualified = bool(normalized)
+                    if selected_mcp == '6.0.0':
+                        qualified = not retained and selected in ('5.8.0', '6.0.0')
+                    if not qualified or (sdk is not None and selected != sdk):
                         raise ValueError('Catalog SDK dependency is not one qualified stable cohort.')
-                    sdk = normalized[1]
+                    sdk = selected
             dll = archive.read('lib/' + target_framework + '/' + package_id + '.dll')
             archives[package_id] = {'file': path, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
                                     'dll_sha256': hashlib.sha256(dll).hexdigest(), 'source': source}
