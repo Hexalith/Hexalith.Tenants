@@ -830,7 +830,7 @@ public class PackageGovernanceTests {
     }
 
     [Theory]
-    [InlineData("", false, "5.8.0")]
+    [InlineData("", false, "6.0.0")]
     [InlineData("4.0.0", false, "4.0.0")]
     [InlineData("4.0.1", false, "4.0.1")]
     [InlineData("4.0.2", false, "4.0.2")]
@@ -1389,7 +1389,8 @@ public class PackageGovernanceTests {
                     || expectedVersion.StartsWith("5.5.2", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("5.6.0", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("5.7.1", StringComparison.Ordinal)
-                    || expectedVersion.StartsWith("5.8.0", StringComparison.Ordinal));
+                    || expectedVersion.StartsWith("5.8.0", StringComparison.Ordinal)
+                    || expectedVersion.StartsWith("6.0.0", StringComparison.Ordinal));
                 constants.Contains("HEXALITH_DEVELOPMENT_CATALOG_SOURCE_REFERENCE").ShouldBe(useSource);
                 constants.Contains("HEXALITH_CHECKPOINTED_TENANT_PROJECTION").ShouldBe(useSource
                     || expectedVersion.StartsWith("3.133.0", StringComparison.Ordinal)
@@ -1407,7 +1408,8 @@ public class PackageGovernanceTests {
                     || expectedVersion.StartsWith("5.5.2", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("5.6.0", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("5.7.1", StringComparison.Ordinal)
-                    || expectedVersion.StartsWith("5.8.0", StringComparison.Ordinal));
+                    || expectedVersion.StartsWith("5.8.0", StringComparison.Ordinal)
+                    || expectedVersion.StartsWith("6.0.0", StringComparison.Ordinal));
                 constants.Contains("HEXALITH_TECHNICAL_HTTP_CATALOG_BINDING").ShouldBe(useSource
                     || expectedVersion.StartsWith("3.131.0", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("3.132.0", StringComparison.Ordinal)
@@ -1428,7 +1430,8 @@ public class PackageGovernanceTests {
                     || expectedVersion.StartsWith("5.5.2", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("5.6.0", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("5.7.1", StringComparison.Ordinal)
-                    || expectedVersion.StartsWith("5.8.0", StringComparison.Ordinal));
+                    || expectedVersion.StartsWith("5.8.0", StringComparison.Ordinal)
+                    || expectedVersion.StartsWith("6.0.0", StringComparison.Ordinal));
                 if (catalogAvailable && !useSource) {
                     properties.GetProperty("HexalithTenantsCatalogSdkVersion").GetString()
                         .ShouldBe(string.Join(".", expectedVersion.Split('+')[0].Split('.').Take(3)));

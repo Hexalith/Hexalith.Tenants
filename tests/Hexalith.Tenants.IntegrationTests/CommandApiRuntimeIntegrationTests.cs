@@ -488,8 +488,14 @@ public partial class CommandApiRuntimeIntegrationTests {
         bool hasInvalidMessageId = invalidProof is "missing-message" or "wrong-message";
         bool shouldRejectStatus = invalidProof is "missing-domain" or "wrong-domain" or "wrong-tenant";
 #if HEXALITH_DEVELOPMENT_CATALOG_SOURCE_REFERENCE
-        // The pinned source requires an exact message ID. The published package still has a legacy direct-record fallback.
+        // The pinned source requires an exact message ID.
         shouldRejectStatus |= hasInvalidMessageId;
+#else
+        // EventStore 6.0.0+ removed the legacy direct-record fallback and also requires an exact message ID.
+        if (typeof(Hexalith.EventStore.Controllers.CommandStatusController).Assembly.GetName().Version is { Major: >= 6 })
+        {
+            shouldRejectStatus |= hasInvalidMessageId;
+        }
 #endif
         response.StatusCode.ShouldBe(shouldRejectStatus ? HttpStatusCode.NotFound : HttpStatusCode.OK);
         if (hasInvalidMessageId)
