@@ -103,6 +103,15 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     compatible = run('build', 'PackFixtures.slnx', *common, '-warnaserror',
                                      '-p:HexalithEventStoreVersion=' + sdk)
                     self.assertEqual(compatible.returncode, 0, compatible.stdout + compatible.stderr)
+            for mcp, accepted in (('6.0.0', True), ('5.0.3', False)):
+                with self.subTest(explicit_sdk='6.0.0', mcp=mcp):
+                    paired = run('msbuild', project('Contracts'), '-nologo',
+                                 '-target:ValidateCatalogSdkSelection;ValidateCanonicalBoundaryPackageCohort',
+                                 '-p:UseHexalithProjectReferences=false', '-p:UseNuGetDeps=true',
+                                 '-p:HexalithEventStoreVersion=6.0.0', '-p:HexalithMcpCliVersion=' + mcp)
+                    self.assertEqual(paired.returncode == 0, accepted, paired.stdout + paired.stderr)
+                    if not accepted:
+                        self.assertIn("Catalog SDK selection '6.0.0' is not qualified", paired.stdout + paired.stderr)
             # Ordinary defaults remain the current public SDK and CLI cohorts.
             for property_name, version in (('HexalithEventStoreVersion', '6.0.0'), ('HexalithMcpCliVersion', '6.0.0')):
                 with self.subTest(default=property_name):
