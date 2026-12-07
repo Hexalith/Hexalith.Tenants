@@ -63,7 +63,6 @@ public class McpCliDecorationTests {
 
     // Mirrors the McpCli payload contract: exact CLR names, unknown members rejected, enums by name only.
     private static readonly JsonSerializerOptions McpCliPayloadOptions = new() {
-        TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
         PropertyNamingPolicy = null,
         PropertyNameCaseInsensitive = false,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
