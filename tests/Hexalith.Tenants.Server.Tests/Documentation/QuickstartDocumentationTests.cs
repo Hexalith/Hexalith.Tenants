@@ -38,7 +38,7 @@ public class QuickstartDocumentationTests {
         quickstart.ShouldContain("dotnet run --project src/Hexalith.Tenants.AppHost/Hexalith.Tenants.AppHost.csproj");
         quickstart.ShouldContain("EventStore command gateway");
         quickstart.ShouldContain("Keycloak");
-        quickstart.ShouldContain("-p:HexalithEventStoreVersion=5.8.0 -p:HexalithMcpCliVersion=5.0.3");
+        quickstart.ShouldContain("-p:HexalithEventStoreVersion=5.8.0 -p:HexalithMcpCliVersion=6.0.0");
         quickstart.ShouldContain("TENANTS_SOURCE_CATALOG_PROFILE=true");
         quickstart.ShouldContain("Validate Before the First Command");
     }
