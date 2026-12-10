@@ -1,7 +1,7 @@
 <Project>
     <PropertyGroup>
         <!-- Keep canonical package cohorts exact; other family defaults come from the Builds catalog. -->
-        <HexalithCommonsVersion Condition="'$(HexalithCommonsVersion)' == ''">3.0.6</HexalithCommonsVersion>
+        <HexalithCommonsVersion Condition="'$(HexalithCommonsVersion)' == ''">3.0.8</HexalithCommonsVersion>
         <HexalithPolymorphicSerializationsVersion Condition="'$(HexalithPolymorphicSerializationsVersion)' == ''">2.0.6</HexalithPolymorphicSerializationsVersion>
         <HexalithMcpCliVersion Condition="'$(HexalithMcpCliVersion)' == ''">6.0.0</HexalithMcpCliVersion>
         <HexalithFrontComposerVersion Condition="'$(HexalithFrontComposerVersion)' == ''">6.4.0</HexalithFrontComposerVersion>
