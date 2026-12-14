@@ -265,4 +265,78 @@ class NaturalExitSynchronizationTests(unittest.TestCase):
         self.exercise("missing-proof")
 
 
+class MatrixModeSelectionTests(unittest.TestCase):
+    def test_ordinary_only_runs_ordinary_tier_without_cold_profiles(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            packages = {"sdkPackageProducer": {"version": "6.0.0"}, "sdkSource": "a" * 40, "runtimeManifests": {}}
+            with mock.patch.object(PRODUCT, "ROOT", root), \
+                    mock.patch.object(PRODUCT.PROFILE, "shipping_runtime_evidence", return_value=packages), \
+                    mock.patch.object(PRODUCT.subprocess, "run") as ordinary, \
+                    mock.patch.object(PRODUCT, "run_profile") as cold, \
+                    mock.patch.dict(os.environ, {"RUNNER_TEMP": temporary}, clear=True):
+                PRODUCT.main(["--ordinary-only"])
+                ordinary.assert_called_once_with(["bash", "scripts/run-aspire-integration-tier.sh"], cwd=root, check=True)
+                cold.assert_not_called()
+                self.assertTrue((root / "tenants-product-profiles/package-provenance.json").is_file())
+
+    def test_profile_from_job_parameters_runs_single_isolated_profile_and_records_output(self):
+        for profile_entry in PRODUCT.PROFILES:
+            profile_name = profile_entry[0]
+            with self.subTest(profile=profile_name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                github_output = root / "github-output.txt"
+                packages = {"sdkPackageProducer": {"version": "6.0.0"}, "sdkSource": "b" * 40, "runtimeManifests": {}}
+                with mock.patch.object(PRODUCT, "ROOT", root), \
+                        mock.patch.object(PRODUCT.PROFILE, "shipping_runtime_evidence", return_value=packages), \
+                        mock.patch.object(PRODUCT.subprocess, "run") as ordinary, \
+                        mock.patch.object(PRODUCT, "run_profile") as cold, \
+                        mock.patch.dict(os.environ, {
+                            "RUNNER_TEMP": temporary,
+                            "GITHUB_OUTPUT": str(github_output),
+                            "HEXALITH_JOB_PARAMETERS": json.dumps({"id": profile_name}),
+                        }, clear=True):
+                    PRODUCT.main(["--profile-from-job-parameters"])
+                    ordinary.assert_not_called()
+                    cold.assert_called_once()
+                    self.assertEqual(cold.call_args.args, profile_entry)
+                    self.assertEqual(github_output.read_text(encoding="utf-8"), f"profile={profile_name}\n")
+
+    def test_profile_from_job_parameters_rejects_malformed_or_unknown_values(self):
+        for bad in ("", "   ", "{not-json", "[]", "{}", '{"id": 123}', '{"id": "unknown-profile"}'):
+            with self.subTest(raw=bad):
+                with self.assertRaises(ValueError):
+                    PRODUCT.resolve_profile_from_job_parameters(bad)
+
+    def test_profile_mode_writes_github_output_before_shipping_or_profile_failure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            github_output = Path(temporary) / "github-output.txt"
+            with mock.patch.object(PRODUCT.PROFILE, "shipping_runtime_evidence", side_effect=ValueError("boom")), \
+                    mock.patch.dict(os.environ, {
+                        "RUNNER_TEMP": temporary,
+                        "GITHUB_OUTPUT": str(github_output),
+                        "HEXALITH_JOB_PARAMETERS": json.dumps({"id": "rest"}),
+                    }, clear=True):
+                with self.assertRaisesRegex(ValueError, "boom"):
+                    PRODUCT.main(["--profile-from-job-parameters"])
+                self.assertEqual(github_output.read_text(encoding="utf-8"), "profile=rest\n")
+
+    def test_dapr_retry_qualification_helper_verifies_exact_mutation_shape(self):
+        retry_spec = importlib.util.spec_from_file_location("dapr_retry", ROOT / "scripts/run-dapr-retry-qualification.py")
+        retry_mod = importlib.util.module_from_spec(retry_spec)
+        retry_spec.loader.exec_module(retry_mod)
+        with tempfile.TemporaryDirectory() as temporary:
+            report_path = Path(temporary) / "mutation.json"
+            valid_rows = [{"case": f"case-{index}", "pass": True, "backendCalls": 1} for index in range(12)]
+            valid_rows.append({"case": "no retry on 503", "pass": False, "backendCalls": 4})
+            report_path.write_text(json.dumps({"results": valid_rows}), encoding="utf-8")
+            retry_mod.verify_mutation_report(report_path)
+
+            bad_rows = [{"case": f"case-{index}", "pass": True, "backendCalls": 1} for index in range(12)]
+            bad_rows.append({"case": "no retry on 503", "pass": False, "backendCalls": 3})
+            report_path.write_text(json.dumps({"results": bad_rows}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                retry_mod.verify_mutation_report(report_path)
+
+
 if __name__ == "__main__": unittest.main()

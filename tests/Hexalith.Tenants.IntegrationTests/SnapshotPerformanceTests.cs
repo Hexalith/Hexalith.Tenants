@@ -19,9 +19,10 @@ namespace Hexalith.Tenants.IntegrationTests;
 /// <summary>
 /// Tier 3 scheduled performance evidence for Story 7.5, AC5 (NFR13 startup reconstruction).
 /// Verifies that cold-start actor rehydration completes within 30 seconds
-/// for a tenant aggregate seeded with 500,000 events (1,000 tenants x 500 events average)
-/// The documented scenario calls for a 50-event snapshot interval; the fixture's
-/// actual resolved options are observed separately without changing them.
+/// for a tenant aggregate seeded with 500,000 events (1,000 tenants x 500 events average).
+/// The actor host uses the EventStore default 100-event snapshot interval (~5 snapshots per tenant)
+/// unless a domain or tenant-domain override is configured; the fixture's actual resolved options
+/// are observed separately without changing them.
 ///
 /// This is the scheduled performance lane: it is guarded by <see cref="DaprPerformanceFactAttribute"/>
 /// (HEXALITH_TENANTS_RUN_PERFORMANCE_TESTS=1 plus DAPR prerequisites), so it is skipped on ordinary PR
@@ -107,7 +108,9 @@ public class SnapshotPerformanceTests : IDisposable {
 
             // Phase 3: Measure cold-start rehydration time.
             // Create a new actor proxy and send a command to trigger full rehydration.
-            // The documented 50-event interval would produce ~10 snapshots per tenant.
+            // With folded-snapshot qualification enrolled on both hosts and the EventStore default
+            // 100-event snapshot interval (~5 snapshots per tenant), rehydration loads the latest
+            // snapshot plus the remaining tail instead of replaying all 500 events.
             // The private progress artifact reports the fixture's actual options independently.
             CommandEnvelope rehydrationCmd = CreateTenantCommand(
                 new UpdateTenant(targetTenantId, "Rehydration Test", "Cold-start rehydration measurement"));

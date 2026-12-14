@@ -9,6 +9,7 @@ using Hexalith.EventStore.ServiceDefaults.Routing;
 using Hexalith.EventStore.Contracts.Routing;
 using Hexalith.EventStore.Testing.Fakes;
 using Hexalith.Tenants.Authorization;
+using Hexalith.Tenants.Configuration;
 using Hexalith.Tenants.Contracts.Identity;
 using Hexalith.Tenants.Queries.Handlers;
 using Hexalith.Tenants.Server.Aggregates;
@@ -148,6 +149,31 @@ public sealed class TenantsDaprTestFixture : TenantsDomainServiceHarness, IAsync
         _ = builder.Services.AddSingleton<IDeadLetterPublisher>(DeadLetterPublisher);
 
         // Register DAPR client and EventStore server infrastructure (actors, command routing, REAL domain service invoker)
+        // Enroll the cohosted actor host in Tenants folded-snapshot capture through the same
+        // EventStore:Snapshots:ActorQualifications configuration pipeline used by the upstream executable,
+        // preserving any foreign ActorQualifications already configured on the builder.
+        Microsoft.Extensions.Configuration.IConfigurationSection configuredActorQualifications =
+            builder.Configuration.GetSection("EventStore:Snapshots:ActorQualifications");
+        int nextActorQualificationIndex = 0;
+        bool tenantsQualificationConfigured = false;
+        foreach (Microsoft.Extensions.Configuration.IConfigurationSection entry in configuredActorQualifications.GetChildren()) {
+            if (string.Equals(entry["Domain"], TenantFoldedSnapshotQualification.Domain, StringComparison.Ordinal)
+                && string.Equals(entry["AggregateType"], TenantFoldedSnapshotQualification.AggregateType, StringComparison.Ordinal)) {
+                tenantsQualificationConfigured = true;
+            }
+
+            if (int.TryParse(entry.Key, System.Globalization.CultureInfo.InvariantCulture, out int parsedIndex)
+                && parsedIndex >= nextActorQualificationIndex) {
+                nextActorQualificationIndex = parsedIndex + 1;
+            }
+        }
+
+        if (!tenantsQualificationConfigured) {
+            foreach (KeyValuePair<string, string> entry in TenantFoldedSnapshotQualification.CreateActorQualificationConfigurationValues(nextActorQualificationIndex)) {
+                builder.Configuration[entry.Key] = entry.Value;
+            }
+        }
+
         builder.Services.AddDaprClient();
         _ = builder.Services.AddEventStoreServer(builder.Configuration);
         // The slim actor fixture has no catalog bootstrap host. Commit its compiled
@@ -167,6 +193,7 @@ public sealed class TenantsDaprTestFixture : TenantsDomainServiceHarness, IAsync
         // Register real domain processors (TenantAggregate, GlobalAdministratorsAggregate). The keyed
         // IDomainProcessor registrations back the SDK /process router (DomainServiceRequestRouter).
         _ = builder.Services.AddEventStore(typeof(TenantAggregate).Assembly);
+        _ = builder.Services.AddTenantFoldedSnapshotDomainQualification();
 
         // Wire administrator flags are untrusted at /process (EventStore Story 5.5): the harness keeps them only when
         // the Tenants verifier confirms the acting user from the global-administrators read model.
