@@ -2,6 +2,7 @@
 """Run the integration tier or one isolated cold catalog profile."""
 import argparse
 from collections import Counter
+import hashlib
 import importlib.util
 import json
 import os
@@ -88,6 +89,54 @@ def private_consumer_kinds(pids):
     return dict(kinds)
 
 
+def private_consumer_fingerprint(pid, private):
+    """Fingerprint a process without publishing its path, arguments or environment."""
+    proc = Path("/proc") / str(pid)
+
+    def read(file_name):
+        try:
+            return (proc / file_name).read_bytes()
+        except OSError:
+            return b""
+
+    try:
+        executable = os.fsencode(Path(os.readlink(proc / "exe")).name.removesuffix(" (deleted)"))
+    except OSError:
+        executable = b""
+
+    status = {name: value.strip() for line in read("status").splitlines()
+              for name, _, value in [line.partition(b":")]}
+    owner = status.get(b"Uid", b"").split()
+    command = read("cmdline")
+    environment = read("environ")
+    directory = os.fsencode(private)
+    comm = read("comm").strip()
+    program = command.partition(b"\0")[0].rsplit(b"/", 1)[-1]
+    result = {
+        "commSha256": hashlib.sha256(comm).hexdigest(),
+        "executableNameSha256": hashlib.sha256(executable).hexdigest(),
+        "programNameSha256": hashlib.sha256(program).hexdigest(),
+        "ownedByCurrentUser": bool(owner) and owner[0] == str(os.getuid()).encode("ascii"),
+        "privateArgumentMatch": directory in command,
+        "privateTempMatch": b"TMPDIR=" + directory + b"\0" in environment,
+    }
+    # Keep common runner helpers legible while fingerprinting every other name.
+    known = {
+        b"aspire", b"aspire-cli", b"bash", b"cat", b"chrome", b"chrome_crashpad_handler",
+        b"chromium", b"containerd", b"containerd-shim", b"curl", b"dash", b"dapr",
+        b"daprd", b"dcp", b"dcpctrl", b"dcpproc", b"dcptun", b"docker",
+        b"docker-proxy", b"dockerd", b"dotnet", b"gpg-agent", b"node", b"openssl",
+        b"placement", b"redis-server", b"runc", b"Runner.Worker", b"scheduler",
+        b"sentry", b"sh", b"sleep", b"sudo", b"tail", b"testhost", b"timeout",
+        b"unshare", b"Xvfb", b"zot",
+    }
+    for name in (executable, comm, program):
+        if name in known:
+            result["knownProgram"] = name.decode("ascii")
+            break
+    return result
+
+
 def wait_for_private_consumers(private):
     """Await natural exit under one deadline while retaining private custody."""
     deadline = time.monotonic() + NATURAL_EXIT_TIMEOUT_SECONDS
@@ -96,6 +145,8 @@ def wait_for_private_consumers(private):
         if remaining <= 0:
             diagnostic = {"phase": "shutdown-deadline", "consumerKinds": private_consumer_kinds(pids),
                           "shutdownRecorded": (private / "shutdown.json").is_file()}
+            if "other" in diagnostic["consumerKinds"]:
+                diagnostic["processFingerprints"] = [private_consumer_fingerprint(pid, private) for pid in pids]
             print("Cold product profile diagnostic " + json.dumps(diagnostic, sort_keys=True),
                   file=sys.stderr, flush=True)
             raise ValueError("Private topology consumers did not exit before the shutdown deadline.")

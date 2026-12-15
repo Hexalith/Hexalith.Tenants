@@ -1,5 +1,6 @@
 """Exercise real private-topology cleanup without starting Dapr or Aspire."""
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -114,6 +115,28 @@ class PrivateTopologyCleanupTests(unittest.TestCase):
                         process.terminate()
                     process.wait(timeout=5)
 
+
+    def test_process_fingerprint_records_private_matches_without_private_values(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            private = directory / "private"
+            proc = directory / "314"
+            proc.mkdir()
+            (proc / "comm").write_bytes(b"private-sentinel\n")
+            (proc / "cmdline").write_bytes(b"/default/curl\0" + os.fsencode(private) + b"\0private-argument\0")
+            (proc / "environ").write_bytes(b"TMPDIR=" + os.fsencode(private) + b"\0OTHER=private-value\0")
+            (proc / "status").write_bytes(f"Uid:\t{os.getuid()}\n".encode())
+            (proc / "exe").symlink_to("/usr/bin/curl")
+            with mock.patch.object(PRODUCT, "Path", return_value=directory):
+                result = PRODUCT.private_consumer_fingerprint(proc.name, private)
+            self.assertEqual(result["knownProgram"], "curl")
+            self.assertEqual(result["commSha256"], hashlib.sha256(b"private-sentinel").hexdigest())
+            self.assertTrue(result["ownedByCurrentUser"])
+            self.assertTrue(result["privateArgumentMatch"])
+            self.assertTrue(result["privateTempMatch"])
+            recorded = json.dumps(result)
+            for value in (str(private), "private-sentinel", "private-argument", "private-value"):
+                self.assertNotIn(value, recorded)
 
     def test_failed_fixture_cleanup_stops_and_removes_only_mount_bound_containers(self):
         calls = []
