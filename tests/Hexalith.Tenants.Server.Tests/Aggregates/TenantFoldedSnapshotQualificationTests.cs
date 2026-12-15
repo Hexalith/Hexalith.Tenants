@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -159,12 +160,12 @@ public sealed class TenantFoldedSnapshotQualificationTests {
         restoredState.Configuration["feature.unicode.日本語"].ShouldBe("value-✓-\"escaped\"");
         restoredState.Configuration["feature.tail"].ShouldBe("final-value");
 
-        // Verify both synchronous and asynchronous replay routes agree exactly with folded state.
+        // Verify both synchronous and asynchronous replay routes accept canonical FullName and agree with folded state.
         prefix.Add(ToEventEnvelope(fullResult.Events.ShouldHaveSingleItem(), tenantId, prefix.Count + 1));
         AggregateReconstructionRequest replayRequest = new(
             "system",
             Domain,
-            nameof(TenantAggregate),
+            TenantFoldedSnapshotQualification.AggregateType,
             tenantId,
             prefix.Count,
             prefix.Select(item => new ReplayEventEnvelope(
@@ -187,9 +188,39 @@ public sealed class TenantFoldedSnapshotQualificationTests {
         asyncReplay.StateJson.ShouldBe(syncReplay.StateJson);
         asyncReplay.LastAppliedSequenceNumber.ShouldBe(prefix.Count);
 
-        // Verify genuine convention discovery kept TenantAggregate on both keyed interfaces.
+        // Legacy short/conventional names remain accepted while unknown aggregate types are rejected.
+        foreach (string legacyAggregateType in new[] { "TenantAggregate", "Tenant" }) {
+            AggregateReconstructionRequest legacyRequest = replayRequest with { AggregateType = legacyAggregateType };
+            AggregateReconstructionResult legacySync = DomainServiceRequestRouter.Replay(provider, legacyRequest);
+            AggregateReconstructionResult legacyAsync = await DomainServiceRequestRouter.ReplayAsync(provider, legacyRequest);
+            legacySync.Status.ShouldBe(AggregateReconstructionStatus.Succeeded);
+            legacyAsync.Status.ShouldBe(AggregateReconstructionStatus.Succeeded);
+            legacySync.StateJson.ShouldBe(syncReplay.StateJson);
+            legacyAsync.StateJson.ShouldBe(syncReplay.StateJson);
+        }
+
+        AggregateReconstructionRequest unknownRequest = replayRequest with { AggregateType = "UnknownAggregate" };
+        AggregateReconstructionResult unknownSync = DomainServiceRequestRouter.Replay(provider, unknownRequest);
+        AggregateReconstructionResult unknownAsync = await DomainServiceRequestRouter.ReplayAsync(provider, unknownRequest);
+        unknownSync.Status.ShouldBe(AggregateReconstructionStatus.Failed);
+        unknownSync.ErrorCategory.ShouldBe(AggregateReconstructionErrorCategory.UnknownAggregateType);
+        unknownAsync.Status.ShouldBe(AggregateReconstructionStatus.Failed);
+        unknownAsync.ErrorCategory.ShouldBe(AggregateReconstructionErrorCategory.UnknownAggregateType);
+
+        // Verify genuine convention discovery and interface mappings preserve EventStoreAggregate<TenantState> Replay/ReplayAsync.
         provider.GetRequiredKeyedService<IAggregateReplay>(Domain).ShouldBeOfType<TenantAggregate>();
+        provider.GetRequiredKeyedService<IAsyncAggregateReplay>(Domain).ShouldBeOfType<TenantAggregate>();
         provider.GetRequiredKeyedService<IAsyncDomainProcessor>(Domain).ShouldBeOfType<TenantAggregate>();
+
+        InterfaceMapping syncMap = typeof(TenantAggregate).GetInterfaceMap(typeof(IAggregateReplay));
+        int syncReplayIndex = Array.FindIndex(syncMap.InterfaceMethods, method => method.Name == nameof(IAggregateReplay.Replay));
+        syncReplayIndex.ShouldBeGreaterThanOrEqualTo(0);
+        syncMap.TargetMethods[syncReplayIndex].DeclaringType.ShouldBe(typeof(EventStoreAggregate<TenantState>));
+
+        InterfaceMapping asyncMap = typeof(TenantAggregate).GetInterfaceMap(typeof(IAsyncAggregateReplay));
+        int asyncReplayIndex = Array.FindIndex(asyncMap.InterfaceMethods, method => method.Name == nameof(IAsyncAggregateReplay.ReplayAsync));
+        asyncReplayIndex.ShouldBeGreaterThanOrEqualTo(0);
+        asyncMap.TargetMethods[asyncReplayIndex].DeclaringType.ShouldBe(typeof(EventStoreAggregate<TenantState>));
     }
 
     [Fact]
@@ -545,28 +576,56 @@ public sealed class TenantFoldedSnapshotQualificationTests {
 
     [Fact]
     public async Task ApplyFailureDuringOptionalCapturePreservesOrdinaryBatch() {
-        // Exercise the shared capture delegate directly with malformed JSON event bytes so Apply/rehydrate fails.
-        TenantAggregate aggregate = new();
+        TenantState? detachedCopy = null;
+        FoldedSnapshotCaptureProfile<TenantState> brokenCopyProfile = new(
+            TenantFoldedSnapshotQualification.ProfileId,
+            TenantFoldedSnapshotQualification.ParityEvidenceId,
+            new DetachedStateCapture<TenantState>(
+                TenantFoldedSnapshotQualification.Limits.MaximumPreCommandStateGraphBytes,
+                (current, cancellationToken) => {
+                    TenantState copy = TenantFoldedSnapshotQualification.CopyState(
+                        current,
+                        TenantFoldedSnapshotQualification.Limits.MaximumPreCommandStateGraphBytes,
+                        onCopy: null,
+                        cancellationToken);
+                    copy.Configuration = null!;
+                    detachedCopy = copy;
+                    return copy;
+                }),
+            TenantFoldedSnapshotQualification.Limits);
+
+        ServiceCollection services = new();
+        _ = services.AddEventStore(typeof(TenantAggregate).Assembly);
+        TenantAggregate customAggregate = new(brokenCopyProfile);
+        _ = services.AddKeyedSingleton<IAsyncDomainProcessor>(Domain, (_, _) => customAggregate);
+        _ = services.AddKeyedSingleton<IAggregateReplay>(Domain, (_, _) => customAggregate);
+        _ = services.AddKeyedSingleton<IAsyncAggregateReplay>(Domain, (_, _) => customAggregate);
+        _ = services.AddTenantFoldedSnapshotDomainQualification();
+        using ServiceProvider provider = services.BuildServiceProvider();
+
         TenantState state = CreateActiveTenantState("tenant-apply-fail");
         DomainServiceRequest request = BuildRequest(
-            new UpdateTenant("tenant-apply-fail", "Valid Update", null),
+            new SetTenantConfiguration("tenant-apply-fail", "feature.flag", "enabled"),
             "tenant-apply-fail",
             OwnerUserId,
             false,
             state,
             includePostCommandState: true);
 
-        FoldedSnapshotProcessingResult processed = await aggregate.ProcessForSnapshotAsync(
-            request,
-            TenantFoldedSnapshotQualification.ProfileId,
-            TenantFoldedSnapshotQualification.Limits,
-            CancellationToken.None);
+        DomainServiceWireResult result = await DomainServiceRequestRouter.ProcessAsync(provider, request);
 
-        processed.Result.Events.ShouldHaveSingleItem().ShouldBeOfType<TenantUpdated>();
-        Func<IReadOnlyList<DomainServiceWireEvent>, CancellationToken, string?> capture = processed.Capture.ShouldNotBeNull();
+        result.PostCommandStateJson.ShouldBeNull();
+        DomainServiceWireEvent wireEvent = result.Events.ShouldHaveSingleItem();
+        wireEvent.EventTypeName.ShouldBe(typeof(TenantConfigurationSet).FullName);
+        wireEvent.SerializationFormat.ShouldBe("json");
+        TenantConfigurationSet deserialized = JsonSerializer.Deserialize<TenantConfigurationSet>(wireEvent.Payload).ShouldNotBeNull();
+        deserialized.TenantId.ShouldBe("tenant-apply-fail");
+        deserialized.Key.ShouldBe("feature.flag");
+        deserialized.Value.ShouldBe("enabled");
+        state.Configuration.ShouldNotContainKey("feature.flag");
 
-        DomainServiceWireEvent malformedEvent = new(typeof(TenantUpdated).FullName!, "{not-valid-json"u8.ToArray(), "json");
-        _ = Should.Throw<Exception>(() => capture([malformedEvent], CancellationToken.None));
+        TenantState capturedCopy = detachedCopy.ShouldNotBeNull();
+        _ = Should.Throw<NullReferenceException>(() => capturedCopy.Apply(deserialized));
     }
 
     [Fact]

@@ -102,14 +102,24 @@ _ = eventStore
 // EventStore:Snapshots:ActorQualifications entries already supplied by the operator.
 Microsoft.Extensions.Configuration.IConfigurationSection configuredActorQualifications =
     builder.Configuration.GetSection("EventStore:Snapshots:ActorQualifications");
+if (configuredActorQualifications.Value is not null) {
+    _ = eventStore.WithEnvironment("EventStore__Snapshots__ActorQualifications", configuredActorQualifications.Value);
+}
+
 int nextActorQualificationIndex = 0;
 bool tenantsQualificationConfigured = false;
 foreach (Microsoft.Extensions.Configuration.IConfigurationSection entry in configuredActorQualifications.GetChildren()) {
     string? configuredDomain = entry["Domain"];
     string? configuredAggregateType = entry["AggregateType"];
+    string? configuredProfileId = entry["ProfileId"];
     if (string.Equals(configuredDomain, TenantFoldedSnapshotQualification.Domain, StringComparison.Ordinal)
-        && string.Equals(configuredAggregateType, TenantFoldedSnapshotQualification.AggregateType, StringComparison.Ordinal)) {
+        && string.Equals(configuredAggregateType, TenantFoldedSnapshotQualification.AggregateType, StringComparison.Ordinal)
+        && string.Equals(configuredProfileId, TenantFoldedSnapshotQualification.ProfileId, StringComparison.Ordinal)) {
         tenantsQualificationConfigured = true;
+    }
+
+    if (entry.Value is not null) {
+        _ = eventStore.WithEnvironment($"EventStore__Snapshots__ActorQualifications__{entry.Key}", entry.Value);
     }
 
     foreach (KeyValuePair<string, string?> leaf in ConfigurationExtensions.AsEnumerable(entry, makePathsRelative: true)) {

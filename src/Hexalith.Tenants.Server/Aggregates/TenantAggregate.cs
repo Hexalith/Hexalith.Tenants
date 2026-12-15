@@ -18,7 +18,7 @@ namespace Hexalith.Tenants.Server.Aggregates;
 // [EventStoreDomain], and the production domain-service registration. Without this override the
 // keyed IDomainProcessor lookup in DomainServiceRequestRouter (/process) fails for "tenants".
 [EventStoreDomain("tenants")]
-public class TenantAggregate : EventStoreAggregate<TenantState> {
+public class TenantAggregate : EventStoreAggregate<TenantState>, IAggregateReplay, IAsyncAggregateReplay {
     // FR23: Configuration limits — 1KB value limit interpreted as 1024 characters (not bytes).
     // Using string.Length for simplicity. For Latin text chars ≈ bytes; for multi-byte this is more lenient.
     // Do NOT change to Encoding.UTF8.GetByteCount without updating tests and validator.
@@ -40,6 +40,11 @@ public class TenantAggregate : EventStoreAggregate<TenantState> {
 
     /// <inheritdoc/>
     protected override FoldedSnapshotCaptureProfile<TenantState> FoldedSnapshotCapture => _foldedSnapshotCapture;
+
+    /// <inheritdoc/>
+    public new bool CanReplayAggregateType(string aggregateType)
+        => base.CanReplayAggregateType(aggregateType)
+           || string.Equals(aggregateType, TenantFoldedSnapshotQualification.AggregateType, StringComparison.OrdinalIgnoreCase);
 
     public static DomainResult Handle(CreateTenant command, TenantState? state, CommandEnvelope envelope) {
         ArgumentNullException.ThrowIfNull(command);
