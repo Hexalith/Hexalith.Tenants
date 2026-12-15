@@ -1,5 +1,7 @@
 """Exercise real private-topology cleanup without starting Dapr or Aspire."""
+import contextlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -223,8 +225,16 @@ class NaturalExitSynchronizationTests(unittest.TestCase):
                     arguments = ("rest", "example", 1, 1, False, False)
                     options = {"temporary": temporary, "output": output, "producer": "5.3.1", "source": "a" * 40}
                     if scenario == "persistent":
-                        with self.assertRaisesRegex(ValueError, "^Private topology consumers did not exit before the shutdown deadline\\.$"):
+                        stderr = io.StringIO()
+                        with contextlib.redirect_stderr(stderr), self.assertRaisesRegex(
+                            ValueError, "^Private topology consumers did not exit before the shutdown deadline\\.$",
+                        ):
                             PRODUCT.run_profile(*arguments, **options)
+                        diagnostic = json.loads(stderr.getvalue().removeprefix("Cold product profile diagnostic "))
+                        self.assertEqual(diagnostic["phase"], "shutdown-deadline")
+                        self.assertEqual(sum(diagnostic["consumerKinds"].values()), 1)
+                        self.assertTrue(diagnostic["shutdownRecorded"])
+                        self.assertNotIn(str(private), stderr.getvalue())
                         self.assertGreaterEqual(time.monotonic() - started, 0.2)
                         self.assertLess(time.monotonic() - started, 5)
                         final_guard.assert_not_called()

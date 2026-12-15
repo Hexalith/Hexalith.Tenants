@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the integration tier or one isolated cold catalog profile."""
 import argparse
+from collections import Counter
 import importlib.util
 import json
 import os
@@ -64,12 +65,39 @@ def stop_private_consumers(private):
         raise ValueError("Private topology container cleanup is incomplete.")
 
 
+def private_consumer_kinds(pids):
+    """Identify known consumers without retaining process arguments or private values."""
+    kinds = Counter()
+    for pid in pids:
+        process = Path("/proc") / str(pid)
+        try:
+            name = (process / "comm").read_text(encoding="utf-8", errors="replace").strip()
+            if name in {"dcp", "dcpctrl"}:
+                arguments = (process / "cmdline").read_bytes().split(b"\0", 2)
+                if len(arguments) > 1 and arguments[1] in {
+                    b"start-apiserver", b"run-controllers", b"monitor-process",
+                    b"monitor-container", b"stop-process-tree", b"version", b"info",
+                }:
+                    name += " " + arguments[1].decode("ascii")
+            elif name not in {"MSBuild", "VBCSCompiler", "dotnet", "daprd", "docker",
+                              "node", "python3", "Hexalith.Tenant", "Hexalith.EventS"}:
+                name = "other"
+        except OSError:
+            name = "unavailable"
+        kinds[name] += 1
+    return dict(kinds)
+
+
 def wait_for_private_consumers(private):
     """Await natural exit under one deadline while retaining private custody."""
     deadline = time.monotonic() + NATURAL_EXIT_TIMEOUT_SECONDS
-    while PROFILE.active_processes(private):
+    while pids := PROFILE.active_processes(private):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
+            diagnostic = {"phase": "shutdown-deadline", "consumerKinds": private_consumer_kinds(pids),
+                          "shutdownRecorded": (private / "shutdown.json").is_file()}
+            print("Cold product profile diagnostic " + json.dumps(diagnostic, sort_keys=True),
+                  file=sys.stderr, flush=True)
             raise ValueError("Private topology consumers did not exit before the shutdown deadline.")
         time.sleep(min(0.1, remaining))
 
