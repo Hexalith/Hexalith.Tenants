@@ -29,6 +29,7 @@ public sealed class FoldedSnapshotEnrollmentTests {
             await AppHostModelBuilder.ApplyEnvironmentCallbackAsync(annotation, context);
         }
 
+        TenantFoldedSnapshotQualification.AggregateType.ShouldBe("Hexalith.Tenants.Server.Aggregates.TenantAggregate");
         IReadOnlyDictionary<string, string> expected = TenantFoldedSnapshotQualification.CreateActorQualificationEnvironmentVariables(0);
         foreach (KeyValuePair<string, string> entry in expected) {
             context.EnvironmentVariables.ShouldContainKey(entry.Key);

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 
 using Hexalith.EventStore.Client.Aggregates;
+using Hexalith.EventStore.Client.Discovery;
 using Hexalith.EventStore.Client.Handlers;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Client.Registration;
@@ -12,6 +13,7 @@ using Hexalith.EventStore.Contracts.Results;
 using Hexalith.EventStore.Contracts.Serialization;
 using Hexalith.EventStore.Contracts.Snapshots;
 using Hexalith.EventStore.DomainService;
+using Hexalith.EventStore.Server.Commands;
 using Hexalith.EventStore.Server.Configuration;
 using Hexalith.Tenants.Configuration;
 using Hexalith.Tenants.Contracts.Commands;
@@ -730,7 +732,7 @@ public sealed class TenantFoldedSnapshotQualificationTests {
         EventMetadata metadata = new(
             Guid.NewGuid().ToString("N"),
             tenantId,
-            nameof(TenantAggregate),
+            TenantFoldedSnapshotQualification.AggregateType,
             "system",
             Domain,
             sequenceNumber,
@@ -757,6 +759,88 @@ public sealed class TenantFoldedSnapshotQualificationTests {
             actual.Events[index].SerializationFormat.ShouldBe(expected.Events[index].SerializationFormat);
             actual.Events[index].PayloadVersion.ShouldBe(expected.Events[index].PayloadVersion);
             actual.Events[index].Payload.ShouldBe(expected.Events[index].Payload);
+        }
+    }
+
+    [Fact]
+    public async Task CohostedContainerResolvesCanonicalAggregateTypeMatchingAdminMetadataWithoutDuplicateException() {
+        // 1. Canonical AggregateType must equal typeof(TenantAggregate).FullName and match AdminOperationalIndexMetadata.
+        string expectedAggregateType = typeof(TenantAggregate).FullName!;
+        TenantFoldedSnapshotQualification.AggregateType.ShouldBe("Hexalith.Tenants.Server.Aggregates.TenantAggregate");
+        TenantFoldedSnapshotQualification.AggregateType.ShouldBe(expectedAggregateType);
+
+        DiscoveryResult discovery = new(
+            [new DiscoveredDomain(typeof(TenantAggregate), Domain, typeof(TenantState), DomainKind.Aggregate)],
+            []);
+        AdminOperationalIndexMetadata.Response metadata = AdminOperationalIndexMetadata.Create(discovery, [Domain]);
+        AdminOperationalIndexMetadata.DomainMetadata domainMetadata = metadata.Domains.ShouldHaveSingleItem();
+        domainMetadata.Domain.ShouldBe(Domain);
+        domainMetadata.AggregateTypes.ShouldContain(TenantFoldedSnapshotQualification.AggregateType);
+
+        // 2. Cohosted container (AddEventStoreServer with empty config + AddEventStore + AddTenantFoldedSnapshotDomainQualification
+        //    + ICommandAggregateTypeResolver) resolves FoldedSnapshotQualificationRegistry cleanly without throwing
+        //    ArgumentException, serving both AggregateActor.Find and DomainServiceRequestRouter.FindByProfile.
+        IConfiguration emptyConfig = new ConfigurationBuilder().Build();
+        ServiceCollection cohosted = new();
+        _ = cohosted.AddEventStoreServer(emptyConfig);
+        _ = cohosted.AddEventStore(typeof(TenantAggregate).Assembly);
+        _ = cohosted.AddTenantFoldedSnapshotDomainQualification();
+        _ = cohosted.AddSingleton<ICommandAggregateTypeResolver>(new CohostedTenantAggregateTypeResolver());
+
+        using ServiceProvider provider = cohosted.BuildServiceProvider();
+        FoldedSnapshotQualificationRegistry registry = Should.NotThrow(
+            () => provider.GetRequiredService<FoldedSnapshotQualificationRegistry>());
+
+        FoldedSnapshotQualification? actorMatch = registry.Find(Domain, expectedAggregateType);
+        actorMatch.ShouldNotBeNull();
+        actorMatch.StateType.ShouldBe(typeof(TenantState));
+        actorMatch.ProfileId.ShouldBe(TenantFoldedSnapshotQualification.ProfileId);
+        actorMatch.ParityEvidenceId.ShouldBe(TenantFoldedSnapshotQualification.ParityEvidenceId);
+        actorMatch.Limits.ShouldBe(TenantFoldedSnapshotQualification.Limits);
+
+        FoldedSnapshotQualification? domainMatch = registry.FindByProfile(Domain, TenantFoldedSnapshotQualification.ProfileId);
+        domainMatch.ShouldNotBeNull();
+        domainMatch.ShouldBeSameAs(actorMatch);
+
+        ICommandAggregateTypeResolver resolver = provider.GetRequiredService<ICommandAggregateTypeResolver>();
+        CommandEnvelope tenantCommand = new(
+            Guid.NewGuid().ToString("N"),
+            "system",
+            Domain,
+            "tenant-cohost-1",
+            nameof(CreateTenant),
+            [],
+            Guid.NewGuid().ToString("N"),
+            null,
+            GlobalAdminUserId,
+            null);
+        (await resolver.ResolveAsync(tenantCommand)).ShouldBe(expectedAggregateType);
+
+        CommandEnvelope otherCommand = tenantCommand with { Domain = "global-administrators" };
+        (await resolver.ResolveAsync(otherCommand)).ShouldBeNull();
+
+        // 3. Negative guard: registering ActorQualifications config AND AddTenantFoldedSnapshotDomainQualification
+        //    on the same cohosted container collides in FoldedSnapshotQualificationRegistry.
+        IConfiguration duplicateConfig = new ConfigurationBuilder()
+            .AddInMemoryCollection(TenantFoldedSnapshotQualification.CreateActorQualificationConfigurationValues(0)
+                .Select(pair => new KeyValuePair<string, string?>(pair.Key, pair.Value)))
+            .Build();
+        ServiceCollection duplicated = new();
+        _ = duplicated.AddEventStoreServer(duplicateConfig);
+        _ = duplicated.AddTenantFoldedSnapshotDomainQualification();
+        using ServiceProvider duplicatedProvider = duplicated.BuildServiceProvider();
+        Should.Throw<ArgumentException>(
+            () => duplicatedProvider.GetRequiredService<FoldedSnapshotQualificationRegistry>())
+            .Message.ShouldContain("duplicate qualification");
+    }
+
+    private sealed class CohostedTenantAggregateTypeResolver : ICommandAggregateTypeResolver {
+        public Task<string?> ResolveAsync(CommandEnvelope command, CancellationToken cancellationToken = default) {
+            ArgumentNullException.ThrowIfNull(command);
+            return Task.FromResult<string?>(
+                string.Equals(command.Domain, TenantFoldedSnapshotQualification.Domain, StringComparison.Ordinal)
+                    ? TenantFoldedSnapshotQualification.AggregateType
+                    : null);
         }
     }
 

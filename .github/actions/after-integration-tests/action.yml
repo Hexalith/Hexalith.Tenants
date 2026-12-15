@@ -1,8 +1,22 @@
-name: Tenants ordinary integration and Dapr retry controls
-description: Run the ordinary integration tier (DB0) and real Dapr HTTPS retry/mutation qualification; coverage is enforced by shared Builds reports and cold profiles run in isolated matrix workers.
+name: Tenants ordinary integration, four-file coverage and Dapr retry controls
+description: Enforce all four isolation/auth coverage targets, run the ordinary integration tier (DB0), and verify real Dapr HTTPS retry/mutation controls; cold profiles run in isolated matrix workers.
 runs:
   using: composite
   steps:
+    - name: Require retained library coverage and all four isolation branch targets
+      shell: bash
+      run: >-
+        python3 scripts/validate-coverage.py --coverage-root TestResults/shared-ci
+        --minimum-line-coverage 80 --required-branch-coverage 100
+        --line-scope src/Hexalith.Tenants.Contracts/
+        --line-scope src/Hexalith.Tenants.Client/
+        --line-scope src/Hexalith.Tenants.Server/
+        --line-scope src/Hexalith.Tenants.Testing/
+        --isolation-auth-target src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs
+        --isolation-auth-target src/Hexalith.Tenants.Server/Aggregates/GlobalAdministratorsAggregate.cs
+        --isolation-auth-target src/Hexalith.Tenants.Server/Validators/ChangeUserRoleValidator.cs
+        --isolation-auth-target src/Hexalith.Tenants.Server/Projections/TenantAuditOwnership.cs
+        --summary-file "$GITHUB_STEP_SUMMARY"
     - name: Run the ordinary integration tier on DB0
       shell: bash
       run: python3 scripts/run-product-integration.py --ordinary-only

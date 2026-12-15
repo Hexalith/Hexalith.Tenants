@@ -49,8 +49,8 @@ public static class TenantFoldedSnapshotQualification {
     /// <summary>The canonical EventStore domain served by <see cref="TenantAggregate"/>.</summary>
     public const string Domain = TenantIdentity.Domain;
 
-    /// <summary>The canonical aggregate type name enrolled for folded snapshots.</summary>
-    public const string AggregateType = nameof(TenantAggregate);
+    /// <summary>The canonical aggregate type name enrolled for folded snapshots (matching <c>AdminOperationalIndexMetadata</c>).</summary>
+    public static string AggregateType { get; } = typeof(TenantAggregate).FullName!;
 
     /// <summary>The immutable folded-snapshot capture profile identifier.</summary>
     public const string ProfileId = "hexalith-tenants-tenant-fold-v1";
