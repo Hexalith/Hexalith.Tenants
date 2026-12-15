@@ -113,7 +113,11 @@ def run_profile(profile, class_name, database, minimum, workers, sample, *, temp
         provisioning = json.loads(receipt.read_text(encoding="utf-8"))
         private = PROFILE.private_directory(provisioning["privateDirectory"], temporary)
         result_path = private / "catalog-result.json"
+        # Build workers that inherit the private directory must exit with the
+        # profile so the existing natural-shutdown guard can release custody.
         child = {**environment, **values, "TMPDIR": str(private), "TMP": str(private), "TEMP": str(private),
+                 "DOTNET_CLI_USE_MSBUILD_SERVER": "false", "MSBUILDDISABLENODEREUSE": "1",
+                 "UseSharedCompilation": "false",
                  "TENANTS_LIVE_REQUIRE_COLD_BOOTSTRAP": "true", "TENANTS_SOURCE_CATALOG_RESULT": str(result_path),
                  "TENANTS_SOURCE_CATALOG_INCLUDE_SAMPLE": str(sample).lower(),
                  "EventStore__Projections__WorkersEnabled": str(workers).lower()}

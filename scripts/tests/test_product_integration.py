@@ -200,6 +200,9 @@ class NaturalExitSynchronizationTests(unittest.TestCase):
 
             def completed_test(arguments, **kwargs):
                 self.assertEqual(arguments[:2], ["dotnet", "test"])
+                self.assertEqual(kwargs["env"]["DOTNET_CLI_USE_MSBUILD_SERVER"], "false")
+                self.assertEqual(kwargs["env"]["MSBUILDDISABLENODEREUSE"], "1")
+                self.assertEqual(kwargs["env"]["UseSharedCompilation"], "false")
                 return original_popen([sys.executable, "-c", "pass"], **kwargs)
 
             def finish(*args):
