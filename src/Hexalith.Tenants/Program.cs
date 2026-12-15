@@ -41,6 +41,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 // ServiceDefaults, aggregate discovery/activation, query-handler discovery, telemetry, and the canonical
 // DAPR-invoked endpoints. The bootstrap service sends commands to EventStore via DAPR HTTP.
 builder.AddEventStoreDomainService(typeof(TenantAggregate).Assembly, typeof(GetTenantQueryHandler).Assembly);
+builder.Services.AddTenantFoldedSnapshotDomainQualification();
 builder.Services.Configure<EventStoreServiceDefaultsOptions>(
     options => options.DevelopmentHealthResponseWriter = WriteSupportSafeDevelopmentHealthResponseAsync);
 builder.Services.AddDaprClient();

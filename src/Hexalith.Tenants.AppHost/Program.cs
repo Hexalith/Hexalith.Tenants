@@ -9,6 +9,9 @@ using Hexalith.EventStore.Aspire;
 using Hexalith.Memories.Aspire;
 using Hexalith.Tenants.AppHost;
 using Hexalith.Tenants.Aspire;
+using Hexalith.Tenants.Server.Aggregates;
+
+using Microsoft.Extensions.Configuration;
 
 using CommonsDaprLocalServiceEndpoints = Hexalith.Commons.Aspire.AspireDaprLocalServiceEndpoints;
 
@@ -93,6 +96,42 @@ _ = eventStore
     .WithEnvironment("EventStore__DomainServices__Registrations__system|global-administrators|v1__Domain", "global-administrators")
     .WithEnvironment("EventStore__DomainServices__Registrations__system|global-administrators|v1__Version", "v1")
     .WithEnvironment("EventStore__Publisher__TopicOverrides__global-administrators", "tenants.events");
+
+// Enroll the pinned upstream EventStore actor host for Tenants folded-snapshot capture using the
+// single immutable module declaration shared with the Tenants domain host, preserving any foreign
+// EventStore:Snapshots:ActorQualifications entries already supplied by the operator.
+Microsoft.Extensions.Configuration.IConfigurationSection configuredActorQualifications =
+    builder.Configuration.GetSection("EventStore:Snapshots:ActorQualifications");
+int nextActorQualificationIndex = 0;
+bool tenantsQualificationConfigured = false;
+foreach (Microsoft.Extensions.Configuration.IConfigurationSection entry in configuredActorQualifications.GetChildren()) {
+    string? configuredDomain = entry["Domain"];
+    string? configuredAggregateType = entry["AggregateType"];
+    if (string.Equals(configuredDomain, TenantFoldedSnapshotQualification.Domain, StringComparison.Ordinal)
+        && string.Equals(configuredAggregateType, TenantFoldedSnapshotQualification.AggregateType, StringComparison.Ordinal)) {
+        tenantsQualificationConfigured = true;
+    }
+
+    foreach (KeyValuePair<string, string?> leaf in ConfigurationExtensions.AsEnumerable(entry, makePathsRelative: true)) {
+        if (leaf.Value is null || string.IsNullOrEmpty(leaf.Key)) {
+            continue;
+        }
+
+        string environmentKey = $"EventStore__Snapshots__ActorQualifications__{entry.Key}__{leaf.Key.Replace(":", "__", StringComparison.Ordinal)}";
+        _ = eventStore.WithEnvironment(environmentKey, leaf.Value);
+    }
+
+    if (int.TryParse(entry.Key, System.Globalization.CultureInfo.InvariantCulture, out int parsedIndex)
+        && parsedIndex >= nextActorQualificationIndex) {
+        nextActorQualificationIndex = parsedIndex + 1;
+    }
+}
+
+if (!tenantsQualificationConfigured) {
+    foreach (KeyValuePair<string, string> entry in TenantFoldedSnapshotQualification.CreateActorQualificationEnvironmentVariables(nextActorQualificationIndex)) {
+        _ = eventStore.WithEnvironment(entry.Key, entry.Value);
+    }
+}
 
 // Wire the EventStore + Admin DAPR topology (shared state store + pub/sub, sidecars, resiliency)
 // using the platform Aspire extension — the reusable boilerplate now lives in the EventStore platform

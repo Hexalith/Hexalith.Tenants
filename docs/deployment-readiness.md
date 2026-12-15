@@ -159,6 +159,27 @@ Operator controls:
 | sidecar ports | Tenants readiness does not require fixed DAPR sidecar ports. |
 | submodules | Initialize only root-declared submodules under `references/`; no recursive submodule initialization. |
 
+## Folded-Snapshot Deployment Ordering and Withdrawal
+
+Tenants opts into EventStore folded-snapshot capture through a single immutable module declaration
+(`TenantFoldedSnapshotQualification`) shared between the Tenants domain-service host (`AddTenantFoldedSnapshotDomainQualification`)
+and the upstream EventStore actor host (`EventStore:Snapshots:ActorQualifications` via
+`TenantFoldedSnapshotQualification.CreateActorQualificationEnvironmentVariables` /
+`CreateActorQualificationConfigurationValues`).
+
+- **Enrollment order (production and package consumers):** Deploy and verify the Tenants domain-service
+  host first (exposing the `hexalith-tenants-tenant-fold-v1` profile and complete bounded V1 serializer
+  inventory), then enable the matching `EventStore:Snapshots:ActorQualifications` entry on the EventStore
+  actor host.
+- **Withdrawal or profile change order:** Remove or withdraw the `EventStore:Snapshots:ActorQualifications`
+  entry from the EventStore actor host first, verify actor host rollout completes, and only then change or
+  remove the domain-service qualification. This prevents the actor host from authorizing manual snapshot
+  creation against an unenrolled domain deployment.
+- **Snapshot intervals:** The actor host defaults to EventStore's 100-event snapshot interval unless an
+  operator configures `EventStore:Snapshots:DomainIntervals:tenants` or
+  `EventStore:Snapshots:TenantDomainIntervals:system:tenants`. Retain configurable overrides; do not
+  depend on `src/Hexalith.Tenants/appsettings.json` (which configures the domain host) to tune the actor host.
+
 ## Evidence Template
 
 Copy this template into the deployment evidence record for each environment. Replace placeholders before using it as release evidence.

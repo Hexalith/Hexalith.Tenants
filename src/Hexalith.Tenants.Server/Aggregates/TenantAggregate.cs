@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 using Hexalith.EventStore.Client.Aggregates;
 using Hexalith.EventStore.Client.Attributes;
+using Hexalith.EventStore.Client.Handlers;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Contracts.Commands;
 using Hexalith.EventStore.Contracts.Identity;
@@ -26,6 +27,19 @@ public class TenantAggregate : EventStoreAggregate<TenantState> {
     internal const int MaxValueLength = 1024;
 
     private const string GlobalAdminExtensionKey = "actor:globalAdmin";
+    private readonly FoldedSnapshotCaptureProfile<TenantState> _foldedSnapshotCapture;
+
+    public TenantAggregate()
+        : this(TenantFoldedSnapshotQualification.DefaultProfile) {
+    }
+
+    internal TenantAggregate(FoldedSnapshotCaptureProfile<TenantState> foldedSnapshotCapture) {
+        ArgumentNullException.ThrowIfNull(foldedSnapshotCapture);
+        _foldedSnapshotCapture = foldedSnapshotCapture;
+    }
+
+    /// <inheritdoc/>
+    protected override FoldedSnapshotCaptureProfile<TenantState> FoldedSnapshotCapture => _foldedSnapshotCapture;
 
     public static DomainResult Handle(CreateTenant command, TenantState? state, CommandEnvelope envelope) {
         ArgumentNullException.ThrowIfNull(command);
@@ -297,7 +311,7 @@ public class TenantAggregate : EventStoreAggregate<TenantState> {
                 tenantId, "entries", entries, ProjectionSnapshotLimits.Default.MaxEntries)]);
         }
 
-        if (state.Users.Any(static member => string.IsNullOrWhiteSpace(member.Key) || !IsAssignableRole(member.Value)))
+        if (state.Users.Any(IsMalformedMember))
         {
             return DomainResult.Rejection([new TenantAccessStateMalformedRejection(tenantId, "members")]);
         }
@@ -332,6 +346,9 @@ public class TenantAggregate : EventStoreAggregate<TenantState> {
     // values are rejected. Replaces a bare Enum.IsDefined check, which now accepts Unknown (TEN-1).
     private static bool IsAssignableRole(TenantRole role)
         => role is TenantRole.TenantOwner or TenantRole.TenantContributor or TenantRole.TenantReader;
+
+    private static bool IsMalformedMember(KeyValuePair<string, TenantRole> member)
+        => string.IsNullOrWhiteSpace(member.Key) || !IsAssignableRole(member.Value);
 
     private static bool IsAuthorized(TenantState state, string actorUserId, TenantRole minimumRole)
         => state.Users is not null && state.Users.TryGetValue(actorUserId, out TenantRole actorRole) && MeetsMinimumRole(actorRole, minimumRole);

@@ -1,0 +1,19 @@
+name: Tenants isolated cold catalog profile
+description: Run one isolated cold catalog profile selected via HEXALITH_JOB_PARAMETERS against the shared Release build and fresh runner environment.
+runs:
+  using: composite
+  steps:
+    - name: Run the selected cold catalog profile
+      id: profile
+      shell: bash
+      run: python3 scripts/run-product-integration.py --profile-from-job-parameters
+    - name: Retain cold profile test results and support-safe receipts
+      if: always() && steps.profile.outputs.profile != ''
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: tenants-authenticated-routes-${{ steps.profile.outputs.profile }}
+        path: |
+          TestResults/authenticated-routes/**/*.trx
+          ${{ runner.temp }}/tenants-product-profiles/*.json
+          ${{ runner.temp }}/tenants-bootstrap-diagnostics/*.json
+        if-no-files-found: warn

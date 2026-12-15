@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Run the complete integration project once, with separately isolated cold profiles."""
+"""Run the integration tier or one isolated cold catalog profile."""
+import argparse
 import importlib.util
 import json
 import os
 from pathlib import Path
-import re
 import select
 import shutil
 import signal
@@ -25,6 +25,7 @@ PROFILES = (
     ("authenticated-ui", "AuthenticatedTenantsUiRouteTests", 4, 3, False, False),
     ("catalog-owner", "SourceCatalogOwnerProfileTests", 5, 1, True, False),
 )
+PROFILES_BY_NAME = {entry[0]: entry for entry in PROFILES}
 SPEC = importlib.util.spec_from_file_location("catalog_profile", ROOT / "scripts/prepare-source-catalog-profile.py")
 PROFILE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PROFILE)
@@ -73,6 +74,30 @@ def wait_for_private_consumers(private):
         time.sleep(min(0.1, remaining))
 
 
+def resolve_profile_from_job_parameters(raw_parameters):
+    """Parse HEXALITH_JOB_PARAMETERS strictly without shell evaluation."""
+    if not isinstance(raw_parameters, str) or not raw_parameters.strip():
+        raise ValueError("HEXALITH_JOB_PARAMETERS is required for matrix profile selection.")
+    try:
+        parsed = json.loads(raw_parameters)
+    except ValueError as exc:
+        raise ValueError("HEXALITH_JOB_PARAMETERS must be valid JSON.") from exc
+    if not isinstance(parsed, dict):
+        raise ValueError("HEXALITH_JOB_PARAMETERS must be a JSON object.")
+    profile_name = parsed.get("id")
+    if not isinstance(profile_name, str) or profile_name not in PROFILES_BY_NAME:
+        raise ValueError("HEXALITH_JOB_PARAMETERS.id must name a supported cold product profile.")
+    return PROFILES_BY_NAME[profile_name]
+
+
+def write_github_output(profile_name):
+    """Record the validated profile name for always-run artifact retention."""
+    output_path = os.environ.get("GITHUB_OUTPUT")
+    if output_path:
+        with Path(output_path).open("a", encoding="utf-8") as handle:
+            handle.write("profile=" + profile_name + "\n")
+
+
 def run_profile(profile, class_name, database, minimum, workers, sample, *, temporary, output, producer, source):
     receipt = output / (profile + ".json")
     env_path = temporary / ("tenants-profile-environment-" + profile)
@@ -105,7 +130,8 @@ def run_profile(profile, class_name, database, minimum, workers, sample, *, temp
                 status = process.wait(timeout=2400)
             except BaseException:
                 os.killpg(process.pid, signal.SIGTERM)
-                try: process.wait(timeout=30)
+                try:
+                    process.wait(timeout=30)
                 except subprocess.TimeoutExpired:
                     os.killpg(process.pid, signal.SIGKILL)
                     process.wait()
@@ -133,7 +159,28 @@ def run_profile(profile, class_name, database, minimum, workers, sample, *, temp
             shutil.rmtree(PROFILE.private_directory(private, temporary))
 
 
-def main():
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ordinary-only", action="store_true",
+                      help="Run only the ordinary integration tier (DB0) without cold catalog profiles.")
+    mode.add_argument("--profile", choices=tuple(PROFILES_BY_NAME),
+                      help="Run only the named cold catalog profile on an isolated worker.")
+    mode.add_argument("--profile-from-job-parameters", action="store_true",
+                      help="Select one cold catalog profile from HEXALITH_JOB_PARAMETERS JSON.")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args([] if argv is None else argv)
+    selected_profile = None
+    if args.profile_from_job_parameters:
+        selected_profile = resolve_profile_from_job_parameters(os.environ.get("HEXALITH_JOB_PARAMETERS", ""))
+        write_github_output(selected_profile[0])
+    elif args.profile is not None:
+        selected_profile = PROFILES_BY_NAME[args.profile]
+        write_github_output(selected_profile[0])
+
     if os.environ.get("TENANTS_SOURCE_CATALOG_PROFILE") == "true":
         raise ValueError("The ordinary integration tier cannot inherit a cold catalog profile.")
     packages = PROFILE.shipping_runtime_evidence(ROOT)
@@ -141,7 +188,15 @@ def main():
     output = temporary / "tenants-product-profiles"
     output.mkdir(mode=0o700)
     PROFILE.write_exclusive(output / "package-provenance.json", packages)
+
+    if selected_profile is not None:
+        run_profile(*selected_profile, temporary=temporary, output=output,
+                    producer=packages["sdkPackageProducer"]["version"], source=packages["sdkSource"])
+        return
+
     subprocess.run(["bash", "scripts/run-aspire-integration-tier.sh"], cwd=ROOT, check=True)
+    if args.ordinary_only:
+        return
     for values in PROFILES:
         run_profile(*values, temporary=temporary, output=output,
                     producer=packages["sdkPackageProducer"]["version"], source=packages["sdkSource"])
@@ -149,7 +204,7 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        main(sys.argv[1:])
     except Exception:
         print("Tenants product integration failed; only support-safe results are retained and private topology material is cleaned.", file=sys.stderr)
         raise SystemExit(1)

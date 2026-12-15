@@ -217,7 +217,7 @@ internal sealed class SnapshotPerformanceProgress : IDisposable
             persistedPolicyResolverRegistered = _persistedPolicyResolverRegistered,
             effectiveSnapshotInterval = _persistedPolicyResolverRegistered == false ? _snapshotInterval : null,
             snapshotIntervalSource = _snapshotIntervalSource?.ToString(),
-            workload = new { tenants = 1_000, commandsPerTenant = 500, configurationKeys = 100, concurrency = 50, documentedSnapshotInterval = 50, rehydrationLimitSeconds = 30 },
+            workload = new { tenants = 1_000, commandsPerTenant = 500, configurationKeys = 100, concurrency = 50, documentedSnapshotInterval = 100, rehydrationLimitSeconds = 30 },
         });
         string staging = Path.Combine(_directory!, $"checkpoint-{Guid.NewGuid():N}.tmp");
         try

@@ -164,5 +164,20 @@ public sealed class TenantState {
         MarkReplayOnlyEventHandled();
     }
 
+    internal TenantState CreateDetachedCopy(
+        Dictionary<string, TenantRole> users,
+        Dictionary<string, string> configuration)
+        => new() {
+            TenantId = TenantId,
+            Name = Name,
+            Description = Description,
+            Status = Status,
+            Users = users,
+            HasMembershipHistory = HasMembershipHistory,
+            Configuration = configuration,
+            CreatedAt = CreatedAt,
+            IsSynthetic = IsSynthetic,
+        };
+
     private void MarkReplayOnlyEventHandled() => _ = TenantId;
 }
