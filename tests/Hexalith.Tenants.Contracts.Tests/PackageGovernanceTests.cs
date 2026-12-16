@@ -830,7 +830,7 @@ public class PackageGovernanceTests {
     }
 
     [Theory]
-    [InlineData("", false, "6.0.0")]
+    [InlineData("", false, null)]
     [InlineData("4.0.0", false, "4.0.0")]
     [InlineData("4.0.1", false, "4.0.1")]
     [InlineData("4.0.2", false, "4.0.2")]
@@ -871,8 +871,11 @@ public class PackageGovernanceTests {
     public Task EventStore_package_floor_preserves_newer_catalog_and_explicit_source_selectionsAsync(
         string selectedVersion,
         bool useSource,
-        string expectedVersion)
-        => EvaluateEventStoreVersionSelectionAsync(selectedVersion, useSource, expectedVersion, globalOverride: false, accepted: true);
+        string? expectedVersion) {
+        expectedVersion ??= XDocument.Load(Path.Combine(FindRepoRoot(), "references", "Hexalith.Builds", "Props", "Directory.Packages.props"))
+            .Descendants("HexalithEventStoreVersion").Single().Value;
+        return EvaluateEventStoreVersionSelectionAsync(selectedVersion, useSource, expectedVersion, globalOverride: false, accepted: true);
+    }
 
     [Theory]
     [InlineData("3.128.2", false, false)]
@@ -1369,12 +1372,13 @@ public class PackageGovernanceTests {
             JsonElement properties = evaluation.RootElement.GetProperty("Properties");
             properties.GetProperty("HexalithEventStoreVersion").GetString().ShouldBe(expectedVersion);
             properties.GetProperty("HexalithEventStoreFromSource").GetString().ShouldBe(useSource ? "true" : string.Empty);
-            if (requireCatalogPackage || requireSdkSelection || string.IsNullOrEmpty(selectedVersion)) {
+            bool usesCurrentCatalog = string.IsNullOrEmpty(selectedVersion);
+            if (requireCatalogPackage || requireSdkSelection || usesCurrentCatalog) {
                 bool catalogAvailable = useSource || !expectedVersion.StartsWith("3.128.", StringComparison.Ordinal);
                 properties.GetProperty("HexalithTenantsCatalogArtifactsAvailable").GetString().ShouldBe(catalogAvailable ? "true" : "false");
                 string[] constants = properties.GetProperty("DefineConstants").GetString()!.Split(';', StringSplitOptions.RemoveEmptyEntries);
                 constants.Contains("HEXALITH_DEVELOPMENT_CATALOG_SOURCE").ShouldBe(catalogAvailable);
-                constants.Contains("HEXALITH_DEVELOPMENT_CATALOG_COHORT").ShouldBe(useSource
+                constants.Contains("HEXALITH_DEVELOPMENT_CATALOG_COHORT").ShouldBe(usesCurrentCatalog || useSource
                     || expectedVersion.StartsWith("4.0.", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("4.1.0", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("4.2.0", StringComparison.Ordinal)
@@ -1392,7 +1396,7 @@ public class PackageGovernanceTests {
                     || expectedVersion.StartsWith("5.8.0", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("6.0.0", StringComparison.Ordinal));
                 constants.Contains("HEXALITH_DEVELOPMENT_CATALOG_SOURCE_REFERENCE").ShouldBe(useSource);
-                constants.Contains("HEXALITH_CHECKPOINTED_TENANT_PROJECTION").ShouldBe(useSource
+                constants.Contains("HEXALITH_CHECKPOINTED_TENANT_PROJECTION").ShouldBe(usesCurrentCatalog || useSource
                     || expectedVersion.StartsWith("3.133.0", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("4.0.", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("4.1.0", StringComparison.Ordinal)
@@ -1410,7 +1414,7 @@ public class PackageGovernanceTests {
                     || expectedVersion.StartsWith("5.7.1", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("5.8.0", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("6.0.0", StringComparison.Ordinal));
-                constants.Contains("HEXALITH_TECHNICAL_HTTP_CATALOG_BINDING").ShouldBe(useSource
+                constants.Contains("HEXALITH_TECHNICAL_HTTP_CATALOG_BINDING").ShouldBe(usesCurrentCatalog || useSource
                     || expectedVersion.StartsWith("3.131.0", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("3.132.0", StringComparison.Ordinal)
                     || expectedVersion.StartsWith("3.132.1", StringComparison.Ordinal)
