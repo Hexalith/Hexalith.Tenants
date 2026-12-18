@@ -35,7 +35,8 @@ class CatalogPackageMetadataTests(unittest.TestCase):
             archive.writestr(package_id + '.nuspec', ET.tostring(package))
             archive.writestr('lib/' + framework + '/' + package_id + '.dll', b'not executable')
 
-    def test_current_and_retained_consumers_select_distinct_inventories_and_dependencies(self):
+    @patch.object(CONSUMER, 'catalog_sdk', side_effect=AssertionError('Historical archives need no current catalog'))
+    def test_current_and_retained_consumers_select_distinct_inventories_and_dependencies(self, catalog_sdk):
         profiles = (
             ('net11.0', '5.6.0', '3.0.0', 'approved-route-ids.txt', 25),
             ('net11.0', '5.7.1', '5.0.0', 'approved-route-ids.txt', 25),
@@ -181,11 +182,11 @@ class CatalogPackageMetadataTests(unittest.TestCase):
             with patch.object(CONSUMER, 'ROOT', root):
                 pair = {'sdk': '7.2.0', 'mcp': '6.0.0'}
                 self.reject(contracts=pair, server=pair, message='qualified stable cohort')
-                for values in ((), ('',), ('7.2.0', '7.2.0'), ('07.2.0',), ('7.2.0-rc.1',), ('7.2.0+build',)):
+                for values in ((), ('',), ('7.2.0', '7.2.0'), ('07.2.0',), ('7.2.0.0',), ('7.2.0-rc.1',), ('7.2.0+build',)):
                     write_catalog(*values)
                     with self.subTest(invalid=values):
                         self.reject(contracts=pair, server=pair, message='canonical stable EventStore')
-                for version, other in (('7.2.0', '7.1.0'), ('7.3.0', '7.2.0')):
+                for version, other in (('7.1.0', '7.2.0'), ('7.2.0', '7.1.0'), ('7.3.0', '7.2.0')):
                     write_catalog(version)
                     for package_id in CONSUMER.IDS:
                         self.write_package(root, package_id, sdk=version, mcp='6.0.0')

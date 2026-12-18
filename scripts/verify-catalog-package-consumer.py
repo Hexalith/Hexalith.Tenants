@@ -28,15 +28,15 @@ RETAINED_NET10_COHORTS = {
 }
 
 
-def delivered_eventstore_version():
-    """Resolve the same Builds catalog as Directory.Packages.props."""
+def catalog_sdk():
+    """Follow the Builds import order in Directory.Packages.props."""
     for parent in (ROOT / 'references', ROOT.parent, ROOT.parent.parent):
-        catalog = parent / 'Hexalith.Builds/Props/Directory.Packages.props'
-        if catalog.is_file():
-            defaults = ET.parse(catalog).findall('PropertyGroup/HexalithEventStoreVersion')
-            if len(defaults) != 1 or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', defaults[0].text or ''):
+        props = parent / 'Hexalith.Builds/Props/Directory.Packages.props'
+        if props.is_file():
+            versions = ET.parse(props).findall('./PropertyGroup/HexalithEventStoreVersion')
+            if len(versions) != 1 or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', versions[0].text or ''):
                 raise ValueError('Expected one canonical stable EventStore version in the Builds catalog.')
-            return defaults[0].text
+            return versions[0].text
     return None
 
 
@@ -46,6 +46,7 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
     retained = target_framework == 'net10.0'
     # Retain the McpCli versions used by earlier published net11 archives.
     allowed_mcp = ('2.0.0', '2.0.1') if retained else ('3.0.0', '5.0.0', '5.0.2', '5.0.3', '6.0.0')
+    current_sdk = None
     archives = {}
     version = None
     sdk = None
@@ -100,7 +101,10 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
                     normalized = re.fullmatch(r'(3\.129\.[01]|3\.130\.[012]|3\.131\.0|3\.132\.[012]|3\.133\.0|4\.0\.[01234]|4\.[12]\.0|5\.0\.1|5\.1\.[01]|5\.2\.0|5\.3\.[01]|5\.4\.0|5\.5\.[12]|5\.6\.0|5\.7\.1|5\.8\.0)', selected)
                     qualified = bool(normalized)
                     if selected_mcp == '6.0.0':
-                        qualified = not retained and (selected in ('5.8.0', '6.0.0') or selected == delivered_eventstore_version())
+                        historical = selected in ('5.8.0', '6.0.0')
+                        if not historical and sdk is None:
+                            current_sdk = catalog_sdk()
+                        qualified = not retained and (historical or selected == current_sdk)
                     if not qualified or (sdk is not None and selected != sdk):
                         raise ValueError('Catalog SDK dependency is not one qualified stable cohort.')
                     sdk = selected

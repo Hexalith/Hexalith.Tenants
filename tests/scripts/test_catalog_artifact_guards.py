@@ -15,6 +15,27 @@ PACKAGES = ('Contracts', 'Server', 'Client', 'Testing', 'Aspire')
 
 
 class CatalogArtifactPackTests(unittest.TestCase):
+    def test_tenants_pins_cli_independently_of_the_builds_default(self):
+        with tempfile.TemporaryDirectory(prefix='tenants-cli-pin-') as temporary:
+            fixture = Path(temporary)
+            for name in ('Directory.Build.props', 'Directory.Packages.props', 'global.json'):
+                shutil.copyfile(ROOT / name, fixture / name)
+            props = fixture / 'references/Hexalith.Builds/Props/Directory.Packages.props'
+            props.parent.mkdir(parents=True)
+            props.write_text("""<Project><PropertyGroup>
+                <HexalithVersionsLoaded>true</HexalithVersionsLoaded>
+                <HexalithEventStoreVersion>7.1.0</HexalithEventStoreVersion>
+                <HexalithMcpCliVersion Condition="'$(HexalithMcpCliVersion)' == ''">5.0.4</HexalithMcpCliVersion>
+            </PropertyGroup></Project>""")
+            project = fixture / 'Hexalith.Tenants.Contracts.csproj'
+            project.write_text('<Project Sdk="Microsoft.NET.Sdk" />')
+            result = subprocess.run(['dotnet', 'msbuild', project.name, '-nologo', '-p:Configuration=Release',
+                                     '-getProperty:HexalithEventStoreVersion,HexalithMcpCliVersion'],
+                                    cwd=fixture, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(json.loads(result.stdout)['Properties'],
+                             {'HexalithEventStoreVersion': '7.1.0', 'HexalithMcpCliVersion': '6.0.0'})
+
     def test_normal_pack_lifecycle_preserves_owner_legacy_and_stale_byte_refusals(self):
         builds = next(path for path in (ROOT / 'references/Hexalith.Builds', ROOT.parent / 'Hexalith.Builds')
                       if (path / 'Props/Directory.Packages.props').is_file())
@@ -112,17 +133,19 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     self.assertEqual(paired.returncode == 0, accepted, paired.stdout + paired.stderr)
                     if not accepted:
                         self.assertIn("Catalog SDK selection '6.0.0' is not qualified", paired.stdout + paired.stderr)
-            # Builds supplies the SDK default. Tenants pins the CLI independently.
+            # Builds supplies the default SDK. Tenants pins the CLI independently.
             catalog = ET.parse(parent / 'Hexalith.Builds/Props/Directory.Packages.props')
             defaults = catalog.findall('PropertyGroup/HexalithEventStoreVersion')
             self.assertEqual(len(defaults), 1, 'Expected one EventStore default in the Builds catalog')
             sdk_version = defaults[0].text
             self.assertRegex(sdk_version or '', r'\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z')
-            for property_name, version in (('HexalithEventStoreVersion', sdk_version), ('HexalithMcpCliVersion', '6.0.0')):
-                with self.subTest(default=property_name):
-                    selected = run('msbuild', project('Contracts'), '-nologo', f'-getProperty:{property_name}')
+            expected = {'HexalithEventStoreVersion': sdk_version, 'HexalithMcpCliVersion': '6.0.0'}
+            for options in ((), ('-p:Configuration=Release', '-p:UseHexalithProjectReferences=false', '-p:UseNuGetDeps=true')):
+                with self.subTest(defaults=options):
+                    selected = run('msbuild', project('Contracts'), '-nologo', *options,
+                                   '-getProperty:HexalithEventStoreVersion,HexalithMcpCliVersion')
                     self.assertEqual(selected.returncode, 0, selected.stdout + selected.stderr)
-                    self.assertEqual(selected.stdout.strip(), version)
+                    self.assertEqual(json.loads(selected.stdout)['Properties'], expected)
             for selected_mcp, catalog_mcp, should_pass in (
                     ('5.0.4', '5.0.4', True),
                     ('5.0.4', '6.0.0', False),
