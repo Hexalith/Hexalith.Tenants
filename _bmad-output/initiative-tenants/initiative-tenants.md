@@ -74,6 +74,10 @@ Users can understand current access, change it safely, and prove the outcome wit
 - [Experience](ux-tenants-2026-06-02/EXPERIENCE.md)
 - [Deployment readiness test summary (legacy path retained for consumers)](../implementation-artifacts/tests/test-summary.md)
 
+## Notes
+
+Decision: 2026-12-18 — **Block hosted Folders 5.13 dispatch and McpCli 6.1 enrollment.** Tenants 8.1.3 omits the signed stream-read purpose required by Gateway 7.1.0. Tenants Release owns the [successor qualification and EventStore #455 handoff](../backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md). The completed UI stories and three deployment checks below retain their existing dispositions.
+
 ## Deployment handoff
 
 **4 December 2026 — Ready for deployment-owner verification. Runtime sign-off is pending.** The delivery board is done. The latest published release is `v8.1.3` at `793d805d7220fc0e40f8d4bedcd371bd480e9927`. The GitHub `production` job published packages and containers. It did not verify a running deployment, and the target environment and its installed revision have not been confirmed for this handoff. [Published release](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.1.3) · [Publication job](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/46633421124/job/142598196127)
