@@ -109,6 +109,13 @@ internal sealed class TenantGatewayTestHost(
         builder.Services.AddScoped<ITenantValidator, TenantsSystemTenantValidator>();
         builder.Services.Configure<DomainProjectionIdentityOptions>(builder.Configuration.GetSection("EventStore:DomainService"));
         var dapr = Substitute.For<DaprClient>();
+        // The gateway reads tenant rate-limit overrides at startup, even in an isolated HTTP host.
+        dapr.GetConfiguration(
+            Arg.Any<string>(),
+            Arg.Any<IReadOnlyList<string>>(),
+            Arg.Any<IReadOnlyDictionary<string, string>>(),
+            Arg.Any<CancellationToken>())
+            .Returns(new GetConfigurationResponse(new Dictionary<string, ConfigurationItem>()));
         dapr.GetMetadataAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult(new DaprMetadata(
             TenantGatewayBoundWorkloadAuthority.PhysicalAppId, [], new Dictionary<string, string>(), [])));
         dapr.CreateInvokeMethodRequest(Arg.Any<HttpMethod>(), Arg.Any<string>(), Arg.Any<string>()).Returns(call =>
