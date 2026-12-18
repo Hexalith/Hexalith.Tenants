@@ -161,6 +161,12 @@ class SourceCatalogProfileProvisioningTests(unittest.TestCase):
                     values = dict(line.split("=", 1) for line in environment.read_text().splitlines())
                     self.assertEqual(values["TENANTS_SOURCE_WORKER_BACKED_RESPONSES_ENABLED"], worker)
                     self.assertEqual(values["TENANTS_SOURCE_CATALOG_REDIS_DATABASE"], database)
+                    admin = "EventStore__Authentication__"
+                    self.assertEqual(values[admin + "GlobalAdmin"], "false")
+                    for group, expected in (("Tenants", "catalog-owner"), ("Permissions", "admin:read")):
+                        prefix = admin + group + "__"
+                        self.assertEqual({key: value for key, value in values.items() if key.startswith(prefix)},
+                                         {prefix + "0": expected})
                     self.assertEqual(diagnostics.getvalue().count("::add-mask::"), 2)
                     self.assertEqual(set(evidence["components"]), {path.name for path in source.parent.glob("*.yaml")} | {"secrets.json"})
                     for name in ("statestore.yaml", "pubsub.yaml", "configstore.yaml"):
