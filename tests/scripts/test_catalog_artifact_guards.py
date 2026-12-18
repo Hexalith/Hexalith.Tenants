@@ -112,8 +112,13 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     self.assertEqual(paired.returncode == 0, accepted, paired.stdout + paired.stderr)
                     if not accepted:
                         self.assertIn("Catalog SDK selection '6.0.0' is not qualified", paired.stdout + paired.stderr)
-            # Ordinary defaults remain the current public SDK and CLI cohorts.
-            for property_name, version in (('HexalithEventStoreVersion', '7.1.0'), ('HexalithMcpCliVersion', '6.0.0')):
+            # Builds supplies the SDK default. Tenants pins the CLI independently.
+            catalog = ET.parse(parent / 'Hexalith.Builds/Props/Directory.Packages.props')
+            defaults = catalog.findall('PropertyGroup/HexalithEventStoreVersion')
+            self.assertEqual(len(defaults), 1, 'Expected one EventStore default in the Builds catalog')
+            sdk_version = defaults[0].text
+            self.assertRegex(sdk_version or '', r'\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z')
+            for property_name, version in (('HexalithEventStoreVersion', sdk_version), ('HexalithMcpCliVersion', '6.0.0')):
                 with self.subTest(default=property_name):
                     selected = run('msbuild', project('Contracts'), '-nologo', f'-getProperty:{property_name}')
                     self.assertEqual(selected.returncode, 0, selected.stdout + selected.stderr)
