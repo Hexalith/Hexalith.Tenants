@@ -1,9 +1,9 @@
 <Project>
     <PropertyGroup>
         <!-- Keep canonical package cohorts exact; other family defaults come from the Builds catalog. -->
-        <HexalithPolymorphicSerializationsVersion Condition="'$(HexalithPolymorphicSerializationsVersion)' == ''">2.0.6</HexalithPolymorphicSerializationsVersion>
+        <HexalithPolymorphicSerializationsVersion Condition="'$(HexalithPolymorphicSerializationsVersion)' == ''">2.0.7</HexalithPolymorphicSerializationsVersion>
         <HexalithMcpCliVersion Condition="'$(HexalithMcpCliVersion)' == ''">6.0.0</HexalithMcpCliVersion>
-        <HexalithFrontComposerVersion Condition="'$(HexalithFrontComposerVersion)' == ''">6.5.0</HexalithFrontComposerVersion>
+        <HexalithFrontComposerVersion Condition="'$(HexalithFrontComposerVersion)' == ''">6.6.0</HexalithFrontComposerVersion>
         <HexalithBuildPackageVersions1>$(MSBuildThisFileDirectory)references/Hexalith.Builds/Props/Directory.Packages.props</HexalithBuildPackageVersions1>
         <HexalithBuildPackageVersions2>$(MSBuildThisFileDirectory)../Hexalith.Builds/Props/Directory.Packages.props</HexalithBuildPackageVersions2>
         <HexalithBuildPackageVersions3>$(MSBuildThisFileDirectory)../../Hexalith.Builds/Props/Directory.Packages.props</HexalithBuildPackageVersions3>
