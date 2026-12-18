@@ -195,6 +195,9 @@ def run_profile(profile, class_name, database, minimum, workers, sample, *, temp
         # Build workers that inherit the private directory must exit with the
         # profile so the existing natural-shutdown guard can release custody.
         child = {**environment, **values, "TMPDIR": str(private), "TMP": str(private), "TEMP": str(private),
+                 # Use the Docker backend verified at provisioning. Auto-detecting Podman can
+                 # leave a rootless pause process holding the private profile directory.
+                 "ASPIRE_CONTAINER_RUNTIME": "docker", "DcpPublisher__ContainerRuntime": "docker",
                  "DOTNET_CLI_USE_MSBUILD_SERVER": "false", "MSBUILDDISABLENODEREUSE": "1",
                  "UseSharedCompilation": "false",
                  "TENANTS_LIVE_REQUIRE_COLD_BOOTSTRAP": "true", "TENANTS_SOURCE_CATALOG_RESULT": str(result_path),
