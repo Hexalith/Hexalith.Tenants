@@ -1,6 +1,5 @@
 using System.Net.Http.Json;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -40,15 +39,7 @@ internal sealed class TenantOwnerSourceGateway(
         string proof;
         try
         {
-            using RSA rsa = RSA.Create();
-            rsa.ImportPkcs8PrivateKey(Convert.FromBase64String(key), out _);
-            if (rsa.KeySize < 2048) { throw new InvalidOperationException("Tenant source key is unavailable."); }
-            DateTimeOffset now = clock.GetUtcNow();
-            var payload = new ProofPayload(1, caller, outbound.Tenant, outbound.Domain, outbound.AggregateId!,
-                now.ToUnixTimeSeconds(), now.AddSeconds(30).ToUnixTimeSeconds(),
-                Convert.ToHexString(RandomNumberGenerator.GetBytes(16)));
-            string body = Base64Url(JsonSerializer.SerializeToUtf8Bytes(payload, JsonOptions));
-            proof = $"{body}.{Base64Url(rsa.SignData(Encoding.ASCII.GetBytes(body), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))}";
+            proof = BoundStreamReadProof.Issue(outbound, caller, key, clock.GetUtcNow());
         }
         catch (Exception exception) when (exception is ArgumentException or FormatException or CryptographicException)
         {
@@ -64,7 +55,7 @@ internal sealed class TenantOwnerSourceGateway(
         };
         message.Headers.Add("X-Hexalith-Scope", platformScope);
         message.Headers.TryAddWithoutValidation(EventStoreWorkloadAuthenticationDefaults.AssertionHeaderName, assertion);
-        message.Headers.TryAddWithoutValidation("X-Hexalith-Bound-Stream-Read-Proof", proof);
+        message.Headers.TryAddWithoutValidation(BoundStreamReadProof.HeaderName, proof);
         using HttpResponseMessage response = await http.SendAsync(message, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         StreamReadPage? page = await response.Content.ReadFromJsonAsync<StreamReadPage>(JsonOptions, cancellationToken).ConfigureAwait(false);
@@ -87,7 +78,4 @@ internal sealed class TenantOwnerSourceGateway(
 
     public Task<EventStoreQueryResult<T>> SubmitQueryAsync<T>(SubmitQueryRequest request, string? ifNoneMatch = null, CancellationToken cancellationToken = default)
         => Task.FromException<EventStoreQueryResult<T>>(new NotSupportedException());
-
-    private static string Base64Url(byte[] bytes)
-        => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 }
