@@ -58,6 +58,14 @@ public sealed class AuthenticatedRouteCorpusTokenTests
         original.ValidTo.ShouldBeInRange(startedUtc.AddMinutes(10).AddSeconds(-1), completedUtc.AddMinutes(10));
         DateTime commandIssuedUtc = DateTime.UtcNow;
         var command = new JwtSecurityTokenHandler().ReadJwtToken(AspireTopologyTests.CreateDemoJwt());
+        command.Payload["global_admin"].ShouldBeOfType<bool>().ShouldBeTrue();
+        original.Payload["global_admin"].ShouldBeOfType<bool>().ShouldBeTrue();
+        parsed.Payload["global_admin"].ShouldBeOfType<bool>().ShouldBeFalse();
+        foreach (JwtSecurityToken token in new[] { command, original, parsed })
+        {
+            token.Payload.ContainsKey("tenants").ShouldBeFalse();
+        }
+        command.Payload.ContainsKey("eventstore:tenant").ShouldBeFalse();
         command.ValidTo.ShouldBeInRange(commandIssuedUtc.AddMinutes(10).AddSeconds(-1), DateTime.UtcNow.AddMinutes(10));
         parsed.Claims.Single(static claim => claim.Type == "sub").Value
             .ShouldBe(original.Claims.Single(static claim => claim.Type == "sub").Value);

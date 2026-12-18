@@ -791,10 +791,9 @@ public class AspireTopologyTests : IDisposable {
         [
             new("sub", BootstrapGlobalAdminUserId),
             new("eventstore:surface", "ui"),
-            new("tenants", "[\"system\"]"),
             new("domains", "[\"global-administrators\",\"tenants\"]"),
             new("permissions", readOnly ? "[\"query:read\"]" : "[\"command:submit\",\"query:read\"]"),
-            new("roles", "[\"GlobalAdministrator\"]"),
+            new("global_admin", readOnly ? "false" : "true", ClaimValueTypes.Boolean),
             new("eventstore:permission", "tenants:read"),
             new("eventstore:permission", "global-administrators:read"),
             new("eventstore:permission", "global-administrators:bootstrap"),
