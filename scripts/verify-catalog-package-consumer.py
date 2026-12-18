@@ -28,6 +28,18 @@ RETAINED_NET10_COHORTS = {
 }
 
 
+def delivered_eventstore_version():
+    """Resolve the same Builds catalog as Directory.Packages.props."""
+    for parent in (ROOT / 'references', ROOT.parent, ROOT.parent.parent):
+        catalog = parent / 'Hexalith.Builds/Props/Directory.Packages.props'
+        if catalog.is_file():
+            defaults = ET.parse(catalog).findall('PropertyGroup/HexalithEventStoreVersion')
+            if len(defaults) != 1 or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', defaults[0].text or ''):
+                raise ValueError('Expected one canonical stable EventStore version in the Builds catalog.')
+            return defaults[0].text
+    return None
+
+
 def verify(directory, expected_source=None, output=None, target_framework="net11.0"):
     if target_framework not in ("net10.0", "net11.0"):
         raise ValueError("The catalog consumer framework is not qualified.")
@@ -88,7 +100,7 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
                     normalized = re.fullmatch(r'(3\.129\.[01]|3\.130\.[012]|3\.131\.0|3\.132\.[012]|3\.133\.0|4\.0\.[01234]|4\.[12]\.0|5\.0\.1|5\.1\.[01]|5\.2\.0|5\.3\.[01]|5\.4\.0|5\.5\.[12]|5\.6\.0|5\.7\.1|5\.8\.0)', selected)
                     qualified = bool(normalized)
                     if selected_mcp == '6.0.0':
-                        qualified = not retained and selected in ('5.8.0', '6.0.0')
+                        qualified = not retained and (selected in ('5.8.0', '6.0.0') or selected == delivered_eventstore_version())
                     if not qualified or (sdk is not None and selected != sdk):
                         raise ValueError('Catalog SDK dependency is not one qualified stable cohort.')
                     sdk = selected

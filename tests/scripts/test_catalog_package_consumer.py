@@ -163,6 +163,41 @@ class CatalogPackageMetadataTests(unittest.TestCase):
                 self.reject(contracts={'sdk': '6.0.0', 'mcp': mcp}, server={'sdk': '6.0.0', 'mcp': mcp},
                             message='qualified stable cohort')
 
+    def test_current_catalog_pair_tracks_the_delivered_sdk_only(self):
+        with tempfile.TemporaryDirectory(prefix='tenants-catalog-pair-') as temporary:
+            root = Path(temporary) / 'workspace/Tenants'
+            catalog = root / 'references/Hexalith.Builds/Props/Directory.Packages.props'
+            catalog.parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / 'global.json', root / 'global.json')
+            shutil.copytree(ROOT / 'tools/catalog-package-consumer', root / 'tools/catalog-package-consumer')
+
+            def write_catalog(*values):
+                project = ET.Element('Project')
+                group = ET.SubElement(project, 'PropertyGroup')
+                for value in values:
+                    ET.SubElement(group, 'HexalithEventStoreVersion').text = value
+                ET.ElementTree(project).write(catalog, encoding='unicode')
+
+            with patch.object(CONSUMER, 'ROOT', root):
+                pair = {'sdk': '7.2.0', 'mcp': '6.0.0'}
+                self.reject(contracts=pair, server=pair, message='qualified stable cohort')
+                for values in ((), ('',), ('7.2.0', '7.2.0'), ('07.2.0',), ('7.2.0-rc.1',), ('7.2.0+build',)):
+                    write_catalog(*values)
+                    with self.subTest(invalid=values):
+                        self.reject(contracts=pair, server=pair, message='canonical stable EventStore')
+                for version, other in (('7.2.0', '7.1.0'), ('7.3.0', '7.2.0')):
+                    write_catalog(version)
+                    for package_id in CONSUMER.IDS:
+                        self.write_package(root, package_id, sdk=version, mcp='6.0.0')
+                    with self.subTest(version=version), patch.object(CONSUMER.subprocess, 'run', side_effect=InterruptedError) as run:
+                        with self.assertRaises(InterruptedError):
+                            CONSUMER.verify(root, 'a' * 40)
+                        self.assertEqual(run.call_args.args[0][:2], ['dotnet', 'restore'])
+                    for sdk, mcp in ((other, '6.0.0'), (version + '-preview.1', '6.0.0'), (version, '5.0.3')):
+                        with self.subTest(version=version, sdk=sdk, mcp=mcp):
+                            pair = {'sdk': sdk, 'mcp': mcp}
+                            self.reject(contracts=pair, server=pair, message='qualified stable cohort')
+
     def test_missing_sdk_dependency_refuses_before_restore(self):
         self.reject(server={'include_dependency': False}, message='required SDK dependency')
 
