@@ -80,12 +80,21 @@ Users can understand current access, change it safely, and prove the outcome wit
 
 All four hosted CI suites (`rest`, `persisted`, `anonymous-ui`, and `authenticated-ui`) passed on that release revision. The dedicated performance job was skipped. CI results do not close any target-environment check below. [Exact-revision CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/46627446936)
 
-The deployment owner records the target environment alias and exact revision or package version first. The owners can then collect the three existing checks independently. [Original handoff](sprint-change-proposal-2026-11-21/sprint-change-proposal-2026-11-21.md#deployment-handoff) · [Open action records](archive-v6/sprint-status.yaml)
+The deployment owner confirms the target environment alias and exact deployed revision or package version before the owners collect evidence. The three checks can proceed independently once the target is confirmed. [Original handoff](sprint-change-proposal-2026-11-21/sprint-change-proposal-2026-11-21.md#deployment-handoff) · [Open action records](archive-v6/sprint-status.yaml)
 
-| Open check | Owner | Evidence needed to close it |
-| --- | --- | --- |
-| First enforcing consumer (`audit-2026-11-20-consumer-rollout`) | Consumer deployment owner | On the deployed durable shared store and authorized history service, show denied access during a sequence gap, record the repaired checkpoint sequence, and show that access remains denied after restart and replay of the earlier grant. [Consumer walkthrough](../../docs/sample-consuming-service-walkthrough.md#production-store-guidance) |
-| Production identity (`audit-2026-11-20-identity-rollout`) | Deployment owner | Through the deployed ingress, verify issuer, audience, TLS discovery, signing-key rotation, and authorized and denied requests. [Production auth guide](../../docs/production-auth-readiness.md) |
-| Tenant-index capacity (`audit-2026-11-20-index-capacity`) | Deployment owner | Record tenant and membership counts, index size, change rate, concurrent writers, write conflicts, exhausted retries, and p95 update latency over a representative window. Compare p95 with the deployment freshness target before deciding whether to partition. [Capacity guide](../../docs/deployment-readiness.md#shared-tenant-index-capacity) |
+- **Target environment alias** — Awaiting confirmation
+- **Deployed revision or package version** — Awaiting confirmation
 
-Return a redacted evidence link for each check with the environment alias, exact revision or package, UTC observation time, and reviewer. The Product Owner updates each existing action once its evidence is accepted. Keep runtime sign-off pending while a required check lacks evidence. [Deployment evidence template](../../docs/deployment-readiness.md#evidence-template)
+| Open check | Evidence needed to close it |
+| --- | --- |
+| First enforcing consumer (`audit-2026-11-20-consumer-rollout`) | On the deployed durable shared store and authorized history service, show denied access during a sequence gap, record the repaired checkpoint sequence, and show that access remains denied after restart and replay of the earlier grant. [Consumer walkthrough](../../docs/sample-consuming-service-walkthrough.md#production-store-guidance) |
+| Production identity (`audit-2026-11-20-identity-rollout`) | Through the deployed ingress, verify issuer, audience, TLS discovery, signing-key rotation, and authorized and denied requests. [Production auth guide](../../docs/production-auth-readiness.md) |
+| Tenant-index capacity (`audit-2026-11-20-index-capacity`) | Record tenant and membership counts, index size, change rate, concurrent writers, write conflicts, exhausted retries, and p95 update latency over a representative window. Compare p95 with the deployment freshness target before deciding whether to partition. [Capacity guide](../../docs/deployment-readiness.md#shared-tenant-index-capacity) |
+
+| Check | Owner | UTC observation time | Reviewer and verdict | Redacted evidence link |
+| --- | --- | --- | --- | --- |
+| First enforcing consumer | Consumer deployment owner | Pending | Pending | Pending |
+| Production identity | Deployment owner | Pending | Pending | Pending |
+| Tenant-index capacity | Deployment owner | Pending | Pending | Pending |
+
+Each owner supplies the redacted evidence link, UTC observation time, and reviewer alias and verdict for the confirmed deployment. The Product Owner updates each existing action once its evidence is accepted. Runtime sign-off stays pending until all three checks have accepted evidence. [Deployment evidence template](../../docs/deployment-readiness.md#evidence-template)
