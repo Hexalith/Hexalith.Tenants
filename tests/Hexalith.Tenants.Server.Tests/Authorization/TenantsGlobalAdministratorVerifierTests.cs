@@ -82,13 +82,18 @@ public sealed class TenantsGlobalAdministratorVerifierTests
     }
 
     [Theory]
-    [InlineData(null)]
-    [InlineData("other")]
-    public async Task UnboundOrMismatchedActorCannotTriggerAdministratorLookup(string? actor)
+    [InlineData(false, null)]
+    [InlineData(true, null)]
+    [InlineData(true, "other")]
+    public async Task UnboundOrMismatchedActorCannotTriggerAdministratorLookup(bool authenticated, string? actor)
     {
         var authority = Substitute.For<ITenantsGlobalAdministratorAuthority>();
         var registrations = new ServiceCollection();
-        if (actor is not null) registrations.AddSingleton(GlobalAdministratorSourceFixture.BoundActor(actor));
+        if (authenticated)
+        {
+            registrations.AddSingleton(GlobalAdministratorSourceFixture.Workload(actor));
+        }
+
         using ServiceProvider services = registrations.AddSingleton(authority)
             .AddSingleton<IDomainServiceAdministratorVerifier, TenantsGlobalAdministratorVerifier>()
             .BuildServiceProvider();

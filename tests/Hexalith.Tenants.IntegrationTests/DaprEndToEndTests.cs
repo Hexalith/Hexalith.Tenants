@@ -58,6 +58,9 @@ public class DaprEndToEndTests : IDisposable {
             $"{_fixture.AppEndpoint}/process", new DomainServiceRequest(command, null), TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        IAggregateActor proxy = CreateActorProxy(CreateActorProxyFactory(), command);
+        (await proxy.GetCurrentSequenceAsync()).ShouldBe(0);
+        (await proxy.GetEventsAsync(0)).ShouldBeEmpty();
     }
 
     [DaprFact]
