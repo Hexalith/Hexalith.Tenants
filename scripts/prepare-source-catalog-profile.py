@@ -454,7 +454,8 @@ def main():
             "EventStore__Authentication__SigningKey": signer,
             "EventStore__Authentication__Subject": "11111111-1111-1111-1111-111111111111",
             "EventStore__Authentication__GlobalAdmin": "true",
-            "EventStore__Authentication__Tenants__0": "system",
+            # Admin UI requires a public tenant grant. The retained system partition is storage-only.
+            "EventStore__Authentication__Tenants__0": "tenant-a",
             "EventStore__Authentication__Domains__0": "tenants",
             "EventStore__Authentication__Domains__1": "global-administrators",
             "EventStore__Authentication__Permissions__0": "command:submit",
