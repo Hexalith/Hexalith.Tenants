@@ -2290,6 +2290,7 @@ public partial class CommandApiRuntimeIntegrationTests {
     [InlineData("tenant-a", "tenant-a")]
     [InlineData("tenant-a", TenantPlatformScopes.GlobalAdministrators)]
     public async Task Commands_endpoint_rejects_noncanonical_grants_or_request_scopes(string claimTenant, string requestTenant) {
+        ArgumentNullException.ThrowIfNull(claimTenant);
         ICommandRouter router = Substitute.For<ICommandRouter>();
 
         await using var factory = new TenantGatewayTestHost(
@@ -2608,6 +2609,7 @@ public partial class CommandApiRuntimeIntegrationTests {
     [InlineData(" tenants:update")]
     [InlineData("tenants:update ")]
     public async Task Commands_endpoint_rejects_legacy_or_malformed_permission_claim(string permission) {
+        ArgumentNullException.ThrowIfNull(permission);
         ICommandRouter router = Substitute.For<ICommandRouter>();
         _ = router.RouteCommandAsync(Arg.Any<Hexalith.EventStore.Server.Pipeline.Commands.SubmitCommand>(), Arg.Any<CancellationToken>())
             .Returns(new CommandProcessingResult(true, null, "test-correlation"));
