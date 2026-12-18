@@ -16,6 +16,7 @@ using System.Text.Json;
 using Hexalith.Commons.UniqueIds;
 using Hexalith.EventStore.Authentication;
 using Hexalith.EventStore.Contracts.Commands;
+using Hexalith.EventStore.ErrorHandling;
 using Hexalith.EventStore.Contracts.Problems;
 using Hexalith.EventStore.Contracts.Results;
 using Hexalith.EventStore.Contracts.Projections;
@@ -588,7 +589,7 @@ public partial class CommandApiRuntimeIntegrationTests {
                 GlobalAdminExtensions()),
             null);
 
-        HttpResponseMessage response = await client.PostAsJsonAsync("/process", request);
+        HttpResponseMessage response = await PostCommandAsync(client, request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         DomainServiceWireResult? result = await response.Content.ReadFromJsonAsync<DomainServiceWireResult>();
@@ -1004,7 +1005,7 @@ public partial class CommandApiRuntimeIntegrationTests {
 
         string token = CreateJwt("test-user", claims:
         [
-            new Claim("global_admin", "true"),
+            new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             new Claim("eventstore:permission", "global-administrators:bootstrap"),
         ]);
         using HttpRequestMessage boundRequest = await authority.CreateRequestAsync(factory.Services, token, request);
@@ -1116,7 +1117,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "tenants:create"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateCreateTenantRequest();
@@ -1164,7 +1165,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "global-administrators:set"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateSetGlobalAdministratorRequest();
@@ -1211,7 +1212,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "global-administrators:remove"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateRemoveGlobalAdministratorRequest();
@@ -1258,7 +1259,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "tenants:add-user"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateAddUserToTenantRequest();
@@ -1304,7 +1305,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "tenants:remove-user"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateRemoveUserFromTenantRequest();
@@ -1349,7 +1350,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "tenants:change-user-role"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateChangeUserRoleRequest();
@@ -1395,7 +1396,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "tenants:set-configuration"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateSetTenantConfigurationRequest();
@@ -1442,7 +1443,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "tenants:set-configuration"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         string value = expectedErrorKey == "payload.Value" ? new string(valueSeed[0], 1025) : valueSeed;
@@ -1562,7 +1563,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "tenants:update"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateUpdateTenantRequest();
@@ -1608,7 +1609,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "tenants:disable"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateDisableTenantRequest();
@@ -1652,7 +1653,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "tenants:enable"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateEnableTenantRequest();
@@ -1745,7 +1746,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "global-administrators:set"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateSetGlobalAdministratorRequest();
@@ -1810,7 +1811,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "global-administrators:remove"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateRemoveGlobalAdministratorRequest();
@@ -2165,7 +2166,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             [
                 new Claim("eventstore:tenant", "tenant-a"),
                 new Claim("eventstore:permission", "tenants:create"),
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateCreateTenantRequest();
@@ -2244,7 +2245,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             router,
             Substitute.For<ICommandStatusStore>(),
             Substitute.For<ICommandArchiveStore>());
-        string token = CreateJwt("admin-user", claims: [new Claim("global_admin", "true")]);
+        string token = CreateJwt("admin-user", claims: [new Claim("global_admin", "true", ClaimValueTypes.Boolean)]);
         using HttpClient client = CreateClientWithBearer(factory, token);
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateUpdateTenantRequest();
 
@@ -2256,7 +2257,7 @@ public partial class CommandApiRuntimeIntegrationTests {
     }
 
     [Fact]
-    public async Task Commands_endpoint_returns_403_when_direct_eventstore_tenant_claim_is_blank_even_with_source_alias() {
+    public async Task Commands_endpoint_returns_401_when_direct_eventstore_tenant_claim_is_blank_even_with_source_alias() {
         ICommandRouter router = Substitute.For<ICommandRouter>();
 
         await using var factory = new TenantGatewayTestHost(
@@ -2276,8 +2277,7 @@ public partial class CommandApiRuntimeIntegrationTests {
 
         HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
-        (await response.Content.ReadAsStringAsync()).ShouldBeEmpty();
+        await AssertInvalidAuthorityAsync(response);
         await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
     }
 
@@ -2289,7 +2289,7 @@ public partial class CommandApiRuntimeIntegrationTests {
     [InlineData("System", "system")]
     [InlineData("tenant-a", "tenant-a")]
     [InlineData("tenant-a", TenantPlatformScopes.GlobalAdministrators)]
-    public async Task Commands_endpoint_returns_403_when_grants_or_request_scope_are_noncanonical(string claimTenant, string requestTenant) {
+    public async Task Commands_endpoint_rejects_noncanonical_grants_or_request_scopes(string claimTenant, string requestTenant) {
         ICommandRouter router = Substitute.For<ICommandRouter>();
 
         await using var factory = new TenantGatewayTestHost(
@@ -2302,22 +2302,27 @@ public partial class CommandApiRuntimeIntegrationTests {
 
         HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
-        if (claimTenant == "tenant-a" && requestTenant == "tenant-a")
+        if (claimTenant.Equals("system", StringComparison.OrdinalIgnoreCase))
         {
+            await AssertInvalidAuthorityAsync(response);
+        }
+        else if (requestTenant == "tenant-a")
+        {
+            response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
             // Valid ordinary tenant admission still reaches the Tenants management-scope guard.
             ProblemDetails details = (await response.Content.ReadFromJsonAsync<ProblemDetails>()).ShouldNotBeNull();
             GetProblemExtension(details, "reasonCode").ShouldBe("tenant_mismatch");
         }
         else
         {
+            response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
             (await response.Content.ReadAsStringAsync()).ShouldBeEmpty();
         }
         await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
     }
 
     [Fact]
-    public async Task Commands_endpoint_returns_403_when_global_admin_uses_reserved_grant_with_ordinary_request_scope() {
+    public async Task Commands_endpoint_returns_401_when_global_admin_uses_reserved_grant_with_ordinary_request_scope() {
         ICommandRouter router = Substitute.For<ICommandRouter>();
 
         await using var factory = new TenantGatewayTestHost(
@@ -2328,7 +2333,7 @@ public partial class CommandApiRuntimeIntegrationTests {
             "admin-user",
             claims:
             [
-                new Claim("global_admin", "true"),
+                new Claim("global_admin", "true", ClaimValueTypes.Boolean),
                 new Claim("eventstore:tenant", "system"),
                 new Claim("eventstore:permission", "tenants:update"),
             ]);
@@ -2337,8 +2342,7 @@ public partial class CommandApiRuntimeIntegrationTests {
 
         HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
-        (await response.Content.ReadAsStringAsync()).ShouldBeEmpty();
+        await AssertInvalidAuthorityAsync(response);
         await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
     }
 
@@ -2508,7 +2512,7 @@ public partial class CommandApiRuntimeIntegrationTests {
                 GlobalAdminExtensions()),
             null);
 
-        HttpResponseMessage response = await client.PostAsJsonAsync("/process", request);
+        HttpResponseMessage response = await PostCommandAsync(client, request);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         DomainServiceWireResult? result = await response.Content.ReadFromJsonAsync<DomainServiceWireResult>();
@@ -2545,7 +2549,7 @@ public partial class CommandApiRuntimeIntegrationTests {
 
     // AUTH-INT-003 — Pins the source-claim shapes documented at
     // docs/production-auth-claim-contract.md (space-delimited tenants, tenant_id direct, tid
-    // fallback, tenant_id+tid precedence) through the live JwtBearer + EventStoreClaimsTransformation
+    // and their canonical union) through the live JwtBearer + EventStoreClaimsTransformation
     // pipeline. The JSON-array tenants shape is already covered by
     // Commands_endpoint_returns_202_when_jwt_uses_tenants_source_claim above.
     // TenantClaimContractTests.cs covers all shapes at unit tier; this Theory pins the live
@@ -2554,7 +2558,7 @@ public partial class CommandApiRuntimeIntegrationTests {
     [InlineData("tenants", "tenant-a tenant-b", null, null, "tenant-a tenant-b")]
     [InlineData("tenant_id", "tenant-a", null, null, "tenant-a")]
     [InlineData("tid", "tenant-a", null, null, "tenant-a")]
-    [InlineData("tenant_id", "tenant-a", "tid", "tenant-b", "tenant-a")]
+    [InlineData("tenant_id", "tenant-a", "tid", "tenant-b", "tenant-a tenant-b")]
     public async Task Commands_endpoint_returns_202_when_jwt_uses_supported_source_claim_shape(
         string claim1Type, string claim1Value, string? claim2Type, string? claim2Value, string expectedTenants) {
         ArgumentException.ThrowIfNullOrWhiteSpace(expectedTenants);
@@ -2603,7 +2607,7 @@ public partial class CommandApiRuntimeIntegrationTests {
     [InlineData("Tenants:Update")]
     [InlineData(" tenants:update")]
     [InlineData("tenants:update ")]
-    public async Task Commands_endpoint_returns_403_when_jwt_carries_legacy_permission_claim(string permission) {
+    public async Task Commands_endpoint_rejects_legacy_or_malformed_permission_claim(string permission) {
         ICommandRouter router = Substitute.For<ICommandRouter>();
         _ = router.RouteCommandAsync(Arg.Any<Hexalith.EventStore.Server.Pipeline.Commands.SubmitCommand>(), Arg.Any<CancellationToken>())
             .Returns(new CommandProcessingResult(true, null, "test-correlation"));
@@ -2627,8 +2631,15 @@ public partial class CommandApiRuntimeIntegrationTests {
 
         HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
-        (await response.Content.ReadAsStringAsync()).ShouldBeEmpty();
+        if (permission != permission.Trim())
+        {
+            await AssertInvalidAuthorityAsync(response);
+        }
+        else
+        {
+            response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+            (await response.Content.ReadAsStringAsync()).ShouldBeEmpty();
+        }
         await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
     }
 
@@ -2663,14 +2674,14 @@ public partial class CommandApiRuntimeIntegrationTests {
         await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
     }
 
-    /// <summary>Platform updates accept one exact permission with empty or canonical grants and refuse duplicates.</summary>
+    /// <summary>Repeated exact permissions normalize to one grant and dispatch only once.</summary>
     [Theory]
     [InlineData(false, false, false)]
     [InlineData(false, true, false)]
     [InlineData(true, false, false)]
     [InlineData(true, true, false)]
     [InlineData(true, false, true)]
-    public async Task CommandsEndpointRequiresOneExactPermissionWithValidOrEmptyGrants(bool hasGrant, bool duplicatePermission, bool additionalClaims)
+    public async Task CommandsEndpointNormalizesExactPermissionsWithValidOrEmptyGrants(bool hasGrant, bool duplicatePermission, bool additionalClaims)
     {
         ICommandRouter router = Substitute.For<ICommandRouter>();
         router.RouteCommandAsync(Arg.Any<SubmitPipelineCommand>(), Arg.Any<CancellationToken>())
@@ -2699,16 +2710,8 @@ public partial class CommandApiRuntimeIntegrationTests {
         request.Tenant.ShouldBe(TenantPlatformScopes.Tenants);
         using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
 
-        response.StatusCode.ShouldBe(duplicatePermission ? HttpStatusCode.Forbidden : HttpStatusCode.Accepted);
-        if (duplicatePermission)
-        {
-            (await response.Content.ReadAsStringAsync()).ShouldBeEmpty();
-            await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
-        }
-        else
-        {
-            await router.Received(1).RouteCommandAsync(Arg.Is<SubmitPipelineCommand>(command => command.Tenant == "system"), Arg.Any<CancellationToken>());
-        }
+        response.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        await router.Received(1).RouteCommandAsync(Arg.Is<SubmitPipelineCommand>(command => command.Tenant == "system"), Arg.Any<CancellationToken>());
     }
 
     /// <summary>One reserved, duplicate or malformed grant invalidates the whole collection before dispatch.</summary>
@@ -2728,13 +2731,12 @@ public partial class CommandApiRuntimeIntegrationTests {
             new Claim("eventstore:tenant", "tenant-a"),
             new Claim("eventstore:tenant", invalidGrant),
             new Claim("eventstore:permission", "tenants:update"),
-            new Claim("global_admin", "true"),
+            new Claim("global_admin", "true", ClaimValueTypes.Boolean),
         ]));
 
         using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", CreateUpdateTenantRequest());
 
-        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
-        (await response.Content.ReadAsStringAsync()).ShouldBeEmpty();
+        await AssertInvalidAuthorityAsync(response);
         await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
     }
 
@@ -2775,7 +2777,7 @@ public partial class CommandApiRuntimeIntegrationTests {
         string token = CreateJwt(actorUserId, claims:
         [
             new Claim("name", targetUserId),
-            new Claim("global_admin", "true"),
+            new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             new Claim("eventstore:domain", "global-administrators"),
             new Claim("eventstore:permission", "global-administrators:bootstrap"),
         ]);
@@ -2866,8 +2868,28 @@ public partial class CommandApiRuntimeIntegrationTests {
                 extensions),
             state);
 
+    private static async Task AssertInvalidAuthorityAsync(HttpResponseMessage response)
+    {
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        ProblemDetails details = (await response.Content.ReadFromJsonAsync<ProblemDetails>()).ShouldNotBeNull();
+        details.Status.ShouldBe(401);
+        details.Type.ShouldBe(ProblemTypeUris.AuthenticationRequired);
+        GetProblemExtension(details, GatewayProblemDetailsExtensions.ReasonCode).ShouldBe("authentication_required");
+    }
+
+    private static async Task<HttpResponseMessage> PostCommandAsync(HttpClient client, DomainServiceRequest request)
+    {
+        using var message = new HttpRequestMessage(HttpMethod.Post, "/process") { Content = JsonContent.Create(request) };
+        if (CommandActorAuthorityBinding.HasGlobalAdminAssertion(request.Command))
+        {
+            message.Headers.Add(EventStoreWorkloadAuthenticationDefaults.AssertionHeaderName,
+                CreateWorkloadAssertion(command: request.Command));
+        }
+        return await client.SendAsync(message);
+    }
+
     private static async Task<DomainServiceWireResult> PostProcessAsync(HttpClient client, DomainServiceRequest request) {
-        HttpResponseMessage response = await client.PostAsJsonAsync("/process", request);
+        HttpResponseMessage response = await PostCommandAsync(client, request);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         return await ReadDomainResultAsync(response);
     }
@@ -3096,7 +3118,8 @@ public partial class CommandApiRuntimeIntegrationTests {
         string issuer = JwtIssuer,
         string caller = "eventstore",
         string signingKey = JwtSigningKey,
-        DateTime? issuedAt = null)
+        DateTime? issuedAt = null,
+        CommandEnvelope? command = null)
     {
         DateTime now = issuedAt ?? DateTime.UtcNow;
         var descriptor = new SecurityTokenDescriptor
@@ -3123,6 +3146,13 @@ public partial class CommandApiRuntimeIntegrationTests {
                 new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
                 SecurityAlgorithms.HmacSha256),
         };
+        if (command is not null)
+        {
+            foreach (var binding in CommandActorAuthorityBinding.Bind(command))
+            {
+                descriptor.Claims.Add(binding.Key, binding.Value);
+            }
+        }
         return new Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler().CreateToken(descriptor);
     }
 

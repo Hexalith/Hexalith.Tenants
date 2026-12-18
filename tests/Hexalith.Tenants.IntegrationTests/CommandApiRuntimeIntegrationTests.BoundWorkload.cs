@@ -50,7 +50,7 @@ public partial class CommandApiRuntimeIntegrationTests
         };
         using HttpRequestMessage request = await authority.CreateRequestAsync(host.Services, CreateJwt("admin-1", claims:
         [
-            new Claim("global_admin", "true"),
+            new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             new Claim("eventstore:permission", "global-administrators:bootstrap"),
         ]), command);
         string? header = scenario switch
@@ -113,7 +113,7 @@ public partial class CommandApiRuntimeIntegrationTests
         [
             new Claim("eventstore:domain", "global-administrators"),
             new Claim("eventstore:permission", "global-administrators:bootstrap"),
-            new Claim("global_admin", "true"),
+            new Claim("global_admin", "true", ClaimValueTypes.Boolean),
         ]);
         using HttpClient client = CreateClientWithBearer(host, token);
         SubmitCommandRequest command = CreateBootstrapRequest(TenantPlatformScopes.GlobalAdministrators) with { Domain = "global-administrators" };
@@ -158,7 +158,7 @@ public partial class CommandApiRuntimeIntegrationTests
         string token = CreateJwt(actorUserId, claims:
         [
             new Claim("name", "untrusted-display-name"),
-            new Claim("global_admin", "true"),
+            new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             new Claim("eventstore:permission", "global-administrators:bootstrap"),
         ]);
         SubmitCommandRequest command = CreateBootstrapRequest(TenantPlatformScopes.GlobalAdministrators) with { Domain = "global-administrators" };
