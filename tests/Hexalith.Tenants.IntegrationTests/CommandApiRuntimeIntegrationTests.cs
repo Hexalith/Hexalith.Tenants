@@ -2560,6 +2560,7 @@ public partial class CommandApiRuntimeIntegrationTests {
     [InlineData("tenant_id", "tenant-a", null, null, "tenant-a")]
     [InlineData("tid", "tenant-a", null, null, "tenant-a")]
     [InlineData("tenant_id", "tenant-a", "tid", "tenant-b", "tenant-a tenant-b")]
+    [InlineData("tenants", "tenant-a TENANT-A", null, null, "tenant-a")]
     public async Task Commands_endpoint_returns_202_when_jwt_uses_supported_source_claim_shape(
         string claim1Type, string claim1Value, string? claim2Type, string? claim2Value, string expectedTenants) {
         ArgumentException.ThrowIfNullOrWhiteSpace(expectedTenants);
@@ -2673,6 +2674,23 @@ public partial class CommandApiRuntimeIntegrationTests {
 
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await response.Content.ReadAsStringAsync()).ShouldBeEmpty();
+        await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
+    }
+
+    [Theory]
+    [InlineData(2, " tenants:update")]
+    [InlineData(65, "tenants:update")]
+    public async Task InvalidPermissionSetsFailBeforeDispatchEvenWithAnExactGrant(int count, string last)
+    {
+        ICommandRouter router = Substitute.For<ICommandRouter>();
+        await using var host = new TenantGatewayTestHost(router);
+        IEnumerable<Claim> claims = Enumerable.Range(1, count)
+            .Select(index => new Claim("eventstore:permission", index == count ? last : "tenants:update"));
+        using HttpClient client = CreateClientWithBearer(host, CreateJwt("admin-user", claims: claims));
+
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", CreateUpdateTenantRequest());
+
+        await AssertInvalidAuthorityAsync(response);
         await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
     }
 

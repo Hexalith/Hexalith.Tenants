@@ -1,5 +1,7 @@
 #pragma warning disable CA2007
 
+using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 using Dapr.Actors;
@@ -43,6 +45,19 @@ public class DaprEndToEndTests : IDisposable {
     public void Dispose() {
         _daprTestLease.Dispose();
         GC.SuppressFinalize(this);
+    }
+
+    [DaprFact]
+    public async Task ProcessRejectsDirectAdministratorEnvelopeWithoutWorkloadCredentials()
+    {
+        _fixture.SkipIfUnavailable();
+        var command = CreateTenantCommand(new CreateTenant($"t-direct-{Guid.NewGuid():N}", "Direct", "Untrusted"));
+        using var client = new HttpClient();
+
+        using HttpResponseMessage response = await client.PostAsJsonAsync(
+            $"{_fixture.AppEndpoint}/process", new DomainServiceRequest(command, null), TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [DaprFact]
