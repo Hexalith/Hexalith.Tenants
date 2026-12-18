@@ -61,6 +61,28 @@ public class DaprEndToEndTests : IDisposable {
     }
 
     [DaprFact]
+    public async Task AuthenticatedActorCannotCreateTenantWithAnUnverifiedAdministratorFlag()
+    {
+        _fixture.SkipIfUnavailable();
+        string tenantId = $"t-unverified-{Guid.NewGuid():N}";
+        CommandEnvelope command = CreateTenantCommand(new CreateTenant(tenantId, "Unverified", null)) with
+        {
+            UserId = "non-administrator",
+        };
+        IAggregateActor proxy = CreateActorProxy(CreateActorProxyFactory(), command);
+
+        CommandProcessingResult result = await proxy.ProcessCommandAsync(command);
+
+        result.Accepted.ShouldBeFalse();
+        EventEnvelope persisted = await AssertPersistedOnceAsync<InsufficientPermissionsRejection>(proxy, command, 1);
+        InsufficientPermissionsRejection rejection = JsonSerializer.Deserialize<InsufficientPermissionsRejection>(persisted.Payload).ShouldNotBeNull();
+        rejection.ActorUserId.ShouldBe(command.UserId);
+        rejection.TenantId.ShouldBe(tenantId);
+        rejection.CommandName.ShouldBe(nameof(CreateTenant));
+        (await proxy.GetCurrentSequenceAsync()).ShouldBe(1);
+    }
+
+    [DaprFact]
     public async Task RecoveryRetryRetainsItsOriginalSnapshotAndAFreshOperationCapturesTheCurrentAuthority()
     {
         _fixture.SkipIfUnavailable();
@@ -1000,7 +1022,7 @@ public class DaprEndToEndTests : IDisposable {
             JsonSerializer.SerializeToUtf8Bytes(command),
             UniqueIdHelper.GenerateSortableUniqueStringId(),
             null,
-            "test-user",
+            TenantsDaprTestFixture.VerifiedGlobalAdministrator,
             GlobalAdminExtensions());
 
     private static CommandEnvelope CreateGlobalAdminCommand<T>(
