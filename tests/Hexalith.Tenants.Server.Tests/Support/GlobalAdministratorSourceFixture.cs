@@ -1,16 +1,34 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Hexalith.EventStore.Client.Streams;
 using Hexalith.EventStore.Contracts.Identity;
 using Hexalith.EventStore.Contracts.Streams;
+using Hexalith.EventStore.ServiceDefaults.Authentication;
 using Hexalith.Tenants.Authorization;
 using Hexalith.Tenants.Contracts.Events;
+using Microsoft.AspNetCore.Http;
 using NSubstitute;
 
 namespace Hexalith.Tenants.Server.Tests.Support;
 
 internal static class GlobalAdministratorSourceFixture
 {
+    /// <summary>Models the authenticated workload identity supplied to the SDK after token validation.</summary>
+    internal static IHttpContextAccessor BoundActor(string actor)
+    {
+        var accessor = Substitute.For<IHttpContextAccessor>();
+        accessor.HttpContext.Returns(new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity([
+                new Claim(EventStoreWorkloadAuthenticationDefaults.WorkloadClaimType, "eventstore"),
+                new Claim(EventStoreWorkloadAuthenticationDefaults.OperationClaimType, EventStoreWorkloadOperations.DomainServiceProcess),
+                new Claim(EventStoreWorkloadAuthenticationDefaults.ActorBindingClaimType, actor),
+            ], EventStoreWorkloadAuthenticationDefaults.WorkloadScheme)),
+        });
+        return accessor;
+    }
+
     internal static AuthoritativeEventStream Source(int pairs = 0, bool revoked = false, object[]? appended = null)
     {
         var identity = new AggregateIdentity("system", "global-administrators", "global-administrators");

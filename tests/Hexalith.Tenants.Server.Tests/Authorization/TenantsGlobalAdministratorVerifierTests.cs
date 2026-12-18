@@ -35,6 +35,7 @@ public sealed class TenantsGlobalAdministratorVerifierTests
         var authority = GlobalAdministratorSourceFixture.Authority(source, out var reader, out var metadata);
         using ServiceProvider services = new ServiceCollection()
             .AddSingleton<ITenantsGlobalAdministratorAuthority>(authority)
+            .AddSingleton(GlobalAdministratorSourceFixture.BoundActor(actor))
             .AddSingleton<IDomainServiceAdministratorVerifier, TenantsGlobalAdministratorVerifier>()
             .BuildServiceProvider();
         DomainServiceRequest request = CreateAssertedRequest(actor);
@@ -64,6 +65,7 @@ public sealed class TenantsGlobalAdministratorVerifierTests
             .Returns(new AuthoritativeStreamReadResult(null, "source-unavailable"));
         using ServiceProvider services = new ServiceCollection()
             .AddSingleton<ITenantsGlobalAdministratorAuthority>(authority)
+            .AddSingleton(GlobalAdministratorSourceFixture.BoundActor("admin"))
             .AddSingleton<IDomainServiceAdministratorVerifier, TenantsGlobalAdministratorVerifier>()
             .BuildServiceProvider();
         DomainServiceRequest request = CreateAssertedRequest("admin");
@@ -77,6 +79,25 @@ public sealed class TenantsGlobalAdministratorVerifierTests
         request.Command.Extensions![DomainServiceAdministratorAssertions.GlobalAdminExtensionKey].ShouldBe("true");
         await reader.Received(1).ReadAsync(source.Identity, TestContext.Current.CancellationToken);
         await metadata.DidNotReceiveWithAnyArgs().ReadAsync(default!);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("other")]
+    public async Task UnboundOrMismatchedActorCannotTriggerAdministratorLookup(string? actor)
+    {
+        var authority = Substitute.For<ITenantsGlobalAdministratorAuthority>();
+        var registrations = new ServiceCollection();
+        if (actor is not null) registrations.AddSingleton(GlobalAdministratorSourceFixture.BoundActor(actor));
+        using ServiceProvider services = registrations.AddSingleton(authority)
+            .AddSingleton<IDomainServiceAdministratorVerifier, TenantsGlobalAdministratorVerifier>()
+            .BuildServiceProvider();
+
+        DomainServiceRequest rebuilt = await DomainServiceAdministratorAssertions.RebuildAsync(
+            services, CreateAssertedRequest("admin"), TestContext.Current.CancellationToken);
+
+        rebuilt.Command.Extensions.ShouldNotBeNull().ContainsKey(DomainServiceAdministratorAssertions.GlobalAdminExtensionKey).ShouldBeFalse();
+        await authority.DidNotReceiveWithAnyArgs().IsCurrentGlobalAdministratorAsync(default!, default);
     }
 
     private static DomainServiceRequest CreateAssertedRequest(string actor)

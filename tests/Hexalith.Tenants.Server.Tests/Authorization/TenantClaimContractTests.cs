@@ -43,14 +43,14 @@ public class TenantClaimContractTests {
 
     [Fact]
     public async Task TenantsJsonArraySourceClaimNormalizesToEventStoreTenantClaims() {
-        string tenants = JsonSerializer.Serialize(new[] { "system", "tenant-a" });
+        string tenants = JsonSerializer.Serialize(new[] { "tenant-0", "tenant-a" });
         ClaimsPrincipal principal = CreatePrincipal(
             new Claim("sub", "user-1"),
             new Claim("tenants", tenants));
 
         ClaimsPrincipal result = await _transformation.TransformAsync(principal);
 
-        TenantClaims(result).ShouldBe(["system", "tenant-a"]);
+        TenantClaims(result).ShouldBe(["tenant-0", "tenant-a"]);
         result.FindFirst(ClaimTypes.NameIdentifier)?.Value.ShouldBe("user-1");
     }
 
@@ -58,11 +58,11 @@ public class TenantClaimContractTests {
     public async Task TenantsSpaceDelimitedSourceClaimNormalizesToEventStoreTenantClaims() {
         ClaimsPrincipal principal = CreatePrincipal(
             new Claim("sub", "user-1"),
-            new Claim("tenants", "system tenant-a"));
+            new Claim("tenants", "tenant-0 tenant-a"));
 
         ClaimsPrincipal result = await _transformation.TransformAsync(principal);
 
-        TenantClaims(result).ShouldBe(["system", "tenant-a"]);
+        TenantClaims(result).ShouldBe(["tenant-0", "tenant-a"]);
     }
 
     [Theory]
@@ -71,36 +71,36 @@ public class TenantClaimContractTests {
     public async Task SingularSourceClaimNormalizesToEventStoreTenantClaim(string claimType) {
         ClaimsPrincipal principal = CreatePrincipal(
             new Claim("sub", "user-1"),
-            new Claim(claimType, "system"));
+            new Claim(claimType, "tenant-0"));
 
         ClaimsPrincipal result = await _transformation.TransformAsync(principal);
 
-        TenantClaims(result).ShouldBe(["system"]);
+        TenantClaims(result).ShouldBe(["tenant-0"]);
     }
 
     [Fact]
-    public async Task TenantIdSourceClaimTakesPrecedenceOverTidFallback() {
+    public async Task TenantIdAndTidBothContributeCanonicalGrants() {
         ClaimsPrincipal principal = CreatePrincipal(
             new Claim("sub", "user-1"),
-            new Claim("tenant_id", "system"),
+            new Claim("tenant_id", "tenant-0"),
             new Claim("tid", "tenant-a"));
 
         ClaimsPrincipal result = await _transformation.TransformAsync(principal);
 
-        TenantClaims(result).ShouldBe(["system"]);
+        TenantClaims(result).ShouldBe(["tenant-0", "tenant-a"]);
     }
 
     [Fact]
     public async Task MultipleSourceClaimTypesProduceExplicitEffectiveTenantSet() {
         ClaimsPrincipal principal = CreatePrincipal(
             new Claim("sub", "user-1"),
-            new Claim("tenants", "system"),
+            new Claim("tenants", "tenant-0"),
             new Claim("tenant_id", "tenant-a"),
             new Claim("tid", "tenant-b"));
 
         ClaimsPrincipal result = await _transformation.TransformAsync(principal);
 
-        TenantClaims(result).ShouldBe(["system", "tenant-a"]);
+        TenantClaims(result).ShouldBe(["tenant-0", "tenant-a", "tenant-b"]);
     }
 
     [Theory]
@@ -117,7 +117,7 @@ public class TenantClaimContractTests {
         TenantValidationResult validation = await new ClaimsTenantValidator()
             .ValidateAsync(result, requestTenant, CancellationToken.None);
 
-        TenantClaims(result).ShouldBe([grant]);
+        TenantClaims(result).ShouldBe(["tenant-a"]);
         validation.IsAuthorized.ShouldBeTrue();
         validation.CanonicalTenantId.ShouldBe("tenant-a");
         validation.ReasonCode.ShouldBe(AuthorizationFailureReason.None);
@@ -126,7 +126,7 @@ public class TenantClaimContractTests {
     [Theory]
     [InlineData("tenant-a")]
     [InlineData("TENANT-A")]
-    public async Task DuplicateCanonicalSourceTenantValuesAreRetainedAndFailClosed(string duplicate) {
+    public async Task DuplicateSourceAliasesProduceOneCanonicalGrant(string duplicate) {
         string tenants = JsonSerializer.Serialize(new[] { "tenant-a", duplicate });
         ClaimsPrincipal principal = CreatePrincipal(
             new Claim("sub", "user-1"),
@@ -136,7 +136,29 @@ public class TenantClaimContractTests {
         TenantValidationResult validation = await new ClaimsTenantValidator()
             .ValidateAsync(result, "tenant-a", CancellationToken.None);
 
-        TenantClaims(result).ShouldBe(["tenant-a", duplicate]);
+        TenantClaims(result).ShouldBe(["tenant-a"]);
+        validation.IsAuthorized.ShouldBeTrue();
+        validation.CanonicalTenantId.ShouldBe("tenant-a");
+        TenantValidationResult unrelated = await new ClaimsTenantValidator()
+            .ValidateAsync(result, "tenant-b", CancellationToken.None);
+        unrelated.IsAuthorized.ShouldBeFalse();
+        unrelated.ReasonCode.ShouldBe(AuthorizationFailureReason.TenantMismatch);
+    }
+
+    [Theory]
+    [InlineData("tenant-a")]
+    [InlineData("TENANT-A")]
+    public async Task DuplicateDirectGrantsFailClosed(string duplicate) {
+        ClaimsPrincipal principal = CreatePrincipal(
+            new Claim("sub", "user-1"),
+            new Claim(TenantClaimType, "tenant-a"),
+            new Claim(TenantClaimType, duplicate));
+
+        ClaimsPrincipal result = await _transformation.TransformAsync(principal);
+        TenantValidationResult validation = await new ClaimsTenantValidator()
+            .ValidateAsync(result, "tenant-a", CancellationToken.None);
+
+        TenantClaims(result).ShouldBeEmpty();
         validation.IsAuthorized.ShouldBeFalse();
         validation.ReasonCode.ShouldBe(AuthorizationFailureReason.TenantAmbiguous);
     }
@@ -157,29 +179,26 @@ public class TenantClaimContractTests {
     }
 
     [Fact]
-    public async Task DirectEventStoreTenantClaimShortCircuitsConflictingSourceClaims() {
+    public async Task DirectAndSourceClaimsProduceCanonicalUnion() {
         ClaimsPrincipal principal = CreatePrincipal(
             new Claim("sub", "user-1"),
-            new Claim(TenantClaimType, "system"),
+            new Claim(TenantClaimType, "tenant-0"),
             new Claim("tenants", "tenant-a"));
 
         ClaimsPrincipal result = await _transformation.TransformAsync(principal);
 
-        TenantClaims(result).ShouldBe(["system"]);
-        result.FindFirst(ClaimTypes.NameIdentifier)?.Value.ShouldBe("user-1");
+        TenantClaims(result).ShouldBe(["tenant-0", "tenant-a"]);
+        result.FindFirst(ClaimTypes.NameIdentifier).ShouldNotBeNull().Value.ShouldBe("user-1");
     }
 
-    // P11: extended to cover tab and newline alongside space and empty string. The documented
-    // contract ("whitespace tenant claims survive normalization and fail closed at validation")
-    // is now pinned across the four whitespace-shape inputs the validator's
-    // `string.IsNullOrWhiteSpace` filter accepts. The test name was renamed
-    // (`BlankOrEmpty...`) because the previous name said "Blank" but covered empty-string too.
     [Theory]
     [InlineData(" ")]
     [InlineData("")]
     [InlineData("\t")]
     [InlineData("\n")]
-    public async Task BlankOrEmptyDirectEventStoreTenantClaimIsNotRepairedBySourceClaims(string directValue) {
+    [InlineData("system")]
+    [InlineData("SYSTEM")]
+    public async Task InvalidDirectEventStoreTenantClaimIsNotRepairedBySourceClaims(string directValue) {
         ClaimsPrincipal principal = CreatePrincipal(
             new Claim("sub", "user-1"),
             new Claim(TenantClaimType, directValue),
@@ -189,7 +208,7 @@ public class TenantClaimContractTests {
         TenantValidationResult validation = await new ClaimsTenantValidator()
             .ValidateAsync(result, "tenant-a", CancellationToken.None);
 
-        TenantClaims(result).ShouldBe([directValue]);
+        TenantClaims(result).ShouldBeEmpty();
         validation.IsAuthorized.ShouldBeFalse();
         validation.ReasonCode.ShouldBe(AuthorizationFailureReason.TenantAmbiguous);
     }
@@ -219,16 +238,15 @@ public class TenantClaimContractTests {
             .ValidateAsync(result, "system", CancellationToken.None);
 
         TenantClaims(result).ShouldBeEmpty();
+        GlobalAdministratorHelper.IsGlobalAdministrator(result).ShouldBeFalse();
         sharedValidation.IsAuthorized.ShouldBeFalse();
-        sharedValidation.ReasonCode.ShouldBe(AuthorizationFailureReason.PrincipalNotMember);
+        sharedValidation.ReasonCode.ShouldBe(claimValue == "user,GlobalAdministrator"
+            ? AuthorizationFailureReason.TenantAmbiguous
+            : AuthorizationFailureReason.PrincipalNotMember);
         tenantsValidation.IsAuthorized.ShouldBeFalse();
         tenantsValidation.ReasonCode.ShouldBe(AuthorizationFailureReason.PrincipalNotMember);
     }
 
-    // P10: extended to cover the boolean-parser deny shapes alongside the no-claim case. The
-    // helper accepts only `bool.TryParse` truthy values, so `global_admin=false`, `=""`, `=yes`,
-    // and `=1` must all NOT elevate. Locking these in stops a future "presence == bypass"
-    // refactor from silently elevating tokens carrying a non-truthy boolean.
     [Theory]
     [InlineData(null, null)]
     [InlineData("global_admin", "false")]

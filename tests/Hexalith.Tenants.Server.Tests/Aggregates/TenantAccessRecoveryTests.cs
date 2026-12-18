@@ -9,6 +9,7 @@ using Hexalith.Tenants.Contracts.Enums;
 using Hexalith.Tenants.Contracts.Events;
 using Hexalith.Tenants.Contracts.Events.Rejections;
 using Hexalith.Tenants.Server.Aggregates;
+using Hexalith.Tenants.Server.Tests.Support;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -62,6 +63,7 @@ public sealed class TenantAccessRecoveryTests
         authority.IsCurrentGlobalAdministratorAsync("administrator", Arg.Any<CancellationToken>()).Returns(verified);
         using var provider = new ServiceCollection()
             .AddSingleton(authority)
+            .AddSingleton(GlobalAdministratorSourceFixture.BoundActor("administrator"))
             .AddSingleton<IDomainServiceAdministratorVerifier, TenantsGlobalAdministratorVerifier>()
             .BuildServiceProvider();
         var request = new DomainServiceRequest(Envelope("administrator", true), new object());

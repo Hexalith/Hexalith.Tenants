@@ -64,6 +64,9 @@ public sealed class TenantBootstrapBoundCommandTests
     [InlineData("expired")]
     [InlineData("subject")]
     [InlineData("not-admin")]
+    [InlineData("string-admin")]
+    [InlineData("false-admin")]
+    [InlineData("role-only")]
     [InlineData("missing-permission")]
     [InlineData("workload")]
     [InlineData("payload")]
@@ -93,7 +96,10 @@ public sealed class TenantBootstrapBoundCommandTests
         IHostEnvironment environment = Substitute.For<IHostEnvironment>(); environment.EnvironmentName.Returns(Environments.Development);
         services.AddSingleton(environment);
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
-            JwtBearerAuthenticationContract.Configure(options, configuration.GetSection("Authentication:JwtBearer").Get<JwtBearerAuthenticationOptions>()!));
+        {
+            JwtBearerAuthenticationContract.Configure(options, configuration.GetSection("Authentication:JwtBearer").Get<JwtBearerAuthenticationOptions>()!);
+            options.Events.OnTokenValidated = HumanClaimsNormalization.OnHumanTokenValidatedAsync;
+        });
         services.AddEventStoreWorkloadAssertionIssuer(configuration);
         if (scenario is "cancel-before-buffer" or "buffer-cancellation")
         {
@@ -171,7 +177,15 @@ public sealed class TenantBootstrapBoundCommandTests
         using TenantBootstrapAppReadiness probe = BootstrapAppReadinessFixture.CreateProbe();
         string subject = scenario == "subject" ? "foreign-administrator" : "bootstrap-administrator";
         List<Claim> claims = [new("sub", subject)];
-        if (scenario != "not-admin") claims.Add(new("global_admin", "true"));
+        if (scenario == "role-only")
+        {
+            claims.Add(new("role", "GlobalAdministrator"));
+        }
+        else if (scenario != "not-admin")
+        {
+            claims.Add(new("global_admin", scenario == "false-admin" ? "false" : "true",
+                scenario == "string-admin" ? ClaimValueTypes.String : ClaimValueTypes.Boolean));
+        }
         if (scenario != "missing-permission") claims.Add(new("eventstore:permission", "global-administrators:bootstrap"));
         if (scenario == "workload") claims.Add(new(EventStoreWorkloadAuthenticationDefaults.WorkloadClaimType, "tenants"));
         var jwt = new JwtSecurityToken(scenario == "issuer" ? "foreign" : "bootstrap-origin",

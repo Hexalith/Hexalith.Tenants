@@ -191,7 +191,7 @@ internal sealed partial class TenantBootstrapCredentialProvider(
                 Claims = new Dictionary<string, object>(StringComparer.Ordinal) {
                     [JwtRegisteredClaimNames.Sub] = userId,
                     [JwtRegisteredClaimNames.Jti] = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant(),
-                    ["global_admin"] = "true",
+                    ["global_admin"] = true,
                     ["eventstore:permission"] = "global-administrators:bootstrap",
                 },
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256),

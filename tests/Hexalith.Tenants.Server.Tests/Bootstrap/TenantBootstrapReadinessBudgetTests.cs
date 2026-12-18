@@ -105,7 +105,10 @@ public sealed class TenantBootstrapReadinessBudgetTests
             ["EventStore:RouteCatalog:DevelopmentBootstrap:RootDigest"] = new string('a', 64),
         });
         host.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
-            JwtBearerAuthenticationContract.Configure(options, host.Configuration.GetSection("Authentication:JwtBearer").Get<JwtBearerAuthenticationOptions>()!));
+        {
+            JwtBearerAuthenticationContract.Configure(options, host.Configuration.GetSection("Authentication:JwtBearer").Get<JwtBearerAuthenticationOptions>()!);
+            options.Events.OnTokenValidated = HumanClaimsNormalization.OnHumanTokenValidatedAsync;
+        });
         var authority = Substitute.For<IRouteCatalogAuthority>();
         var issuer = Substitute.For<IWorkloadAssertionIssuer>();
         int observations = 0;
@@ -121,7 +124,7 @@ public sealed class TenantBootstrapReadinessBudgetTests
         using HttpClient client = services.GetRequiredService<IHttpClientFactory>().CreateClient();
         TimeSpan budget = TenantBootstrapReadinessBudget.Resolve(client, scope.ServiceProvider);
         budget.ShouldBe(TimeSpan.FromSeconds(1));
-        var jwt = new JwtSecurityToken("bootstrap-budget-origin", "bootstrap-budget-reader", [new Claim("sub", "administrator"), new Claim("global_admin", "true"), new Claim("eventstore:permission", "global-administrators:bootstrap")],
+        var jwt = new JwtSecurityToken("bootstrap-budget-origin", "bootstrap-budget-reader", [new Claim("sub", "administrator"), new Claim("global_admin", "true", ClaimValueTypes.Boolean), new Claim("eventstore:permission", "global-administrators:bootstrap")],
             notBefore: DateTime.UtcNow.AddMinutes(-1), expires: DateTime.UtcNow.AddMinutes(2),
             signingCredentials: new(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)), SecurityAlgorithms.HmacSha256));
         string credential = new JwtSecurityTokenHandler().WriteToken(jwt);

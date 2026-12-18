@@ -109,7 +109,10 @@ public sealed class TenantBootstrapAppReadinessDispatchTests
             ["EventStore:RouteCatalog:DevelopmentBootstrap:RootDigest"] = new string('a', 64),
         });
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
-            JwtBearerAuthenticationContract.Configure(options, builder.Configuration.GetSection("Authentication:JwtBearer").Get<JwtBearerAuthenticationOptions>()!));
+        {
+            JwtBearerAuthenticationContract.Configure(options, builder.Configuration.GetSection("Authentication:JwtBearer").Get<JwtBearerAuthenticationOptions>()!);
+            options.Events.OnTokenValidated = HumanClaimsNormalization.OnHumanTokenValidatedAsync;
+        });
         builder.Services.Configure<TenantBootstrapOptions>(builder.Configuration.GetSection("Tenants"));
         builder.Services.AddSingleton<IHostApplicationLifetime>(lifetime);
         builder.Services.AddScoped(_ => new BootstrapCommandScopeCompletion(completed));

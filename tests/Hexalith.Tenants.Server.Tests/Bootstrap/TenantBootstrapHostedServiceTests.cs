@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Net;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -777,7 +778,9 @@ public class TenantBootstrapHostedServiceTests
         validation.IsValid.ShouldBeTrue(validation.Exception?.Message);
         var jwt = (JsonWebToken)validation.SecurityToken;
         jwt.Subject.ShouldBe("admin-user-1");
-        jwt.GetClaim("global_admin").Value.ShouldBe("true");
+        Claim administrator = jwt.GetClaim("global_admin");
+        administrator.ValueType.ShouldBe(ClaimValueTypes.Boolean);
+        administrator.Value.ShouldBe("true");
         jwt.GetClaim("eventstore:permission").Value.ShouldBe("global-administrators:bootstrap");
         jwt.Claims.ShouldNotContain(claim => claim.Type == "eventstore:tenant");
         (jwt.ValidTo - jwt.IssuedAt).ShouldBeLessThanOrEqualTo(TimeSpan.FromSeconds(TenantBootstrapCredentialProvider.DevelopmentTokenLifetimeSeconds));

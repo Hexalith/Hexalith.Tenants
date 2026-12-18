@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -172,7 +173,10 @@ public sealed class TenantBootstrapCommandTransportTests
             ["EventStore:RouteCatalog:DevelopmentBootstrap:RootDigest"] = new string('a', 64),
         });
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
-            JwtBearerAuthenticationContract.Configure(options, builder.Configuration.GetSection("Authentication:JwtBearer").Get<JwtBearerAuthenticationOptions>()!));
+        {
+            JwtBearerAuthenticationContract.Configure(options, builder.Configuration.GetSection("Authentication:JwtBearer").Get<JwtBearerAuthenticationOptions>()!);
+            options.Events.OnTokenValidated = HumanClaimsNormalization.OnHumanTokenValidatedAsync;
+        });
         builder.Services.AddEventStoreWorkloadAssertionIssuer(builder.Configuration);
         builder.Services.Configure<TenantBootstrapOptions>(builder.Configuration.GetSection("Tenants"));
         builder.Services.AddSingleton<IHostApplicationLifetime>(lifetime);
@@ -209,7 +213,9 @@ public sealed class TenantBootstrapCommandTransportTests
                     });
                 validation.IsValid.ShouldBeTrue();
                 validation.ClaimsIdentity.FindFirst("sub")!.Value.ShouldBe("bootstrap-administrator");
-                validation.ClaimsIdentity.FindFirst("global_admin")!.Value.ShouldBe("true");
+                Claim administrator = validation.ClaimsIdentity.FindFirst("global_admin")!;
+                administrator.ValueType.ShouldBe(ClaimValueTypes.Boolean);
+                administrator.Value.ShouldBe("true");
                 validation.ClaimsIdentity.FindFirst("eventstore:permission")!.Value.ShouldBe("global-administrators:bootstrap");
                 validation.ClaimsIdentity.FindFirst("eventstore:tenant").ShouldBeNull();
                 SubmitCommandRequest submitted;
