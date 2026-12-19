@@ -20,6 +20,7 @@ using Hexalith.EventStore.ErrorHandling;
 using Hexalith.EventStore.Contracts.Problems;
 using Hexalith.EventStore.Contracts.Results;
 using Hexalith.EventStore.Contracts.Projections;
+using Hexalith.EventStore.Middleware;
 using Hexalith.EventStore.Models;
 using Hexalith.EventStore.Server.Actors;
 using Hexalith.EventStore.Client.Projections;
@@ -1716,17 +1717,41 @@ public partial class CommandApiRuntimeIntegrationTests {
         details.Extensions["rejectionType"]?.ToString().ShouldBe(typeof(TenantAlreadyExistsRejection).FullName);
     }
 
+    /// <summary>Read authority alone cannot route a grant or look up its status.</summary>
     [Fact]
-    public async Task Commands_endpoint_returns_409_problem_details_for_duplicate_SetGlobalAdministrator_without_success_copy() {
+    public async Task AdministratorReadPermissionCannotDispatchSetGlobalAdministrator()
+    {
+        ICommandRouter router = Substitute.For<ICommandRouter>();
+        ICommandStatusStore statusStore = Substitute.For<ICommandStatusStore>();
+        await using var factory = new TenantGatewayTestHost(router, statusStore);
+        using HttpClient client = CreateClientWithBearer(factory, CreateJwt("platform-reader", claims:
+        [
+            new Claim("eventstore:tenant", "tenant-a"),
+            new Claim("eventstore:permission", "global-administrators:read"),
+            new Claim("global_admin", "true", ClaimValueTypes.Boolean),
+        ]));
+
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", CreateSetGlobalAdministratorRequest());
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
+        await statusStore.DidNotReceiveWithAnyArgs().ReadStatusAsync(default!, default!, default);
+    }
+
+    /// <summary>A duplicate grant returns a correlated conflict without disclosing the target or diagnostics.</summary>
+    [Fact]
+    public async Task Commands_endpoint_returns_409_problem_details_for_duplicate_SetGlobalAdministrator_without_success_copy()
+    {
+        Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateSetGlobalAdministratorRequest();
         ICommandRouter router = Substitute.For<ICommandRouter>();
         _ = router.RouteCommandAsync(Arg.Any<SubmitPipelineCommand>(), Arg.Any<CancellationToken>())
             .Returns(new CommandProcessingResult(
                 false,
-                "Domain rejection: GlobalAdministratorAlreadyExistsRejection",
-                "global-admin-duplicate"));
+                "Domain rejection: GlobalAdministratorAlreadyExistsRejection target-user.literal-01 Bearer secret-token-123 System.InvalidOperationException stack trace",
+                request.MessageId));
 
         ICommandStatusStore statusStore = Substitute.For<ICommandStatusStore>();
-        _ = statusStore.ReadStatusAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        _ = statusStore.ReadStatusAsync("system", request.MessageId, Arg.Any<CancellationToken>())
             .Returns(new CommandStatusRecord(
                 CommandStatus.Rejected,
                 DateTimeOffset.UtcNow,
@@ -1734,12 +1759,17 @@ public partial class CommandApiRuntimeIntegrationTests {
                 1,
                 typeof(GlobalAdministratorAlreadyExistsRejection).FullName,
                 null,
-                null));
+                null,
+                MessageId: request.MessageId,
+                CorrelationId: request.MessageId) { Domain = request.Domain });
 
+        var failureProbe = new GatewayRequestFailureProbe();
         await using var factory = new TenantGatewayTestHost(
             router,
             statusStore,
-            Substitute.For<ICommandArchiveStore>());
+            Substitute.For<ICommandArchiveStore>(),
+            useLegacyStatusAdapter: false,
+            failureProbe: failureProbe);
         string token = CreateJwt(
             "platform-admin",
             claims:
@@ -1749,26 +1779,36 @@ public partial class CommandApiRuntimeIntegrationTests {
                 new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
-        Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateSetGlobalAdministratorRequest();
 
-        HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
         string problemJson = await response.Content.ReadAsStringAsync();
 
-        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict, failureProbe.Operation);
+        await router.Received(1).RouteCommandAsync(
+            Arg.Is<SubmitPipelineCommand>(command => command.MessageId == request.MessageId), Arg.Any<CancellationToken>());
+        await statusStore.Received().ReadStatusAsync("system", request.MessageId, Arg.Any<CancellationToken>());
         response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
-        ProblemDetails? details = JsonSerializer.Deserialize<ProblemDetails>(problemJson, ProblemDetailsJsonOptions);
+        JsonElement body = JsonSerializer.Deserialize<JsonElement>(problemJson);
+        ProblemDetails? details = body.Deserialize<ProblemDetails>(ProblemDetailsJsonOptions);
         _ = details.ShouldNotBeNull();
         details.Title.ShouldBe("Global Administrator Already Exists Rejection");
         details.Status.ShouldBe(409);
         details.Type.ShouldBe("https://hexalith.io/problems/domain-rejections/global-administrator-already-exists-rejection");
         details.Extensions.ShouldContainKey("correlationId");
+        string? correlationId = GetProblemExtension(details, GatewayProblemDetailsExtensions.CorrelationId);
+        correlationId.ShouldNotBeNullOrWhiteSpace();
+        correlationId.ShouldBe(response.Headers.GetValues(CorrelationIdMiddleware.HeaderName).Single());
         details.Extensions.ShouldContainKey("reasonCode");
         details.Extensions["reasonCode"]?.ToString().ShouldBe("global-administrator-already-exists-rejection");
         details.Extensions.ShouldContainKey("rejectionType");
         details.Extensions["rejectionType"]?.ToString().ShouldBe(typeof(GlobalAdministratorAlreadyExistsRejection).FullName);
-        problemJson.ShouldNotContain("AlreadyApplied", Case.Insensitive);
-        problemJson.ShouldNotContain("success", Case.Insensitive);
-        problemJson.ShouldNotContain("target-user.literal-01", Case.Insensitive);
+        // Normalize JSON escapes in every field, including nested extensions, before checking for leaks.
+        string normalizedJson = JsonSerializer.Serialize(body);
+        foreach (string marker in SensitiveProblemDetailsLeakMarkers().Concat(
+            ["AlreadyApplied", "success", "target-user.literal-01", "stack trace", "stackTrace", "NullReferenceException"]))
+        {
+            normalizedJson.Contains(marker, StringComparison.OrdinalIgnoreCase).ShouldBeFalse($"Unexpected marker '{marker}' in duplicate grant conflict");
+        }
     }
 
     [Theory]
@@ -2077,17 +2117,19 @@ public partial class CommandApiRuntimeIntegrationTests {
                 null,
                 null));
 
+        var failureProbe = new GatewayRequestFailureProbe();
         await using var factory = new TenantGatewayTestHost(
             router,
             statusStore,
-            Substitute.For<ICommandArchiveStore>());
+            Substitute.For<ICommandArchiveStore>(),
+            failureProbe: failureProbe);
         using HttpClient client = CreateJwtClient(factory, "tenants:update");
         Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateUpdateTenantRequest();
 
         HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
         string problemJson = await response.Content.ReadAsStringAsync();
 
-        response.StatusCode.ShouldBe(expectedStatusCode);
+        response.StatusCode.ShouldBe(expectedStatusCode, failureProbe.Operation);
         response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
         ProblemDetails? details = JsonSerializer.Deserialize<ProblemDetails>(problemJson, ProblemDetailsJsonOptions);
         _ = details.ShouldNotBeNull();

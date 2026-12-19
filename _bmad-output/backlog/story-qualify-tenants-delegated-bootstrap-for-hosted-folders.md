@@ -7,7 +7,7 @@ context:
   - docs/production-auth-claim-contract.md
   - docs/production-auth-readiness.md
   - docs/quickstart.md
-after: []
+after: [2]
 refined: false
 hitl: true
 risk: high
@@ -36,14 +36,32 @@ The two Gateway revisions have identical `BoundStreamReadProof` and `BoundWorklo
 
 ## Blockers and handoff for EventStore #455
 
-1. **Tenants Release, first action.** Take [main run 50375854534](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50375854534/job/155414475606) to Hexalith.CiCd for merge validation guidance. Stage 1 rejected the generated PR #90 merge header at `fde3d34450f3cda02516f186d109f3132ab4c137` with `subject-empty` and `type-empty`. Restore, build, tests and routes never ran. Validate the full resulting commit message with the pinned checker before the next merge. Require green hosted CI on the actual release SHA. Preserve history and every gate.
-2. **Tenants integration maintainers.** [PR #90](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915) at `47338a3e9bfa3667cc58d701ad7508368e388e2a` passed the build and test job after authenticated Dapr callback changes. Its tree matches the merge. [Persisted](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/job/155419072003) passed [seven tests](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/artifacts/17261329643) but one process outlived the shutdown deadline. Resolve its lifetime. [REST](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/job/155419071935) and [catalog-owner](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50371530915/job/155419072083) failed Git transport during preparation. Both UI profiles were still running at 20:12 UTC. Require all five profiles on the release revision. The additional local denial tests through `47c6ba14` have no release evidence.
-3. **Tenants Release with CiCd.** Confirm domain image publication before freezing source. The delivered profile sets `registry: false`. Release evaluation shows `EnableContainer=true` but an empty [publisher selector](https://github.com/Hexalith/Hexalith.Builds/blob/b3f1e2a9c67a0c974a022697707aab8cfb7a3247/Github/lib/release_build.py#L143) `HexalithPublishContainer`. Arrange supported publication or exact-source backfill. Return the evidence below from the central release process.
-4. **Gateway Release and Tenants, with Jérôme Piquot for Folders.** In #455 explicitly confirm support for 7.1.0 with the published successor, or propose 7.2.0 with its own publication run and verified child digest. Obtain agreement before changing pins. Recheck the audited package closure and hosted proof for the chosen combination. [Folders 2.7.1](https://github.com/Hexalith/Hexalith.Folders/releases/tag/v2.7.1) has no automatic approval to replace 2.7.0.
+**18 December 2026, 22:44 UTC — Main failed.** [Run 50399478167](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50399478167/job/155497907645) checked out `d33ea9a8dff7dbddda96925bb54eb88219d786ac`. The guard, Release build, unit tests and shared integration stage passed. The ordinary integration hook failed on a duplicate administrator grant. The earlier merge-header failure is superseded.
 
-### Reply requested in #455
+| Evidence | Ordinary integration | rest | persisted | anonymous-ui | authenticated-ui | catalog-owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Main](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50399478167) | 789 passed, 1 failed | Skipped | Skipped | Skipped | Skipped | Skipped |
+| [PR #91](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515) | 790 passed | [Passed](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/job/155489326656) | [Passed](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/job/155489326604) | [Passed](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/job/155489326706) | [Passed](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/job/155489326599) | [Passed](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50391711515/job/155489326711) |
 
-**Tenants Release → Gateway Release and Folders Operations.** Hold hosted dispatch. We will supply the successor version, Contracts and Server archive hashes, source SHA, CI and publication links, immutable Tenants Linux amd64 reference and redacted bootstrap receipt. Can Gateway maintainers support this exact release on the published 7.1.0 image? If 7.2.0 is required, please identify its image publication owner and provide the matching manifest and run. Record joint approval and fresh qualification before changing the Folders candidate.
+The PR job checked out merge revision `f86e8150e65087c03f16450fd1a3d88b18b48335`. Its Git tree matches main. The PR supplies diagnostic evidence only. No route ran on the failed push.
+
+### Order of work
+
+1. **Tenants integration maintainers** — Resolve the [intermittent 500 on a duplicate administrator grant](bug-duplicate-administrator-grant-intermittently-returns-500.md#implementation-prompt). Keep the 409 contract and every gate. Confirm the result on main.
+2. **Tenants Release with Hexalith.CiCd** — Before source freeze, include the [domain host](../../src/Hexalith.Tenants/Hexalith.Tenants.csproj) in the normal release by setting its product-owned `HexalithPublishContainer` to `true`. Confirm evaluated inventory includes `tenants` for `linux-x64` and exactly the five approved packages. At the failed SHA, [Builds v6.22.0 discovery](https://github.com/Hexalith/Hexalith.Builds/blob/b3f1e2a9c67a0c974a022697707aab8cfb7a3247/Github/lib/release_build.py#L139-L179) selected five packages and zero images. `EnableContainer=true` enables SDK builds. The publisher selector is empty. The delivered `registry: false` governs [pull credentials in CI](https://github.com/Hexalith/Hexalith.Builds/blob/b3f1e2a9c67a0c974a022697707aab8cfb7a3247/Github/lib/ci_environment.py#L816-L822). Leave central configuration untouched.
+3. **Tenants Release** — Require full green main CI, including all five profiles, on the final SHA. Use the central nightly release and verify the resulting public tag and package archives. If an immutable zero-image release already exists, request the [protected exact-source backfill](https://github.com/Hexalith/Hexalith.Builds/blob/b3f1e2a9c67a0c974a022697707aab8cfb7a3247/Github/lib/container_backfill.py#L72-L126) from CiCd. Tenants currently lacks its caller. Supply the actual version without `v`, release SHA, `src/Hexalith.Tenants/Hexalith.Tenants.csproj`, repository `tenants` and runtime `linux-x64`. Preserve the release and packages.
+4. **Registry owner** — Link the publication run. Resolve the version tag with approved registry access, verify the index digest and select its Linux amd64 child. Pull by child digest, verify platform and OCI source, version and revision against the release and both nuspecs. Return the immutable child reference separately from the index. No successor digest is available yet.
+5. **Gateway Release, Tenants and Jérôme Piquot for Folders** — Agree in [#455](https://github.com/Hexalith/Hexalith.EventStore/issues/455) on the exact candidate before changing pins. Recheck the audited package closure and run the isolated delegated proof below against those published artifacts. Attach the redacted receipt before hosted 5.13 dispatch. [Folders 2.7.1](https://github.com/Hexalith/Hexalith.Folders/releases/tag/v2.7.1) needs separate approval to replace 2.7.0.
+
+### Reply prepared for EventStore #455
+
+> **Tenants Release to Gateway Release, @jpiquot and Folders Operations — hold hosted 5.13.** [Tenants main CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50399478167) failed before the five route jobs. The [Tenants 8.1.3 payload](https://github.com/Hexalith/Hexalith.Tenants/blob/793d805d7220fc0e40f8d4bedcd371bd480e9927/src/Hexalith.Tenants/Authorization/ProofPayload.cs) lacks the [signed stream-read purpose](https://github.com/Hexalith/Hexalith.EventStore/blob/dd6675c3b4fb612bd29273fde91205a95ca1d435/src/Hexalith.EventStore.Client/Gateway/BoundStreamReadProof.cs#L94-L98). We have no qualified successor, verified successor image or delegated receipt yet.
+>
+> Gateway Release, can you support a Tenants successor built against SDK 7.2.0 on the [published Gateway 7.1.0 child](https://github.com/Hexalith/Hexalith.EventStore/issues/455#issuecomment-7819456474)? If 7.2.0 is required, please name its owner and link its exact-source publication, index and verified Linux amd64 child. Confirm the signed callback and delegated authority bindings for the agreed pair.
+>
+> Tenants Release will return the version, SHA, green CI, publication links, Contracts and Server archive hashes, verified child digest and dated redacted proof of completed bootstrap, current authority, scoped membership and denial controls. Please record joint approval against those exact artifacts.
+>
+> Folders Operations, confirm the matching receiver, workers and UI digests for 2.7.0 or identify the exact replacement. Link UI startup, the approved provider fixture, seeded locked workspace, ACL task and worker projection readiness. After approval, link hosted 5.13 and its durable readbacks here. Keep McpCli Story 6.1 blocked through hosted 5.13, enrollment-level 5.14, dependency review and release-bound approvals.
 
 ## Requirements
 
@@ -77,6 +95,8 @@ Verify: Compare the release records to the hosted receipt and independently repe
 - [Canonical claims](../../docs/production-auth-claim-contract.md#current-7x-canonical-scope-contract) · [Bootstrap recovery](../../docs/production-auth-readiness.md#explicit-bootstrap-recovery) · [Membership verification](../../docs/quickstart.md#verify-configured-administrator-membership)
 
 ## Notes
+
+Decision: 2026-12-18 — Resolve the duplicate-grant failure before accepting release CI. GitHub Releases and the Contracts and Server NuGet indexes still end at 8.1.3. Keep hosted dispatch and McpCli implementation blocked. No completed plan changes.
 
 Unknown: Which exact published Tenants and Gateway versions will the owners approve, and which publication run will deliver each Linux amd64 image?
 

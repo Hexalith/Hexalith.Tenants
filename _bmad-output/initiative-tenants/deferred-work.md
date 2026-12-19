@@ -6049,3 +6049,10 @@ review-verification: On the final runner blob `a66d433c181c7793993cdb9aa3b49d10e
 - source_spec: none
   summary: Update Tenants package pins to the next published FrontComposer and Memories releases.
   evidence: Split from DW-718 because package alignment depends on two published product releases and is not part of either CI cutover.
+
+- source_plan: `_bmad-output/backlog/bug-duplicate-administrator-grant-intermittently-returns-500-plan.md`
+  summary: Identify the throwing operation on a real recurrence of the isolated Gateway 500 and prove a correction in the owning component.
+  evidence: The [duplicate grant failure](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50399478167/job/155497907645) and a local tenant-not-found rejection both failed before MediatR logging. Only a deliberately injected control has revealed its throwing method so far.
+- source_plan: `_bmad-output/backlog/bug-duplicate-administrator-grant-intermittently-returns-500-plan.md`
+  summary: Keep release qualification open until normal main CI passes on the final source.
+  evidence: The [main ownership guard](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50425032248/job/155584379859) stopped at Git cat-file. The earlier green run predates the grant checks. Verify ordinary integration, Dapr controls and all five cold profiles on the candidate.

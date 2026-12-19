@@ -284,7 +284,10 @@ public abstract class TenantsDomainServiceHarness : IAsyncLifetime {
         => DaprDiagnostics.ToSupportSafeDiagnostic(value);
 
     private async Task StartTestHostAsync() {
-        WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Development" });
+        WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            EnvironmentName = Microsoft.Extensions.Hosting.Environments.Development,
+        });
 
         // Use the SDK issuer on outbound actor calls and validate its signed bindings on /process.
         builder.Configuration[DaprAppChannelToken.ConfigurationKey] = _channelToken;
@@ -292,15 +295,15 @@ public abstract class TenantsDomainServiceHarness : IAsyncLifetime {
         builder.Configuration["Authentication:JwtBearer:Audience"] = AppId;
         builder.Configuration["Authentication:JwtBearer:SigningKey"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         builder.Configuration["Authentication:JwtBearer:AllowInsecureSymmetricKey"] = "true";
-        builder.Configuration["Authentication:Workload:Audience"] = AppId;
         // The actor and domain service share a single sidecar in this fixture.
         builder.Configuration["Authentication:WorkloadIssuer:Workload"] = AppId;
+        builder.Configuration["Authentication:Workload:Audience"] = AppId;
         builder.Configuration["Authentication:Workload:AllowedCallers:0"] = AppId;
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddAuthentication().AddEventStoreWorkloadScheme(
-            EventStoreWorkloadAuthenticationDefaults.WorkloadScheme, "Authentication:Workload");
-        builder.Services.AddEventStoreWorkloadPolicies(EventStoreWorkloadAuthenticationDefaults.WorkloadScheme,
-            [EventStoreWorkloadOperations.DomainServiceProcess]);
+            EventStoreWorkloadAuthenticationDefaults.WorkloadScheme, EventStoreDomainServiceSecurityExtensions.WorkloadSection);
+        builder.Services.AddEventStoreWorkloadPolicies(
+            EventStoreWorkloadAuthenticationDefaults.WorkloadScheme, [EventStoreWorkloadOperations.DomainServiceProcess]);
 
         // Configure DAPR ports for actor runtime (generic; relies on the allocated sidecar ports).
         builder.Configuration["DAPR_HTTP_PORT"] = _daprHttpPort.ToString();
@@ -369,8 +372,7 @@ public abstract class TenantsDomainServiceHarness : IAsyncLifetime {
                         detail: LastProcessDiagnostic,
                         statusCode: 500);
                 }
-            }).RequireAuthorization(EventStoreWorkloadAuthenticationDefaults.OperationPolicy(
-                EventStoreWorkloadAuthenticationDefaults.WorkloadScheme, EventStoreWorkloadOperations.DomainServiceProcess));
+            }).RequireAuthorization(EventStoreDomainServicePolicies.Process);
     }
 
     private void StartDaprSidecar() {

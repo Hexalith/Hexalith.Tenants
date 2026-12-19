@@ -453,13 +453,13 @@ def main():
             "EventStore__Authentication__Audience": "hexalith-eventstore",
             "EventStore__Authentication__SigningKey": signer,
             "EventStore__Authentication__Subject": "11111111-1111-1111-1111-111111111111",
-            "EventStore__Authentication__GlobalAdmin": "true",
-            # Admin UI requires a public tenant grant. The retained system partition is storage-only.
-            "EventStore__Authentication__Tenants__0": "tenant-a",
+            # The Admin UI issuer needs one ordinary tenant for its read-only Dapr overview.
+            # The reserved system stream is internal and cannot appear in a human bearer.
+            "EventStore__Authentication__GlobalAdmin": "false",
+            "EventStore__Authentication__Tenants__0": "catalog-owner",
             "EventStore__Authentication__Domains__0": "tenants",
             "EventStore__Authentication__Domains__1": "global-administrators",
-            "EventStore__Authentication__Permissions__0": "command:submit",
-            "EventStore__Authentication__Permissions__1": "query:read",
+            "EventStore__Authentication__Permissions__0": "admin:read",
         }
         for category in ("Hexalith.EventStore.ServiceDefaults.Routing.TechnicalHttpRouteCatalogReceiver",
                          "Hexalith.EventStore.Server.Commands.CommandRouter", "Hexalith.EventStore.Server.Pipeline.SubmitCommandHandler"):

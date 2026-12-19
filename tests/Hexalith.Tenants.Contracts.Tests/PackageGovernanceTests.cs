@@ -1734,8 +1734,21 @@ public class PackageGovernanceTests {
         RequiredValueFor(hostProject, "ContainerRepository").ShouldBe("tenants");
         RequiredValueFor(uiProject, "EnableContainer").ShouldBe("true");
         RequiredValueFor(uiProject, "ContainerRepository").ShouldBe("tenants-ui");
-        GetProjectContainerDefaultOverrides(repoRoot).ShouldBeEmpty("Container defaults belong in Directory.Build.targets; projects should only opt in with EnableContainer and ContainerRepository.");
+        GetProjectContainerDefaultOverrides(repoRoot).ShouldBeEmpty("Container defaults belong in Directory.Build.targets.");
         GetAdHocContainerFiles(repoRoot).ShouldBeEmpty("Phase 1 container governance must use .NET SDK publish properties instead of Dockerfiles or compose files.");
+    }
+
+    /// <summary>Only the domain host opts into container publication for a Tenants release.</summary>
+    [Fact]
+    public void OnlyTheDomainHostOptsIntoContainerPublication()
+    {
+        string repoRoot = FindRepoRoot();
+        string[] publishers = GetOwnedProjectFiles(repoRoot)
+            .Where(path => XDocument.Load(Path.Combine(repoRoot, path)).Descendants("HexalithPublishContainer")
+                .Any(property => string.Equals(property.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
+
+        publishers.ShouldBe(new[] { "src/Hexalith.Tenants/Hexalith.Tenants.csproj" });
     }
 
     [Fact]
