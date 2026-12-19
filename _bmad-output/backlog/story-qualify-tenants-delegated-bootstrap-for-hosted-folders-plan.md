@@ -2,6 +2,6 @@
 title: "Qualify Tenants delegated bootstrap for hosted Folders"
 ticket: 1
 status: draft
-blocked_at: "2026-12-18"
-blocked_reason: "Tenants Release needs green exact-source CI, published Contracts and Server hashes, verified Linux amd64 images, Gateway agreement in EventStore #455 and redacted delegated bootstrap with current administrator readback."
+blocked_at: "2026-12-19"
+blocked_reason: "Blocked on EventStore #455 decision for the proven Hexalith.EventStore.ServiceDefaults AllowsRequestDiagnostic logging race (patched release or explicit joint risk acceptance and approved Gateway/SDK pair), then green final-SHA main CI, nightly release with verified Contracts/Server hashes and Linux amd64 container child digests, and redacted delegated bootstrap proof with current administrator readback."
 ---
