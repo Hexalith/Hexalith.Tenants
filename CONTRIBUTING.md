@@ -71,7 +71,7 @@ Format: `<type>(<optional scope>): <description>`
 | `docs:` | Documentation only | None |
 | `refactor:` | Code change (no feature/fix) | None |
 | `test:` | Adding or updating tests | None |
-| `chore:` | Build process, CI, tooling | None |
+| `build:`, `ci:` | Build process, CI, tooling | None |
 | `perf:` | Performance improvement | Patch |
 
 For breaking changes, add a space-spelled `BREAKING CHANGE:` footer in the commit body (required by the default Angular preset in `.releaserc.json` to trigger a **major** version bump; `feat!:` triggers no release and `BREAKING-CHANGE:` triggers only a patch).
@@ -82,7 +82,6 @@ Examples:
 feat(contracts): add TenantConfigurationSet command
 fix(server): prevent duplicate user addition to tenant
 docs: update quickstart with DAPR init prerequisites
-chore(ci): replace MinVer with semantic-release
 feat(contracts): rename TenantAggregate state shape
 
 BREAKING CHANGE: rename TenantAggregate state properties.
@@ -93,9 +92,18 @@ BREAKING CHANGE: rename TenantAggregate state properties.
 1. Create a branch from `main` using the naming conventions above
 2. Make changes and commit using Conventional Commits format
 3. Ensure all Tier 1 and Tier 2 tests pass locally before submitting
-4. Open a PR against `main` with a description of changes
+4. Open a PR against `main` with a Conventional Commit title and a description of changes
 5. CI will run automatically, including package metadata and package-only consumer validation — PR must pass before merge
-6. PRs require at least one approval
+6. Get at least one approval. When merging, use the validated PR title as the commit subject
+   and leave the merge body blank. Check the final subject in GitHub before confirming.
+   The push guard checks every new commit, including the merge itself. GitHub's classic
+   merge subject fails the type and subject rules even when the PR passed CI.
+
+   Administrators can [set the merge default](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-merging-for-pull-requests)
+   to **Pull request title** under **Settings → General → Pull Requests → Allow merge commits**.
+   The equivalent API settings are `merge_commit_title=PR_TITLE` and `merge_commit_message=BLANK`.
+   They affect future merges only.
+
 7. Merging to `main` runs CI. Publication requires an operator to manually dispatch the [Release workflow](.github/workflows/release.yml) from the current `main` tip after a successful push CI run for that exact source SHA. The workflow checks release lineage before entering the protected `production` environment, rechecks the source before publication, and verifies that the published release tag resolves to the dispatched source. The release path does not rerun the test tiers.
 
 If the source becomes stale during setup, dispatch again from the new `main` tip after its exact-source

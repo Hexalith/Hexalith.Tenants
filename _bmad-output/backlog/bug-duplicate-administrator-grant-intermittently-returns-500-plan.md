@@ -3,7 +3,7 @@ title: 'Diagnose the intermittent duplicate administrator grant failure'
 type: bugfix
 ticket: 2
 created: '2026-12-19'
-status: built
+status: done
 baseline_revision: bf31a7efac8991f7169dd1b263eae1cb1a3b42b3
 baseline_commit: bf31a7efac8991f7169dd1b263eae1cb1a3b42b3
 route: oneshot
