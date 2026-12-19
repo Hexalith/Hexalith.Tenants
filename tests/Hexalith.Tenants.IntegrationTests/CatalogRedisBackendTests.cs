@@ -61,6 +61,23 @@ public sealed class CatalogRedisBackendTests
     public void CompletePrivateProfileSelectsItsExactDatabase()
         => WithProfile("none", () => CatalogRedisBackend.DatabaseNumber().ShouldBe(5));
 
+    /// <summary>Only a validated, fresh DB4 receipt for this worker can qualify the shorter cadence.</summary>
+    [Theory]
+    [InlineData(4, "authenticated-ui", true, true)]
+    [InlineData(4, "authenticated-ui", false, false)]
+    [InlineData(4, "anonymous-ui", true, false)]
+    [InlineData(4, null, true, false)]
+    [InlineData(5, "authenticated-ui", true, false)]
+    public void BrowserAdmissionRequiresTheColdUiReceipt(int database, string? profile, bool cold, bool admitted)
+        => WithProfile("none", () => CatalogRedisBackend.IsColdAuthenticatedUi.ShouldBe(admitted), database, profile, cold);
+
+    /// <summary>Matching worker metadata cannot override an invalid initialization receipt.</summary>
+    [Fact]
+    public void BrowserAdmissionRevalidatesTheReceipt()
+        => WithProfile("changed-initialization", () =>
+            Should.Throw<InvalidOperationException>(() => _ = CatalogRedisBackend.IsColdAuthenticatedUi)
+                .Message.ShouldBe("source-catalog-backend-database-invalid"), 4, "authenticated-ui", true);
+
     /// <summary>Reserved, duplicate, noncanonical and substituted backend identities cannot fall back to DB0.</summary>
     [Theory]
     [InlineData("reserved-db")]
@@ -100,7 +117,7 @@ public sealed class CatalogRedisBackendTests
         });
     }
 
-    private static void WithProfile(string mutation, Action assertion)
+    private static void WithProfile(string mutation, Action assertion, int database = 5, string? profile = null, bool cold = false)
     {
         string root = Directory.CreateTempSubdirectory("tenants-reader-profile-").FullName;
         string privateDirectory = Path.Combine(root, "private");
@@ -118,7 +135,8 @@ public sealed class CatalogRedisBackendTests
             schema = "hexalith.dapr-initialization.v1", status = "complete", identity,
             createdContainers = new[] { new { Name = "/dapr_redis", Id = new string('a', 64), Created = "2026-11-16T01:00:00Z", Running = true } },
         }));
-        string component = "spec:\n  metadata:\n    - name: redisDB\n      value: \"5\"\n    - name: redisHost\n      value: \"localhost:6379\"\n";
+        string selected = database.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string component = $"spec:\n  metadata:\n    - name: redisDB\n      value: \"{selected}\"\n    - name: redisHost\n      value: \"localhost:6379\"\n";
         WritePrivate(Path.Combine(components, "statestore.yaml"), System.Text.Encoding.UTF8.GetBytes(component));
         WritePrivate(Path.Combine(components, "secrets.json"), "{}"u8.ToArray());
         WritePrivate(Path.Combine(components, "pubsub.yaml"), System.Text.Encoding.UTF8.GetBytes(
@@ -139,7 +157,7 @@ public sealed class CatalogRedisBackendTests
         string receiptPath = Path.Combine(root, "provisioning.json");
         WritePrivate(receiptPath, JsonSerializer.SerializeToUtf8Bytes(new
         {
-            schema = "tenants.catalog-profile.v1", identity, database = mutation == "substituted-db" ? 6 : 5,
+            schema = "tenants.catalog-profile.v1", identity, profile, database = mutation == "substituted-db" ? 6 : database,
             endpoint = "127.0.0.1:6379", privateDirectory, initializationReceipt = initializationPath,
             initializationSha256 = Hash(File.ReadAllBytes(initializationPath)), sdkSource = new string('b', 40),
             sdkProducerVersion = "5.3.1", sdkPackageProducer = new { version = "5.3.1", revision = new string('f', 40) },
@@ -150,7 +168,8 @@ public sealed class CatalogRedisBackendTests
         {
             ["RUNNER_TEMP"] = root, ["GITHUB_REPOSITORY"] = identity["repository"], ["GITHUB_RUN_ID"] = "42",
             ["GITHUB_RUN_ATTEMPT"] = "2", ["GITHUB_JOB"] = "ci", ["TENANTS_SOURCE_CATALOG_PROFILE"] = "true",
-            ["TENANTS_SOURCE_CATALOG_REDIS_DATABASE"] = mutation == "reserved-db" ? "0" : mutation == "noncanonical-db" ? "05" : "5",
+            ["TENANTS_LIVE_REQUIRE_COLD_BOOTSTRAP"] = cold ? "true" : "false",
+            ["TENANTS_SOURCE_CATALOG_REDIS_DATABASE"] = mutation == "reserved-db" ? "0" : mutation == "noncanonical-db" ? "05" : selected,
             ["TENANTS_SOURCE_CATALOG_REDIS_ENDPOINT"] = "127.0.0.1:6379", ["TENANTS_SOURCE_CATALOG_PROVISIONING_RECEIPT"] = receiptPath,
             ["TENANTS_SOURCE_CATALOG_PROVISIONING_SHA256"] = Hash(File.ReadAllBytes(receiptPath)),
             ["HEXALITH_DAPR_INITIALIZATION_RECEIPT"] = initializationPath, ["TENANTS_SOURCE_SDK_SHA"] = new string('b', 40),

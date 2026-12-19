@@ -37,11 +37,16 @@ internal sealed record AuthenticatedRouteState(string TenantId, string TargetUse
     /// <summary>Gets the committed sequence, event type and target for the isolated audit prefix.</summary>
     internal IReadOnlyList<(long Sequence, string EventType, string Target)> SeededAuditEvents { get; init; } = [];
 
+    /// <summary>Generates an isolated ID sorting after the populated-page cursor control.</summary>
+    internal static string NewTenantId() => $"zz-live-routes-{Guid.NewGuid():N}";
+
+    /// <summary>Creates a new isolated tenant through the command gateway.</summary>
+    internal static Task<AuthenticatedRouteState> CreateAsync(HttpClient commandApi, CancellationToken cancellationToken)
+        => CreateAsync(commandApi, NewTenantId(), cancellationToken);
+
     /// <summary>Creates state only through the command gateway and reads its persisted end state.</summary>
-    internal static async Task<AuthenticatedRouteState> CreateAsync(HttpClient commandApi, CancellationToken cancellationToken)
+    internal static async Task<AuthenticatedRouteState> CreateAsync(HttpClient commandApi, string tenantId, CancellationToken cancellationToken)
     {
-        // Sort after the populated-page control so retained route cursors are exercised with a full corpus.
-        string tenantId = $"zz-live-routes-{Guid.NewGuid():N}";
         string token = AspireTopologyTests.CreateDemoJwt(tenantId);
         string commandToken = AspireTopologyFixture.IsSourceCatalogProfile
             ? AspireTopologyTests.CreateDemoJwt() : token;
@@ -109,16 +114,28 @@ internal sealed record AuthenticatedRouteState(string TenantId, string TargetUse
 
     /// <summary>Grants detail reads for exactly the complete, already-qualified isolated list corpus.</summary>
     internal async Task<string> CreateCorpusReadTokenAsync(HttpClient shared, CancellationToken cancellationToken)
+        => (await ReadCorpusAsync(shared, null, cancellationToken)).Token;
+
+    /// <summary>Reports a bounded count only for a complete single page containing exactly this topology's seeds.</summary>
+    internal async Task<(string Token, int SinglePageSeedCount)> ReadCorpusAsync(
+        HttpClient shared, string? httpRouteSeedId, CancellationToken cancellationToken)
     {
         using HttpClient http = AspireTopologyTests.CreateIsolatedTenantsApiClient(shared,
             AspireTopologyTests.CreateDemoJwt(), _ => { });
         var client = new TenantsRestQueryClient(http);
-        return await CreateCorpusReadTokenAsync((query, token) => client.ListTenantsAsync(query, null, token), cancellationToken);
+        return await ReadCorpusAsync((query, token) => client.ListTenantsAsync(query, null, token), httpRouteSeedId, cancellationToken);
     }
 
     /// <summary>Validates every typed index page before issuing any exact corpus grants.</summary>
     internal async Task<string> CreateCorpusReadTokenAsync(
         Func<ListTenantsQuery, CancellationToken, Task<TenantsRestQueryResponse<PaginatedResult<TenantSummary>>>> readPage,
+        CancellationToken cancellationToken)
+        => (await ReadCorpusAsync(readPage, null, cancellationToken)).Token;
+
+    /// <summary>Derives admission evidence from the same authorized reads used to issue the token.</summary>
+    internal async Task<(string Token, int SinglePageSeedCount)> ReadCorpusAsync(
+        Func<ListTenantsQuery, CancellationToken, Task<TenantsRestQueryResponse<PaginatedResult<TenantSummary>>>> readPage,
+        string? httpRouteSeedId,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(readPage);
@@ -127,6 +144,7 @@ internal sealed record AuthenticatedRouteState(string TenantId, string TargetUse
         var cursors = new HashSet<string>(StringComparer.Ordinal);
         bool currentSeedFound = false;
         int pageCount = 0;
+        int rowCount = 0;
         string? cursor = null;
         do
         {
@@ -152,6 +170,7 @@ internal sealed record AuthenticatedRouteState(string TenantId, string TargetUse
                 throw new InvalidOperationException(refusal);
             }
 
+            rowCount += page.Items.Count;
             foreach (TenantSummary item in page.Items)
             {
                 if (item is null || !TenantCanonicalizer.TryCanonicalize(item.TenantId, out string canonical)
@@ -212,11 +231,14 @@ internal sealed record AuthenticatedRouteState(string TenantId, string TargetUse
             throw new InvalidOperationException(refusal);
         }
 
-        return corpusToken;
+        bool seedsOnly = httpRouteSeedId is null
+            ? exactIds.Count == 1
+            : exactIds.Count == 2 && httpRouteSeedId != TenantId && exactIds.Contains(httpRouteSeedId);
+        return (corpusToken, pageCount == 1 && rowCount == exactIds.Count && seedsOnly ? rowCount : 0);
     }
 
     /// <summary>Waits for the real list index and returns the page cursor containing the seeded tenant.</summary>
-    internal async Task<string?> WaitForListPageAsync(HttpClient shared, int pageSize, CancellationToken cancellationToken)
+    internal async Task<string?> WaitForListPageAsync(HttpClient shared, int pageSize, CancellationToken cancellationToken, Action? observePaging = null)
     {
         using HttpClient http = CreateClient(shared);
         var client = new TenantsRestQueryClient(http);
@@ -232,6 +254,10 @@ internal sealed record AuthenticatedRouteState(string TenantId, string TargetUse
                     TestContext.Current.TestOutputHelper?.WriteLine($"Live projection page failed: Kind={response.FailureKind}, HTTP={response.StatusCode}.");
                 response.FailureKind.ShouldBe(TenantsRestQueryFailureKind.None);
                 var page = response.Payload.ShouldNotBeNull();
+                if (cursor is not null || page.HasMore || page.Cursor is not null)
+                {
+                    observePaging?.Invoke();
+                }
                 int seedIndex = page.Items.ToList().FindIndex(item => item.TenantId == TenantId && item.Name == Persisted.Name && item.Status == Persisted.Status);
                 if (seedIndex >= 0)
                 {
@@ -253,7 +279,7 @@ internal sealed record AuthenticatedRouteState(string TenantId, string TargetUse
     }
 
     /// <summary>Finds the actual caller-membership page containing this seed without assuming page one.</summary>
-    internal async Task<string?> WaitForCallerMembershipPageAsync(HttpClient shared, int pageSize, CancellationToken cancellationToken)
+    internal async Task<string?> WaitForCallerMembershipPageAsync(HttpClient shared, int pageSize, CancellationToken cancellationToken, Action? observePaging = null)
     {
         using HttpClient http = CreateClient(shared);
         var client = new TenantsRestQueryClient(http);
@@ -269,6 +295,10 @@ internal sealed record AuthenticatedRouteState(string TenantId, string TargetUse
                     TestContext.Current.TestOutputHelper?.WriteLine($"Live projection page failed: Kind={response.FailureKind}, HTTP={response.StatusCode}.");
                 response.FailureKind.ShouldBe(TenantsRestQueryFailureKind.None);
                 var page = response.Payload.ShouldNotBeNull();
+                if (cursor is not null || page.HasMore || page.Cursor is not null)
+                {
+                    observePaging?.Invoke();
+                }
                 if (page.Items.Any(item => item.TenantId == TenantId && item.Name == Persisted.Name && item.Role == Persisted.Members[CallerId]))
                 {
                     return cursor;

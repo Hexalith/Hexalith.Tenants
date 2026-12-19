@@ -37,7 +37,8 @@ public sealed class AuthenticatedTenantsUiRouteTests(AuthenticatedTenantsTopolog
             scopeMarkup.ShouldNotContain("data-testid=\"fc-scope-blocked\"");
             scopeMarkup.ShouldContain("data-testid=\"tenants-workspace\"");
             phase("command-seed");
-            AuthenticatedRouteState state = await AuthenticatedRouteState.CreateAsync(fixture.CommandApiClient, cancellationToken);
+            AuthenticatedRouteState state = await AuthenticatedRouteState.CreateAsync(
+                fixture.CommandApiClient, fixture.HttpRouteSeedId, cancellationToken);
             phase("projection-pages");
             string? listCursor = await state.WaitForListPageAsync(fixture.TenantsApiClient, 20, cancellationToken);
             string? membershipCursor = await state.WaitForCallerMembershipPageAsync(fixture.TenantsApiClient, 20, cancellationToken);
@@ -90,13 +91,19 @@ public sealed class AuthenticatedTenantsUiRouteTests(AuthenticatedTenantsTopolog
         await WithSafeEvidenceAsync(TimeSpan.FromMinutes(25), async (outputPath, phase, cancellationToken) =>
         {
             phase("native-admission-window");
-            await fixture.BeginNativeReadQualificationAsync(cancellationToken);
+            bool followsHttp = await fixture.BeginNativeReadQualificationAsync(cancellationToken);
             phase("command-seed");
             AuthenticatedRouteState state = await AuthenticatedRouteState.CreateAsync(fixture.CommandApiClient, cancellationToken);
             phase("projection-pages");
-            string? listCursor = await state.WaitForListPageAsync(fixture.TenantsApiClient, 20, cancellationToken);
-            string? membershipCursor = await state.WaitForCallerMembershipPageAsync(fixture.TenantsApiClient, 20, cancellationToken);
-            string corpusToken = await state.CreateCorpusReadTokenAsync(fixture.TenantsApiClient, cancellationToken);
+            bool paging = false;
+            string? listCursor = await state.WaitForListPageAsync(fixture.TenantsApiClient, 20, cancellationToken, () => paging = true);
+            string? membershipCursor = await state.WaitForCallerMembershipPageAsync(fixture.TenantsApiClient, 20, cancellationToken, () => paging = true);
+            (string corpusToken, int seeds) = await state.ReadCorpusAsync(
+                fixture.TenantsApiClient, followsHttp ? fixture.HttpRouteSeedId : null, cancellationToken);
+            int singlePageSeedCount = paging ? 0 : seeds;
+            bool coldAuthenticatedUi = CatalogRedisBackend.IsColdAuthenticatedUi;
+            TestContext.Current.TestOutputHelper?.WriteLine(
+                $"List viewport admission: ColdUi={coldAuthenticatedUi}, SinglePageSeeds={singlePageSeedCount}, HttpFirst={followsHttp}.");
             phase("sign-in");
             string cookie = await fixture.SignInAsync(corpusToken, cancellationToken);
             string directory = Path.GetDirectoryName(outputPath)!;
@@ -114,6 +121,8 @@ public sealed class AuthenticatedTenantsUiRouteTests(AuthenticatedTenantsTopolog
                     await JsonSerializer.SerializeAsync(input, new
                     {
                         baseUrl = fixture.TenantsUiClient.BaseAddress!.AbsoluteUri,
+                        coldAuthenticatedUi,
+                        singlePageSeedCount,
                         tenantId = state.TenantId,
                         tenantName = state.Persisted.Name,
                         targetUserId = state.TargetUserId,

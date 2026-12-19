@@ -2,11 +2,30 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import test from 'node:test';
-import { createFunctionalNavigation, functionalWaitMilliseconds } from './authenticated-live-route-waits.mjs';
+import { combineListViewports, createFunctionalNavigation, functionalWaitMilliseconds } from './authenticated-live-route-waits.mjs';
 
 const require = createRequire(new URL('../../performance/tenant-audit/package.json', import.meta.url));
 const { chromium } = require('@playwright/test');
 const check = (condition, label) => assert.ok(condition, label);
+
+test('only a qualified cold authenticated UI worker with one or two unpaged seeds may combine list viewports', () => {
+    const session = { coldAuthenticatedUi: true, singlePageSeedCount: 1, listPath: '/tenants', myTenantsPath: '/tenants/my' };
+    assert.equal(combineListViewports(session), false);
+    assert.equal(combineListViewports({ ...session, bothOrdersQualified: true }), false);
+    assert.equal(combineListViewports(session, true), true);
+    assert.equal(combineListViewports({ ...session, singlePageSeedCount: 2 }, true), true);
+    for (const singlePageSeedCount of [undefined, null, -1, 0, '1', 1.5, 3, 100]) {
+        assert.equal(combineListViewports({ ...session, singlePageSeedCount }, true), false);
+    }
+    for (const coldAuthenticatedUi of [undefined, false, 'true', 1]) {
+        assert.equal(combineListViewports({ ...session, coldAuthenticatedUi }, true), false);
+    }
+    for (const path of ['listPath', 'myTenantsPath']) {
+        assert.equal(combineListViewports({ ...session, [path]: session[path] + '?cursor=synthetic' }, true), false);
+        assert.equal(combineListViewports({ ...session, [path]: undefined }, true), false);
+    }
+    assert.equal(combineListViewports(undefined, true), false);
+});
 
 function manualClock() {
     let timestamp = 0;

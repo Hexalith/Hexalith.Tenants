@@ -8,7 +8,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capturePublishedFrontComposer } from './published-frontcomposer-evidence.mjs';
 import { assertStableCapture } from './authenticated-live-source-capture.mjs';
-import { createFunctionalNavigation } from './authenticated-live-route-waits.mjs';
+import { combineListViewports, createFunctionalNavigation } from './authenticated-live-route-waits.mjs';
 import {
     captureFailureDiagnostic,
     captureFailureScreenshot,
@@ -422,9 +422,10 @@ try {
         url.pathname = '/tenants/tenants';
         return completeContext(url);
     };
+    const combineViewports = combineListViewports(session);
     for (const width of [390, 768, 1440]) {
         const contextPhase = `contextual-audit-back-tenant-list-${width}`;
-        if (width !== 390) await nextNativeAdmissionGroup();
+        if (width !== 390 && !combineViewports) await nextNativeAdmissionGroup();
         await checkpoint(`${contextPhase}-source`);
         await page.setViewportSize({ width, height: 1000 });
         await page.emulateMedia({ forcedColors: 'none' });

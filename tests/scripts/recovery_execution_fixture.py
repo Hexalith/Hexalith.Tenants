@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Create immutable source/tooling checkouts for offline recovery executable controls."""
 
+import atexit
+from functools import cache
 import json
 import os
-import re
-import textwrap
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -20,8 +21,12 @@ def commit(root):
     return subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
 
 
-def create(root):
-    root = Path(root)
+@cache
+def _template():
+    """Only immutable Git inputs and relocatable provenance live in this process-private template."""
+    temporary = tempfile.TemporaryDirectory(prefix="tenants-recovery-template-")
+    atexit.register(temporary.cleanup)
+    root = Path(temporary.name)
     builds = root / ".hexalith/builds-execution"
     for directory in ("Github/governed-provenance", "Github/publish-containers", "Github/initialize-build"):
         shutil.copytree(ROOT / "references/Hexalith.Builds" / directory, builds / directory,
@@ -38,20 +43,27 @@ def create(root):
     subprocess.run(["git", "-C", str(root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
                     "commit", "-qm", "test: create source fixture"], check=True)
     source_sha = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+    workflow_path = ".github/workflows/recover-partial-release.yml"
+    workflow_ref = "fixture/recovery/" + workflow_path + "@refs/heads/main"
+    subprocess.run([sys.executable, "-B", str(builds / "Github/governed-provenance/governed_provenance.py"),
+                    "--workflow-mode", "standalone", "--stage", "release", "--builds-root", str(builds),
+                    "--builds-execution-sha", builds_sha, "--workflow-root", str(root),
+                    "--workflow-path", workflow_path, "--workflow-repository", "fixture/recovery",
+                    "--workflow-sha", source_sha, "--workflow-ref", workflow_ref,
+                    "--workflow-file-path", workflow_path, "--caller-repository", "fixture/recovery",
+                    "--caller-workflow-ref", workflow_ref, "--candidate", source_sha,
+                    "--output", ".hexalith/recovery-workflow-provenance.json"],
+                   cwd=root, check=True, capture_output=True)
+    return root, source_sha, builds_sha
+
+
+def create(root):
+    """Give each case independent working copies, Git objects and path-bound identity."""
+    template, source_sha, builds_sha = _template()
+    root = Path(root).resolve()
+    shutil.copytree(template, root, dirs_exist_ok=True)
+    builds = root / ".hexalith/builds-execution"
     provenance = root / ".hexalith/recovery-workflow-provenance.json"
-    for name in ("recover-partial-release.yml",):
-        workflow_path = ".github/workflows/" + name
-        workflow_ref = "fixture/recovery/" + workflow_path + "@refs/heads/main"
-        output_path = ".hexalith/recovery-workflow-provenance.json" if name.startswith("recover-") else ".hexalith/release-workflow-provenance.json"
-        subprocess.run([sys.executable, str(builds / "Github/governed-provenance/governed_provenance.py"),
-                        "--workflow-mode", "standalone", "--stage", "release", "--builds-root", str(builds),
-                        "--builds-execution-sha", builds_sha, "--workflow-root", str(root),
-                        "--workflow-path", workflow_path, "--workflow-repository", "fixture/recovery",
-                        "--workflow-sha", source_sha, "--workflow-ref", workflow_ref,
-                        "--workflow-file-path", workflow_path, "--caller-repository", "fixture/recovery",
-                        "--caller-workflow-ref", workflow_ref,
-                        "--candidate", source_sha, "--output", output_path],
-                       cwd=root, check=True, capture_output=True)
     execution_state = root / ".hexalith/recovery-execution-identity.json"
     subprocess.run([sys.executable, str(builds / "Github/governed-provenance/execution_identity.py"), "capture",
                     "--source", source_sha, "--declared", builds_sha, "--builds-root", str(builds),
@@ -61,7 +73,6 @@ def create(root):
     return {"source_sha": source_sha, "builds_sha": builds_sha, "builds_root": str(builds),
             "provenance": str(provenance), "identity": str(execution_state),
             "release_provenance": str(root / ".hexalith/release-workflow-provenance.json")}
-
 
 
 if __name__ == "__main__":
