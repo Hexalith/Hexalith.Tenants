@@ -46,6 +46,7 @@ This control demonstrates how to locate a future request failure. The original h
 ### File List
 
 - `_bmad-output/backlog/bug-duplicate-administrator-grant-intermittently-returns-500-plan.md` tracks the investigation.
+- `_bmad-output/initiative-tenants/deferred-work.md` retains the causal and hosted verification gaps from review.
 - `tests/Hexalith.Tenants.IntegrationTests/CommandApiRuntimeIntegrationTests.cs` checks status before route receipts, compares the response correlation header and body, and tests private diagnostic markers alongside the existing denial and rejection assertions.
 - `tests/Hexalith.Tenants.IntegrationTests/Fixtures/TenantGatewayTestHost.cs` registers the observer only for the duplicate and the related tenant rejection theory.
 - `tests/Hexalith.Tenants.IntegrationTests/Fixtures/GatewayRequestFailureProbe.cs` retains only the null reference's throwing type and method and declines handling.
@@ -90,4 +91,8 @@ On the [failing revision](https://github.com/Hexalith/Hexalith.Tenants/commit/d3
 
 On resumed main, the class passed 204/204 before edits. With the observer on the duplicate only, the class command above failed 1 of 204. The `TenantNotFoundRejection` row of `Commands_endpoint_returns_deterministic_problem_details_for_every_tenant_rejection` returned 500 instead of 404 on `UpdateTenant`. This was another unhandled null reference before MediatR, with zero rate-limit startup exceptions. Its throwing method was redacted. A disposable run observing all request handlers passed 204/204. Keep both cases instrumented without treating similar symptoms as proof of a shared cause.
 
-Read-only `release_build.discover_projects` evaluation on resumed main selected the five approved packages and zero images. The domain host still lacks the publisher selector. Publication, final main CI, hosted Folders and McpCli remain on hold.
+Alternating the two cases in 1,600 fresh hosts produced the expected responses. Four more disposable test processes with `DOTNET_PROCESSOR_COUNT` set to 2, 4, 8 and 12 each passed 96 fresh-host requests rotating through the same two cases and duplicate tenant creation. These diagnostics used the original revision's dependency pointers and the current fixture with request observation enabled. They do not replace the ordinary tier.
+
+The reviewed C# matched local commit `2e2f0b1eccb00f12682870f1a9a91b2be937abcc`. The focused test, 204/204 class cases, serialized Release build and 791/791 ordinary integration tests passed with zero skips. The ordinary TRX confirms denial before routing, duplicate 409 and removal 422/404. `python3 scripts/run-dapr-retry-qualification.py` passed all 15 normal checks and detected the expected four-call mutation. The story gitlink check passed with the three inherited changes declared.
+
+Read-only `release_build.discover_projects` selected five approved packages and zero images on the source under test. A separate inventory check with the concurrent domain-host publisher opt-in selected the same packages plus `tenants` for `linux-x64`. That edit is outside the integration result. Publication, final main CI, hosted Folders and McpCli remain on hold.
