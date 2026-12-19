@@ -8,7 +8,7 @@ namespace Hexalith.Tenants.IntegrationTests.Fixtures;
 internal sealed class SnapshotPerformanceProgress : IDisposable
 {
     internal const string DirectoryVariable = "HEXALITH_TENANTS_PERFORMANCE_PROGRESS_DIRECTORY";
-    internal const string InitialDocument = "{\"schemaVersion\":1,\"phase\":\"RunnerStarting\",\"status\":\"incomplete\"}\n";
+    internal const string InitialDocument = "{\"schemaVersion\":2,\"phase\":\"RunnerStarting\",\"status\":\"incomplete\"}\n";
     internal const string OwnerDocument = "tenants-performance-progress-v1\n";
     private const UnixFileMode PrivateDirectoryMode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
     private const UnixFileMode PrivateFileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
@@ -22,9 +22,10 @@ internal sealed class SnapshotPerformanceProgress : IDisposable
     private Phase _phase = Phase.FixtureCreated;
     private Phase? _failedPhase;
     private double _phaseStarted;
-    private int _commandsAccepted;
-    private int _configurationWritesAccepted;
+    private int _eventsSeeded;
+    private int _configurationEventsSeeded;
     private int _tenantsSeeded;
+    private int _snapshotsSeeded;
     private bool _benchmarkPassed;
     private bool _fixtureDisposed;
     private int? _snapshotInterval;
@@ -89,7 +90,6 @@ internal sealed class SnapshotPerformanceProgress : IDisposable
     {
         lock (_sync)
         {
-            if (_directory is null) return;
             if (!Enum.IsDefined(phase)) throw InvalidProgress();
             double now = _clock.Elapsed.TotalSeconds;
             string previous = _phase.ToString();
@@ -100,35 +100,35 @@ internal sealed class SnapshotPerformanceProgress : IDisposable
         }
     }
 
-    internal void RecordAcceptedCommand(bool configuration)
+    /// <summary>Reports only completed batches after EventStore read-back validation.</summary>
+    internal void RecordBatch(int tenants, int events, int configurations, int snapshots)
     {
         lock (_sync)
         {
-            if (_directory is null) return;
-            if (_phase != Phase.Seeding || _commandsAccepted >= 500_000 || (configuration && _configurationWritesAccepted >= 167_000)) throw InvalidProgress();
-            _commandsAccepted++;
-            if (configuration) _configurationWritesAccepted++;
-            // At most 101 command checkpoints for the full workload, outside rehydration.
-            if (_commandsAccepted == 1 || _commandsAccepted % 5_000 == 0) Write();
+            if (_phase != Phase.Seeding || tenants is < 1 or > SnapshotBenchmarkDataset.BatchSize
+                || tenants > SnapshotBenchmarkDataset.TenantCount - _tenantsSeeded
+                || events != tenants * SnapshotBenchmarkDataset.EventsPerTenant || configurations != tenants * 167
+                || snapshots != (EffectiveInterval <= SnapshotBenchmarkDataset.EventsPerTenant ? tenants : 0))
+            {
+                throw InvalidProgress();
+            }
+
+            _eventsSeeded += events;
+            _configurationEventsSeeded += configurations;
+            _tenantsSeeded += tenants;
+            _snapshotsSeeded += snapshots;
+            Write();
         }
     }
 
-    internal void RecordSeededTenant()
-    {
-        lock (_sync)
-        {
-            if (_directory is null) return;
-            if (_phase != Phase.Seeding || _tenantsSeeded >= 1_000 || _commandsAccepted < (_tenantsSeeded + 1) * 500) throw InvalidProgress();
-            _tenantsSeeded++;
-            if (_tenantsSeeded % 10 == 0) Write();
-        }
-    }
+    /// <summary>Refuses to infer a snapshot policy when a persisted override may apply.</summary>
+    internal int EffectiveInterval => _persistedPolicyResolverRegistered == false && _snapshotInterval.HasValue
+        ? _snapshotInterval.Value : throw InvalidProgress();
 
     internal void RecordSnapshotInterval(int interval, IntervalSource source, bool persistedPolicyResolverRegistered)
     {
         lock (_sync)
         {
-            if (_directory is null) return;
             if (interval < 10 || !Enum.IsDefined(source)) throw InvalidProgress();
             _snapshotInterval = interval;
             _snapshotIntervalSource = source;
@@ -141,7 +141,6 @@ internal sealed class SnapshotPerformanceProgress : IDisposable
     {
         lock (_sync)
         {
-            if (_directory is null) return;
             if (elapsed < TimeSpan.Zero || !double.IsFinite(elapsed.TotalSeconds)) throw InvalidProgress();
             _rehydrationSeconds = elapsed.TotalSeconds;
             Write();
@@ -152,8 +151,7 @@ internal sealed class SnapshotPerformanceProgress : IDisposable
     {
         lock (_sync)
         {
-            if (_directory is null) return;
-            if (_phase != Phase.RehydrationComplete || _commandsAccepted != 500_000 || _configurationWritesAccepted != 167_000 || _tenantsSeeded != 1_000
+            if (_phase != Phase.RehydrationComplete || _eventsSeeded != 500_000 || _configurationEventsSeeded != 167_000 || _tenantsSeeded != 1_000
                 || _rehydrationSeconds is null or >= 30 || _failedPhase is not null) throw InvalidProgress();
             _benchmarkPassed = true;
             SetPhase(Phase.AssertionsPassed);
@@ -188,6 +186,7 @@ internal sealed class SnapshotPerformanceProgress : IDisposable
 
     private void Write()
     {
+        if (_directory is null) return;
         try { WriteCore(); }
         catch { throw InvalidProgress(); }
     }
@@ -200,24 +199,33 @@ internal sealed class SnapshotPerformanceProgress : IDisposable
             || !File.ReadAllBytes(path).AsSpan().SequenceEqual(_previousDocument)) throw InvalidProgress();
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(new
         {
-            schemaVersion = 1,
+            schemaVersion = 2,
             phase = _phase.ToString(),
             status = _failedPhase is not null ? "failed" : _benchmarkPassed && _fixtureDisposed ? "passed" : "incomplete",
             failedPhase = _failedPhase?.ToString(),
             benchmarkPassed = _benchmarkPassed,
             fixtureDisposed = _fixtureDisposed,
-            commandsAccepted = _commandsAccepted,
-            configurationWritesAccepted = _configurationWritesAccepted,
+            eventsSeeded = _eventsSeeded,
+            configurationEventsSeeded = _configurationEventsSeeded,
             tenantsSeeded = _tenantsSeeded,
+            snapshotsSeeded = _snapshotsSeeded,
             elapsedSeconds = _clock.Elapsed.TotalSeconds,
             phaseElapsedSeconds = _clock.Elapsed.TotalSeconds - _phaseStarted,
             completedPhaseSeconds = _completedPhaseSeconds,
-            rehydrationSeconds = _rehydrationSeconds,
+            coldCommandSeconds = _rehydrationSeconds,
             optionsSnapshotInterval = _snapshotInterval,
             persistedPolicyResolverRegistered = _persistedPolicyResolverRegistered,
             effectiveSnapshotInterval = _persistedPolicyResolverRegistered == false ? _snapshotInterval : null,
             snapshotIntervalSource = _snapshotIntervalSource?.ToString(),
-            workload = new { tenants = 1_000, commandsPerTenant = 500, configurationKeys = 100, concurrency = 50, documentedSnapshotInterval = 100, rehydrationLimitSeconds = 30 },
+            workload = new
+            {
+                tenants = SnapshotBenchmarkDataset.TenantCount,
+                eventsPerTenant = SnapshotBenchmarkDataset.EventsPerTenant,
+                configurationKeys = SnapshotBenchmarkDataset.ConfigurationKeyCount,
+                batchSize = SnapshotBenchmarkDataset.BatchSize,
+                concurrency = SnapshotBenchmarkDataset.MaxConcurrentActors,
+                coldCommandLimitSeconds = 30,
+            },
         });
         string staging = Path.Combine(_directory!, $"checkpoint-{Guid.NewGuid():N}.tmp");
         try

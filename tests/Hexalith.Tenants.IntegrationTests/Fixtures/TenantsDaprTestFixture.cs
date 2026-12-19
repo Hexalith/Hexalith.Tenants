@@ -38,6 +38,16 @@ namespace Hexalith.Tenants.IntegrationTests.Fixtures;
 public sealed class TenantsDaprTestFixture : TenantsDomainServiceHarness, IAsyncLifetime {
     internal SnapshotPerformanceProgress PerformanceProgress { get; } = SnapshotPerformanceProgress.FromEnvironment();
 
+    /// <summary>Resolves the snapshot policy before constructing any benchmark data.</summary>
+    internal int BenchmarkSnapshotInterval
+    {
+        get
+        {
+            _ = HostServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<SnapshotOptions>>().Value;
+            return PerformanceProgress.EffectiveInterval;
+        }
+    }
+
     /// <inheritdoc/>
     public new async ValueTask InitializeAsync()
     {

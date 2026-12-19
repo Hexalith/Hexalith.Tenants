@@ -81,6 +81,9 @@ public abstract class TenantsDomainServiceHarness : IAsyncLifetime {
     /// <param name="builder">The web-application builder for the test command host.</param>
     protected abstract void ConfigureDomain(WebApplicationBuilder builder);
 
+    /// <summary>Gets services from the running actor host for integration tests.</summary>
+    internal IServiceProvider HostServices => _testHost?.Services ?? throw new InvalidOperationException("Actor host is unavailable.");
+
     /// <summary>Gets the Dapr HTTP endpoint for actor proxy clients.</summary>
     public string DaprHttpEndpoint {
         get {

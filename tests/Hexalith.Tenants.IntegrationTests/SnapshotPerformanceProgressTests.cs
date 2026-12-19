@@ -22,11 +22,13 @@ public sealed class SnapshotPerformanceProgressTests
         using var scope = new ProgressScope();
         using var progress = SnapshotPerformanceProgress.Open(scope.Root, scope.Directory);
         progress.SetPhase(SnapshotPerformanceProgress.Phase.Seeding);
-        progress.RecordAcceptedCommand(configuration: true);
+        progress.RecordSnapshotInterval(100, SnapshotPerformanceProgress.IntervalSource.Default, false);
+        progress.RecordBatch(1, 500, 167, 1);
         using JsonDocument document = scope.Read();
-        document.RootElement.GetProperty("commandsAccepted").GetInt32().ShouldBe(1);
-        document.RootElement.GetProperty("configurationWritesAccepted").GetInt32().ShouldBe(1);
-        document.RootElement.GetProperty("tenantsSeeded").GetInt32().ShouldBe(0);
+        document.RootElement.GetProperty("eventsSeeded").GetInt32().ShouldBe(500);
+        document.RootElement.GetProperty("configurationEventsSeeded").GetInt32().ShouldBe(167);
+        document.RootElement.GetProperty("tenantsSeeded").GetInt32().ShouldBe(1);
+        document.RootElement.GetProperty("snapshotsSeeded").GetInt32().ShouldBe(1);
         document.RootElement.GetProperty("phase").GetString().ShouldBe("Seeding");
         document.RootElement.GetProperty("status").GetString().ShouldBe("incomplete");
         document.RootElement.GetProperty("elapsedSeconds").GetDouble().ShouldBeGreaterThanOrEqualTo(0);
@@ -38,21 +40,21 @@ public sealed class SnapshotPerformanceProgressTests
     }
 
     [Fact]
-    public void SparseCheckpointsNeverCountUnacknowledgedOperations()
+    public void CheckpointsRejectIncompleteBatchesWithoutCountingThem()
     {
         using var scope = new ProgressScope();
         using var progress = SnapshotPerformanceProgress.Open(scope.Root, scope.Directory);
         progress.SetPhase(SnapshotPerformanceProgress.Phase.Seeding);
-        progress.RecordAcceptedCommand(configuration: false);
+        progress.RecordSnapshotInterval(100, SnapshotPerformanceProgress.IntervalSource.Default, false);
         byte[] first = File.ReadAllBytes(scope.Path);
-        for (int i = 1; i < 499; i++) progress.RecordAcceptedCommand(configuration: false);
+        Should.Throw<InvalidOperationException>(() => progress.RecordBatch(1, 499, 167, 1));
+        Should.Throw<InvalidOperationException>(() => progress.RecordBatch(1, 500, 166, 1));
+        Should.Throw<InvalidOperationException>(() => progress.RecordBatch(1, 500, 167, 0));
         File.ReadAllBytes(scope.Path).ShouldBe(first);
-        Should.Throw<InvalidOperationException>(progress.RecordSeededTenant).Message.ShouldBe("performance-progress-invalid");
-        progress.RecordAcceptedCommand(configuration: false);
-        progress.RecordSeededTenant();
+        progress.RecordBatch(1, 500, 167, 1);
         progress.SetPhase(SnapshotPerformanceProgress.Phase.SeedingComplete);
         using JsonDocument document = scope.Read();
-        document.RootElement.GetProperty("commandsAccepted").GetInt32().ShouldBe(500);
+        document.RootElement.GetProperty("eventsSeeded").GetInt32().ShouldBe(500);
         document.RootElement.GetProperty("tenantsSeeded").GetInt32().ShouldBe(1);
     }
 
@@ -75,14 +77,9 @@ public sealed class SnapshotPerformanceProgressTests
         using var scope = new ProgressScope();
         using var progress = SnapshotPerformanceProgress.Open(scope.Root, scope.Directory);
         progress.SetPhase(SnapshotPerformanceProgress.Phase.Seeding);
-        // Counter-only controls, with the real workload's exact mix; no actor operations.
-        for (int tenant = 0; tenant < 1_000; tenant++)
-        {
-            for (int command = 0; command < 500; command++) progress.RecordAcceptedCommand(configuration: command % 3 == 1);
-            progress.RecordSeededTenant();
-        }
-        Should.Throw<InvalidOperationException>(() => progress.RecordAcceptedCommand(configuration: false));
-        Should.Throw<InvalidOperationException>(progress.RecordSeededTenant);
+        progress.RecordSnapshotInterval(100, SnapshotPerformanceProgress.IntervalSource.Default, false);
+        for (int batch = 0; batch < 20; batch++) progress.RecordBatch(50, 25_000, 8_350, 50);
+        Should.Throw<InvalidOperationException>(() => progress.RecordBatch(1, 500, 167, 1));
         progress.SetPhase(SnapshotPerformanceProgress.Phase.RehydrationComplete);
         progress.RecordRehydration(TimeSpan.FromSeconds(30));
         Should.Throw<InvalidOperationException>(progress.BenchmarkPassed);
@@ -91,8 +88,8 @@ public sealed class SnapshotPerformanceProgressTests
         using (JsonDocument beforeDisposal = scope.Read()) beforeDisposal.RootElement.GetProperty("status").GetString().ShouldBe("incomplete");
         progress.FixtureDisposed();
         using JsonDocument document = scope.Read();
-        document.RootElement.GetProperty("commandsAccepted").GetInt32().ShouldBe(500_000);
-        document.RootElement.GetProperty("configurationWritesAccepted").GetInt32().ShouldBe(167_000);
+        document.RootElement.GetProperty("eventsSeeded").GetInt32().ShouldBe(500_000);
+        document.RootElement.GetProperty("configurationEventsSeeded").GetInt32().ShouldBe(167_000);
         document.RootElement.GetProperty("tenantsSeeded").GetInt32().ShouldBe(1_000);
         document.RootElement.GetProperty("status").GetString().ShouldBe("passed");
     }
@@ -127,19 +124,20 @@ public sealed class SnapshotPerformanceProgressTests
         using var scope = new ProgressScope();
         using var progress = SnapshotPerformanceProgress.Open(scope.Root, scope.Directory);
         progress.SetPhase(SnapshotPerformanceProgress.Phase.Seeding);
-        Task writer = Task.Run(() => Parallel.For(0, 10_000, _ => progress.RecordAcceptedCommand(configuration: false)));
+        progress.RecordSnapshotInterval(100, SnapshotPerformanceProgress.IntervalSource.Default, false);
+        Task writer = Task.Run(() => Parallel.For(0, 20, _ => progress.RecordBatch(1, 500, 167, 1)));
         int observations = 0;
         do
         {
             using JsonDocument document = scope.Read();
-            int count = document.RootElement.GetProperty("commandsAccepted").GetInt32();
+            int count = document.RootElement.GetProperty("eventsSeeded").GetInt32();
             (count is >= 0 and <= 10_000).ShouldBeTrue();
             observations++;
         } while (!writer.IsCompleted);
         await writer;
         observations.ShouldBeGreaterThan(0);
         using JsonDocument final = scope.Read();
-        final.RootElement.GetProperty("commandsAccepted").GetInt32().ShouldBe(10_000);
+        final.RootElement.GetProperty("eventsSeeded").GetInt32().ShouldBe(10_000);
     }
 
     [Theory]

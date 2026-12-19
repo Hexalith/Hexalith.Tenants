@@ -24,10 +24,24 @@ pathlib.Path(os.environ['CONTROL_CALL']).write_text(json.dumps({
  'arguments': sys.argv[1:],
  'eventstore': os.environ.get('HEXALITH_EVENTSTORE_RUN_PERFORMANCE_TESTS'),
  'tenants': os.environ.get('HEXALITH_TENANTS_RUN_PERFORMANCE_TESTS'),
+ 'redis': os.environ.get('HEXALITH_EVENTSTORE_TEST_REDIS_PORT'),
  'directory': os.environ.get('HEXALITH_TENANTS_PERFORMANCE_PROGRESS_DIRECTORY')}))
 sys.exit(int(os.environ.get('CONTROL_EXIT', '0')))
 """)
         dotnet.chmod(0o700)
+        docker = self.bin / "docker"
+        docker.write_text("""#!/usr/bin/env bash
+case "$1" in
+    inspect) echo installed-image ;;
+    run) [[ "$*" == "run --rm --detach --publish 127.0.0.1::6379 installed-image" ]] || exit 1
+         echo private-redis ;;
+    port) echo "${CONTROL_ADDRESS:-127.0.0.1:49152}" ;;
+    rm) [[ "$*" == "rm --force private-redis" ]] || exit 1
+        touch "$RUNNER_TEMP/removed" ;;
+    *) exit 1 ;;
+esac
+""")
+        docker.chmod(0o700)
         self.output = self.root / "output"
         self.call = self.root / "call.json"
         self.environment = {**os.environ, "RUNNER_TEMP": str(self.root), "GITHUB_OUTPUT": str(self.output),
@@ -51,7 +65,8 @@ sys.exit(int(os.environ.get('CONTROL_EXIT', '0')))
                          "--configuration", "Release", "--no-build", "--no-restore", "--stop-on-fail", "off",
                          "--filter-trait", "Category=Performance", "--minimum-expected-tests", "1", "--fail-skips", "on",
                          "--results-directory", "TestResults/performance", "--report-xunit-trx", "--report-xunit-trx-filename", "perf-results.trx"],
-                         "eventstore": "1", "tenants": "1", "directory": str(directory)})
+                         "eventstore": "1", "tenants": "1", "redis": "49152", "directory": str(directory)})
+        self.assertTrue((self.root / "removed").exists())
         self.assertEqual(outputs["progress_path"], str(directory / "progress.json"))
         self.assertEqual(directory.stat().st_mode & 0o777, 0o700)
         self.assertEqual((directory / "progress.json").stat().st_mode & 0o777, 0o600)
@@ -60,9 +75,20 @@ sys.exit(int(os.environ.get('CONTROL_EXIT', '0')))
     def test_failed_process_retains_incomplete_launch_observation_and_original_exit(self):
         _, _, directory = self.launch(23)
         self.assertEqual(json.loads((directory / "progress.json").read_text()),
-                         {"schemaVersion": 1, "phase": "RunnerStarting", "status": "incomplete"})
+                         {"schemaVersion": 2, "phase": "RunnerStarting", "status": "incomplete"})
+        self.assertTrue((self.root / "removed").exists())
         self.assertEqual(self.run_script("cleanup", str(directory)).returncode, 0)
         self.assertFalse(directory.exists())
+
+    def test_invalid_port_cannot_fall_back_to_shared_storage(self):
+        for address in ("127.0.0.1:0", "127.0.0.1:65536", "0.0.0.0:49152"):
+            with self.subTest(address=address):
+                self.environment["CONTROL_ADDRESS"] = address
+                result = self.run_script("daily")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("performance-redis-port-invalid", result.stderr)
+                self.assertFalse(self.call.exists())
+                (self.root / "removed").unlink()
 
     def test_cleanup_removes_only_its_private_owned_directory(self):
         foreign = self.root / "foreign"
