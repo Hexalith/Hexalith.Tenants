@@ -14,7 +14,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const [configuration = 'Debug', browser = 'google-chrome-stable', timeoutSeconds = '30'] = process.argv.slice(2);
 assert.match(timeoutSeconds, /^[1-9][0-9]*$/);
 const temporary = await mkdtemp(join(tmpdir(), 'tenants-status-label-'));
-let chrome, socket, server, deadline;
+let chrome, chromeClosed, socket, server, deadline;
 try {
     const executable = join(root, 'tests/Hexalith.Tenants.UI.Tests/bin', configuration, 'net11.0/Hexalith.Tenants.UI.Tests');
     const exported = spawnSync(executable, ['-class', 'Hexalith.Tenants.UI.Tests.Components.StatusFilterLabelRenderingTests'], {
@@ -49,6 +49,7 @@ try {
         '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
         `--user-data-dir=${temporary}/profile`, 'about:blank'], { stdio: 'ignore' });
     await once(chrome, 'spawn');
+    chromeClosed = once(chrome, 'close');
     deadline = setTimeout(() => {
         console.error(`Chromium status label validation exceeded ${timeoutSeconds}s.`);
         chrome.kill('SIGKILL');
@@ -58,6 +59,7 @@ try {
     let port;
     while (!port) {
         assert.equal(chrome.exitCode, null, 'Chromium exited before CDP became ready');
+        assert.equal(chrome.signalCode, null, 'Chromium was terminated before CDP became ready');
         try { [port] = (await readFile(`${temporary}/profile/DevToolsActivePort`, 'utf8')).split('\n'); }
         catch { await delay(25); }
     }
@@ -187,10 +189,13 @@ try {
 } finally {
     clearTimeout(deadline);
     socket?.close();
-    if (chrome?.pid && chrome.exitCode === null) {
-        chrome.kill('SIGKILL');
-        await once(chrome, 'exit');
+    if (chromeClosed) {
+        // Let Chrome flush its profile and stop its child processes before removing their files.
+        if (chrome.exitCode === null && chrome.signalCode === null) chrome.kill('SIGTERM');
+        const forceStop = setTimeout(() => chrome.kill('SIGKILL'), 5000);
+        try { await chromeClosed; }
+        finally { clearTimeout(forceStop); }
     }
     if (server) await new Promise(resolve => server.close(resolve));
-    await rm(temporary, { recursive: true, force: true });
+    await rm(temporary, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }

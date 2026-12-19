@@ -1717,16 +1717,36 @@ public partial class CommandApiRuntimeIntegrationTests {
     }
 
     [Fact]
+    public async Task AdministratorReadPermissionCannotDispatchSetGlobalAdministrator() {
+        ICommandRouter router = Substitute.For<ICommandRouter>();
+        ICommandStatusStore statusStore = Substitute.For<ICommandStatusStore>();
+        await using var factory = new TenantGatewayTestHost(router, statusStore);
+        using HttpClient client = CreateClientWithBearer(factory, CreateJwt("platform-reader", claims:
+        [
+            new Claim("eventstore:tenant", "tenant-a"),
+            new Claim("eventstore:permission", "global-administrators:read"),
+            new Claim("global_admin", "true", ClaimValueTypes.Boolean),
+        ]));
+
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", CreateSetGlobalAdministratorRequest());
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
+        await statusStore.DidNotReceiveWithAnyArgs().ReadStatusAsync(default!, default!, default);
+    }
+
+    [Fact]
     public async Task Commands_endpoint_returns_409_problem_details_for_duplicate_SetGlobalAdministrator_without_success_copy() {
+        Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateSetGlobalAdministratorRequest();
         ICommandRouter router = Substitute.For<ICommandRouter>();
         _ = router.RouteCommandAsync(Arg.Any<SubmitPipelineCommand>(), Arg.Any<CancellationToken>())
             .Returns(new CommandProcessingResult(
                 false,
                 "Domain rejection: GlobalAdministratorAlreadyExistsRejection",
-                "global-admin-duplicate"));
+                request.MessageId));
 
         ICommandStatusStore statusStore = Substitute.For<ICommandStatusStore>();
-        _ = statusStore.ReadStatusAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        _ = statusStore.ReadStatusAsync("system", request.MessageId, Arg.Any<CancellationToken>())
             .Returns(new CommandStatusRecord(
                 CommandStatus.Rejected,
                 DateTimeOffset.UtcNow,
@@ -1734,12 +1754,15 @@ public partial class CommandApiRuntimeIntegrationTests {
                 1,
                 typeof(GlobalAdministratorAlreadyExistsRejection).FullName,
                 null,
-                null));
+                null,
+                MessageId: request.MessageId,
+                CorrelationId: request.MessageId) { Domain = request.Domain });
 
         await using var factory = new TenantGatewayTestHost(
             router,
             statusStore,
-            Substitute.For<ICommandArchiveStore>());
+            Substitute.For<ICommandArchiveStore>(),
+            useLegacyStatusAdapter: false);
         string token = CreateJwt(
             "platform-admin",
             claims:
@@ -1749,11 +1772,13 @@ public partial class CommandApiRuntimeIntegrationTests {
                 new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
-        Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateSetGlobalAdministratorRequest();
 
-        HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
         string problemJson = await response.Content.ReadAsStringAsync();
 
+        await router.Received(1).RouteCommandAsync(
+            Arg.Is<SubmitPipelineCommand>(command => command.MessageId == request.MessageId), Arg.Any<CancellationToken>());
+        await statusStore.Received().ReadStatusAsync("system", request.MessageId, Arg.Any<CancellationToken>());
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
         ProblemDetails? details = JsonSerializer.Deserialize<ProblemDetails>(problemJson, ProblemDetailsJsonOptions);
@@ -2560,6 +2585,7 @@ public partial class CommandApiRuntimeIntegrationTests {
     [InlineData("tenant_id", "tenant-a", null, null, "tenant-a")]
     [InlineData("tid", "tenant-a", null, null, "tenant-a")]
     [InlineData("tenant_id", "tenant-a", "tid", "tenant-b", "tenant-a tenant-b")]
+    [InlineData("tenants", "tenant-a TENANT-A", null, null, "tenant-a")]
     public async Task Commands_endpoint_returns_202_when_jwt_uses_supported_source_claim_shape(
         string claim1Type, string claim1Value, string? claim2Type, string? claim2Value, string expectedTenants) {
         ArgumentException.ThrowIfNullOrWhiteSpace(expectedTenants);
@@ -2673,6 +2699,23 @@ public partial class CommandApiRuntimeIntegrationTests {
 
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await response.Content.ReadAsStringAsync()).ShouldBeEmpty();
+        await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
+    }
+
+    [Theory]
+    [InlineData(2, " tenants:update")]
+    [InlineData(65, "tenants:update")]
+    public async Task InvalidPermissionSetsFailBeforeDispatchEvenWithAnExactGrant(int count, string last)
+    {
+        ICommandRouter router = Substitute.For<ICommandRouter>();
+        await using var host = new TenantGatewayTestHost(router);
+        IEnumerable<Claim> claims = Enumerable.Range(1, count)
+            .Select(index => new Claim("eventstore:permission", index == count ? last : "tenants:update"));
+        using HttpClient client = CreateClientWithBearer(host, CreateJwt("admin-user", claims: claims));
+
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", CreateUpdateTenantRequest());
+
+        await AssertInvalidAuthorityAsync(response);
         await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
     }
 

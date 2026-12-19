@@ -14,17 +14,25 @@ namespace Hexalith.Tenants.Server.Tests.Support;
 
 internal static class GlobalAdministratorSourceFixture
 {
-    /// <summary>Models the authenticated workload identity supplied to the SDK after token validation.</summary>
-    internal static IHttpContextAccessor BoundActor(string actor)
+    /// <summary>Models an authenticated workload with a verified actor binding.</summary>
+    internal static IHttpContextAccessor BoundActor(string actor) => Workload(actor);
+
+    /// <summary>Models workload authentication independently of the optional actor binding.</summary>
+    internal static IHttpContextAccessor Workload(string? actor)
     {
+        var identity = new ClaimsIdentity([
+            new Claim(EventStoreWorkloadAuthenticationDefaults.WorkloadClaimType, "eventstore"),
+            new Claim(EventStoreWorkloadAuthenticationDefaults.OperationClaimType, EventStoreWorkloadOperations.DomainServiceProcess),
+        ], EventStoreWorkloadAuthenticationDefaults.WorkloadScheme);
+        if (actor is not null)
+        {
+            identity.AddClaim(new Claim(EventStoreWorkloadAuthenticationDefaults.ActorBindingClaimType, actor));
+        }
+
         var accessor = Substitute.For<IHttpContextAccessor>();
         accessor.HttpContext.Returns(new DefaultHttpContext
         {
-            User = new ClaimsPrincipal(new ClaimsIdentity([
-                new Claim(EventStoreWorkloadAuthenticationDefaults.WorkloadClaimType, "eventstore"),
-                new Claim(EventStoreWorkloadAuthenticationDefaults.OperationClaimType, EventStoreWorkloadOperations.DomainServiceProcess),
-                new Claim(EventStoreWorkloadAuthenticationDefaults.ActorBindingClaimType, actor),
-            ], EventStoreWorkloadAuthenticationDefaults.WorkloadScheme)),
+            User = new ClaimsPrincipal(identity),
         });
         return accessor;
     }

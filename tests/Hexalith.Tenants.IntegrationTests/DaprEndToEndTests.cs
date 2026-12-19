@@ -1,5 +1,7 @@
 #pragma warning disable CA2007
 
+using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 using Dapr.Actors;
@@ -43,6 +45,44 @@ public class DaprEndToEndTests : IDisposable {
     public void Dispose() {
         _daprTestLease.Dispose();
         GC.SuppressFinalize(this);
+    }
+
+    [DaprFact]
+    public async Task ProcessRejectsDirectAdministratorEnvelopeWithoutWorkloadCredentials()
+    {
+        _fixture.SkipIfUnavailable();
+        var command = CreateTenantCommand(new CreateTenant($"t-direct-{Guid.NewGuid():N}", "Direct", "Untrusted"));
+        using var client = new HttpClient();
+
+        using HttpResponseMessage response = await client.PostAsJsonAsync(
+            $"{_fixture.AppEndpoint}/process", new DomainServiceRequest(command, null), TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        IAggregateActor proxy = CreateActorProxy(CreateActorProxyFactory(), command);
+        (await proxy.GetCurrentSequenceAsync()).ShouldBe(0);
+        (await proxy.GetEventsAsync(0)).ShouldBeEmpty();
+    }
+
+    [DaprFact]
+    public async Task AuthenticatedActorCannotCreateTenantWithAnUnverifiedAdministratorFlag()
+    {
+        _fixture.SkipIfUnavailable();
+        string tenantId = $"t-unverified-{Guid.NewGuid():N}";
+        CommandEnvelope command = CreateTenantCommand(new CreateTenant(tenantId, "Unverified", null)) with
+        {
+            UserId = "non-administrator",
+        };
+        IAggregateActor proxy = CreateActorProxy(CreateActorProxyFactory(), command);
+
+        CommandProcessingResult result = await proxy.ProcessCommandAsync(command);
+
+        result.Accepted.ShouldBeFalse();
+        EventEnvelope persisted = await AssertPersistedOnceAsync<InsufficientPermissionsRejection>(proxy, command, 1);
+        InsufficientPermissionsRejection rejection = JsonSerializer.Deserialize<InsufficientPermissionsRejection>(persisted.Payload).ShouldNotBeNull();
+        rejection.ActorUserId.ShouldBe(command.UserId);
+        rejection.TenantId.ShouldBe(tenantId);
+        rejection.CommandName.ShouldBe(nameof(CreateTenant));
+        (await proxy.GetCurrentSequenceAsync()).ShouldBe(1);
     }
 
     [DaprFact]
@@ -985,7 +1025,7 @@ public class DaprEndToEndTests : IDisposable {
             JsonSerializer.SerializeToUtf8Bytes(command),
             UniqueIdHelper.GenerateSortableUniqueStringId(),
             null,
-            "test-user",
+            TenantsDaprTestFixture.VerifiedGlobalAdministrator,
             GlobalAdminExtensions());
 
     private static CommandEnvelope CreateGlobalAdminCommand<T>(

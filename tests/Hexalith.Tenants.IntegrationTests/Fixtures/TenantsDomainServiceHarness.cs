@@ -289,13 +289,13 @@ public abstract class TenantsDomainServiceHarness : IAsyncLifetime {
             EnvironmentName = Microsoft.Extensions.Hosting.Environments.Development,
         });
 
-        // The real actor and domain receiver share one sidecar. Bind both ends to its physical app ID.
+        // Use the SDK issuer on outbound actor calls and validate its signed bindings on /process.
         builder.Configuration[DaprAppChannelToken.ConfigurationKey] = _channelToken;
         builder.Configuration["Authentication:JwtBearer:Issuer"] = "tenants-dapr-fixture";
         builder.Configuration["Authentication:JwtBearer:Audience"] = AppId;
         builder.Configuration["Authentication:JwtBearer:SigningKey"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         builder.Configuration["Authentication:JwtBearer:AllowInsecureSymmetricKey"] = "true";
-        builder.Configuration["Authentication:JwtBearer:RequireHttpsMetadata"] = "false";
+        // The actor and domain service share a single sidecar in this fixture.
         builder.Configuration["Authentication:WorkloadIssuer:Workload"] = AppId;
         builder.Configuration["Authentication:Workload:Audience"] = AppId;
         builder.Configuration["Authentication:Workload:AllowedCallers:0"] = AppId;
