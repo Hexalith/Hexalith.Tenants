@@ -167,7 +167,12 @@ class SourceCatalogProfileProvisioningTests(unittest.TestCase):
                         prefix = admin + group + "__"
                         self.assertEqual({key: value for key, value in values.items() if key.startswith(prefix)},
                                          {prefix + "0": expected})
-                    self.assertEqual(diagnostics.getvalue().count("::add-mask::"), 2)
+                    ring = values["Tenants__DevelopmentRouteCatalog__DigestKeys__development-v1"]
+                    signer = values["TENANTS_SOURCE_CATALOG_SIGNING_KEY"]
+                    # Never include key material in assertion diagnostics.
+                    self.assertTrue(bool(ring and signer) and ring != signer)
+                    self.assertTrue(diagnostics.getvalue() == f"::add-mask::{ring}\n::add-mask::{signer}\n")
+                    self.assertFalse(any(key in output.read_text(encoding="utf-8") for key in (ring, signer)))
                     self.assertEqual(set(evidence["components"]), {path.name for path in source.parent.glob("*.yaml")} | {"secrets.json"})
                     for name in ("statestore.yaml", "pubsub.yaml", "configstore.yaml"):
                         component = Path(evidence["privateDirectory"]) / "components" / name
