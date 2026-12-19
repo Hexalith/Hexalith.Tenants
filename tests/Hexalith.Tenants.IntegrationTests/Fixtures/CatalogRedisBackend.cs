@@ -65,8 +65,16 @@ internal static class CatalogRedisBackend
     }
 
     /// <summary>Validates receipt, producer, job and component identities before every direct read.</summary>
-    internal static int DatabaseNumber()
+    internal static int DatabaseNumber() => DatabaseNumber(out _);
+
+    /// <summary>Recognizes only the authenticated UI worker after verifying its cold DB4 receipt.</summary>
+    internal static bool IsColdAuthenticatedUi =>
+        Environment.GetEnvironmentVariable("TENANTS_LIVE_REQUIRE_COLD_BOOTSTRAP") == "true"
+        && DatabaseNumber(out bool authenticatedUi) == 4 && authenticatedUi;
+
+    private static int DatabaseNumber(out bool authenticatedUi)
     {
+        authenticatedUi = false;
         if (!AspireTopologyFixture.IsSourceCatalogProfile) return 0;
         try
         {
@@ -145,6 +153,8 @@ internal static class CatalogRedisBackend
                     if (entries.Length != 1 || entries[0].GetProperty("value").GetString() != value) throw Invalid();
                 }
             }
+            authenticatedUi = receipt.TryGetProperty("profile", out JsonElement profile)
+                && profile.ValueKind == JsonValueKind.String && profile.GetString() == "authenticated-ui";
             return selected;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

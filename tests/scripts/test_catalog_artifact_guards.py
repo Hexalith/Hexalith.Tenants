@@ -1,10 +1,14 @@
 """Exercise the ordinary pack lifecycle against real stale and qualified DLLs."""
 
+import asyncio
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import unittest
@@ -12,6 +16,144 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGES = ('Contracts', 'Server', 'Client', 'Testing', 'Aspire')
+
+
+@dataclass(frozen=True)
+class GuardCase:
+    project: str
+    target: str
+    properties: tuple[str, ...]
+    diagnostics: tuple[str, ...] = ()
+
+
+async def guard_result(stream, project):
+    """Read through one serialized task's completion marker, including its diagnostics."""
+    lines = []
+    while raw := await stream.readline():
+        line = raw.decode().rstrip('\r\n')
+        if not line.strip().startswith('GuardResult|'):
+            lines.append(line)
+            continue
+        _, path, outcome = line.strip().split('|')
+        if path != project or outcome not in ('true', 'false'):
+            raise AssertionError(f'Unexpected or duplicate guard result for {project}: {line}')
+        return outcome == 'true', lines
+    raise AssertionError(f'Missing guard result for {project}: {lines}')
+
+
+def check_guard_result(project, case, result):
+    succeeded, lines = result
+    errors = [line for line in lines if ': error ' in line]
+    if succeeded != (not case.diagnostics) or len(errors) != int(bool(case.diagnostics)):
+        raise AssertionError(f'Unexpected guard outcome for {project}: {result}')
+    if case.diagnostics and (not errors[0].endswith(f'[{project}]')
+                             or any(text not in errors[0] for text in case.diagnostics)):
+        raise AssertionError(f'Expected {case.diagnostics} from {project}, got {errors[0]}')
+    if list(Path(project).parent.rglob('*.nupkg')):
+        raise AssertionError(f'Guard evaluation produced a package for {project}')
+
+
+async def run_guard_batch(test, command, fixture, environment, projects, timeout):
+    process = await asyncio.create_subprocess_exec(
+        *command, cwd=fixture, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        start_new_session=os.name == 'posix')
+    try:
+        for project, case in projects.items():
+            try:
+                result = await asyncio.wait_for(guard_result(process.stdout, project), timeout)
+            except asyncio.TimeoutError:
+                raise AssertionError(f'Guard timed out after {timeout}s for {project}: {case}') from None
+            with test.subTest(project=case.project, target=case.target, properties=case.properties):
+                check_guard_result(project, case, result)
+        trailing, _ = await asyncio.wait_for(process.communicate(), timeout)
+        test.assertFalse(trailing.strip(), f'Unexpected trailing output: {trailing}')
+        test.assertEqual(process.returncode, int(any(case.diagnostics for case in projects.values())))
+    finally:
+        if process.returncode is None:
+            try:
+                if os.name == 'posix':
+                    os.killpg(process.pid, signal.SIGKILL)
+                else:
+                    process.kill()
+            except ProcessLookupError:
+                pass
+            await asyncio.wait_for(process.communicate(), 5)
+
+
+def run_guards(test, fixture, environment, cases, *, timeout):
+    # A unique project directory keeps obj/bin, target caching and error ownership
+    # independent. ErrorAndContinue runs every case while still failing MSBuild.
+    with tempfile.TemporaryDirectory(dir=fixture, prefix='guard-cases-') as temporary:
+        root = Path(temporary)
+        for offset in range(0, len(cases), 32):
+            driver = ET.Element('Project')
+            target = ET.SubElement(driver, 'Target', Name='EvaluateGuards')
+            projects = {}
+            for index, case in enumerate(cases[offset:offset + 32], offset):
+                project = root / str(index) / Path(case.project).name
+                project.parent.mkdir()
+                shutil.copyfile(fixture / case.project, project)
+                projects[str(project)] = case
+                properties = (*case.properties, f'PackageOutputPath={project.parent / "packages"}')
+                ET.SubElement(target, 'MSBuild', Projects=str(project), Targets=case.target,
+                              Properties=';'.join(properties), BuildInParallel='false',
+                              ContinueOnError='ErrorAndContinue')
+                ET.SubElement(target, 'Message', Importance='High',
+                              Text=f'GuardResult|{project}|$(MSBuildLastTaskResult)')
+            path = root / 'Batch.proj'
+            ET.ElementTree(driver).write(path, encoding='unicode')
+            command = ['dotnet', 'msbuild', str(path), '-nologo', '-nr:false', '-m:1', '-tl:off',
+                       '-verbosity:minimal', '-clp:NoSummary;ForceNoAlign']
+            asyncio.run(run_guard_batch(test, command, fixture, {**environment, 'DOTNET_CLI_UI_LANGUAGE': 'en-US'},
+                                        projects, timeout))
+
+
+class GuardResultTests(unittest.TestCase):
+    def test_missing_duplicate_and_unknown_results_are_rejected(self):
+        async def read(output):
+            stream = asyncio.StreamReader()
+            stream.feed_data(output.encode())
+            stream.feed_eof()
+            for project in ('a', 'b'):
+                await guard_result(stream, project)
+
+        for output in ('GuardResult|a|false', 'GuardResult|a|false\nGuardResult|a|false',
+                       'GuardResult|a|true\nGuardResult|other|false'):
+            with self.subTest(output=output), self.assertRaises(AssertionError):
+                asyncio.run(read(output))
+
+    def test_deadline_restarts_only_after_a_complete_guard_result(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            projects = {str(Path(temporary) / name): GuardCase(name, 'PrepareForBuild', ())
+                        for name in ('first', 'second', 'stalled')}
+            first, second, _ = projects
+            child = f"""import time
+for project in ({first!r}, {second!r}):
+    time.sleep(0.6)
+    print('GuardResult|' + project + '|true')
+for _ in range(50):
+    time.sleep(0.1)
+    print('still working')
+"""
+            with self.assertRaisesRegex(AssertionError, 'timed out after 1s for .*stalled.*PrepareForBuild'):
+                asyncio.run(run_guard_batch(self, [sys.executable, '-u', '-c', child], temporary, os.environ,
+                                            projects, timeout=1))
+
+    def test_a_rejected_case_cannot_pass_package_or_borrow_another_error(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            project = str(Path(temporary) / 'guard.csproj')
+            case = GuardCase(project, 'PrepareForBuild', (), ('expected', 'exact'))
+            valid = (False, [f'guard: error : expected exact [{project}]'])
+            check_guard_result(project, case, valid)
+            for result in ((True, []), (False, ['guard: error : expected exact [other.csproj]']),
+                           (False, [f'guard: error : expected [{project}]']), (False, [])):
+                with self.subTest(result=result), self.assertRaises(AssertionError):
+                    check_guard_result(project, case, result)
+            package = Path(temporary) / 'packages' / 'nested' / 'unexpected.nupkg'
+            package.parent.mkdir(parents=True)
+            package.touch()
+            with self.assertRaises(AssertionError):
+                check_guard_result(project, case, valid)
 
 
 class CatalogArtifactPackTests(unittest.TestCase):
@@ -124,15 +266,13 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     compatible = run('build', 'PackFixtures.slnx', *common, '-warnaserror',
                                      '-p:HexalithEventStoreVersion=' + sdk)
                     self.assertEqual(compatible.returncode, 0, compatible.stdout + compatible.stderr)
+            package_mode = ('UseHexalithProjectReferences=false', 'UseNuGetDeps=true')
+            guards = []
             for mcp, accepted in (('6.0.0', True), ('5.0.3', False)):
-                with self.subTest(explicit_sdk='6.0.0', mcp=mcp):
-                    paired = run('msbuild', project('Contracts'), '-nologo',
-                                 '-target:ValidateCatalogSdkSelection;ValidateCanonicalBoundaryPackageCohort',
-                                 '-p:UseHexalithProjectReferences=false', '-p:UseNuGetDeps=true',
-                                 '-p:HexalithEventStoreVersion=6.0.0', '-p:HexalithMcpCliVersion=' + mcp)
-                    self.assertEqual(paired.returncode == 0, accepted, paired.stdout + paired.stderr)
-                    if not accepted:
-                        self.assertIn("Catalog SDK selection '6.0.0' is not qualified", paired.stdout + paired.stderr)
+                guards.append(GuardCase(project('Contracts'),
+                    'ValidateCatalogSdkSelection;ValidateCanonicalBoundaryPackageCohort',
+                    (*package_mode, 'HexalithEventStoreVersion=6.0.0', 'HexalithMcpCliVersion=' + mcp),
+                    () if accepted else ("Catalog SDK selection '6.0.0' is not qualified",)))
             # Builds supplies the default SDK. Tenants pins the CLI independently.
             catalog = ET.parse(parent / 'Hexalith.Builds/Props/Directory.Packages.props')
             defaults = catalog.findall('PropertyGroup/HexalithEventStoreVersion')
@@ -150,13 +290,10 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     ('5.0.4', '5.0.4', True),
                     ('5.0.4', '6.0.0', False),
                     ('5.0.4-preview.1', '5.0.4-preview.1', False)):
-                with self.subTest(selected_mcp=selected_mcp, catalog_mcp=catalog_mcp):
-                    guard = run('msbuild', project('Contracts'), '-nologo', '-target:ValidateCanonicalBoundaryPackageCohort',
-                                '-p:Configuration=Release', '-p:UseHexalithProjectReferences=false', '-p:UseNuGetDeps=true',
-                                f'-p:HexalithMcpCliVersion={selected_mcp}', f'-p:HexalithCatalogMcpCliVersion={catalog_mcp}')
-                    self.assertEqual(guard.returncode == 0, should_pass, guard.stdout + guard.stderr)
-                    if not should_pass:
-                        self.assertIn('Canonical Tenants packages require McpCli.Abstractions 6.0.0', guard.stdout + guard.stderr)
+                guards.append(GuardCase(project('Contracts'), 'ValidateCanonicalBoundaryPackageCohort',
+                    ('Configuration=Release', *package_mode, f'HexalithMcpCliVersion={selected_mcp}',
+                     f'HexalithCatalogMcpCliVersion={catalog_mcp}'),
+                    () if should_pass else ('Canonical Tenants packages require McpCli.Abstractions 6.0.0',)))
             for package in PACKAGES:
                 with self.subTest(old_mcpcli_current_package=package):
                     output = parent / ('old-mcpcli-rejected-' + package)
@@ -175,10 +312,10 @@ class CatalogArtifactPackTests(unittest.TestCase):
                         self.assertIn('Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0', packed.stdout + packed.stderr)
                         self.assertFalse(list(output.glob('*.nupkg')))
                         for entry in ('CollectPackageReferences', 'PrepareForBuild'):
-                            rejected = run('msbuild', project(package), '-nologo', '-target:' + entry,
-                                           '-p:HexalithEventStoreFromSource=false', '-p:HexalithEventStoreVersion=' + sdk)
-                            self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
-                            self.assertIn('Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0', rejected.stdout + rejected.stderr)
+                            guards.append(GuardCase(project(package), entry,
+                                ('HexalithEventStoreFromSource=false', 'HexalithEventStoreVersion=' + sdk),
+                                ('Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0',)))
+            run_guards(self, fixture, environment, guards, timeout=120)
 
             for package, namespace, attribute, declaration, members in (
                     ('Contracts', 'Hexalith.EventStore.Contracts.Routing', 'RouteCatalogDeclarationSource',
@@ -273,44 +410,32 @@ class CatalogArtifactPackTests(unittest.TestCase):
             cohort_diagnostic = 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'
             mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 6.0.0'
 
-            def evaluate(entry, sdk, use_published_sdk, *extra_args):
-                return subprocess.run(
-                    ['dotnet', 'msbuild', host_project, '-nologo', '-nr:false', '-target:' + entry,
-                     '-p:UseHexalithProjectReferences=false', '-p:UseNuGetDeps=true',
-                     '-p:HexalithEventStoreFromSource=false', '-p:HexalithEventStoreVersion=' + sdk,
-                     '-p:HexalithUsePublishedSdkForHostedTests=' + use_published_sdk, *extra_args],
-                    cwd=fixture, env=environment, capture_output=True, text=True, timeout=60)
+            guards = []
+
+            def add(entry, sdk, use_published_sdk, diagnostic=None, *extra):
+                properties = ('UseHexalithProjectReferences=false', 'UseNuGetDeps=true',
+                              'HexalithEventStoreFromSource=false', 'HexalithEventStoreVersion=' + sdk,
+                              'HexalithUsePublishedSdkForHostedTests=' + use_published_sdk, *extra)
+                guards.append(GuardCase(host_project, entry, properties, (diagnostic,) if diagnostic else ()))
 
             for use_published_sdk in ('false', 'true'):
                 for sdk in ('4.0.4', '5.0.1', '5.2.0'):
                     for entry in ('CollectPackageReferences', 'PrepareForBuild'):
-                        with self.subTest(rejected_host_sdk=sdk, entry=entry, use_published_sdk=use_published_sdk):
-                            rejected = evaluate(entry, sdk, use_published_sdk)
-                            self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
-                            self.assertIn(cohort_diagnostic, rejected.stdout + rejected.stderr)
-
+                        add(entry, sdk, use_published_sdk, cohort_diagnostic)
                 for sdk in ('4.0.4', '5.0.1'):
                     for entry in ('Publish', 'PublishContainer'):
-                        with self.subTest(rejected_host_nobuild=sdk, entry=entry, use_published_sdk=use_published_sdk):
-                            rejected = evaluate(entry, sdk, use_published_sdk, '-p:NoBuild=true')
-                            self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
-                            self.assertIn(cohort_diagnostic, rejected.stdout + rejected.stderr)
-
+                        add(entry, sdk, use_published_sdk, cohort_diagnostic, 'NoBuild=true')
                 for entry in ('CollectPackageReferences', 'PrepareForBuild', 'Publish', 'PublishContainer'):
-                    with self.subTest(rejected_host_mcpcli=entry, use_published_sdk=use_published_sdk):
-                        extra = ('-p:HexalithMcpCliVersion=2.0.0', '-p:NoBuild=true') if entry in ('Publish', 'PublishContainer') else ('-p:HexalithMcpCliVersion=2.0.0',)
-                        rejected = evaluate(entry, '5.6.0', use_published_sdk, *extra)
-                        self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
-                        self.assertIn(mcp_diagnostic, rejected.stdout + rejected.stderr)
+                    extra = ('NoBuild=true',) if entry in ('Publish', 'PublishContainer') else ()
+                    add(entry, '5.6.0', use_published_sdk, mcp_diagnostic, 'HexalithMcpCliVersion=2.0.0', *extra)
 
             for sdk in ('5.3.0', '5.3.1', '5.4.0', '5.5.1', '5.5.2', '5.6.0', '5.7.1', '5.8.0'):
                 entries = ('CollectPackageReferences', 'PrepareForBuild') if sdk in ('5.3.0', '5.8.0') else ('CollectPackageReferences',)
                 hosted_modes = ('false', 'true') if sdk in ('5.3.0', '5.8.0') else ('false',)
                 for use_published_sdk in hosted_modes:
                     for entry in entries:
-                        with self.subTest(accepted_host_sdk=sdk, entry=entry, use_published_sdk=use_published_sdk):
-                            accepted = evaluate(entry, sdk, use_published_sdk)
-                            self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+                        add(entry, sdk, use_published_sdk)
+            run_guards(self, fixture, environment, guards, timeout=60)
 
     def test_canonical_boundary_cohort_enforces_exact_three_part_semver_policy(self):
         builds = next(path for path in (ROOT / 'references/Hexalith.Builds', ROOT.parent / 'Hexalith.Builds')
@@ -373,14 +498,19 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     self.assertEqual(properties['HexalithTenantsCatalogSdkVersion'], normalized)
                     self.assertEqual(properties['HexalithTenantsCatalogArtifactsAvailable'], 'true')
 
+            guards = []
+
+            def add(project_path, target, sdk, diagnostics=(), *extra):
+                properties = ('UseHexalithProjectReferences=false', 'UseNuGetDeps=true',
+                              'HexalithEventStoreFromSource=false', 'HexalithMcpCliFromSource=false',
+                              'HexalithEventStoreVersion=' + sdk, *extra)
+                guards.append(GuardCase(project_path, target, properties, diagnostics))
+
             for malformed in ('5.3.0.1', '5.6.0-rc.1', '5.6.0+'):
-                with self.subTest(malformed_sdk_selection=malformed):
-                    rejected_selection = evaluate(projects['Hexalith.Tenants.Contracts'], 'ValidateCatalogSdkSelection', malformed)
-                    self.assertNotEqual(rejected_selection.returncode, 0, rejected_selection.stdout + rejected_selection.stderr)
-                    self.assertIn('is not qualified', rejected_selection.stdout + rejected_selection.stderr)
-                    rejected_published = evaluate(projects['Hexalith.Tenants.Contracts'], 'ValidatePublishedCatalogSdk', malformed)
-                    self.assertNotEqual(rejected_published.returncode, 0, rejected_published.stdout + rejected_published.stderr)
-                    self.assertIn('Published Tenants packages require the qualified EventStore', rejected_published.stdout + rejected_published.stderr)
+                add(projects['Hexalith.Tenants.Contracts'], 'ValidateCatalogSdkSelection', malformed,
+                    ('is not qualified',))
+                add(projects['Hexalith.Tenants.Contracts'], 'ValidatePublishedCatalogSdk', malformed,
+                    ('Published Tenants packages require the qualified EventStore',))
 
             # ValidateCanonicalBoundaryPackageCohort accepts only exact 3-part canonical 5.3.0..5.8.0
             # and rejects aliases, historical cohorts/aliases, and malformed versions across all 5 packages + host.
@@ -390,36 +520,21 @@ class CatalogArtifactPackTests(unittest.TestCase):
                 '5.2.0', '5.2.0.0', '5.2.0+sha',
                 '5.3.0.1', '5.6.0-rc.1', '5.6.0+',
             )
-            for name, project_path in projects.items():
+            cohort = 'ValidateCanonicalBoundaryPackageCohort'
+            for project_path in projects.values():
                 for sdk in ('5.3.0', '5.8.0'):
-                    with self.subTest(project=name, canonical_sdk=sdk):
-                        accepted = evaluate(project_path, 'ValidateCanonicalBoundaryPackageCohort', sdk)
-                        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+                    add(project_path, cohort, sdk)
                 for sdk in rejected_versions:
-                    with self.subTest(project=name, rejected_sdk=sdk):
-                        rejected = evaluate(project_path, 'ValidateCanonicalBoundaryPackageCohort', sdk)
-                        self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
-                        output = rejected.stdout + rejected.stderr
-                        self.assertIn(eventstore_diagnostic, output)
-                        self.assertIn(exact_semver_diagnostic, output)
+                    add(project_path, cohort, sdk, (eventstore_diagnostic, exact_semver_diagnostic))
                 for mcp_override in ('5.0.0', '5.0.1', '5.0.2', '6.0.0.0', '6.0.0+sha', '6.0.0.0+sha'):
-                    with self.subTest(project=name, rejected_mcp_override=mcp_override):
-                        rejected = evaluate(project_path, 'ValidateCanonicalBoundaryPackageCohort', '5.6.0',
-                                            '-p:HexalithMcpCliVersion=' + mcp_override)
-                        self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
-                        output = rejected.stdout + rejected.stderr
-                        self.assertIn(mcp_diagnostic, output)
-                        self.assertIn(exact_semver_diagnostic, output)
+                    add(project_path, cohort, '5.6.0', (mcp_diagnostic, exact_semver_diagnostic),
+                        'HexalithMcpCliVersion=' + mcp_override)
 
             # Prove aliases are blocked in the real restore/build lifecycle even though catalog selection normalizes them.
             for name in ('Hexalith.Tenants.Contracts', 'Hexalith.Tenants'):
                 for alias in ('5.3.0.0', '5.6.0+sha', '5.6.0.0+sha', '5.1.0.0', '5.2.0+sha'):
-                    with self.subTest(lifecycle_project=name, alias=alias):
-                        rejected = evaluate(projects[name], 'CollectPackageReferences', alias)
-                        self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
-                        output = rejected.stdout + rejected.stderr
-                        self.assertIn(eventstore_diagnostic, output)
-                        self.assertIn(exact_semver_diagnostic, output)
+                    add(projects[name], 'CollectPackageReferences', alias, (eventstore_diagnostic, exact_semver_diagnostic))
+            run_guards(self, fixture, environment, guards, timeout=60)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,6 @@
+name: Tenants isolated HTTP catalog profile
+description: Run the selected browser-free worker with the same route checks and diagnostic uploads.
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/authenticated-routes

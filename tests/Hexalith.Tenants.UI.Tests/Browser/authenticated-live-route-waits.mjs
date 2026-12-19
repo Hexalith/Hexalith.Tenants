@@ -1,6 +1,14 @@
 // Functional qualification encloses the finite page/read flow. Performance limits live in their independent suite.
 export const functionalWaitMilliseconds = 150_000;
 
+// Keep the full cadence until the 25 live cases have qualified in both orders.
+// The qualification decision is source-owned, never taken from session data.
+export function combineListViewports(session, bothOrdersQualified = false) {
+    return bothOrdersQualified === true && session?.coldAuthenticatedUi === true
+        && (session.singlePageSeedCount === 1 || session.singlePageSeedCount === 2)
+        && session.listPath === '/tenants' && session.myTenantsPath === '/tenants/my';
+}
+
 export function createFunctionalNavigation(page, check, {
     now = () => performance.now(), setTimer = setTimeout, clearTimer = clearTimeout,
 } = {}) {

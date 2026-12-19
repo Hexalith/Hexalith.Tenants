@@ -16,6 +16,35 @@ namespace Hexalith.Tenants.IntegrationTests;
 /// <summary>Exercises exact corpus credentials using synthetic typed pages without starting a backend.</summary>
 public sealed class AuthenticatedRouteCorpusTokenTests
 {
+    /// <summary>Confirms browser admission requires a single unpaged result containing exactly the expected seeds.</summary>
+    [Fact]
+    public async Task BrowserAdmissionRequiresOneCompletePageOfOnlyTheExpectedSeedsAsync()
+    {
+        AuthenticatedRouteState state = CreateState();
+        TenantSummary other = new("other", "Other seed", TenantStatus.Active);
+        TenantSummary seed = Seed(state);
+        foreach (var (items, previous, count) in new (TenantSummary[], string?, int)[]
+        {
+            ([seed], null, 1),
+            ([other, seed], other.TenantId, 2),
+            ([other, seed], null, 0),
+            ([other, seed], state.TenantId, 0),
+            ([other, seed], "unexpected", 0),
+            ([seed], other.TenantId, 0),
+            ([seed, seed], null, 0),
+            ([other, seed, new("shared", "Unrelated tenant", TenantStatus.Active)], other.TenantId, 0),
+        })
+        {
+            var corpus = await state.ReadCorpusAsync((_, _) => Task.FromResult(Page(items)), previous, TestContext.Current.CancellationToken);
+            corpus.SinglePageSeedCount.ShouldBe(count);
+        }
+
+        var paged = await state.ReadCorpusAsync(
+            (query, _) => Task.FromResult(query.Cursor is null ? Page([other], "next", true) : Page([seed])),
+            other.TenantId, TestContext.Current.CancellationToken);
+        paged.SinglePageSeedCount.ShouldBe(0);
+    }
+
     [Fact]
     public async Task CompletePaginationGrantsOnlyDistinctObservedTenantsAndPreservesTheNarrowToken()
     {

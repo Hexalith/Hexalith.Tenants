@@ -20,6 +20,9 @@ public sealed class AuthenticatedTenantsTopologyFixture : AspireTopologyFixture,
     private Task<string>? _providerErrors;
     private Uri? _issuer;
 
+    /// <summary>Gets the isolated HTTP seed ID reserved for this topology, independent of method order.</summary>
+    internal string HttpRouteSeedId { get; } = AuthenticatedRouteState.NewTenantId();
+
     /// <summary>Gets the checkout containing the maintained identity-provider and browser fixtures.</summary>
     internal static string RepositoryRoot
     {
@@ -96,16 +99,19 @@ public sealed class AuthenticatedTenantsTopologyFixture : AspireTopologyFixture,
 
     /// <summary>Separates repeated native-read qualifications by the existing published admission window.</summary>
     /// <param name="cancellationToken">The qualification's unchanged cancellation/deadline boundary.</param>
-    internal async Task BeginNativeReadQualificationAsync(CancellationToken cancellationToken)
+    /// <returns>Whether another native-read qualification already started in this topology.</returns>
+    internal async Task<bool> BeginNativeReadQualificationAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         // The existing collection/Dapr gate serializes these calls. Either test order gets a fresh
         // window for the second qualification; all source reads and quota settings stay unchanged.
-        if (_nativeReadQualificationStarted)
+        bool followsPrevious = _nativeReadQualificationStarted;
+        if (followsPrevious)
         {
             await Task.Delay(NativeReadAdmissionWindow, cancellationToken);
         }
         _nativeReadQualificationStarted = true;
+        return followsPrevious;
     }
 
     /// <summary>Signs in with the caller's scoped backend token through the production code exchange and retains only the encrypted cookie header.</summary>

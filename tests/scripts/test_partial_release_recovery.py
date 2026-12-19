@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from recovery_execution_fixture import create as create_execution_fixture
 
@@ -311,6 +312,33 @@ class PartialReleaseRecoveryTests(unittest.TestCase):
                              or c[:2] == ["dotnet", "publish"] for c in self.calls()))
 
 
+
+    def test_private_checkouts_survive_mutation_and_failed_capture(self):
+        helper = Path(".hexalith/builds-execution/Github/publish-containers/oci_registry_validator.py")
+        provenance = Path(".hexalith/recovery-workflow-provenance.json")
+        identity = Path(".hexalith/recovery-execution-identity.json")
+        original = {path: (self.root / path).read_bytes() for path in (helper, provenance, Path(".git/HEAD"))}
+        for path in original:
+            (self.root / path).write_text("changed")
+        first = json.loads((self.root / identity).read_text())
+        self.assertEqual(first["builds_root"], str(self.root / ".hexalith/builds-execution"))
+
+        with tempfile.TemporaryDirectory() as temporary:
+            failed = Path(temporary) / "failed"
+            with mock.patch("subprocess.run", side_effect=subprocess.CalledProcessError(1, "capture")):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    create_execution_fixture(failed)
+            self.assertFalse((failed / identity).exists())
+
+            other = Path(temporary) / "other"
+            execution = create_execution_fixture(other)
+            self.assertEqual(execution["source_sha"], self.source_sha)
+            for path, data in original.items():
+                self.assertEqual((other / path).read_bytes(), data)
+                self.assertFalse((other / path).samefile(self.root / path))
+            second = json.loads((other / identity).read_text())
+            self.assertEqual(second["builds_root"], str(other / ".hexalith/builds-execution"))
+            self.assertEqual(second, {**first, "builds_root": second["builds_root"]})
 
     def test_recovery_tooling_must_match_source_approval(self):
         self.environment["HEXALITH_BUILDS_EXECUTION_SHA"] = "b" * 40
