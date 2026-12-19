@@ -1,3 +1,11 @@
+## Historical replay
+
+The 13 Python scripts and snapshots in this packet were one-time verification inputs. They are listed in the [bulk diagnostics removal record](../root-bulk-diagnostics-forward-removal.json) under the former `implementation-artifacts` path. The December cleanup retires the copies restored during the directory migration. Keep the replay scripts and their original inputs together.
+
+For historical inspection use the [complete packet](https://github.com/Hexalith/Hexalith.Tenants/tree/b7d8085fb6765fcd2a317f031f53154b4d536324/_bmad-output/initiative-tenants/evidence/synchronize-update-release-2026-11-14/resumed-parent-integration/fc-ebd-current-gate-repairs) at Tenants commit `b7d8085fb6765fcd2a317f031f53154b4d536324`, tree `834650599814940c17e100f97fe15710279460a4`. The original digest list uses CRLF for the Python snapshots under `before/`. The Git blobs use LF.
+
+## Original decision
+
 This packet contains the bounded repair against FrontComposer `ebd3f76dc0b320d455917c593ff86526b58d0c77`. `owner.patch` is 9,240 bytes, SHA256 `3298b4d6cdaf94e511c8c61a38aee003ae276579cccaa58dc1ae05971c62f9f3`; `handoff.json` binds the three owner files and retained final controls. No commit or publication is claimed.
 
 The mutation manifest adds exactly three existing `explicitExclusions` entries for `Transforms/FormFieldTypeCategory.cs`, `ProjectionRenderStrategy.cs` and `TypeCategory.cs`, assigned to the Story 10-4 SourceTools quality/release-automation role. Each contains only an enum with implicit ordinals. Both authentic 11c native reports contain these source entries with `mutants: []`; they contain no active mutation sites and therefore do not satisfy the unchanged validator's active-target inventory. The new four-case class in the existing Python triage test module checks that exact finite source shape, reproduces all three original target-drift refusals with actual empty entries, accepts the exact accounting, and still rejects an unreported executable target. It does not alter any existing test.
