@@ -1717,16 +1717,36 @@ public partial class CommandApiRuntimeIntegrationTests {
     }
 
     [Fact]
+    public async Task AdministratorReadPermissionCannotDispatchSetGlobalAdministrator() {
+        ICommandRouter router = Substitute.For<ICommandRouter>();
+        ICommandStatusStore statusStore = Substitute.For<ICommandStatusStore>();
+        await using var factory = new TenantGatewayTestHost(router, statusStore);
+        using HttpClient client = CreateClientWithBearer(factory, CreateJwt("platform-reader", claims:
+        [
+            new Claim("eventstore:tenant", "tenant-a"),
+            new Claim("eventstore:permission", "global-administrators:read"),
+            new Claim("global_admin", "true", ClaimValueTypes.Boolean),
+        ]));
+
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", CreateSetGlobalAdministratorRequest());
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        await router.DidNotReceiveWithAnyArgs().RouteCommandAsync(default!, default);
+        await statusStore.DidNotReceiveWithAnyArgs().ReadStatusAsync(default!, default!, default);
+    }
+
+    [Fact]
     public async Task Commands_endpoint_returns_409_problem_details_for_duplicate_SetGlobalAdministrator_without_success_copy() {
+        Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateSetGlobalAdministratorRequest();
         ICommandRouter router = Substitute.For<ICommandRouter>();
         _ = router.RouteCommandAsync(Arg.Any<SubmitPipelineCommand>(), Arg.Any<CancellationToken>())
             .Returns(new CommandProcessingResult(
                 false,
                 "Domain rejection: GlobalAdministratorAlreadyExistsRejection",
-                "global-admin-duplicate"));
+                request.MessageId));
 
         ICommandStatusStore statusStore = Substitute.For<ICommandStatusStore>();
-        _ = statusStore.ReadStatusAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        _ = statusStore.ReadStatusAsync("system", request.MessageId, Arg.Any<CancellationToken>())
             .Returns(new CommandStatusRecord(
                 CommandStatus.Rejected,
                 DateTimeOffset.UtcNow,
@@ -1734,12 +1754,15 @@ public partial class CommandApiRuntimeIntegrationTests {
                 1,
                 typeof(GlobalAdministratorAlreadyExistsRejection).FullName,
                 null,
-                null));
+                null,
+                MessageId: request.MessageId,
+                CorrelationId: request.MessageId) { Domain = request.Domain });
 
         await using var factory = new TenantGatewayTestHost(
             router,
             statusStore,
-            Substitute.For<ICommandArchiveStore>());
+            Substitute.For<ICommandArchiveStore>(),
+            useLegacyStatusAdapter: false);
         string token = CreateJwt(
             "platform-admin",
             claims:
@@ -1749,11 +1772,13 @@ public partial class CommandApiRuntimeIntegrationTests {
                 new Claim("global_admin", "true", ClaimValueTypes.Boolean),
             ]);
         using HttpClient client = CreateClientWithBearer(factory, token);
-        Hexalith.EventStore.Contracts.Commands.SubmitCommandRequest request = CreateSetGlobalAdministratorRequest();
 
-        HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/v1/commands", request);
         string problemJson = await response.Content.ReadAsStringAsync();
 
+        await router.Received(1).RouteCommandAsync(
+            Arg.Is<SubmitPipelineCommand>(command => command.MessageId == request.MessageId), Arg.Any<CancellationToken>());
+        await statusStore.Received().ReadStatusAsync("system", request.MessageId, Arg.Any<CancellationToken>());
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
         ProblemDetails? details = JsonSerializer.Deserialize<ProblemDetails>(problemJson, ProblemDetailsJsonOptions);
