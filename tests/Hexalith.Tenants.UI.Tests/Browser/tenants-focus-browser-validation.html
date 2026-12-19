@@ -96,31 +96,6 @@
                     throw new Error("Unsupported availabilityCss fixture asset");
             }
         }
-        const modulePath = resolveModulePath(parameters.get("module"));
-        const pageCssPath = resolvePageCssPath(parameters.get("css"));
-        const expectedViewport = parameters.get("viewport") ?? "narrow";
-        const expectForcedColors = parameters.get("forcedColors") === "active";
-        const availabilityCssPath = resolveAvailabilityCssPath(parameters.get("availabilityCss"));
-        if (availabilityCssPath !== "./availability.css") {
-            const availabilityStylesheet = document.getElementById("availability-stylesheet");
-            await new Promise((resolve, reject) => {
-                availabilityStylesheet.addEventListener("load", resolve, { once: true });
-                availabilityStylesheet.addEventListener("error", reject, { once: true });
-                availabilityStylesheet.href = availabilityCssPath;
-            });
-        }
-        if (pageCssPath !== "./global-admins.css") {
-            const stylesheet = document.getElementById("page-stylesheet");
-            await new Promise((resolve, reject) => {
-                stylesheet.addEventListener("load", resolve, { once: true });
-                stylesheet.addEventListener("error", reject, { once: true });
-                stylesheet.href = pageCssPath;
-            });
-        }
-        const fluentUi = await import("./fluent-ui.js");
-        fluentUi.beforeStart(document, "web");
-        await customElements.whenDefined("fluent-button");
-        const { movePagingFocusToHeading, restorePagingFocus, isFocusInsideAuditCorrection, consumeCorrectionFocusCapture, focusCorrectionLauncher, focusElementById, isFocusInsideAuditReceipt, isFocusInsideAuditReceiptCorrection, focusAuditLauncher, restoreAuditFocus, restoreDetailFocus, consumeReturnMarkers } = await import(modulePath);
         const report = document.getElementById("validation-report");
         const acknowledgement = document.getElementById("remove-acknowledgement");
         const lifecycle = document.getElementById("remove-lifecycle");
@@ -135,21 +110,46 @@
             }
         }
 
-        function routeStartSentinel() {
-            const preview = document.getElementById("remove-preview");
-            if (!preview) {
-                lifecycle.focus({ preventScroll: false });
-                return;
-            }
-
-            if (!focusElementById(cancelButtonId)) {
-                acknowledgement.focus({ preventScroll: false });
-            }
-        }
-
-        startSentinel.addEventListener("focus", routeStartSentinel);
-
         try {
+            const modulePath = resolveModulePath(parameters.get("module"));
+            const pageCssPath = resolvePageCssPath(parameters.get("css"));
+            const expectedViewport = parameters.get("viewport") ?? "narrow";
+            const expectForcedColors = parameters.get("forcedColors") === "active";
+            const availabilityCssPath = resolveAvailabilityCssPath(parameters.get("availabilityCss"));
+            if (availabilityCssPath !== "./availability.css") {
+                const availabilityStylesheet = document.getElementById("availability-stylesheet");
+                await new Promise((resolve, reject) => {
+                    availabilityStylesheet.addEventListener("load", resolve, { once: true });
+                    availabilityStylesheet.addEventListener("error", reject, { once: true });
+                    availabilityStylesheet.href = availabilityCssPath;
+                });
+            }
+            if (pageCssPath !== "./global-admins.css") {
+                const stylesheet = document.getElementById("page-stylesheet");
+                await new Promise((resolve, reject) => {
+                    stylesheet.addEventListener("load", resolve, { once: true });
+                    stylesheet.addEventListener("error", reject, { once: true });
+                    stylesheet.href = pageCssPath;
+                });
+            }
+            const fluentUi = await import("./fluent-ui.js");
+            fluentUi.beforeStart(document, "web");
+            await customElements.whenDefined("fluent-button");
+            const { movePagingFocusToHeading, restorePagingFocus, isFocusInsideAuditCorrection, consumeCorrectionFocusCapture, focusCorrectionLauncher, focusElementById, isFocusInsideAuditReceipt, isFocusInsideAuditReceiptCorrection, focusAuditLauncher, restoreAuditFocus, restoreDetailFocus, consumeReturnMarkers } = await import(modulePath);
+
+            function routeStartSentinel() {
+                const preview = document.getElementById("remove-preview");
+                if (!preview) {
+                    lifecycle.focus({ preventScroll: false });
+                    return;
+                }
+
+                if (!focusElementById(cancelButtonId)) {
+                    acknowledgement.focus({ preventScroll: false });
+                }
+            }
+
+            startSentinel.addEventListener("focus", routeStartSentinel);
             const navigationFixture = document.createElement("section");
             navigationFixture.innerHTML = '<h1 id="navigation-heading" tabindex="-1">Navigation</h1><fluent-button data-testid="navigation-pager">Next</fluent-button><button id="navigation-outside">Outside</button>';
             document.body.append(navigationFixture);

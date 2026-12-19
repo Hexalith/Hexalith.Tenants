@@ -850,6 +850,36 @@ for mutation in unscoped no-modal; do
 done
 printf '%s\n' "Rendered command forms EN/FR: compiled form/label layout at 390/767/768/1024/1366, configuration warning visibility, actual member Cancel/native modal, native Shift-Tab/Enter and launcher/heading focus passed; missing scope/native-modal controls rejected."
 
+# Reject untrusted fixture query parameters before fetching any external or non-allowlisted local asset.
+printf '%s\n' 'export function focusElementById() { return true; }' >"$validation_tmp/untrusted-fixture.js"
+printf '%s\n' 'body { outline: 1px solid red; }' >"$validation_tmp/untrusted-fixture.css"
+printf '%s\n' 'body { outline: 1px solid red; }' >"$validation_tmp/untrusted-availability.css"
+for invalid_spec in \
+    "module|https://evil.example/untrusted.js|Unsupported module fixture asset" \
+    "module|./untrusted-fixture.js|Unsupported module fixture asset" \
+    "css|./untrusted-fixture.css|Unsupported css fixture asset" \
+    "availabilityCss|./untrusted-availability.css|Unsupported availabilityCss fixture asset"; do
+    IFS='|' read -r invalid_param invalid_value expected_invalid_error <<<"$invalid_spec"
+    invalid_slug="${invalid_param}-$(printf '%s' "$invalid_value" | tr -c 'A-Za-z0-9' '_')"
+    invalid_output="$validation_tmp/invalid-asset-${invalid_slug}.html"
+    dump_dom "untrusted ${invalid_param} fixture control" "$invalid_output" \
+        --window-size=390,800 --user-data-dir="$validation_tmp/profile-invalid-${invalid_slug}" \
+        --virtual-time-budget=3000 --dump-dom \
+        "${validation_url}?${invalid_param}=${invalid_value}"
+    if ! grep -q 'data-validation-status="failed"' "$invalid_output" \
+        || ! validation_report_contains "$invalid_output" "$expected_invalid_error"; then
+        echo "Focus validator did not reject untrusted ${invalid_param}=${invalid_value}." >&2
+        grep -o '<output id="validation-report">[^<]*' "$invalid_output" >&2 || true
+        exit 1
+    fi
+done
+if grep -qE '"GET /untrusted-(fixture\.(js|css)|availability\.css) ' "$validation_tmp/server.log"; then
+    echo "Focus validator requested an untrusted local fixture asset." >&2
+    grep -E '"GET /untrusted-' "$validation_tmp/server.log" >&2 || true
+    exit 1
+fi
+printf '%s\n' "Untrusted fixture asset query parameters (module, css, availabilityCss): correctly rejected without fetching untrusted assets"
+
 run_chromium "browser version" "$validation_tmp/browser-version.txt" --version
 browser_version="$(head -n 1 "$validation_tmp/browser-version.txt")"
 positive_report="$(grep -o '<output id="validation-report">[^<]*' "$positive_output" | sed 's/.*>//')"
