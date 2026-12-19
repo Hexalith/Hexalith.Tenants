@@ -197,6 +197,7 @@ def run_profile(profile, class_name, database, minimum, workers, sample, *, temp
         child = {**environment, **values, "TMPDIR": str(private), "TMP": str(private), "TEMP": str(private),
                  # Use the Docker backend verified at provisioning. Auto-detecting Podman can
                  # leave a rootless pause process holding the private profile directory.
+                 # Runtime discovery can start a Podman helper that outlives the profile.
                  "ASPIRE_CONTAINER_RUNTIME": "docker", "DcpPublisher__ContainerRuntime": "docker",
                  "DOTNET_CLI_USE_MSBUILD_SERVER": "false", "MSBUILDDISABLENODEREUSE": "1",
                  "UseSharedCompilation": "false",

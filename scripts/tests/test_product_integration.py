@@ -228,8 +228,9 @@ class NaturalExitSynchronizationTests(unittest.TestCase):
                 self.assertEqual(kwargs["env"]["DOTNET_CLI_USE_MSBUILD_SERVER"], "false")
                 self.assertEqual(kwargs["env"]["MSBUILDDISABLENODEREUSE"], "1")
                 self.assertEqual(kwargs["env"]["UseSharedCompilation"], "false")
-                self.assertEqual(kwargs["env"]["ASPIRE_CONTAINER_RUNTIME"], "docker")
-                self.assertEqual(kwargs["env"]["DcpPublisher__ContainerRuntime"], "docker")
+                for key in ("ASPIRE_CONTAINER_RUNTIME", "DcpPublisher__ContainerRuntime"):
+                    self.assertEqual(kwargs["env"][key], "docker")
+                    self.assertEqual(os.environ[key], "podman")
                 return original_popen([sys.executable, "-c", "pass"], **kwargs)
 
             def finish(*args):
@@ -240,7 +241,8 @@ class NaturalExitSynchronizationTests(unittest.TestCase):
             try:
                 processes.append(original_popen([sys.executable, "-c", "import time; time.sleep(60)"],
                     env={**os.environ, "TMPDIR": str(foreign)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-                with mock.patch.dict(os.environ, {"ASPIRE_CONTAINER_RUNTIME": "podman", "DcpPublisher__ContainerRuntime": "podman"}), \
+                inherited = {"ASPIRE_CONTAINER_RUNTIME": "podman", "DcpPublisher__ContainerRuntime": "podman"}
+                with mock.patch.dict(os.environ, inherited), \
                         mock.patch.object(PRODUCT.subprocess, "run", side_effect=provision), \
                         mock.patch.object(PRODUCT.subprocess, "Popen", side_effect=completed_test), \
                         mock.patch.object(PRODUCT.PROFILE, "job_identity", return_value=identity), \
