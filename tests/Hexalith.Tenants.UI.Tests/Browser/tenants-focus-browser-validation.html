@@ -61,11 +61,22 @@
     <script type="module">
         const cancelButtonId = "tenants-global-admin-remove-cancel-button";
         const parameters = new URLSearchParams(window.location.search);
-        const modulePath = parameters.get("module") ?? "./tenantsFocus.js";
-        const pageCssPath = parameters.get("css") ?? "./global-admins.css";
+        // Only the shipped assets and the runner's local mutation controls are valid.
+        function fixturePath(parameter, standard, ...mutations) {
+            const requested = parameters.get(parameter);
+            if (requested === null || requested === standard) return standard;
+            for (const mutation of mutations) {
+                if (requested === mutation) return mutation;
+            }
+            throw new Error("Unknown browser fixture: " + parameter);
+        }
+
+        const modulePath = fixturePath("module", "./tenantsFocus.js", "./tenantsFocus-return-true.js");
+        const pageCssPath = fixturePath("css", "./global-admins.css",
+            "./global-admins-inflow.css", "./global-admins-hidden.css");
         const expectedViewport = parameters.get("viewport") ?? "narrow";
         const expectForcedColors = parameters.get("forcedColors") === "active";
-        const availabilityCssPath = parameters.get("availabilityCss") ?? "./availability.css";
+        const availabilityCssPath = fixturePath("availabilityCss", "./availability.css", "./availability-unstacked.css");
         if (availabilityCssPath !== "./availability.css") {
             const availabilityStylesheet = document.getElementById("availability-stylesheet");
             await new Promise((resolve, reject) => {

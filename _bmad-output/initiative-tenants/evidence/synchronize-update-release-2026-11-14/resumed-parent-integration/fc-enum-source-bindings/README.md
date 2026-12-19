@@ -1,3 +1,11 @@
+## Historical replay
+
+The 7 Python scripts and snapshots in this packet were one-time verification inputs. They are listed in the [bulk diagnostics removal record](../root-bulk-diagnostics-forward-removal.json) under the former `implementation-artifacts` path. The December cleanup retires the copies restored during the directory migration. Keep the replay scripts and their original inputs together.
+
+For historical inspection use the [complete packet](https://github.com/Hexalith/Hexalith.Tenants/tree/b7d8085fb6765fcd2a317f031f53154b4d536324/_bmad-output/initiative-tenants/evidence/synchronize-update-release-2026-11-14/resumed-parent-integration/fc-enum-source-bindings) at Tenants commit `b7d8085fb6765fcd2a317f031f53154b4d536324`, tree `c09d913b512583da189e273790beeedca27c03f4`. The original digest list uses CRLF for the Python snapshots under `before/`. The Git blobs use LF.
+
+## Original decision
+
 The final bounded patch changes only `eng/validate-stryker-reports.ps1`, the three enum records in `mutation-target-manifest.json`, and their existing Python entry-point tests. It adds canonical source SHA256 bindings for exactly those three paths, requires those bindings during exception admission, and normalizes BOM/line endings in memory without rewriting source. Exact path case is enforced despite the existing case-insensitive wildcard matching. Existing other exclusions and all live-result/audit/BOTH/provenance/threshold logic remain unchanged.
 
 Final evidence is `attempt-02/` and `handoff-attempt-02.json`. Nine focused methods/13subcases passed with zero failures/errors/skips, using19actual PowerShell invocations. The same explicit-ordinal source and unchanged manifest/report inputs succeed under the retained old validator (exit0) and refuse under the corrected validator (exit1). Controls cover all three same-path source changes, missing/bad bindings, exact path case, LF/CRLF with/without BOM while preserving source bytes, and active Killed/Survived/NoCoverage on an exception path. Active results remain in each report's live/audit counts; untriaged Survived/NoCoverage refuse. These synthetic entry-point fixtures do not calculate or claim raw mutation scores and do not supply native Stryker/private-provenance qualification.
