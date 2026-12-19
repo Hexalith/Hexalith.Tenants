@@ -61,11 +61,46 @@
     <script type="module">
         const cancelButtonId = "tenants-global-admin-remove-cancel-button";
         const parameters = new URLSearchParams(window.location.search);
-        const modulePath = parameters.get("module") ?? "./tenantsFocus.js";
-        const pageCssPath = parameters.get("css") ?? "./global-admins.css";
+        function resolveModulePath(requested) {
+            switch (requested) {
+                case null:
+                case "./tenantsFocus.js":
+                    return "./tenantsFocus.js";
+                case "./tenantsFocus-return-true.js":
+                    return "./tenantsFocus-return-true.js";
+                default:
+                    throw new Error("Unsupported module fixture asset");
+            }
+        }
+        function resolvePageCssPath(requested) {
+            switch (requested) {
+                case null:
+                case "./global-admins.css":
+                    return "./global-admins.css";
+                case "./global-admins-inflow.css":
+                    return "./global-admins-inflow.css";
+                case "./global-admins-hidden.css":
+                    return "./global-admins-hidden.css";
+                default:
+                    throw new Error("Unsupported css fixture asset");
+            }
+        }
+        function resolveAvailabilityCssPath(requested) {
+            switch (requested) {
+                case null:
+                case "./availability.css":
+                    return "./availability.css";
+                case "./availability-unstacked.css":
+                    return "./availability-unstacked.css";
+                default:
+                    throw new Error("Unsupported availabilityCss fixture asset");
+            }
+        }
+        const modulePath = resolveModulePath(parameters.get("module"));
+        const pageCssPath = resolvePageCssPath(parameters.get("css"));
         const expectedViewport = parameters.get("viewport") ?? "narrow";
         const expectForcedColors = parameters.get("forcedColors") === "active";
-        const availabilityCssPath = parameters.get("availabilityCss") ?? "./availability.css";
+        const availabilityCssPath = resolveAvailabilityCssPath(parameters.get("availabilityCss"));
         if (availabilityCssPath !== "./availability.css") {
             const availabilityStylesheet = document.getElementById("availability-stylesheet");
             await new Promise((resolve, reject) => {

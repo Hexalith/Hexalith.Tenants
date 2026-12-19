@@ -82,7 +82,7 @@ try:
   source=(REPO/'src/Hexalith.Tenants.AppHost/DaprComponents'/component).read_text()
   (resources/component).write_text(source.replace('DaprComponents/secrets.json',str(ROOT/'secrets.json')))
  subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-keyout',str(ROOT/'app.key'),'-out',str(ROOT/'app.crt'),'-days','1','-nodes','-subj','/CN=localhost','-addext','subjectAltName=IP:127.0.0.1,DNS:localhost'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
- backend=ThreadingHTTPServer(('127.0.0.1',0),Backend);sslctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);sslctx.load_cert_chain(ROOT/'app.crt',ROOT/'app.key');backend.socket=sslctx.wrap_socket(backend.socket,server_side=True);threading.Thread(target=backend.serve_forever,daemon=True).start()
+ backend=ThreadingHTTPServer(('127.0.0.1',0),Backend);sslctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);sslctx.minimum_version=ssl.TLSVersion.TLSv1_2;sslctx.load_cert_chain(ROOT/'app.crt',ROOT/'app.key');backend.socket=sslctx.wrap_socket(backend.socket,server_side=True);threading.Thread(target=backend.serve_forever,daemon=True).start()
  def sidecar(app,config,ap=None):
   hp=port();args=[str(daprd),'--app-id',app,'--log-level','debug','--dapr-http-port',str(hp),'--dapr-grpc-port',str(port()),'--dapr-internal-grpc-port',str(port()),'--metrics-port',str(port()),'--enable-mtls','--sentry-address','127.0.0.1:'+str(sentryport),'--control-plane-trust-domain','hexalith.io','--control-plane-namespace',namespace,'--config',str(config),'--resources-path',str(resources),'--scheduler-host-address','','--placement-host-address','']
   if ap:args += ['--app-port',str(ap),'--app-protocol','https']

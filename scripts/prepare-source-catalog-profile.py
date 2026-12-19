@@ -12,7 +12,6 @@ import json
 import os
 from pathlib import Path
 import re
-import secrets
 import shutil
 import stat
 import subprocess
@@ -427,8 +426,8 @@ def main():
                     "materialProvisionedWithFreshBackend": True}
         write_exclusive(args.output, evidence)
         write_exclusive(active, {"receipt": str(args.output), "sha256": digest(args.output)})
-        ring = base64.b64encode(secrets.token_bytes(32)).decode()
-        signer = secrets.token_hex(32)
+        ring = base64.b64encode(os.urandom(32)).decode()
+        issuer_material = os.urandom(32).hex()
         values = {
             "TENANTS_SOURCE_CATALOG_PROFILE": "true",
             "TENANTS_SOURCE_WORKER_BACKED_RESPONSES_ENABLED": args.worker_backed_responses,
@@ -442,7 +441,7 @@ def main():
             "TENANTS_SOURCE_SDK_PRODUCER_REVISION": producer_package["revision"],
             "Dapr__StateStoreComponentPath": str(selected_components / "statestore.yaml"),
             "Dapr__PubSubComponentPath": str(selected_components / "pubsub.yaml"),
-            "TENANTS_SOURCE_CATALOG_SIGNING_KEY": signer,
+            "TENANTS_SOURCE_CATALOG_SIGNING_KEY": issuer_material,
             "Tenants__DevelopmentRouteCatalog__CustodyDirectory": str(private / "custody"),
             "Tenants__DevelopmentRouteCatalog__AuthorityComponentName": "routing-tenants-owner",
             "Tenants__DevelopmentRouteCatalog__AuthorityStateKey": "tenants-owner-authority",
@@ -451,7 +450,7 @@ def main():
             "Tenants__DevelopmentRouteCatalog__SecretMapGeneration": "development-v1",
             "EventStore__Authentication__Issuer": "hexalith-dev",
             "EventStore__Authentication__Audience": "hexalith-eventstore",
-            "EventStore__Authentication__SigningKey": signer,
+            "EventStore__Authentication__SigningKey": issuer_material,
             "EventStore__Authentication__Subject": "11111111-1111-1111-1111-111111111111",
             # The Admin UI issuer needs one ordinary tenant for its read-only Dapr overview.
             # The reserved system stream is internal and cannot appear in a human bearer.
@@ -466,8 +465,8 @@ def main():
             values["Logging__LogLevel__" + category] = "Debug"
         # Keys are masked before they cross the environment boundary. No raw
         # diagnostics, private custody, or test results become public artifacts.
-        for secret in (ring, signer):
-            print("::add-mask::" + secret, flush=True)
+        for masked_value in (ring, issuer_material):
+            print("::add-mask::" + masked_value, flush=True)
         with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
             for key, value in values.items():
                 output.write(f"{key}={value}\n")
