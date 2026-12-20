@@ -50,13 +50,14 @@ Tenants `v8.2.0` (`8e5b12d4`) includes the [SDK issuer fix](https://github.com/H
 
 ### Hosted qualification work
 
-Start the first three handoffs in parallel. The deployment operator needs all three results before releasing the lane for the single live attempt.
+Decision: 2026-12-20 — Source the reader in Backlog/8 before testing it in Backlog/5. Deployment still requires the three receipts from Backlog/3, Backlog/4 and Backlog/5.
 
 | Story | Accountable owner | Required handoff |
 | --- | --- | --- |
 | [3 · Bound bootstrap without Dapr replay](story-authorize-bound-bootstrap-without-dapr-replay.md) | Tenants implementation | Tested receiver authorization, readiness, command domain and receiver counts under failure. Can start locally. |
 | [4 · Fresh artifact verification](story-verify-option-b1-artifacts-in-the-hosted-lane.md) | Registry and Release Operations | Authenticated runner, exact package closure and five fresh child pulls with matching OCI labels. |
-| [5 · Matching REST reader](story-supply-the-matching-tenants-rest-reader.md) | Release and publishing owners, with Tenants contract verification | Approved immutable `tenants-api` 8.2.0 provenance and scoped GET checks. |
+| [8 · Immutable API artifact](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md) | Registry Operations and Tenants Release | Check for an existing match first. Supply approved `tenants-api` 8.2.0 provenance. Any new publication requires separate authorization. |
+| [5 · Matching REST reader](story-supply-the-matching-tenants-rest-reader.md) | Tenants Release and Tenants contract verification | After 8, verify the approved bytes and scoped GET behavior on a separate fixture. |
 | [6 · Isolated deployment](story-prepare-the-isolated-delegated-bootstrap-deployment.md) | Hosted Operations and identity administrators | After 3–5, attest fresh store, deployed artifacts, enrolled identities, keys, channels, callbacks and effective policies with bootstrap disabled. |
 | [7 · Hosted authority proof and receipt](story-prove-hosted-delegated-authority-and-record-the-receipt.md) | Tenants operator, independent reviewer and authorized release owner | After 6, run REQ-04–06 including verified removal and independent tenant access. Return the dated redacted [EventStore #455](https://github.com/Hexalith/Hexalith.EventStore/issues/455) comment permalink for review. |
 

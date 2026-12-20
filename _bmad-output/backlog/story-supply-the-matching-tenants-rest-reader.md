@@ -2,15 +2,16 @@
 id: 5
 type: story
 title: Supply the matching Tenants REST reader
-baseline_commit: d59aff5a0b659a9f099f158961a4424114bd2752
+baseline_commit: c739087e214a8d58a4dbdfcf5df2241485eb7127
 context:
+  - _bmad-output/backlog/story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders-plan.md
   - docs/event-contract-reference.md
   - docs/production-auth-claim-contract.md
   - docs/quickstart.md
   - deploy/dapr/README.md
-after: []
+after: [8]
 refined: true
 hitl: true
 risk: high
@@ -20,7 +21,7 @@ risk: high
 
 ## Description
 
-The publishing owner supplies an immutable `tenants-api` artifact for Tenants Release to approve against the 8.2.0 release. Tenants verifies that exact reader on a separate fixture before handing it to [hosted Operations](story-prepare-the-isolated-delegated-bootstrap-deployment.md).
+Tenants Release checks the approved `tenants-api` 8.2.0 artifact and build record from [Backlog/8](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md). Tenants verifies that exact reader on a separate fixture before handing it to [hosted Operations](story-prepare-the-isolated-delegated-bootstrap-deployment.md).
 
 ## Requirements
 
@@ -66,6 +67,6 @@ Verify: Have Operations match the receipt hash to the tested reader and compare 
 
 Decision: 2026-12-20 — Keep reader approval pending. The Option B1 receipt covers the domain image but supplies no separate REST reader approval.
 
-Unknown: Release owners must identify the approved `tenants-api` 8.2.0 reader and supply its approval link, build run, immutable reference, SHA-256 and resolved SDK versions.
+Decision: 2026-12-20 — [Backlog/8](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md#verification) owns the authenticated lookup and approval record. Recover an existing match first. Only confirmed absence permits requesting separate publication approval. Keep this story blocked until the record is available. The [Backlog/4 hosted receipt](story-verify-option-b1-artifacts-in-the-hosted-lane-plan.md#hosted-verification-receipt) excludes this reader.
 
 High risk because an incorrect reader can falsely confirm administrator membership. As an additional check, compare a stale fixture with a current one containing the same roster.
