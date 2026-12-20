@@ -86,6 +86,7 @@ class DummyServer(ThreadingHTTPServer):
         self.legacy = False
         self.metadata = {}
         self.paged = False
+        self.membership_refusal = None
         self.bootstrap = False
         self.stall = threading.Event()
         self.status_reads = 0
@@ -183,6 +184,10 @@ class DummyHandler(BaseHTTPRequestHandler):
             return self.reply({}, 404)
         if not self.has_scope(None if self.server.legacy else 'platform:global-administrators'):
             return self.reply({}, 403)
+        if self.server.membership_refusal:
+            status = self.server.membership_refusal
+            self.server.membership_refusal = None
+            return self.reply({}, status)
         second_page = parse_qs(urlparse(self.path).query).get('cursor') == ['next']
         users = ['fixture-admin', 'fixture-human']
         if self.server.bootstrap and not self.server.payloads:
@@ -509,13 +514,63 @@ printf '%s\\n' "$BOOTSTRAP_MESSAGE_ID" "$BOOTSTRAP_CORRELATION_ID"
         correlation = '01JQK000000000000000009999'
         self.server.hosted_bootstrap = {'messageId': message, 'correlationId': correlation,
                                         'tenant': 'platform:global-administrators'}
-        self.run_shell('''
+        self.server.paged = True
+        self.server.mode = 'publish_then_completed'
+        result = self.run_shell('''
+check_argv() {
+  [[ "$*" != *"$BOOTSTRAP_MESSAGE_ID"* && "$*" != *"$BOOTSTRAP_CORRELATION_ID"* ]]
+}
+curl() { check_argv "$@" && command curl "$@"; }
+jq() { check_argv "$@" && command jq "$@"; }
 retain_startup_attempt || exit 10
-resume_bootstrap || exit 11
-[[ "$BOOTSTRAP_PROJECTED" == true ]] || exit 12
+saved_message=$BOOTSTRAP_MESSAGE_ID
+saved_correlation=$BOOTSTRAP_CORRELATION_ID
+if resume_startup_attempt; then exit 11; fi
+[[ "$BOOTSTRAP_PROJECTED" == false ]] || exit 12
+if retain_startup_attempt; then exit 13; fi
+resume_startup_attempt || exit 14
+[[ "$BOOTSTRAP_PROJECTED" == true ]] || exit 15
+[[ "$BOOTSTRAP_MESSAGE_ID" == "$saved_message" && "$BOOTSTRAP_CORRELATION_ID" == "$saved_correlation" ]] || exit 16
 ''', stdin=message + '\n' + correlation + '\n')
-        self.assertEqual(self.server.payloads, [])
-        self.assertEqual(self.server.scopes[0], ('/api/v1/commands/status/' + message, ['platform:global-administrators'], []))
+        self.assertEqual((result.stdout, result.stderr), ('', ''))
+        self.assertTrue(all(data is None for _, _, data in self.server.calls))
+        self.assertEqual(self.server.scopes, [
+            ('/api/v1/commands/status/' + message, ['platform:global-administrators'], []),
+        ] * 2 + [('/api/global-administrators', ['platform:global-administrators'], [])] * 2)
+
+    def test_membership_refusal_requires_explicit_read_only_resume(self):
+        message = '01JQK000000000000000009998'
+        correlation = '01JQK000000000000000009999'
+        self.server.hosted_bootstrap = {'messageId': message, 'correlationId': correlation,
+                                        'tenant': 'platform:global-administrators'}
+        for status in (403, 404):
+            with self.subTest(status=status):
+                self.server.membership_refusal = status
+                before = len(self.server.calls)
+                result = self.run_shell('''
+retain_startup_attempt || exit 10
+if resume_startup_attempt; then exit 11; fi
+[[ "$BOOTSTRAP_PROJECTED" == false ]] || exit 12
+resume_startup_attempt || exit 13
+[[ "$BOOTSTRAP_PROJECTED" == true ]] || exit 14
+''', stdin=message + '\n' + correlation + '\n')
+                self.assertEqual((result.stdout, result.stderr), ('', ''))
+                self.assertEqual(self.server.scopes[before:], [
+                    ('/api/v1/commands/status/' + message, ['platform:global-administrators'], []),
+                    ('/api/global-administrators', ['platform:global-administrators'], []),
+                ] * 2)
+                self.assertTrue(all(data is None for _, _, data in self.server.calls))
+
+    def test_current_bootstrap_missing_or_malformed_handles_stop_before_reads(self):
+        handle = '01JQK000000000000000009998'
+        for pair in ('', handle + '\n', '\n' + handle, 'invalid\n' + handle, handle + '\ninvalid'):
+            with self.subTest(pair=pair):
+                self.run_shell('''
+if retain_startup_attempt; then exit 10; fi
+if resume_startup_attempt; then exit 11; fi
+[[ "$BOOTSTRAP_PROJECTED" == false ]] || exit 12
+''', stdin=pair + '\n')
+        self.assertEqual(self.server.calls, [])
 
     def test_current_bootstrap_refuses_completed_status_from_another_message_or_correlation(self):
         message = '01JQK000000000000000009998'
@@ -523,16 +578,21 @@ resume_bootstrap || exit 11
         self.server.hosted_bootstrap = {'messageId': message, 'correlationId': correlation,
                                         'tenant': 'platform:global-administrators'}
         for field in ('messageId', 'correlationId'):
-            with self.subTest(field=field):
-                self.server.status_overrides = {field: '01JQK000000000000000009997'}
-                self.run_shell('''
+            for returned in (None, '01JQK000000000000000009997'):
+                with self.subTest(field=field, returned=returned):
+                    self.server.status_overrides = {field: returned}
+                    before = len(self.server.calls)
+                    self.run_shell('''
 retain_startup_attempt || exit 10
-if resume_bootstrap; then exit 11; fi
+saved_message=$BOOTSTRAP_MESSAGE_ID
+saved_correlation=$BOOTSTRAP_CORRELATION_ID
+if resume_startup_attempt; then exit 11; fi
 [[ "$BOOTSTRAP_PROJECTED" == false ]] || exit 12
+[[ "$BOOTSTRAP_MESSAGE_ID" == "$saved_message" && "$BOOTSTRAP_CORRELATION_ID" == "$saved_correlation" ]] || exit 13
 ''', stdin=message + '\n' + correlation + '\n')
-                self.assertEqual(self.server.scopes[-1],
-                                 ('/api/v1/commands/status/' + message, ['platform:global-administrators'], []))
-        self.assertEqual(self.server.payloads, [])
+                    self.assertEqual(self.server.scopes[before:], [
+                        ('/api/v1/commands/status/' + message, ['platform:global-administrators'], [])])
+        self.assertTrue(all(data is None for _, _, data in self.server.calls))
 
     def test_wrong_identity_cannot_legacy_bootstrap_even_with_operator_state_proof(self):
         self.server.bootstrap = True

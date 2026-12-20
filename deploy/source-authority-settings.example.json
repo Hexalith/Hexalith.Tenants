@@ -21,6 +21,9 @@
         "Audience": "eventstore",
         "AllowedCallers": ["tenants"]
       },
+      "BoundCommand": {
+        "AllowedDomains": { "tenants": "global-administrators" }
+      },
       "BoundStreamRead": {
         "PublicKeys": { "tenants": "<inject-base64-spki-public-key>" },
         "AllowedDomains": { "tenants": "tenants,global-administrators" }

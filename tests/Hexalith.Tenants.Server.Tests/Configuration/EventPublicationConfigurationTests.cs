@@ -369,6 +369,21 @@ public class EventPublicationConfigurationTests {
         }
     }
 
+    /// <summary>Only the selected caller's destination drops retries during isolated bootstrap.</summary>
+    [Theory]
+    [InlineData("tenants", "eventstore")]
+    [InlineData("eventstore", "tenants")]
+    public void BootstrapResiliencyChangesOnlyOneAppRetry(string caller, string destination) {
+        YamlMappingNode ordinary = LoadYaml(RepositoryPath("deploy", "dapr", "resiliency.yaml"));
+        YamlMappingNode isolated = LoadYaml(RepositoryPath("deploy", "bootstrap", caller, "resiliency.yaml"));
+        Scalar(isolated, "spec", "targets", "apps", destination, "retry").ShouldBe("noReadRetry");
+        Scalar(isolated, "spec", "policies", "retries", "noReadRetry", "maxRetries").ShouldBe("0");
+        var retry = (YamlScalarNode)Node(ordinary, "spec", "targets", "apps", destination, "retry");
+        retry.Value.ShouldBe("defaultRetry");
+        retry.Value = "noReadRetry";
+        isolated.Equals(ordinary).ShouldBeTrue("the complete resource must otherwise match the ordinary policy");
+    }
+
     /// <summary>Bounds EventStore invocation while preserving independent read, state and retry policies.</summary>
     [Theory]
     [InlineData(false)]
@@ -595,17 +610,24 @@ public class EventPublicationConfigurationTests {
         Sequence(SinglePolicy(eventStore, "eventstore-admin"), "operations")
             .OfType<YamlMappingNode>()
             .Select(operation => $"{Scalar(operation, "action")} {string.Join(',', ScalarValues(operation, "httpVerb"))} {Scalar(operation, "name")}")
-            .ShouldBe(["allow GET,POST,PUT /**"]);
+            .ShouldBe([
+                "deny GET,POST,PUT /api/v1/commands/bound/workload",
+                "allow GET,POST,PUT /api/v1/commands/bound/**",
+                "allow GET,POST,PUT /api/v1/commands/**",
+                "allow GET,POST,PUT /api/v1/**",
+                "allow GET,POST,PUT /api/**",
+                "allow GET,POST,PUT /**",
+            ]);
         Sequence(SinglePolicy(eventStore, "tenants-api"), "operations")
             .OfType<YamlMappingNode>()
             .Select(operation => $"{Scalar(operation, "action")} {string.Join(',', ScalarValues(operation, "httpVerb"))} {Scalar(operation, "name")}")
             .ShouldBe(
-                ["allow GET /ready", "allow POST /api/v1/queries", "allow POST /api/v1/commands"],
+                ["allow GET /ready", "allow POST /api/v1/queries", "allow POST /api/v1/commands/*"],
                 ignoreOrder: true);
         Sequence(SinglePolicy(eventStore, "tenants"), "operations")
             .OfType<YamlMappingNode>()
             .Select(operation => $"{Scalar(operation, "action")} {string.Join(',', ScalarValues(operation, "httpVerb"))} {Scalar(operation, "name")}")
-            .ShouldBe(["allow POST /api/v1/commands", "allow POST /api/v1/streams/read/workload"]);
+            .ShouldBe(["allow POST /api/v1/commands/bound/workload", "allow POST /api/v1/commands/*", "allow POST /api/v1/streams/read/workload"]);
         Policies(admin).ShouldBeEmpty();
     }
 

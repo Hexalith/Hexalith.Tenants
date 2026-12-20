@@ -310,14 +310,17 @@ has_admin_membership() {
 wait_command_completed() {
   local bearer="$1" message_id="$2" scope="$3" correlation_id="${4:-}"
   local deadline=$((SECONDS + POLL_SECONDS)) body state budget
+  # Keep the status URL and both private handles out of process arguments.
+  local status_url="$EVENTSTORE_URL/api/v1/commands/status/$message_id"
+  [[ "$status_url" != *[[:cntrl:]]* && "$status_url" != *'"'* && "$status_url" != *'\'* ]] || return 1
   while ((SECONDS < deadline)); do
     budget=$(request_budget "$deadline") || return 1
     body=$(platform_api "$bearer" --max-time "$budget" -fsS \
       -H "X-Hexalith-Scope: $scope" \
-      "$EVENTSTORE_URL/api/v1/commands/status/$message_id") || return 1
-    state=$(jq -er --arg id "$message_id" --arg correlation "$correlation_id" \
+      --config /dev/fd/3 3<<< "url = \"$status_url\"") || return 1
+    state=$(jq -er --rawfile id /dev/fd/3 --rawfile correlation /dev/fd/4 \
       'select(.messageId == $id and ($correlation == "" or .correlationId == $correlation)) | .status' \
-      <<< "$body") || return 1
+      3< <(printf '%s' "$message_id") 4< <(printf '%s' "$correlation_id") <<< "$body") || return 1
     case "$state" in
       Completed) printf '%s\n' "$body"; return 0 ;;
       Rejected|PublishFailed|TimedOut) printf '%s\n' "$body" >&2; return 1 ;;

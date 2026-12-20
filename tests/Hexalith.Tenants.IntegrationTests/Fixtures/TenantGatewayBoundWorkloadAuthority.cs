@@ -28,25 +28,38 @@ internal sealed class TenantGatewayBoundWorkloadAuthority(string workload = "ten
     private readonly RSA _proofKey = RSA.Create(2048);
     private readonly string _channelToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 
-    /// <summary>Gets the receiver configuration; the public bearer and catalog fixtures keep their existing authority.</summary>
-    internal IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>
+    /// <summary>Binds the deployment receiver enrollment with per-test credentials.</summary>
+    internal void Configure(IConfigurationBuilder builder)
     {
-        ["APP_API_TOKEN"] = _channelToken,
-        ["EventStore:DomainService:AppId"] = PhysicalAppId,
-        ["Authentication:DaprInternal:Audience"] = "eventstore",
-        ["Authentication:DaprInternal:AllowedCallers:0"] = "tenants",
-        ["Authentication:WorkloadIssuer:Workload"] = workload,
-        ["Authentication:BoundCommand:AllowedDomains:tenants"] = "global-administrators",
-        ["Authentication:BoundStreamRead:PublicKeys:tenants"] = Convert.ToBase64String(_proofKey.ExportSubjectPublicKeyInfo()),
-        ["Authentication:BoundStreamRead:PrivateKey"] = Convert.ToBase64String(_proofKey.ExportPkcs8PrivateKey()),
-    };
+        string example = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../..",
+            "deploy", "source-authority-settings.example.json"));
+        IConfigurationRoot settings = new ConfigurationBuilder().AddJsonFile(example).Build();
+        builder.AddConfiguration(settings.GetRequiredSection("EventStoreHost"));
+        builder.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["APP_API_TOKEN"] = _channelToken,
+            ["EventStore:DomainService:AppId"] = PhysicalAppId,
+            ["Authentication:WorkloadIssuer:Workload"] = workload,
+            ["Authentication:BoundStreamRead:PublicKeys:tenants"] = Convert.ToBase64String(_proofKey.ExportSubjectPublicKeyInfo()),
+            ["Authentication:BoundStreamRead:PrivateKey"] = Convert.ToBase64String(_proofKey.ExportPkcs8PrivateKey()),
+        });
+    }
+
+    /// <summary>Simulates the app channel and sidecar caller for signed native reads.</summary>
+    internal void SetChannelHeaders(HttpClient client)
+    {
+        client.DefaultRequestHeaders.Add(DaprAppChannelToken.HeaderName, _channelToken);
+        client.DefaultRequestHeaders.Add(EventStoreWorkloadAuthenticationDefaults.DaprCallerHeaderName, workload);
+    }
 
     /// <summary>Authenticates the human JWT before binding its exact raw subject with independent workload credentials.</summary>
     /// <param name="services">The real gateway services.</param>
     /// <param name="humanToken">The represented human's signed bearer token.</param>
     /// <param name="command">The exact command, including a deliberately invalid business target when required.</param>
+    /// <param name="operation">The signed workload operation to exercise.</param>
     /// <returns>A request for the existing internal endpoint.</returns>
-    internal async Task<HttpRequestMessage> CreateRequestAsync(IServiceProvider services, string humanToken, SubmitCommandRequest command)
+    internal async Task<HttpRequestMessage> CreateRequestAsync(IServiceProvider services, string humanToken, SubmitCommandRequest command,
+        string operation = EventStoreWorkloadOperations.GatewayCommandSubmit)
     {
         using IServiceScope scope = services.CreateScope();
         var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
@@ -61,7 +74,7 @@ internal sealed class TenantGatewayBoundWorkloadAuthority(string workload = "ten
         }
 
         string assertion = await scope.ServiceProvider.GetRequiredService<IWorkloadAssertionIssuer>()
-            .IssueAsync(new WorkloadAssertionRequest("eventstore", EventStoreWorkloadOperations.GatewayCommandSubmit))
+            .IssueAsync(new WorkloadAssertionRequest("eventstore", operation))
             ?? throw new InvalidOperationException("The real SDK workload issuer refused the internal assertion.");
         var bound = new BoundWorkloadCommandRequest(command, subjects[0]);
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/commands/bound/workload")

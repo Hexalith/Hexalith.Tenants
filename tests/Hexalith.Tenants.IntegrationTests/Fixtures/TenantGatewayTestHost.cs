@@ -36,13 +36,15 @@ namespace Hexalith.Tenants.IntegrationTests.Fixtures;
 /// <param name="boundAuthority">Optional real signed workload and channel configuration for internal controls.</param>
 /// <param name="useLegacyStatusAdapter">Whether lifecycle-only records need their status-key message identity.</param>
 /// <param name="failureProbe">Optional observer for a single synthetic request.</param>
+/// <param name="actorProxyFactory">Isolated native stream storage for workload read controls.</param>
 internal sealed class TenantGatewayTestHost(
     ICommandRouter? router = null,
     ICommandStatusStore? statusStore = null,
     ICommandArchiveStore? archiveStore = null,
     bool useLegacyStatusAdapter = true,
     TenantGatewayBoundWorkloadAuthority? boundAuthority = null,
-    GatewayRequestFailureProbe? failureProbe = null) : IAsyncDisposable
+    GatewayRequestFailureProbe? failureProbe = null,
+    IActorProxyFactory? actorProxyFactory = null) : IAsyncDisposable
 {
     private WebApplication? _application;
 
@@ -97,7 +99,7 @@ internal sealed class TenantGatewayTestHost(
 
         if (boundAuthority is not null)
         {
-            builder.Configuration.AddInMemoryCollection(boundAuthority.Settings);
+            boundAuthority.Configure(builder.Configuration);
             builder.Services.AddEventStoreWorkloadAssertionIssuer(builder.Configuration);
         }
 
@@ -132,7 +134,7 @@ internal sealed class TenantGatewayTestHost(
             return concrete.CreateInvokeMethodRequest(call.ArgAt<HttpMethod>(0), call.ArgAt<string>(1), call.ArgAt<string>(2));
         });
         builder.Services.AddSingleton(dapr);
-        builder.Services.AddSingleton<IActorProxyFactory>(_ => new ActorProxyFactory());
+        builder.Services.AddSingleton<IActorProxyFactory>(_ => actorProxyFactory ?? new ActorProxyFactory());
         builder.Services.AddSingleton(Substitute.For<IQueryRouter>());
         builder.Services.AddHttpClient();
         builder.Services.AddSingleton<INamedProjectionRouteCatalog, NamedProjectionRouteCatalog>();

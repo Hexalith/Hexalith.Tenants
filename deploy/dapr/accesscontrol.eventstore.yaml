@@ -19,6 +19,23 @@ spec:
         trustDomain: "{env:DAPR_TRUST_DOMAIN|hexalith.io}"
         namespace: "{env:DAPR_NAMESPACE|hexalith}"
         operations:
+          # Dapr picks the first matching trie branch. Put the exception first,
+          # then preserve admin passthrough at each remaining path depth.
+          - name: /api/v1/commands/bound/workload
+            httpVerb: ['GET', 'POST', 'PUT']
+            action: deny
+          - name: /api/v1/commands/bound/**
+            httpVerb: ['GET', 'POST', 'PUT']
+            action: allow
+          - name: /api/v1/commands/**
+            httpVerb: ['GET', 'POST', 'PUT']
+            action: allow
+          - name: /api/v1/**
+            httpVerb: ['GET', 'POST', 'PUT']
+            action: allow
+          - name: /api/**
+            httpVerb: ['GET', 'POST', 'PUT']
+            action: allow
           - name: /**
             httpVerb: ['GET', 'POST', 'PUT']
             action: allow
@@ -33,7 +50,9 @@ spec:
           - name: /api/v1/queries
             httpVerb: ['POST']
             action: allow
-          - name: /api/v1/commands
+          # A literal parent would admit every descendant. A single-stage
+          # wildcard matches the parent and one segment, never bound/workload.
+          - name: /api/v1/commands/*
             httpVerb: ['POST']
             action: allow
       - appId: tenants
@@ -41,7 +60,10 @@ spec:
         trustDomain: "{env:DAPR_TRUST_DOMAIN|hexalith.io}"
         namespace: "{env:DAPR_NAMESPACE|hexalith}"
         operations:
-          - name: /api/v1/commands
+          - name: /api/v1/commands/bound/workload
+            httpVerb: ['POST']
+            action: allow
+          - name: /api/v1/commands/*
             httpVerb: ['POST']
             action: allow
           - name: /api/v1/streams/read/workload
