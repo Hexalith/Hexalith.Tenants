@@ -5,8 +5,10 @@ ticket: 4
 created: '2026-12-20'
 status: built
 hosted_verification: passed
-independent_review: pending
-artifact_clearance: withheld
+requester_signoff: approved
+independent_review: waived_by_owner
+artifact_clearance: approved
+artifact_clearance_scope: "Option B1 artifacts only, run 50626933127, attempt 1"
 baseline_revision: 9e46fd73d35721c34f1f49aae5d70cc403e49c23
 route: oneshot
 route_source: auto
@@ -36,11 +38,27 @@ context:
 
 ### Hosted verification receipt
 
-**11 of 11 automated checks passed. Artifact clearance remains withheld pending independent review.** [Hosted attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50626933127/attempts/1) ran on a fresh GitHub-hosted `ubuntu-24.04` x64 VM from 12:45:43 to 12:46:57 UTC on 2026-12-20. [CiCd PR 35](https://github.com/Hexalith/Hexalith.CiCd/pull/35) supplied [workflow revision 64c4bc0573fca4495efe30f2bb7f2ff1cdff6621](https://github.com/Hexalith/Hexalith.CiCd/commit/64c4bc0573fca4495efe30f2bb7f2ff1cdff6621). Both approved pull secrets were available to CiCd.
+**11 of 11 automated checks passed. The owner granted [artifact-only clearance](#owner-exception) for this attempt.** [Hosted attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50626933127/attempts/1) ran on a fresh GitHub-hosted `ubuntu-24.04` x64 VM from 12:45:43 to 12:46:57 UTC on 2026-12-20. [CiCd PR 35](https://github.com/Hexalith/Hexalith.CiCd/pull/35) supplied [workflow revision 64c4bc0573fca4495efe30f2bb7f2ff1cdff6621](https://github.com/Hexalith/Hexalith.CiCd/commit/64c4bc0573fca4495efe30f2bb7f2ff1cdff6621). Both approved pull secrets were available to CiCd.
 
 - REQ-01, REQ-03, REQ-07 — Five fresh authenticated pulls passed, including Gateway. Each of the five child digests listed below matched the [owner record](https://github.com/Hexalith/Hexalith.EventStore/issues/455#issuecomment-7873118445) and [Gateway record](https://github.com/Hexalith/Hexalith.EventStore/issues/455#issuecomment-7819456474). All five manifests, configurations, seven layers per image, `linux/amd64` platforms and OCI source, version and full revision labels verified.
 - REQ-02, REQ-05, REQ-06 — The tag, CI and publication matched the approved revision. The empty-cache restore and four package checks passed. Both Tenants hashes and all four nuspec commits matched. All five resolved Tenants EventStore dependencies were 7.2.0. Both Folders packages retained direct 7.1.0 dependencies. Folders hashes are observations only.
-- REQ-04, REQ-08 — The [redacted artifact](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50626933127/artifacts/17366800400) contains the detailed comparisons from this attempt. Verified archive SHA-256 `60d1e86117220ad22c6006a7908b900de66e5524b5d1258effe583e5a5fcbee5` and extracted JSON SHA-256 `31e41f4abe133f91a5c940ab1de3b37591fe6f4829c09f421ed926f6da6f1493`. A reviewer independent of the operator must record a decision, UTC time and redacted reviewer reference tied to this attempt. Backlog/5 remains blocked. No deployment or bootstrap occurred.
+- REQ-04, REQ-08 — The [redacted artifact](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50626933127/artifacts/17366800400) contains the detailed comparisons from this attempt. Verified archive SHA-256 `60d1e86117220ad22c6006a7908b900de66e5524b5d1258effe583e5a5fcbee5` and extracted JSON SHA-256 `31e41f4abe133f91a5c940ab1de3b37591fe6f4829c09f421ed926f6da6f1493`. The [owner exception](#owner-exception) records the separate decision for this attempt. Backlog/5 remains blocked. No deployment or bootstrap occurred.
+
+#### Requester sign-off
+
+Redacted requester reference `B4-H01`
+
+> I approve artifact-only clearance for Option B1, hosted run 50626933127, attempt 1.
+
+2026-12-20 13:01:36 UTC — The requester approved the 11 passing automated checks for [attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50626933127/attempts/1) and its [redacted receipt](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50626933127/artifacts/17366800400). The same account dispatched the run. At that point, clearance remained withheld pending independent review. This approval covered no reader, deployment or bootstrap.
+
+#### Owner exception
+
+**Artifact-only clearance granted by owner exception** · 2026-12-20 13:04:56 UTC · Owner reference `B4-H01` · [Run 50626933127, attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50626933127/attempts/1) · [Artifact 17366800400](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50626933127/artifacts/17366800400)
+
+The owner identified themselves as the sole contributor and explicitly waived independent human review for this attempt. The owner accepted the risk of approving their own run. No independent human review occurred. All 11 automated checks passed. The original hosted receipt retains its automated verdict of `withheld`.
+
+Clearance covers only the four packages and five `linux/amd64` child images identified in that receipt. The exception does not carry over to another attempt or any changed artifact. Backlog/5 remains blocked. Startup, deployment, bootstrap and hosted proof remain unauthorized.
 
 The earlier interrupted receipt below remains a separate historical record. Its unrun results describe only that attempt.
 

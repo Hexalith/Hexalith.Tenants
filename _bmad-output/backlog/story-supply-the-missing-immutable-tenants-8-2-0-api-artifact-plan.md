@@ -1,0 +1,63 @@
+---
+title: Supply the missing immutable Tenants 8.2.0 API artifact
+type: chore
+ticket: 8
+created: '2026-12-20'
+status: blocked
+blocked_reason: "OCI selected. Local Builds and CiCd changes await a qualified Builds release, CiCd pin and delivery. Separate API build and publication approvals remain pending."
+baseline_revision: d6e99b72d774d3caffa02af5e41c2b2c340e5dcb
+route: oneshot
+route_source: auto
+risk: high
+review: ''
+review_source: ''
+lenses_ran: []
+review_loop_iteration: 0
+context:
+  - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
+  - _bmad-output/backlog/story-supply-the-matching-tenants-rest-reader.md
+  - _bmad-output/backlog/story-verify-option-b1-artifacts-in-the-hosted-lane-plan.md
+---
+
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+
+## Intent
+
+**REQ-01 through REQ-08** in [Backlog/8](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md#requirements) govern sourcing and approval of the REST reader.
+
+The requester selected **OCI only** for Hosted Operations on 2026-12-20 (REQ-04). The sole proposed destination is `registry.hexalith.com/tenants-api:8.2.0`. Preserve [Option B1](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#release-decision) with Tenants 8.2.0, EventStore SDK 7.2.0, Gateway 7.1.0 and Folders 2.7.1. Recover an existing match first. Do not produce a parallel bundle, rerun the release, switch credentials or publish locally.
+
+</frozen-after-approval>
+
+## Implementation Notes
+
+**Clearance withheld.** The format decision grants no authority to build, publish, deploy or bootstrap. [Backlog/5](story-supply-the-matching-tenants-rest-reader.md) remains blocked, followed by [Backlog/6](story-prepare-the-isolated-delegated-bootstrap-deployment.md) and [Backlog/7](story-prove-hosted-delegated-authority-and-record-the-receipt.md).
+
+### Read-only receipt (REQ-01–03)
+
+Codex reviewed the following observations on 2026-12-20 using the configured Docker credential helper. Times are UTC.
+
+| Time | Read | Result |
+| --- | --- | --- |
+| 15:39:36 | Docker Buildx inspected the exact API tag | Tag not found |
+| 15:40:03 | Skopeo listed tags for the same repository | Read succeeded, 8.2.0 absent |
+| 15:40:21 | Skopeo requested the raw 8.2.0 manifest | Credentials resolved, final result `manifest unknown` |
+
+The tag was absent at lookup time. The [immutable release](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.2.0) lists five packages and only the `tenants` domain image. Neither the [CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50507449675) nor [release](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50511871804) artifact listings identified a separate reader. The [hosted receipt](story-verify-option-b1-artifacts-in-the-hosted-lane-plan.md#hosted-verification-receipt) excludes it. Registry Operations still needs to attest the pull-only identity and Tenants Release must reconcile any separately held digest or build record. Stop on denied access, conflict or incomplete provenance.
+
+### OCI handoff
+
+1. **Hexalith.Builds** owns [backfill eligibility](https://github.com/Hexalith/Hexalith.Builds/blob/v6.22.3/Github/lib/container_backfill.py#L72-L90). The existing `tenants` entry triggers refusal. Support an explicitly approved missing repository while retaining the default refusal. Prove that existing entries, mismatched projects and conflicting destinations cannot be overwritten.
+2. **Hexalith.CiCd** must pin released support and deliver the [Tenants caller](https://github.com/Hexalith/Hexalith.CiCd/blob/64c4bc0573fca4495efe30f2bb7f2ff1cdff6621/setup/Hexalith.Tenants.yml). Verify the main-only `hexalith-release` publisher and destination-scoped access. Keep publication credentials out of the build.
+3. **Tenants Release** must recheck the destination and request explicit build approval if still missing. Build only the [API host](https://github.com/Hexalith/Hexalith.Tenants/blob/8e5b12d4081e4c1ce9695d299fd028054745fcda/src/Hexalith.Tenants.Api/Hexalith.Tenants.Api.csproj) at `8e5b12d4081e4c1ce9695d299fd028054745fcda`. Require restore evidence for EventStore Client, Contracts, RestApi.Generators (private) and ServiceDefaults, all 7.2.0 (REQ-05).
+4. **Publishing owner** must obtain separate approval for the exact artifact digest and destination before dispatch (REQ-06–07). If the tag appears, recover a proven match without writing or stop on conflict. Compare the [original inventory and domain digests](https://github.com/Hexalith/Hexalith.CiCd/blob/64c4bc0573fca4495efe30f2bb7f2ff1cdff6621/_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-0-release-evidence.md#L67-L85) before and after any addition. Preserve the release, tag and all five packages.
+
+### Local preparation on 2026-12-20
+
+The local Builds candidate limits the exception to the release and API target in `Github/lib/tenants-api-backfill.json`. It checks the original artifact, the five packages and domain inventory, checks API restore results, and refuses to copy over any existing tag. The local CiCd candidate separates the build and publication into two manual dispatches at the same main revision. See `docs/tenants-api-backfill.md` in Hexalith.CiCd for enrollment and operator checks.
+
+All 27 focused Builds tests and three CiCd renderer tests passed. A disposable Tenants registration with candidate Builds files passed interface checks and actionlint. Existing rendered registrations passed the parity check. These tests used local fixtures. The pinned CiCd version v6.22.4 still lacks the change, so Tenants enrollment remains off. No release, API build, publication, deployment or bootstrap occurred.
+
+## Verification
+
+For REQ-08, record the index separately and retrieve the `linux/amd64` child by digest. Verify its source, version and full revision labels against the approved build. Include the immutable child reference, retrieved SHA-256, restore evidence, run and approval links, reviewer and UTC time in the redacted receipt. Exclude credentials and raw logs. The Backlog/5 reviewer must independently retrieve the same bytes and reproduce the hash before fixture verification.
