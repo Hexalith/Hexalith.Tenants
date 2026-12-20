@@ -4,7 +4,7 @@ type: chore
 ticket: 8
 created: '2026-12-20'
 status: blocked
-blocked_reason: "OCI selected. Local Builds and CiCd changes await a qualified Builds release, CiCd pin and delivery. Separate API build and publication approvals remain pending."
+blocked_reason: "Builds main d87dd483 passed CI 50665640480. Builds Release owns release qualification. CiCd pin, enrollment and delivery follow. Separate image build and publication approvals remain pending."
 baseline_revision: a26c4cbf3539457a7c9f346e59686bc0215e3798
 route: oneshot
 route_source: auto
@@ -17,6 +17,7 @@ context:
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
   - _bmad-output/backlog/story-supply-the-matching-tenants-rest-reader.md
   - _bmad-output/backlog/story-verify-option-b1-artifacts-in-the-hosted-lane-plan.md
+blocked_at: "2026-12-20"
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -57,6 +58,20 @@ The tag was absent at lookup time. The [immutable release](https://github.com/He
 The local Builds candidate limits the exception to the release and API target in `Github/lib/tenants-api-backfill.json`. It checks the original artifact, the five packages and domain inventory, checks API restore results, and refuses to copy over any existing tag. The local CiCd candidate separates the build and publication into two manual dispatches at the same main revision. See `docs/tenants-api-backfill.md` in Hexalith.CiCd for enrollment and operator checks.
 
 All 27 focused Builds tests and three CiCd renderer tests passed. A disposable Tenants registration with candidate Builds files passed interface checks and actionlint. Existing rendered registrations passed the parity check. These tests used local fixtures. The pinned CiCd version v6.22.4 still lacks the change, so Tenants enrollment remains off. No release, API build, publication, deployment or bootstrap occurred.
+
+### Delivery and access review on 2026-12-20
+
+This receipt supersedes the earlier preparation and release status. [Builds v6.23.0](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.23.0) is immutable at `2856ebb36645506e580277fee2cbc6fef3a8c3a4`. Its [main CI](https://github.com/Hexalith/Hexalith.Builds/actions/runs/50669332216) and [release](https://github.com/Hexalith/Hexalith.Builds/actions/runs/50671532590) passed. [CiCd #36](https://github.com/Hexalith/Hexalith.CiCd/pull/36) pinned that revision. [Delivery](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50676572673) installed the [manual workflow](https://github.com/Hexalith/Hexalith.Tenants/blob/707c36036932ed7799e8cb9e030e5ce4a0a315bc/.github/workflows/container-backfill.yml) with the same pin for both phases. The delivered blob matched the reviewed file.
+
+Codex checked the following at UTC times on 2026-12-20.
+
+| Time | Finding |
+| --- | --- |
+| 21:03:28 | Passing Docker's configuration directly to Skopeo failed with `authentication required`. The lookup stopped. |
+| 21:29:24 | A temporary registry-specific mapping to the same Docker helper restored authenticated reads. Skopeo listed tags without 8.2.0 and returned `manifest unknown` for the exact tag. The live registry access policy at resource version `61004838` identifies that account as an administrator. This observation cannot attest pull-only access. No mapping or credential was retained. |
+| 21:29:58 | GitHub readback confirmed that only `main` can use `hexalith-release`, with one required reviewer, self-review blocked and administrator bypass disabled. Another operator must dispatch publication. The environment also gates regular Tenants releases. The backfill workflow had zero runs. |
+
+Keep clearance withheld pending a pull-only lookup, reconciliation of owner-held provenance and confirmation of protection against concurrent overwrites. The documented publisher has update permission on `tenants-api`. Neither the environment rule nor a tag check establishes registry immutability. Build and publication still require separate approvals.
 
 ## Verification
 
