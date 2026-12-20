@@ -1713,6 +1713,7 @@ public class PackageGovernanceTests {
         string repoRoot = FindRepoRoot();
         XDocument targets = XDocument.Load(Path.Combine(repoRoot, "Directory.Build.targets"));
         XDocument hostProject = XDocument.Load(Path.Combine(repoRoot, "src/Hexalith.Tenants/Hexalith.Tenants.csproj"));
+        XDocument apiProject = XDocument.Load(Path.Combine(repoRoot, "src/Hexalith.Tenants.Api/Hexalith.Tenants.Api.csproj"));
         XDocument uiProject = XDocument.Load(Path.Combine(repoRoot, "src/Hexalith.Tenants.UI/Hexalith.Tenants.UI.csproj"));
 
         RequiredValueFor(targets, "ContainerBaseImage").ShouldBe("mcr.microsoft.com/dotnet/aspnet:11.0-alpine");
@@ -1732,15 +1733,17 @@ public class PackageGovernanceTests {
 
         RequiredValueFor(hostProject, "EnableContainer").ShouldBe("true");
         RequiredValueFor(hostProject, "ContainerRepository").ShouldBe("tenants");
+        RequiredValueFor(apiProject, "EnableContainer").ShouldBe("true");
+        RequiredValueFor(apiProject, "ContainerRepository").ShouldBe("tenants-api");
         RequiredValueFor(uiProject, "EnableContainer").ShouldBe("true");
         RequiredValueFor(uiProject, "ContainerRepository").ShouldBe("tenants-ui");
         GetProjectContainerDefaultOverrides(repoRoot).ShouldBeEmpty("Container defaults belong in Directory.Build.targets.");
         GetAdHocContainerFiles(repoRoot).ShouldBeEmpty("Phase 1 container governance must use .NET SDK publish properties instead of Dockerfiles or compose files.");
     }
 
-    /// <summary>Only the domain host opts into container publication for a Tenants release.</summary>
+    /// <summary>Only the domain and API hosts publish images in a Tenants release.</summary>
     [Fact]
-    public void OnlyTheDomainHostOptsIntoContainerPublication()
+    public void OnlyDomainAndApiHostsOptIntoContainerPublication()
     {
         string repoRoot = FindRepoRoot();
         string[] publishers = GetOwnedProjectFiles(repoRoot)
@@ -1748,7 +1751,11 @@ public class PackageGovernanceTests {
                 .Any(property => string.Equals(property.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase)))
             .ToArray();
 
-        publishers.ShouldBe(new[] { "src/Hexalith.Tenants/Hexalith.Tenants.csproj" });
+        publishers.ShouldBe(new[]
+        {
+            "src/Hexalith.Tenants.Api/Hexalith.Tenants.Api.csproj",
+            "src/Hexalith.Tenants/Hexalith.Tenants.csproj",
+        });
     }
 
     [Fact]
