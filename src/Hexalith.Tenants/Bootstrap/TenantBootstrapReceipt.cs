@@ -8,6 +8,25 @@ namespace Hexalith.Tenants.Bootstrap;
 internal sealed record TenantBootstrapReceipt(string AttemptId, string RootDigest, string MessageId,
     string CorrelationId, string PrincipalId, string Phase, int? HttpStatus)
 {
+    /// <summary>Pauses an authenticated Development command for maintenance within its original deadline.</summary>
+    internal static async Task WaitForMaintenanceAsync(IConfiguration configuration, CancellationToken token)
+    {
+        if (!configuration.GetValue<bool>("Tenants:BootstrapWaitForMaintenance")) return;
+        string path = ReceiptPath(configuration) ?? throw new InvalidOperationException("Maintenance requires private bootstrap custody.");
+        string? attempt = configuration["EventStore:RouteCatalog:DevelopmentBootstrap:AttemptId"];
+        if (string.IsNullOrWhiteSpace(attempt) || File.Exists(path + ".resume"))
+            throw new InvalidOperationException("Maintenance requires a fresh catalog attempt.");
+        byte[] expected = System.Text.Encoding.UTF8.GetBytes(attempt);
+        await WriteNewAsync(path + ".pausing", expected, token).ConfigureAwait(false);
+        File.Move(path + ".pausing", path + ".paused");
+        while (!File.Exists(path + ".resume"))
+            await Task.Delay(TimeSpan.FromMilliseconds(100), token).ConfigureAwait(false);
+        RequirePrivate(path + ".resume");
+        if (new FileInfo(path + ".resume").Length != expected.Length
+            || !(await File.ReadAllBytesAsync(path + ".resume", token).ConfigureAwait(false)).AsSpan().SequenceEqual(expected))
+            throw new InvalidOperationException("Maintenance release does not match the catalog attempt.");
+    }
+
     internal static async Task<TenantBootstrapReceipt?> BeginAsync(IConfiguration configuration, string messageId,
         string correlationId, string principalId, CancellationToken token)
     {

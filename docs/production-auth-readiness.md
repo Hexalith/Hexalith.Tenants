@@ -68,6 +68,17 @@ The local Aspire Keycloak realm at `src/Hexalith.Tenants.AppHost/KeycloakRealms/
 
 `Tenants:EventStoreAppId` selects the actual Dapr gateway used by hosted bootstrap (direct and bound) and owner source reads. It defaults to `eventstore`; an empty configured value fails closed. The [isolated bootstrap templates](../deploy/dapr/README.md#isolated-bound-bootstrap) require physical IDs `eventstore` and `tenants` to match both zero-retry targets. Outside that profile, hosts may select another physical AppId while retaining logical workload audience `eventstore`, proof caller `tenants`, exact owner domains and the existing credential/proof guards. This setting confers no authority.
 
+## Disposable bootstrap maintenance
+
+In Development only, a disposable catalog owner can set `Tenants:BootstrapWaitForMaintenance=true`
+to hold a bound bootstrap command after administrator validation and catalog admission.
+The host publishes `tenants.bootstrap.json.paused` in the private receipt directory.
+The owner checks its attempt ID against the serving catalog before maintenance.
+Only after successful maintenance and readback may the owner rename that file to
+`tenants.bootstrap.json.resume`. Stale, foreign or nonprivate releases fail closed.
+Waiting consumes the original readiness deadline. The signal cannot establish
+administrator authority or replace the authenticated command, receipt and source checks.
+
 ## Global Administrator Bootstrap Credential
 
 For the isolated [bound qualification profile](../deploy/dapr/README.md#isolated-bound-bootstrap), use the [current canonical scope contract](production-auth-claim-contract.md#current-7x-canonical-scope-contract) in place of the older public `system` examples above. Keep `Tenants:BootstrapGlobalAdminEnabled=false` during preflight. Set `Tenants:BootstrapBoundWorkloadEnabled=true` before enabling a single authorized startup. Require the validated human subject to match the configured ID and target, boolean `global_admin=true`, permission `global-administrators:bootstrap` and scope `platform:global-administrators`.

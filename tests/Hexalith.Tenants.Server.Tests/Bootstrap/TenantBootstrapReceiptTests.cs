@@ -12,6 +12,51 @@ namespace Hexalith.Tenants.Server.Tests.Bootstrap;
 public sealed class TenantBootstrapReceiptTests
 {
     [Theory]
+    [InlineData("release")]
+    [InlineData("cancel")]
+    [InlineData("foreign")]
+    [InlineData("stale")]
+    public async Task MaintenanceOnlyResumesTheHeldAttempt(string scenario)
+    {
+        string directory = Directory.CreateTempSubdirectory("tenant-maintenance-").FullName;
+        string path = Path.Combine(directory, "tenants.bootstrap.json");
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Tenants:BootstrapWaitForMaintenance"] = "true",
+            ["Tenants:BootstrapBoundWorkloadReceiptPath"] = path,
+            ["EventStore:RouteCatalog:DevelopmentBootstrap:Directory"] = directory,
+            ["EventStore:RouteCatalog:DevelopmentBootstrap:AttemptId"] = "current",
+        }).Build();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(5));
+        try
+        {
+            if (scenario == "stale")
+            {
+                await File.WriteAllTextAsync(path + ".resume", "current", deadline.Token);
+                await Should.ThrowAsync<InvalidOperationException>(() => TenantBootstrapReceipt.WaitForMaintenanceAsync(configuration, deadline.Token));
+                return;
+            }
+
+            Task waiting = TenantBootstrapReceipt.WaitForMaintenanceAsync(configuration, deadline.Token);
+            while (!File.Exists(path + ".paused")) await Task.Delay(10, deadline.Token);
+            waiting.IsCompleted.ShouldBeFalse();
+            if (scenario == "cancel")
+            {
+                await deadline.CancelAsync();
+                await Should.ThrowAsync<OperationCanceledException>(() => waiting);
+                return;
+            }
+            if (scenario == "foreign") await File.WriteAllTextAsync(path + ".paused", "foreign", deadline.Token);
+            File.Move(path + ".paused", path + ".resume");
+            if (scenario == "foreign") await Should.ThrowAsync<InvalidOperationException>(() => waiting);
+            else await waiting;
+            File.Exists(path).ShouldBeFalse();
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Theory]
     [InlineData("valid")]
     [InlineData("duplicate")]
     [InlineData("begin-link")]

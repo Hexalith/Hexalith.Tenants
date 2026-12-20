@@ -70,6 +70,12 @@ internal static class TenantBootstrapBoundCommand
             }
         }
 #endif
+        if (configuration.GetValue<bool>("Tenants:BootstrapWaitForMaintenance"))
+        {
+            if (!services.GetRequiredService<IHostEnvironment>().IsDevelopment())
+                throw new InvalidOperationException("Bootstrap maintenance coordination is Development-only.");
+            await TenantBootstrapReceipt.WaitForMaintenanceAsync(configuration, deadline.Token).ConfigureAwait(false);
+        }
         await readiness.WaitAsync(services, dapr, deadline.Token).ConfigureAwait(false);
         deadline.Token.ThrowIfCancellationRequested();
         string? assertion = await services.GetRequiredService<IWorkloadAssertionIssuer>()
