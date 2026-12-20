@@ -3,7 +3,7 @@ title: Authorize bound bootstrap without Dapr replay
 type: bugfix
 ticket: 3
 created: '2026-12-20'
-status: built
+status: done
 baseline_revision: d59aff5a0b659a9f099f158961a4424114bd2752
 route: full
 route_source: auto
