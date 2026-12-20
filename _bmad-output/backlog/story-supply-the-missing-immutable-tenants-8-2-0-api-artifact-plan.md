@@ -4,7 +4,7 @@ type: chore
 ticket: 8
 created: '2026-12-20'
 status: blocked
-blocked_reason: "Builds main d87dd483 passed CI 50665640480. Builds Release owns release qualification. CiCd pin, enrollment and delivery follow. Separate image build and publication approvals remain pending."
+blocked_reason: "Builds v6.23.0 delivered. Registry Operations must attest pull-only tag status, publisher scope and concurrent overwrite protection. Tenants Release must reconcile owner-held provenance. Build approval request withheld. Publication, deployment and bootstrap remain separately gated."
 baseline_revision: a26c4cbf3539457a7c9f346e59686bc0215e3798
 route: oneshot
 route_source: auto
