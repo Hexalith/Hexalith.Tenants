@@ -5,7 +5,7 @@ ticket: 8
 created: '2026-12-20'
 status: blocked
 blocked_reason: "OCI selected. Local Builds and CiCd changes await a qualified Builds release, CiCd pin and delivery. Separate API build and publication approvals remain pending."
-baseline_revision: d6e99b72d774d3caffa02af5e41c2b2c340e5dcb
+baseline_revision: a26c4cbf3539457a7c9f346e59686bc0215e3798
 route: oneshot
 route_source: auto
 risk: high
@@ -59,5 +59,7 @@ The local Builds candidate limits the exception to the release and API target in
 All 27 focused Builds tests and three CiCd renderer tests passed. A disposable Tenants registration with candidate Builds files passed interface checks and actionlint. Existing rendered registrations passed the parity check. These tests used local fixtures. The pinned CiCd version v6.22.4 still lacks the change, so Tenants enrollment remains off. No release, API build, publication, deployment or bootstrap occurred.
 
 ## Verification
+
+The Tenants rebase replaced the original baseline `d6e99b72d774d3caffa02af5e41c2b2c340e5dcb` with its patch-equivalent commit recorded above. It directly precedes the [sourcing record](https://github.com/Hexalith/Hexalith.Tenants/commit/338f14bf7face323cb391187f852bbdea8e44ee3). Use `--ref 338f14bf7face323cb391187f852bbdea8e44ee3` to audit that historical record separately from later dependency changes.
 
 For REQ-08, record the index separately and retrieve the `linux/amd64` child by digest. Verify its source, version and full revision labels against the approved build. Include the immutable child reference, retrieved SHA-256, restore evidence, run and approval links, reviewer and UTC time in the redacted receipt. Exclude credentials and raw logs. The Backlog/5 reviewer must independently retrieve the same bytes and reproduce the hash before fixture verification.
