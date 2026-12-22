@@ -4,7 +4,7 @@ type: chore
 ticket: 8
 created: '2026-12-20'
 status: blocked
-blocked_reason: "Builds v6.23.0 delivered. Registry Operations must attest pull-only tag status, publisher scope and concurrent overwrite protection. Tenants Release must reconcile owner-held provenance. Build approval request withheld. Publication, deployment and bootstrap remain separately gated."
+blocked_reason: "Hosted pull-only lookup confirmed absence. Publisher review is enforced. Registry Operations must confirm destination-only publication and concurrent overwrite protection. Tenants Release must reconcile owner-held provenance. Build approval request withheld. Publication, deployment and bootstrap remain separately gated."
 baseline_revision: a26c4cbf3539457a7c9f346e59686bc0215e3798
 route: oneshot
 route_source: auto
@@ -71,7 +71,27 @@ Codex checked the following at UTC times on 2026-12-20.
 | 21:29:24 | A temporary registry-specific mapping to the same Docker helper restored authenticated reads. Skopeo listed tags without 8.2.0 and returned `manifest unknown` for the exact tag. The live registry access policy at resource version `61004838` identifies that account as an administrator. This observation cannot attest pull-only access. No mapping or credential was retained. |
 | 21:29:58 | GitHub readback confirmed that only `main` can use `hexalith-release`, with one required reviewer, self-review blocked and administrator bypass disabled. Another operator must dispatch publication. The environment also gates regular Tenants releases. The backfill workflow had zero runs. |
 
-Keep clearance withheld pending a pull-only lookup, reconciliation of owner-held provenance and confirmation of protection against concurrent overwrites. The documented publisher has update permission on `tenants-api`. Neither the environment rule nor a tag check establishes registry immutability. Build and publication still require separate approvals.
+### Hosted pull-only receipt on 2026-12-20
+
+At 21:58:55 UTC, [CiCd run 50685462658, attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50685462658/attempts/1) confirmed **absence** of `registry.hexalith.com/tenants-api:8.2.0`. The authenticated tag list omitted 8.2.0 and the exact manifest returned HTTP 404 `MANIFEST_UNKNOWN`. This supersedes the earlier local lookup for REQ-01. The [manual check](https://github.com/Hexalith/Hexalith.CiCd/blob/d2191b38f7f1ba695c3636c6353fbae1d2944354/tools/check_tenants_api_tag.py) verified the approved pull identity before connecting. Codex reviewed the result and checked the registry policy at revision `61004838` before and after the run. The identity had only read grants, including on `tenants-api`, and no administrator role.
+
+The [publisher environment](https://github.com/Hexalith/Hexalith.Tenants/settings/environments/27510578803/edit) still required the sole designated reviewer, with self-review and administrator bypass disabled and only `main` allowed. No backfill run was dispatched. The [8.2.0 release](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.2.0) still lists only the domain image. The CI and release artifact listings contained no separate API reader.
+
+Keep clearance withheld pending reconciliation of owner-held provenance and confirmation of destination-only publisher scope and protection against concurrent overwrites. The documented publisher has update permission on both `tenants` and `tenants-api`. Neither the environment rule nor a tag check establishes registry immutability. Build and publication still require separate approvals.
+
+## File List
+
+The [CiCd delivery commit](https://github.com/Hexalith/Hexalith.Tenants/commit/707c36036932ed7799e8cb9e030e5ce4a0a315bc) changed these managed Tenants paths.
+
+- `.github/hexalith-ci.json`
+- `.github/workflows/ci.yml`
+- `.github/workflows/container-backfill.yml`
+- `.github/workflows/release.yml`
+- `references/Hexalith.Builds`
+
+## Completion Notes List
+
+CiCd advanced `references/Hexalith.Builds` from `27a6f6b1123fdc961388b149a0145ffa406a9f97` to `2856ebb36645506e580277fee2cbc6fef3a8c3a4` to deliver the approved backfill capability. No other dependency change belongs to this task.
 
 ## Verification
 
