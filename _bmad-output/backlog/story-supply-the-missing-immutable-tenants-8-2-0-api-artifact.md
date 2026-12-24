@@ -21,25 +21,36 @@ Tenants Release recovers an existing immutable OCI reader and supplies verified 
 
 ## Execution plan
 
-**Blocked before the build approval request.** Registry Operations must check `registry.hexalith.com/tenants-api:8.2.0` with an approved pull-only identity and document how the registry prevents concurrent replacement. In parallel, Tenants Release must reconcile any separately held digest, archive or build record. The [operator procedure](https://github.com/Hexalith/Hexalith.CiCd/blob/34a3f69150cd14614d5443696dd2298037961c32/docs/tenants-api-backfill.md#before-enrollment) requires both checks.
+**Build approval request withheld.** The [hosted pull-only check](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/51290846988/attempts/1) confirmed that `registry.hexalith.com/tenants-api:8.2.0` was absent at 08:52:46 UTC on 2026-12-23. [Hosted CI passed](#current-tenants-ci).
 
-### Evidence checked 2026-12-20 UTC
+**Next action for Registry Operations.** Supply a redacted policy revision showing that the backfill publisher can write only to `tenants-api` and that the registry refuses replacement even if another writer creates the tag during publication. The release environment also serves ordinary releases. Coordinate any separate credential binding with CiCd to preserve those releases.
+
+**In parallel, Tenants Release** must check for any separately held digest, archive or build record and record the result. Recover a proven match without writing. Stop on conflict, refusal or incomplete evidence.
+
+### Evidence reviewed on 2026-12-23
 
 | Gate | Finding |
 | --- | --- |
-| Release tooling | Immutable [Builds v6.23.0](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.23.0) and tag resolve to `2856ebb36645506e580277fee2cbc6fef3a8c3a4`. [CI](https://github.com/Hexalith/Hexalith.Builds/actions/runs/50669332216) and [Release](https://github.com/Hexalith/Hexalith.Builds/actions/runs/50671532590) passed at that SHA. The [released exception](https://github.com/Hexalith/Hexalith.Builds/blob/2856ebb36645506e580277fee2cbc6fef3a8c3a4/Github/lib/tenants-api-backfill.json) matches the original artifact, inventory, target and dependencies. [Preparation](https://github.com/Hexalith/Hexalith.Builds/blob/2856ebb36645506e580277fee2cbc6fef3a8c3a4/Github/lib/container_backfill.py#L130-L155) and [publication](https://github.com/Hexalith/Hexalith.Builds/blob/2856ebb36645506e580277fee2cbc6fef3a8c3a4/Github/lib/container_backfill.py#L309-L372) both enforce it. The pinned release verifier passed against the live GitHub release, tag and main ancestry. All four [reader tests](https://github.com/Hexalith/Hexalith.Builds/blob/2856ebb36645506e580277fee2cbc6fef3a8c3a4/Github/lib/tests/test_container_backfill.py#L269) passed locally with fixtures. |
-| Delivery | [CiCd #36](https://github.com/Hexalith/Hexalith.CiCd/pull/36) pinned [v6.23.0](https://github.com/Hexalith/Hexalith.CiCd/blob/34a3f69150cd14614d5443696dd2298037961c32/builds-version) and [enabled Tenants](https://github.com/Hexalith/Hexalith.CiCd/blob/34a3f69150cd14614d5443696dd2298037961c32/setup/Hexalith.Tenants.yml). [Delivery](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50676572673) succeeded. The [caller delivered to Tenants main at `707c3603`](https://github.com/Hexalith/Hexalith.Tenants/blob/707c36036932ed7799e8cb9e030e5ce4a0a315bc/.github/workflows/container-backfill.yml) and configuration match [CiCd’s rendered files](https://github.com/Hexalith/Hexalith.CiCd/tree/34a3f69150cd14614d5443696dd2298037961c32/rendered/Hexalith.Tenants/.github) byte for byte. Both phases pin the same Builds SHA. The [manual workflow](https://github.com/Hexalith/Hexalith.Tenants/actions/workflows/container-backfill.yml) was active with zero runs at 21:35. |
-| Tenants release | The immutable [v8.2.0 release](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.2.0) (ID `489324127`), tag, [CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50507449675) and [successful publication](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50511871804/job/155888377148) agree on `8e5b12d4081e4c1ce9695d299fd028054745fcda`. Codex rehashed [archive 17319498101](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50511871804/artifacts/17319498101) as `sha256:1bf8f831f48da9ae18edffc4c00f61b04ab3366907917de6361686172a02e6e2`. All five package bodies and NuGet.org archive hashes matched the publication receipt. The sole image was `tenants`. Its archived index and amd64 child matched the [original digests](https://github.com/Hexalith/Hexalith.CiCd/blob/34a3f69150cd14614d5443696dd2298037961c32/_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-0-release-evidence.md#L67-L85). [8.2.3](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.2.3) includes the API at a different version. |
-| Reader lookup | The [21:29:24 receipt](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#delivery-and-access-review-on-2026-12-20) found no `8.2.0` tag and returned `manifest unknown` under an administrator identity. Codex’s default Skopeo reads at 21:29:45 and 21:30:00 both [failed authentication](#lookup-commands). Current absence under an approved pull-only identity remains unverified. No separate reader appeared in the release or CI artifacts. Owner confirmation remains open. |
-| Environment | At 21:32:48 the [GitHub environment](https://api.github.com/repos/Hexalith/Hexalith.Tenants/environments/hexalith-release) required one reviewer, prevented self-review and disabled administrator bypass. Its [sole branch policy](https://api.github.com/repos/Hexalith/Hexalith.Tenants/environments/hexalith-release/deployment-branch-policies) allowed `main`. The publication dispatcher must differ from the reviewer. |
-| Registry | At 21:33:26 Codex read Zot policy revision `61004838`. The [documented publisher](https://github.com/Hexalith/Hexalith.CiCd/blob/34a3f69150cd14614d5443696dd2298037961c32/_bmad-output/specs/spec-cicd/evidence/23/provision-registry.json#L83-L99) had read, create and **update** on both `tenants` and `tenants-api` and their subpaths. Destination-only authority and [tag immutability](https://zotregistry.dev/v2.1.4/articles/immutable-tags/) remain unproven. Workflow serialization and the [pre-copy check](https://github.com/Hexalith/Hexalith.Builds/blob/2856ebb36645506e580277fee2cbc6fef3a8c3a4/Github/lib/oci_publish.py#L151-L155) cannot exclude another writer. No write test was performed. |
+| Reader | Codex reviewed the [lookup job](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/51290846988/job/158441412526) at [CiCd revision `17e799e7`](https://github.com/Hexalith/Hexalith.CiCd/blob/17e799e768d51c58dde637f3d99e0fb4bae194be/tools/check_tenants_api_tag.py). The authenticated tag list omitted 8.2.0 and the exact manifest returned HTTP 404 `MANIFEST_UNKNOWN`. At 08:53 UTC GitHub showed zero backfill runs and no `hexalith-container-backfill` artifact. |
+| Registry | At 08:50 UTC Codex verified the hosted identity had read-only access to `tenants-api` and no admin grant. In Zot policy revision `61004838`, the [documented publisher](https://github.com/Hexalith/Hexalith.CiCd/blob/c17669f0edc44ad86be986d9caf31b857ad45b5a/_bmad-output/specs/spec-cicd/evidence/23/provision-registry.json#L83-L99) still had read, create and **update** on both `tenants` and `tenants-api` and their subpaths. Workflow serialization and the [pre-copy check](https://github.com/Hexalith/Hexalith.Builds/blob/77f4b55bf596b7bd2a06cc70bcebb0a0d95b05ba/Github/lib/oci_publish.py#L151-L155) leave a race with other writers. [Tag immutability](https://zotregistry.dev/v2.1.4/articles/immutable-tags/) remains unproven. |
+| Environment | At 08:49 UTC the [release environment](https://api.github.com/repos/Hexalith/Hexalith.Tenants/environments/hexalith-release) required one reviewer, prevented self-review and disabled administrator bypass. Its [only branch policy](https://api.github.com/repos/Hexalith/Hexalith.Tenants/environments/hexalith-release/deployment-branch-policies) allowed `main`. A different operator must dispatch publication. |
+| Tooling | [Builds v6.23.1](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.23.1) is immutable at `77f4b55bf596b7bd2a06cc70bcebb0a0d95b05ba` with passing [CI](https://github.com/Hexalith/Hexalith.Builds/actions/runs/50681860429) and [Release](https://github.com/Hexalith/Hexalith.Builds/actions/runs/50764888347). Its [exception](https://github.com/Hexalith/Hexalith.Builds/blob/77f4b55bf596b7bd2a06cc70bcebb0a0d95b05ba/Github/lib/tenants-api-backfill.json) and backfill implementation are unchanged from [v6.23.0](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#delivery-and-access-review-on-2026-12-20). On 22 December the release verifier passed against the live release, tag and ancestry. Four reader tests passed with fixtures. |
+| Delivery | [CiCd delivery](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/50777498343) installed the [Tenants caller](https://github.com/Hexalith/Hexalith.Tenants/blob/067867c29128e1a5526938601a0e4a0d3c9a24fd/.github/workflows/container-backfill.yml) at `067867c2`. Both phases pin the v6.23.1 SHA. The caller and configuration matched the [rendered files](https://github.com/Hexalith/Hexalith.CiCd/tree/c17669f0edc44ad86be986d9caf31b857ad45b5a/rendered/Hexalith.Tenants/.github) byte for byte. |
 
-[Tenants CI for the delivery commit](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50679495116/job/156381592723) failed during ordinary integration. Track this separately from the green 8.2.0 release checks. Recheck the live main SHA, workflow pins, CI result and protections before any request.
+### Current Tenants CI
+
+[Hosted CI passed](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/51019878778) on `main` at `8564b69ea154af8a439364dc8231d27570369b6d`. This resolves the [integration failure](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50780933910/job/156706851273) by aligning the EventStore host with the current 7.5.1 package. The workflow and configuration still match [CiCd main at review](https://github.com/Hexalith/Hexalith.CiCd/tree/17e799e768d51c58dde637f3d99e0fb4bae194be/rendered/Hexalith.Tenants/.github).
+
+In a disposable checkout of `8564b69e`, all four runtime manifests passed with the matching 7.5.1 host and McpCli 6.0.0. The ordinary suite (`python3 scripts/run-product-integration.py --ordinary-only`) passed all 808 tests with zero skips.
+
+### Frozen release evidence
+
+The immutable [Tenants v8.2.0 release](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.2.0) (ID `489324127`), tag, [CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50507449675) and [publication](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50511871804/job/155888377148) agree on `8e5b12d4081e4c1ce9695d299fd028054745fcda`. The [archive](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50511871804/artifacts/17319498101) still matches the reviewed digest `sha256:1bf8f831f48da9ae18edffc4c00f61b04ab3366907917de6361686172a02e6e2`. On 20 December Codex verified the bytes, all five NuGet packages and the [original domain index and child](https://github.com/Hexalith/Hexalith.CiCd/blob/c17669f0edc44ad86be986d9caf31b857ad45b5a/_bmad-output/specs/spec-cicd/evidence/23/tenants-v8-2-0-release-evidence.md#L67-L85). The sole image was `tenants`. The [8.2.3 API](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.2.3) cannot substitute for this reader.
 
 ### Handoff
 
-1. **Registry Operations** records the UTC time, redacted reviewer and confirmed pull-only scope for a successful tag listing and exact manifest lookup. Provide evidence that the publisher is scoped to the destination and an existing version cannot be replaced even by a concurrent write. **Tenants Release** checks owner records. Recover a proven match without building or writing. Stop on refusal, conflicting evidence or missing provenance.
-2. **Build only** — Once all prerequisites pass and absence is confirmed, request explicit approval for one [manual build](https://github.com/Hexalith/Hexalith.CiCd/blob/34a3f69150cd14614d5443696dd2298037961c32/docs/tenants-api-backfill.md#two-manual-dispatches) on the reviewed Tenants main SHA. Record the approver, time, scope and decision link before dispatch. Use `phase=build`, leave all three artifact fields empty and supply no publication credentials. Build only the [8.2.0 API host](https://github.com/Hexalith/Hexalith.Tenants/blob/8e5b12d4081e4c1ce9695d299fd028054745fcda/src/Hexalith.Tenants.Api/Hexalith.Tenants.Api.csproj) for `linux-x64`. Compare the project, revision, resolved pins and OCI digests in `backfill-manifest.json` with the approval and archive. Record the successful run, `hexalith-container-backfill` artifact ID, archive SHA-256, index and child digests.
+1. **Before requesting a build**, verify both owner records above and recheck the live main SHA, workflow pins, CI and protections. Repeat the [hosted lookup](https://github.com/Hexalith/Hexalith.CiCd/blob/c17669f0edc44ad86be986d9caf31b857ad45b5a/docs/tenants-api-backfill.md#check-the-tag-before-requesting-a-build) immediately before the request. Record UTC time, reviewer and result. If the reader exists, recover its provenance and go directly to step 4.
+2. **Build only** — After confirmed absence and passing prerequisites, request explicit approval for one [manual build](https://github.com/Hexalith/Hexalith.CiCd/blob/c17669f0edc44ad86be986d9caf31b857ad45b5a/docs/tenants-api-backfill.md#two-manual-dispatches) on the reviewed Tenants main SHA. Record the approver, time, scope and decision link before dispatch. Use `phase=build`, leave all three artifact fields empty and supply no publication credentials. Build only the [8.2.0 API host](https://github.com/Hexalith/Hexalith.Tenants/blob/8e5b12d4081e4c1ce9695d299fd028054745fcda/src/Hexalith.Tenants.Api/Hexalith.Tenants.Api.csproj) for `linux-x64`. Compare the project, revision, resolved pins and OCI digests in `backfill-manifest.json` with the approval and archive. Record the successful run, `hexalith-container-backfill` artifact ID, archive SHA-256, index and child digests.
 3. **Publication** — Obtain separate approval binding that exact archive to `registry.hexalith.com/tenants-api:8.2.0`. Use `phase=publish` at the same main SHA with `artifact-run`, `artifact-id` and the full `sha256:`-prefixed `artifact-digest`. Require environment review. Stop on main drift, expired evidence or any occupied tag. Compare the release inventory and domain digests before and after.
 4. **Reader handoff** — Verify REQ-08 for recovered or newly published bytes. Keep [fixture verification](story-supply-the-matching-tenants-rest-reader.md) blocked until the approved receipt and independent hash check. [Deployment with bootstrap disabled](story-prepare-the-isolated-delegated-bootstrap-deployment.md) and [hosted bootstrap](story-prove-hosted-delegated-authority-and-record-the-receipt.md) each require separate approval.
 
@@ -71,19 +82,14 @@ Preserve [Option B1](story-qualify-tenants-delegated-bootstrap-for-hosted-folder
 
 Verify: Have the Backlog/5 reviewer retrieve the exact bytes from the receipt and reproduce the hash. Confirm that an existing match required no new publication and a denied lookup never triggered one.
 
-### Lookup commands
+### Lookup evidence
 
-Both reads exited 1 with `authentication required` in the default session. Neither establishes absence. No credentials were changed.
-
-```sh
-skopeo list-tags docker://registry.hexalith.com/tenants-api
-skopeo inspect --raw docker://registry.hexalith.com/tenants-api:8.2.0
-```
+Only a successful authenticated list omitting 8.2.0 together with HTTP 404 `MANIFEST_UNKNOWN` on the exact manifest establishes absence. A present tag needs a consistent digest and original build evidence. Earlier local authentication errors and administrator reads are historical diagnostics.
 
 ## References
 
-- Release — [Option B1 and domain image digests](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#release-decision) and [hosted reader exclusion](https://github.com/Hexalith/Hexalith.CiCd/blob/34a3f69150cd14614d5443696dd2298037961c32/docs/verify-option-b1.md#independent-review)
-- Controls — [CiCd recovery procedure](https://github.com/Hexalith/Hexalith.CiCd/blob/34a3f69150cd14614d5443696dd2298037961c32/docs/tenants-api-backfill.md), [GitHub environment protection rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#deployment-protection-rules) and [Builds restore checks](https://github.com/Hexalith/Hexalith.Builds/blob/2856ebb36645506e580277fee2cbc6fef3a8c3a4/Github/lib/container_backfill.py#L85-L109)
+- Release — [Option B1 and domain image digests](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#release-decision) and [hosted reader exclusion](https://github.com/Hexalith/Hexalith.CiCd/blob/c17669f0edc44ad86be986d9caf31b857ad45b5a/docs/verify-option-b1.md#independent-review)
+- Controls — [CiCd recovery procedure](https://github.com/Hexalith/Hexalith.CiCd/blob/c17669f0edc44ad86be986d9caf31b857ad45b5a/docs/tenants-api-backfill.md), [GitHub environment protection rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#deployment-protection-rules) and [Builds restore checks](https://github.com/Hexalith/Hexalith.Builds/blob/77f4b55bf596b7bd2a06cc70bcebb0a0d95b05ba/Github/lib/container_backfill.py#L85-L109)
 
 ## Notes
 
@@ -95,11 +101,38 @@ Decision: 2026-12-20 — The [delivery and access receipt](story-supply-the-miss
 
 High risk because a wrong artifact could misidentify an administrator. As an extra check, compare the original release inventory and domain digest before and after any authorized addition.
 
-### Local validation on 2026-12-20
+Decision: 2026-12-22 — Accept the hosted absence evidence for REQ-01. The main branch’s EventStore alignment concerns current CI only. Preserve the 8.2.0 release’s EventStore 7.2.0 dependencies and all approval boundaries.
 
-At `31c2d498` both checks below exited 1 on ten undeclared gitlink changes since the recorded baselines. Git history attributes all ten to separate commits. This replan changes no gitlinks. The [historical plan check](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#verification) at `338f14bf` passed.
+Decision: 2026-12-23 — Treat the requester’s “approve” as acceptance of the replan only. No specific build request was open. The reply supplies no release-owner provenance or registry policy evidence. Keep build, publication, deployment and bootstrap subject to separate approvals.
 
-```sh
-python3 scripts/validate-story-gitlinks.py _bmad-output/backlog/story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md
-python3 scripts/validate-story-gitlinks.py _bmad-output/backlog/story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md
-```
+## File List
+
+The story and its [plan](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#verification) record this correction. The plan lists the CiCd-managed workflow changes.
+
+### Historical gitlink inventory
+
+The [range audit](../../docs/story-gitlink-ci.md) includes every changed pointer from `fb0ceac8` through `8564b69e`. CiCd delivered Builds. The EventStore host alignment and the reference syncs are separate work. These entries record existing history only. They authorize no dependency changes.
+
+- `references/Hexalith.AI.Tools`
+- `references/Hexalith.Builds`
+- `references/Hexalith.CiCd`
+- `references/Hexalith.Commons`
+- `references/Hexalith.EventStore`
+- `references/Hexalith.FrontComposer`
+- `references/Hexalith.McpCli`
+- `references/Hexalith.Memories`
+- `references/Hexalith.Platform`
+- `references/Hexalith.PolymorphicSerializations`
+
+| Gitlink | Baseline | Recorded target |
+| --- | --- | --- |
+| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `26606bfe2115c188533dec7eb19616b672894fec` |
+| `references/Hexalith.Builds` | `651ce6b45ea853d3d03bb09c785396b861e60b2d` | `77f4b55bf596b7bd2a06cc70bcebb0a0d95b05ba` |
+| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `34a3f69150cd14614d5443696dd2298037961c32` |
+| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `516b07c782814610710d5d6c99bfa407c7bbabed` |
+| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `964bf9c0576b0918533f045e5fd0177106a284df` |
+| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `c2ff0fe2d225ff0aeef5579629bc70eb91dbc5e1` |
+| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `f0bf270054075a47e6e24b3204751839061c67ce` |
+| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `5f3c8c565b0681ee38b8d6d5feb81143301c00d3` |
+| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `d7e06a172732a86dd041eed880641795c1aebcde` |
+| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `962b7f295567c7cec67ba5d796d52e3f30eb554f` |

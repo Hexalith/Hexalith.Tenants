@@ -79,22 +79,61 @@ The [publisher environment](https://github.com/Hexalith/Hexalith.Tenants/setting
 
 Keep clearance withheld pending reconciliation of owner-held provenance and confirmation of destination-only publisher scope and protection against concurrent overwrites. The documented publisher has update permission on both `tenants` and `tenants-api`. Neither the environment rule nor a tag check establishes registry immutability. Build and publication still require separate approvals.
 
+### Read-only recheck on 2026-12-22
+
+Codex reviewed [hosted lookup 51017606890](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/51017606890) at 09:04:25 UTC. The approved pull-only tag list omitted 8.2.0 and the manifest returned HTTP 404 `MANIFEST_UNKNOWN`. The original release inventory still lists only `tenants`. No Tenants backfill run or archived backfill artifact was found.
+
+The [Tenants caller](https://github.com/Hexalith/Hexalith.Tenants/blob/067867c29128e1a5526938601a0e4a0d3c9a24fd/.github/workflows/container-backfill.yml) now pins immutable [Builds v6.23.1](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.23.1) for both phases. The frozen API source and platform are unchanged. [CI on that main revision](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/50780933910/job/156706851273) failed in the ordinary integration hook. Recheck the selected main revision before dispatch.
+
+The main-only environment still requires a separate reviewer and blocks administrator bypass. Registry policy revision `61004838` still grants the publisher update access to both repositories. No image operation was dispatched.
+
+### Approval review on 2026-12-23
+
+[Hosted CI passed on `8564b69e`](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/51019878778). The [pull-only lookup](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/51290846988/attempts/1) confirmed absence at 08:52:46 UTC. The [story](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md#execution-plan) records the remaining registry and release-owner checks. Approval covers replanning only. No build request was open.
+
 ## File List
 
-The [CiCd delivery commit](https://github.com/Hexalith/Hexalith.Tenants/commit/707c36036932ed7799e8cb9e030e5ce4a0a315bc) changed these managed Tenants paths.
+The [initial delivery](https://github.com/Hexalith/Hexalith.Tenants/commit/707c36036932ed7799e8cb9e030e5ce4a0a315bc) and [v6.23.1 update](https://github.com/Hexalith/Hexalith.Tenants/commit/067867c29128e1a5526938601a0e4a0d3c9a24fd) changed these managed Tenants paths and the Builds pointer below.
 
 - `.github/hexalith-ci.json`
 - `.github/workflows/ci.yml`
 - `.github/workflows/container-backfill.yml`
 - `.github/workflows/release.yml`
+
+### Historical gitlink inventory
+
+The [range audit](../../docs/story-gitlink-ci.md) includes every changed pointer from `a26c4cbf` through `8564b69e`. CiCd delivered Builds. The EventStore host alignment and the reference syncs are separate work. These entries record existing history only. They authorize no dependency changes.
+
+- `references/Hexalith.AI.Tools`
 - `references/Hexalith.Builds`
+- `references/Hexalith.CiCd`
+- `references/Hexalith.Commons`
+- `references/Hexalith.EventStore`
+- `references/Hexalith.FrontComposer`
+- `references/Hexalith.McpCli`
+- `references/Hexalith.Memories`
+- `references/Hexalith.Platform`
+- `references/Hexalith.PolymorphicSerializations`
+
+| Gitlink | Baseline | Recorded target |
+| --- | --- | --- |
+| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `26606bfe2115c188533dec7eb19616b672894fec` |
+| `references/Hexalith.Builds` | `27a6f6b1123fdc961388b149a0145ffa406a9f97` | `77f4b55bf596b7bd2a06cc70bcebb0a0d95b05ba` |
+| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `34a3f69150cd14614d5443696dd2298037961c32` |
+| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `516b07c782814610710d5d6c99bfa407c7bbabed` |
+| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `964bf9c0576b0918533f045e5fd0177106a284df` |
+| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `c2ff0fe2d225ff0aeef5579629bc70eb91dbc5e1` |
+| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `f0bf270054075a47e6e24b3204751839061c67ce` |
+| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `5f3c8c565b0681ee38b8d6d5feb81143301c00d3` |
+| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `d7e06a172732a86dd041eed880641795c1aebcde` |
+| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `962b7f295567c7cec67ba5d796d52e3f30eb554f` |
 
 ## Completion Notes List
 
-CiCd advanced `references/Hexalith.Builds` from `27a6f6b1123fdc961388b149a0145ffa406a9f97` to `2856ebb36645506e580277fee2cbc6fef3a8c3a4` to deliver the approved backfill capability. No other dependency change belongs to this task.
+CiCd advanced Builds to v6.23.0 for the backfill and then to v6.23.1. The source syncs in `3918d91c` and `31c2d498` and separate EventStore alignments account for the other nine entries. No other dependency change belongs to this task. The [current story](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md#execution-plan) supersedes earlier delivery and lookup status.
 
 ## Verification
 
-The Tenants rebase replaced the original baseline `d6e99b72d774d3caffa02af5e41c2b2c340e5dcb` with its patch-equivalent commit recorded above. It directly precedes the [sourcing record](https://github.com/Hexalith/Hexalith.Tenants/commit/338f14bf7face323cb391187f852bbdea8e44ee3). Use `--ref 338f14bf7face323cb391187f852bbdea8e44ee3` to audit that historical record separately from later dependency changes.
+The Tenants rebase replaced the original baseline `d6e99b72d774d3caffa02af5e41c2b2c340e5dcb` with its patch-equivalent commit recorded above. It directly precedes the [sourcing record](https://github.com/Hexalith/Hexalith.Tenants/commit/338f14bf7face323cb391187f852bbdea8e44ee3). For the original audit, use the plan snapshot from `bf006e4e` with `--ref 338f14bf7face323cb391187f852bbdea8e44ee3`. The working plan now records the full range through `8564b69e`.
 
 For REQ-08, record the index separately and retrieve the `linux/amd64` child by digest. Verify its source, version and full revision labels against the approved build. Include the immutable child reference, retrieved SHA-256, restore evidence, run and approval links, reviewer and UTC time in the redacted receipt. Exclude credentials and raw logs. The Backlog/5 reviewer must independently retrieve the same bytes and reproduce the hash before fixture verification.
