@@ -336,8 +336,9 @@ class ReleaseArtifactVerificationTests(unittest.TestCase):
         self.fixture.destinations["nuget_v2_packages"] = [package_id]
         self.fixture.destinations["nuget_delays"] = {"v3": 0.35, "v2": 1}
         self.fixture.save()
-        # Time only the controlled acquisition, excluding frozen-input admission
-        # and the other destination checks performed by the full verifier.
+        # Both invocations start at zero and reach v2 after the 350 ms v3 delay.
+        # Only the full verifier probes the deadline again after the v2 timeout.
+        clock = self.fixture.set_monotonic_clock([0, 0, 350_000, 0, 0, 350_000, 1_000_000])
         started = time.monotonic()
         acquisition = self.run_acquisition()
         self.assertEqual(acquisition.returncode, 0, acquisition.stderr)
@@ -349,10 +350,8 @@ class ReleaseArtifactVerificationTests(unittest.TestCase):
         calls = [call for call in self.fixture.calls() if call[0] == "curl"]
         self.assertEqual(len(calls), 2)
         timeouts = [float(call[call.index("--max-time") + 1]) for call in calls]
-        self.assertGreater(timeouts[0], 0)
-        self.assertLessEqual(timeouts[0], 1)
-        self.assertGreater(timeouts[1], 0)
-        self.assertLess(timeouts[1], timeouts[0] - 0.3)
+        self.assertEqual(timeouts, [1.0, 0.65])
+        self.assertEqual(json.loads(clock.read_text()), [])
         evidence = self.fixture.root / ".hexalith/release-evidence/1.2.3/destinations"
         self.assertEqual([line.split()[0] for line in (evidence / "nuget-readiness").read_text().splitlines()],
                          ["404", "transport-failure"])
@@ -378,13 +377,16 @@ class ReleaseArtifactVerificationTests(unittest.TestCase):
                                         HEXALITH_RELEASE_NUGET_WAIT_INTERVAL="08")
         self.fixture.destinations["nuget_statuses"] = {self.fixture.ids[0]: [404, 200]}
         self.fixture.save()
-        # Record the parsed interval without spending eight seconds asleep.
+        # Keep process startup outside the simulated budget. The retry and the
+        # remaining packages all see the eight seconds spent in the fake sleep.
+        clock = self.fixture.set_monotonic_clock([0, 0, 0, 0] + [8_000_000] * len(self.fixture.ids))
         sleep = self.fixture.root / "bin/sleep"
         sleep.write_text(f"#!{sys.executable}\nfrom pathlib import Path\nimport sys\n"
                          "Path('sleep-interval').write_text(sys.argv[1])\n")
         sleep.chmod(0o755)
         self.run_verifier()
         self.assertEqual((self.fixture.root / "sleep-interval").read_text(), "8.000000")
+        self.assertEqual(json.loads(clock.read_text()), [])
         evidence = self.fixture.root / ".hexalith/release-evidence/1.2.3/destinations"
         self.assertEqual([line.split()[1] for line in (evidence / "nuget-sha256").read_text().splitlines()],
                          self.fixture.ids)
