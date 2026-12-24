@@ -1741,6 +1741,29 @@ public class PackageGovernanceTests {
         GetAdHocContainerFiles(repoRoot).ShouldBeEmpty("Phase 1 container governance must use .NET SDK publish properties instead of Dockerfiles or compose files.");
     }
 
+    /// <summary>The registry belongs to CiCd. Tenants and similarly named sibling paths remain governed.</summary>
+    [Fact]
+    public void Container_governance_respects_the_CiCd_submodule_boundary()
+    {
+        DirectoryInfo fixture = Directory.CreateTempSubdirectory("tenants-containers-");
+        try
+        {
+            string[] owned = ["references/Hexalith.CiCd.Local/Dockerfile", "src/Hexalith.Tenants/Dockerfile"];
+            foreach (string path in owned.Append("references/Hexalith.CiCd/tools/registry/Dockerfile"))
+            {
+                string file = Path.Combine(fixture.FullName, path);
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                File.WriteAllText(file, string.Empty);
+            }
+
+            GetAdHocContainerFiles(fixture.FullName).Order(StringComparer.Ordinal).ShouldBe(owned);
+        }
+        finally
+        {
+            fixture.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Only the domain and API hosts publish images in a Tenants release.</summary>
     [Fact]
     public void OnlyDomainAndApiHostsOptIntoContainerPublication()
@@ -2020,6 +2043,7 @@ public class PackageGovernanceTests {
             .Where(path => !path.StartsWith("references/Hexalith.EventStore/", StringComparison.Ordinal))
             .Where(path => !path.StartsWith("references/Hexalith.Commons/", StringComparison.Ordinal))
             .Where(path => !path.StartsWith("references/Hexalith.Builds/", StringComparison.Ordinal))
+            .Where(path => !path.StartsWith("references/Hexalith.CiCd/", StringComparison.Ordinal))
             .Where(path => !path.StartsWith("references/Hexalith.FrontComposer/", StringComparison.Ordinal))
             .Where(path => !path.StartsWith("references/Hexalith.Memories/", StringComparison.Ordinal))
             .Where(path => !path.StartsWith("references/Hexalith.AI.Tools/", StringComparison.Ordinal))
