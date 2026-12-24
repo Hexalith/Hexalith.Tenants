@@ -25,18 +25,49 @@ Tenants Release recovers an existing immutable OCI reader and supplies verified 
 
 **Hosting confirmed.** The corrected Zot server is stored in the Hexalith Platform registry at `registry.hexalith.com/infrastructure/zot:2.1.20-hexalith.2`. The [verified manifest and recovery copies](#registry-evidence-and-recovery) supersede the earlier GHCR proposal and replacement build request. Keep the retired `.1` tag untouched. No GHCR account, new upload or server rebuild is needed for this path.
 
-**Next action — publisher identity review.** The [private data backup and isolated restore](#registry-evidence-and-recovery) passed. Before activation, have the identity owner confirm that the dedicated name can be reserved exclusively for the local backfill publisher. The 13:49 UTC operator handoff identifies the Keycloak `tache` realm and records a pending administrator login. Require a read-only review of the effective Zot client mapping and alternate identity sources. Keep credentials and ACLs unchanged.
+**Next action — obtain two read-only decisions.** Keep the publisher disabled. The [authenticated inspection](#publisher-identity-review) resolves the pending administrator login. Exclusive use remains unverified. Keep credentials, permissions, workflows and services unchanged.
 
-The [in-progress plan](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#intent) retains its original intent and historical blocker text. The release-owner check is closed. Builds support and initial CiCd enrollment are complete. [Current main CI](#current-tenants-ci) passed. Verify it again on the resulting delivery revision. Two production controls remain open.
+Tenants Release confirmed no retained reader. That closes the owner search in the [historical plan](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#intent). Builds tooling and initial enrollment are in place. [Delivery and CI](#current-tenants-ci) still need verification on the same protected revision. Two production controls remain open.
 
 1. **Registry Operations** must prove that the active registry preserves the first accepted manifest under concurrent writes, including mixed identities and digest aliases.
 2. **Registry Operations and CiCd** must prove that the delivered backfill publisher can create only the approved tag and its OCI graph in the exact API repository. Preserve ordinary releases and pull access.
 
 If new evidence appears, recover a proven match without writing. Stop on conflict, refusal or incomplete evidence.
 
+### Publisher identity review
+
+**24 December 2026 · Awaiting owner evidence.** The [Platform Administrator](https://github.com/Hexalith/Hexalith.Platform/blob/2e8a69271a1190081e199b29f4e524e7ba1e68be/_bmad-output/initiative-platform/tickets/epic-publish-retained-releases-and-run-the-isolated-staging-environment/tickets/story-close-public-admin-exposure-and-anonymous-registry-reads-plan.md#L54) is the [Keycloak operator and identity policy owner](https://github.com/Hexalith/Hexalith.Platform/blob/2e8a69271a1190081e199b29f4e524e7ba1e68be/_bmad-output/initiative-platform/tickets/epic-publish-retained-releases-and-run-the-isolated-staging-environment/tickets/story-prepare-the-two-stream-identity-event-exporter-candidate-offline.md#L34-L41). The Administrator was asked for both read-only determinations and requested an options comparison. Both verdicts remain unverified. Record each verdict separately with reviewer, UTC time, scope, redacted control reference and gaps. Withhold on conflict or incomplete coverage. Exclude user lists, tokens, session records, keys and raw logs.
+
+| Reviewer | Existing evidence | Decision still required |
+| --- | --- | --- |
+| Platform identity owner | The authenticated 16:02–16:09 UTC review of `tache` / `zot-private` found one apparent source among 23 effective mappers for `preferred_username`, the profile username mapper. Zero matching users and no active client sessions were visible. Email and role restrictions supplied no evidence of an exact reservation. | Identify the control that durably excludes `hexalith-tenants-api-backfill` from all other identities, including direct and single sign-on, Microsoft and Google, aliases, registration, renames, imports, service identities, federation and administrative or mapper changes. Confirm the effective mapping stays authoritative. |
+| Registry Operations | At 15:57 UTC the operator still reported one ready stock replica and no dedicated grant. The identity console cannot establish ownership of Zot access. | Attest exclusive local use across password bindings, active, retained and offline sessions, API keys, group membership and inherited privileges. Account for ordinary and legacy grants and confirm normal sign-in, pulls and release access remain available. |
+
+**Isolated evidence only.** At 16:15 UTC the synthetic Keycloak fixture passed 9/9 cases. The exact name was denied on Zot directly and via single sign-on. Ordinary and similarly named users retained access, role denials held and the control client remained unaffected. The test stopped before code redemption and omitted live brokers and registry sessions.
+
+#### Publisher options for owner review
+
+**Recommendation pending owner decision.** Reuse a proven existing reservation if one surfaces. Otherwise prefer the Zot-only rule for staging review. The [OpenID Connect uniqueness rules](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) give no exclusivity guarantee for `preferred_username`. Every option still requires Registry Operations to account for existing access.
+
+| Option | How it works | Benefit | Cost and stopping condition |
+| --- | --- | --- | --- |
+| Existing provider reservation | Show that an enforced policy prevents assignment or emission of the name on every relevant identity path, including later changes. | No new software, flow or rollout if already enforced. | Current search and email restrictions cannot prove coverage. Avoid introducing a realm-wide policy for one publisher. |
+| Zot-only Keycloak exclusion | Preserve eligibility checks and use a [conditional denial](https://www.keycloak.org/docs/latest/server_admin/) for the exact effective username on this client only. | Keeps the shared profile, other clients and staged Zot image intact. The fixture already covers basic sign-in and single sign-on. | Require representative staging proof through the actual broker and return paths, including ordinary and similar names, role restrictions and an unrelated client. Recheck after mapping or flow changes. This cannot clear retained registry access. |
+| Local authentication enforced by Zot | Require verified direct local password authentication for this principal at the registry. Deny other or unknown methods for that name. | The registry can enforce origin even if identity-provider mappings change. | Requires trusted method evidence, new server code, a new digest and repeat identity, concurrency, recovery and rollout qualification. Reserve for a demonstrated gap in the provider options. |
+
+Keep access disabled on uncertainty. Require separate authorization before any staging change or live action. Preserve ordinary releases and reads. Do not test a production write.
+
+#### Private review records
+
+Keep the operator records outside Git. SHA-256 identifies each reviewed copy.
+
+- `tenants-publisher-review-20261224T1559Z.md` — `c4ffbdae5e00cc69e54c195ed4fa26d98f36c03485d2853d78b00c8efeb0b25b`. Registry and CI observations only.
+- `tenants-zot-keycloak-review-20261224T1609Z.md` — `019b4e281bcb5e82093c30ef071319643b6cc421ceadd9dd050c1341a1a85101`. This supersedes the pending login at 13:49, 15:02 and 15:59 UTC.
+- `tenants-zot-identity-fixture-20261224T1615Z.zip` — `28c0651797613bd18d5c440842424654f4ae06496ebcfe3954bee6f8000b3db8`. The packaged report matches the standalone report and the result file records nine passes.
+
 ### Registry activation order
 
-At 13:25 UTC on December 24, the restricted module profile returned zero visible non-admin members. `gh api --paginate 'orgs/Hexalith/invitations?per_page=100' --jq '{pendingMemberInvites:([.[]|select(.role=="direct_member")]|length)}'` returned HTTP 403. Package inventory remains unverified. No reader was confirmed or invited. No profile switch occurred. At 13:26 UTC, all 11 CiCd hosting fixture tests passed, including refusal of the retired digest before external calls. Deployment `61811490` retained one ready stock replica.
+**Future steps only.** Require separate authorization for each operational change. The 13:49 UTC self-hosted handoff (`zot-self-hosted-handoff.zip`, SHA-256 `83088c54d14a6eead7af893a773a7b5c3ad2200bf723bd6ca16915d6a8e1f0ca`) supersedes the earlier bundles. Use the [identity review](#publisher-identity-review) and [recovery results](#registry-evidence-and-recovery) for the later findings.
 
 <details>
 <summary>Historical self-hosting handoff — do not execute with the retired image</summary>
@@ -48,16 +79,17 @@ The 13:17 UTC operator handoff in `zot-self-hosted-handoff.zip` (SHA-256 `f54b80
 3. **Prove both images start.** From the handoff bundle run `run-with-temp python3 -I tools/registry/verify_node.py --stock` and `run-with-temp python3 -I tools/registry/verify_node.py` with the approved disposable probes. Require both expected versions under `imagePullPolicy: Never`. Stop on either failure. Archive verification and a server dry run do not prove node readiness.
 </details>
 
-1. **Keep the corrected server staged.** The separate self-hosted CiCd candidate at `bef58fc34c9b3537e6a492f2ac0926d16ae949b6` includes the matching digest-pinned `deployment-self-hosted.json` and the dedicated caller. Use the reviewed self-hosted change as one unit. Full validation and controlled delivery remain pending. Do not mix the patches or add a GHCR pull Secret.
-2. **Retain independent recovery.** Both server archives and the tested data backup are off the node. The isolated data restore reproduced the original domain digest. With separate approval, rehearse importing the candidate and rollback from independent storage on an empty replacement runtime with Zot unavailable. Require both expected versions with pulls disabled. Reverify the node cache and refresh the recovery point under an approved write drain before cutover.
-3. **Isolate the publisher name.** Have the identity owner verify a durable reservation of `hexalith-tenants-api-backfill` across OIDC, aliases, renames, federation, retained sessions, API keys and inherited groups. An unused name today is insufficient. If necessary, seek approval for a Zot-only identity-provider exclusion and verify normal sign-in. Keep the account disabled until the effective isolation is proven.
-
+1. **Reconcile delivery.** The self-hosted CiCd candidate `bef58fc34c9b3537e6a492f2ac0926d16ae949b6` includes the caller and the matching digest-pinned `deployment-self-hosted.json`. Its complete review patch has SHA-256 `71c6d61daedd29f79b2314adfdfbdf8bc115535504245bd70f2f31ed006839b2`. CiCd main at `3a4969bb` already contains the same caller render and still carries the GHCR template. Reconcile only the outstanding self-hosted changes through CiCd. Do not layer the caller patch, combine deployment paths or provision a GHCR reader.
+2. **Retain independent recovery.** Keep both verified server archives and the private data backup off the node. [Offline import and isolated restore](#registry-evidence-and-recovery) passed. Require replacement-node service and authentication evidence with Zot unavailable, capacity for the measured data plus growth, a fresh node cache check and a verified recovery point under an approved write drain.
+3. **Isolate the publisher name.** Require both [owner decisions](#publisher-identity-review) before activation.
 4. **Protect the registry before granting access.** Reserve the principal across htpasswd and OIDC `preferred_username`, check inherited roles and test provider compatibility. Agree a maintenance window, drain writes and capture a restorable copy of storage, configuration, access bindings and Deployment under operator control. Verify access to the prior image. Require one local writer, keep-all retention, no sync or external index writes. Stop on drift. Use resource-version preconditions and Recreate with the pinned image. Keep the dedicated grant inactive until the protected image is verified. Apply only the reviewed ACL delta, replace the pod for the subPath mount and verify the actual mounted policy, image ID, readiness, OIDC, existing pulls and release paths.
 5. **Isolate publication.** Add only `hexalith-tenants-api-backfill` to htpasswd and bind `HEXALITH_TENANTS_API_BACKFILL_PASSWORD` only in Tenants’ protected `hexalith-release` environment. Confirm no same-name repository or organization fallback. Keep the ordinary pair and pull account unchanged. Confirm read and create on the exact root, untagged OCI uploads and only tag `8.2.0`. Deny update, delete, other tags, descendants, domain and unrelated writes. The access policy alone cannot bind untagged uploads to one approved OCI graph. Limit the short-lived binding to the protected publish job and verify the Builds archive and graph checks. Withdraw a partial binding under the approved recovery procedure.
 6. **Deliver through CiCd.** Review the template, generated caller and tests together. Require render parity, full CiCd validation and controlled delivery. Compare hosted bytes with the reviewed render, both Builds pins and the unchanged ordinary release workflow. The candidate fixes the username and passes only the dedicated password to publication. Missing credentials must stop publication. Reject the old caller and reruns. Require fresh protected-main CI, independent environment review and the checks in [Handoff](#handoff).
 
 <details>
-<summary>Superseded private GHCR preparation through 13:07 UTC — historical evidence only</summary>
+<summary>Superseded private GHCR preparation — historical evidence only</summary>
+
+At 13:25 UTC on December 24, the restricted module profile returned zero visible non-admin members. `gh api --paginate 'orgs/Hexalith/invitations?per_page=100' --jq '{pendingMemberInvites:([.[]|select(.role=="direct_member")]|length)}'` returned HTTP 403. Package inventory remains unverified. No reader was confirmed or invited. No profile switch occurred. At 13:26 UTC, all 11 CiCd hosting fixture tests passed, including refusal of the retired digest before external calls. Deployment `61811490` retained one ready stock replica.
 
 Use the December 24 operator records in Hexalith.CiCd, `docs/tenants-api-registry-evidence.md` and `docs/tenants-api-backfill.md`. The hosting helper, policy patch and new caller are local candidates. Obtain separate explicit approval before each upload, credential change, deployment or other production change. No step grants approval for the next.
 
@@ -67,6 +99,8 @@ Use the December 24 operator records in Hexalith.CiCd, `docs/tenants-api-registr
 </details>
 
 ### Registry evidence and recovery
+
+**Offline rehearsal, 14:56–14:59 UTC.** The corrected and stock archives each imported into a fresh empty containerd store with networking and pulls disabled. Both manifest and layer checks passed and both recovered executables reported the expected versions under chroot. Scheduling, snapshotter operation, full service startup and authentication on a replacement node remain open. Private record `tenants-zot-offline-recovery-20261224T1458Z.md`, SHA-256 `2ba2823a4e9b2c0e311d417efae67b2cae86052a85ad19d1852029da233b63db`.
 
 **Data recovery verified on December 24 at 14:28 UTC.** One approved temporary pod on `node1` mounted only the registry claim read-only, without credentials or a service account token. Admission warned about UID 0. The pod dropped all capabilities. The capture ran from 14:18:08 to 14:21:30 UTC and the pod was removed at 14:21:36. The original stock pod remained ready with its December 19 start time, unchanged Deployment and policy. No ACL or credential changes occurred.
 
@@ -127,13 +161,13 @@ Codex reviewed the following evidence at 12:22–12:24 UTC. This updates the [bl
 
 ### Current Tenants CI
 
-Protected [main advanced to `b10c6a91`](https://github.com/Hexalith/Hexalith.Tenants/commit/b10c6a914cee888791d762343c3551fd71c7aa3f). [CI on that revision](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/51592604198) passed, confirmed at 14:18 UTC on December 24. Codex confirmed the [environment rules](#evidence-reviewed-on-2026-12-24) still apply and found no backfill runs or artifacts. The hosted caller still matches CiCd’s standard render (`9f425f46`) and uses the ordinary registry pair. Neither phase is cleared.
+[CI passed on `b10c6a91`](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/51592604198). [Tenants CI on `93e22212`](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/51611632162/job/159525087476) failed after integration. The 15:59 UTC operator review identified an EventStore producer mismatch. [Tenants `bc437ed6`](https://github.com/Hexalith/Hexalith.Tenants/commit/bc437ed65a1e64fc10c640c642c6b82d80d9b32e) realigned the host. [Its CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/51621617350) was in progress at 16:24 UTC. The dependency updates on main leave the frozen release below unchanged.
 
-The later CiCd candidate at `20619ada0de00a99047179bf5a91f178b5fd19ec` renders blob `5b0d78db523331a3fcb5b086652fd23c57e95151`, superseding the earlier local candidate. It requires protected main, first attempts only, empty artifact fields for build and the dedicated password for publication. The ordinary release blob is unchanged. Verify delivery and CI again on the resulting Tenants revision.
+The [Tenants caller](https://github.com/Hexalith/Hexalith.Tenants/blob/bc437ed65a1e64fc10c640c642c6b82d80d9b32e/.github/workflows/container-backfill.yml) still uses the ordinary registry pair (`9f425f46`). The [CiCd render](https://github.com/Hexalith/Hexalith.CiCd/blob/3a4969bb23a543d8062ac2d2d5d658eb48080965/rendered/Hexalith.Tenants/.github/workflows/container-backfill.yml) uses the dedicated publisher (`5b0d78db`). The ordinary release blob matches on both sides (`d2e79ae6`). The [CiCd delivery run](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/51622020768) was in progress at 16:24 UTC. At that check the hosted Tenants caller still matched `9f425f46`. Require controlled delivery, matching hosted bytes, environment checks and passing CI on the resulting protected main SHA. Reject the old caller and reruns.
 
 [CiCd delivery](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/51555934676) installed the [manual caller](https://github.com/Hexalith/Hexalith.Tenants/blob/f5c1567052cf990b712c142bdabf527d0322ac18/.github/workflows/container-backfill.yml) on Tenants `main` at `f5c1567052cf990b712c142bdabf527d0322ac18`. [CI passed on that revision](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/51559348790). The caller and configuration match the [CiCd rendering](https://github.com/Hexalith/Hexalith.CiCd/tree/144ef51db595c486f67c23ff43e9909d613f44cd/rendered/Hexalith.Tenants/.github) byte for byte.
 
-Both phases and the committed Builds gitlink pin immutable [v6.23.2](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.23.2) at `7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73` ([CI](https://github.com/Hexalith/Hexalith.Builds/actions/runs/51530932839), [Release](https://github.com/Hexalith/Hexalith.Builds/actions/runs/51534036661)). Compared with the [original v6.23.0 delivery](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#delivery-and-access-review-on-2026-12-20) at `2856ebb36645506e580277fee2cbc6fef3a8c3a4` (Builds), only the two caller pins changed. The Builds workflows, actions and [exact API exception](https://github.com/Hexalith/Hexalith.Builds/blob/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73/Github/lib/tenants-api-backfill.json) are unchanged. All 12 backfill and OCI publication fixture tests passed against v6.23.2. The local Builds checkout remains at v6.23.1. The story gitlink check passes against the committed revision and flags that pre-existing mismatch in the working tree.
+Both phases and the committed Builds gitlink pin immutable [v6.23.2](https://github.com/Hexalith/Hexalith.Builds/releases/tag/v6.23.2) at `7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73` ([CI](https://github.com/Hexalith/Hexalith.Builds/actions/runs/51530932839), [Release](https://github.com/Hexalith/Hexalith.Builds/actions/runs/51534036661)). Compared with the [original v6.23.0 delivery](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#delivery-and-access-review-on-2026-12-20) at `2856ebb36645506e580277fee2cbc6fef3a8c3a4` (Builds), only the two caller pins changed. The Builds workflows, actions and [exact API exception](https://github.com/Hexalith/Hexalith.Builds/blob/7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73/Github/lib/tenants-api-backfill.json) are unchanged. All 12 backfill and OCI publication fixture tests passed against v6.23.2. The local Builds checkout now matches the committed v6.23.2 pin.
 
 ### Frozen release evidence
 
@@ -143,7 +177,7 @@ All five archived packages and their NuGet.org counterparts matched the [publica
 
 ### Handoff
 
-1. **Before requesting a build**, verify both production controls and recheck the live main SHA, workflow pins, CI, protections and any new owner evidence. For either phase, require the intended job to run on its first attempt. A skipped job supplies no evidence. Repeat the [hosted lookup](https://github.com/Hexalith/Hexalith.CiCd/blob/a6f3e0f559acc1987888f54daa5d5d92659be3e6/docs/tenants-api-backfill.md#check-the-tag-before-requesting-a-build) immediately before the request. Record UTC time, reviewer and result. If the reader exists, recover its provenance and go directly to step 4. Stop on any inconclusive result or drift.
+1. **Before requesting a build**, verify both production controls and recheck the live main SHA, workflow pins, CI, protections and any new owner evidence. For either phase, require the intended job to run on its first attempt. A skipped job supplies no evidence. Separate the dispatcher from the required reviewer. Keep self-review and administrator bypass disabled. Repeat the [hosted lookup](https://github.com/Hexalith/Hexalith.CiCd/blob/a6f3e0f559acc1987888f54daa5d5d92659be3e6/docs/tenants-api-backfill.md#check-the-tag-before-requesting-a-build) immediately before the request. Record UTC time, reviewer and result. If the reader exists, recover its provenance and go directly to step 4. Stop on any inconclusive result or drift.
 2. **Build only** — After confirmed absence and passing prerequisites, request explicit approval for one [manual build](https://github.com/Hexalith/Hexalith.CiCd/blob/a6f3e0f559acc1987888f54daa5d5d92659be3e6/docs/tenants-api-backfill.md#two-manual-dispatches) on the reviewed Tenants main SHA. Record the approver, time, scope and decision link before dispatch. Use `phase=build`, leave all three artifact fields empty and supply no publication credentials. Build only the [8.2.0 API host](https://github.com/Hexalith/Hexalith.Tenants/blob/8e5b12d4081e4c1ce9695d299fd028054745fcda/src/Hexalith.Tenants.Api/Hexalith.Tenants.Api.csproj) for `linux-x64`. Compare the project, revision, resolved pins and OCI digests in `backfill-manifest.json` with the approval and archive. Record the successful run, `hexalith-container-backfill` artifact ID, archive SHA-256, index and child digests.
 3. **Publication** — Obtain separate approval binding that exact archive to `registry.hexalith.com/tenants-api:8.2.0`. Use `phase=publish` at the same main SHA with `artifact-run`, `artifact-id` and the full `sha256:`-prefixed `artifact-digest`. Require environment review. Stop on main drift, expired evidence or any occupied tag. Compare the release inventory and domain digests before and after.
 4. **Reader handoff** — Verify REQ-08 for recovered or newly published bytes. Keep [fixture verification](story-supply-the-matching-tenants-rest-reader.md) blocked until the approved receipt and independent hash check. [Deployment with bootstrap disabled](story-prepare-the-isolated-delegated-bootstrap-deployment.md) and [hosted bootstrap](story-prove-hosted-delegated-authority-and-record-the-receipt.md) each require separate approval.
@@ -211,15 +245,15 @@ Decision: 2026-12-24 — Follow the requester’s Platform registry clarificatio
 
 Decision: 2026-12-24 — The requester approved a data backup, isolated restore verification and one temporary read-only backup pod on node1 with cleanup. Keep the backup private and outside the repository. This excludes writer drain, registry changes, credential provisioning, CiCd delivery and all Tenants operations.
 
+Decision: 2026-12-24 — Reconcile the operator handoff through the 16:15 UTC identity fixture. Retain Option B1 and withhold the build request. Identity review, registry activation, controlled delivery, build, publication, deployment and bootstrap are separate decisions. Keep [Backlog/5 → 6 → 7 and the downstream holds](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#hosted-qualification-work) in order.
+
 ## File List
 
-`python3 scripts/validate-story-gitlinks.py _bmad-output/backlog/story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md` exited 1 solely because the pre-existing local Builds checkout differs from the committed pin. The same check with `--ref b10c6a914cee888791d762343c3551fd71c7aa3f` passes. The plan passes at its historical endpoint `8564b69ea154af8a439364dc8231d27570369b6d`.
-
-This replan updates only this story. The [in-progress plan](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#verification) retains its historical evidence through `8564b69e`. The later [reference sync](https://github.com/Hexalith/Hexalith.Tenants/commit/e8788c660aa256dc930c1fad31670ead60f9bc47) and [CiCd delivery](https://github.com/Hexalith/Hexalith.Tenants/commit/f5c1567052cf990b712c142bdabf527d0322ac18) predate this review.
+This review updates only the story. The [historical plan](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#verification) retains its evidence through `8564b69e`. Its original blocker predates the release-owner confirmation.
 
 ### Historical gitlink inventory
 
-The [range audit](../../docs/story-gitlink-ci.md) includes every changed pointer from `fb0ceac8` through committed `b10c6a91`. CiCd delivered Builds. The EventStore host alignment and the reference syncs are separate work. These entries record existing history only. They authorize no dependency changes.
+The [range audit](../../docs/story-gitlink-ci.md) covers `fb0ceac8` through `bc437ed6`, including the separate [reference sync](https://github.com/Hexalith/Hexalith.Tenants/commit/93e22212b745453d359f67f2fcd4469caa75e097) and host alignment. CiCd delivered Builds. These recorded targets authorize no dependency changes.
 
 - `references/Hexalith.AI.Tools`
 - `references/Hexalith.Builds`
@@ -234,13 +268,13 @@ The [range audit](../../docs/story-gitlink-ci.md) includes every changed pointer
 
 | Gitlink | Baseline | Recorded target |
 | --- | --- | --- |
-| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `c40c75dd9980c4acdd805bd13b33f4d907b04f4d` |
+| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `894a4078097b397cfd48d58df38411f2e0aa3c86` |
 | `references/Hexalith.Builds` | `651ce6b45ea853d3d03bb09c785396b861e60b2d` | `7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73` |
-| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `17e799e768d51c58dde637f3d99e0fb4bae194be` |
-| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `785fbe07847a1a083bc29e1a9854db3459125086` |
+| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `8b0611f15fb2bb535446a029b0847a012735fd37` |
+| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `b86bbd6384a75662b0266b4edb0764ba467c6742` |
 | `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `964bf9c0576b0918533f045e5fd0177106a284df` |
-| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `c87d5308a65bea5503d0e49e5e4ddaa935e71742` |
-| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `2107b58c5797d1c8b3c1ec8d5ad6929f4b5be0dd` |
-| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `56244111062db874b5583a0ae46f74daca1fc13d` |
-| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `1e30c60f7fc89b98ce358fc900bbdd17faa037f4` |
-| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `df59ebdaa268da7cf026486c64b923892ec03f7a` |
+| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `8d465f30b33fe77e21a8948b430c13735efa2045` |
+| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `b32c9d042f1bb6a1dbf03d38a91f65ca2e90c63e` |
+| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `ed5cc5bb5ca27955a12d7fe860f5dca193674810` |
+| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `2e8a69271a1190081e199b29f4e524e7ba1e68be` |
+| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `ddf6878c4b028d14be099692340027299b2b03a4` |
