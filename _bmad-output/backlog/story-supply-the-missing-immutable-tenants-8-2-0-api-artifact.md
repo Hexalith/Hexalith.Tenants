@@ -25,7 +25,7 @@ Tenants Release recovers an existing immutable OCI reader and supplies verified 
 
 **Hosting confirmed.** The corrected Zot server is stored in the Hexalith Platform registry at `registry.hexalith.com/infrastructure/zot:2.1.20-hexalith.2`. The [verified manifest and recovery copies](#registry-evidence-and-recovery) supersede the earlier GHCR proposal and replacement build request. Keep the retired `.1` tag untouched. No GHCR account, new upload or server rebuild is needed for this path.
 
-**Next action — obtain two read-only decisions.** Keep the publisher disabled. The [authenticated inspection](#publisher-identity-review) resolves the pending administrator login. Exclusive use remains unverified. Keep credentials, permissions, workflows and services unchanged.
+**Option 2 is limited to the isolated fixture.** Keep the publisher disabled. Both read-only owner decisions remain open. The [authenticated inspection](#publisher-identity-review) resolves the pending administrator login. Exclusive use remains unverified. Keep credentials, permissions, workflows and services unchanged.
 
 Tenants Release confirmed no retained reader. That closes the owner search in the [historical plan](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#intent). Builds tooling and initial enrollment are in place. [Delivery and CI](#current-tenants-ci) still need verification on the same protected revision. Two production controls remain open.
 
@@ -45,14 +45,18 @@ If new evidence appears, recover a proven match without writing. Stop on conflic
 
 **Isolated evidence only.** At 16:15 UTC the synthetic Keycloak fixture passed 9/9 cases. The exact name was denied on Zot directly and via single sign-on. Ordinary and similarly named users retained access, role denials held and the control client remained unaffected. The test stopped before code redemption and omitted live brokers and registry sessions.
 
+**Broker review and rerun.** The 16:31 UTC operator report recorded 8/9 for the browser-only version. A fresh broker sign-in accepted the reserved name. The revised fixture keeps the browser check for returning users and adds a provider return check requiring both the Zot-only default scope and the exact username. At 16:34:36 UTC the isolated rerun passed 9/9 and matched the operator results byte for byte. The generated configuration checks confirmed scope isolation, the username mapping, both flow bindings and the original role check. The unrelated control client retained its expected behavior.
+
+**Limit.** The test used prelinked synthetic accounts and one generic provider. It did not qualify Microsoft, Google, first-time linking, OTP, the production email policy, actual Zot access or rollback. The return flow is shared. Any staging test needs an identified environment and separate approval covering that flow, existing provider and role restrictions, unaffected clients and rollback. Never import the fixture into a shared environment.
+
 #### Publisher options for owner review
 
-**Recommendation pending owner decision.** Reuse a proven existing reservation if one surfaces. Otherwise prefer the Zot-only rule for staging review. The [OpenID Connect uniqueness rules](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) give no exclusivity guarantee for `preferred_username`. Every option still requires Registry Operations to account for existing access.
+**Option 2 selected for isolated verification only.** No staging or live change is approved. The [OpenID Connect uniqueness rules](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) give no exclusivity guarantee for `preferred_username`. Every option still requires Registry Operations to account for existing access.
 
 | Option | How it works | Benefit | Cost and stopping condition |
 | --- | --- | --- | --- |
 | Existing provider reservation | Show that an enforced policy prevents assignment or emission of the name on every relevant identity path, including later changes. | No new software, flow or rollout if already enforced. | Current search and email restrictions cannot prove coverage. Avoid introducing a realm-wide policy for one publisher. |
-| Zot-only Keycloak exclusion | Preserve eligibility checks and use a [conditional denial](https://www.keycloak.org/docs/latest/server_admin/) for the exact effective username on this client only. | Keeps the shared profile, other clients and staged Zot image intact. The fixture already covers basic sign-in and single sign-on. | Require representative staging proof through the actual broker and return paths, including ordinary and similar names, role restrictions and an unrelated client. Recheck after mapping or flow changes. This cannot clear retained registry access. |
+| Zot-only Keycloak exclusion | Preserve eligibility checks and use a [conditional denial](https://www.keycloak.org/docs/latest/server_admin/) for the exact effective username on this client only. | Keeps the shared profile, other clients and staged Zot image intact. The revised fixture covers synthetic broker return and single sign-on. | Require representative staging proof through the actual broker and return paths, including ordinary and similar names, role restrictions and an unrelated client. Recheck after mapping or flow changes. This cannot clear retained registry access. |
 | Local authentication enforced by Zot | Require verified direct local password authentication for this principal at the registry. Deny other or unknown methods for that name. | The registry can enforce origin even if identity-provider mappings change. | Requires trusted method evidence, new server code, a new digest and repeat identity, concurrency, recovery and rollout qualification. Reserve for a demonstrated gap in the provider options. |
 
 Keep access disabled on uncertainty. Require separate authorization before any staging change or live action. Preserve ordinary releases and reads. Do not test a production write.
@@ -64,6 +68,8 @@ Keep the operator records outside Git. SHA-256 identifies each reviewed copy.
 - `tenants-publisher-review-20261224T1559Z.md` — `c4ffbdae5e00cc69e54c195ed4fa26d98f36c03485d2853d78b00c8efeb0b25b`. Registry and CI observations only.
 - `tenants-zot-keycloak-review-20261224T1609Z.md` — `019b4e281bcb5e82093c30ef071319643b6cc421ceadd9dd050c1341a1a85101`. This supersedes the pending login at 13:49, 15:02 and 15:59 UTC.
 - `tenants-zot-identity-fixture-20261224T1615Z.zip` — `28c0651797613bd18d5c440842424654f4ae06496ebcfe3954bee6f8000b3db8`. The packaged report matches the standalone report and the result file records nine passes.
+- `tenants-zot-broker-review-20261224T1631Z.zip` — `48d8cfd07932748d670226adce2ce1b0bf2ea79ad6a6321114a85ba0994c16ee`. Operator comparison and revised fixture.
+- `backlog-8-zot-fixture-only-20261224T1634Z.zip` — `5fc2aaf9a69c4eb15db7060359655d0fff845522912002c08fd6e855e2fc6e6b`. Reviewed fixture, configuration checks and matching result receipt. Run `run-with-temp bash verify.sh` in the extracted directory.
 
 ### Registry activation order
 
@@ -246,6 +252,8 @@ Decision: 2026-12-24 — Follow the requester’s Platform registry clarificatio
 Decision: 2026-12-24 — The requester approved a data backup, isolated restore verification and one temporary read-only backup pod on node1 with cleanup. Keep the backup private and outside the repository. This excludes writer drain, registry changes, credential provisioning, CiCd delivery and all Tenants operations.
 
 Decision: 2026-12-24 — Reconcile the operator handoff through the 16:15 UTC identity fixture. Retain Option B1 and withhold the build request. Identity review, registry activation, controlled delivery, build, publication, deployment and bootstrap are separate decisions. Keep [Backlog/5 → 6 → 7 and the downstream holds](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#hosted-qualification-work) in order.
+
+Decision: 2026-12-24 — The owner selected the Zot-only exclusion and limited the revised provider return rule to the isolated fixture. Retain the identity and Registry Operations holds. No shared change or Tenants operation follows from this result.
 
 ## File List
 
