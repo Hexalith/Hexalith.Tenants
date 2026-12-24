@@ -52,18 +52,22 @@
   <!-- The pinned upstream executables are the approved composition-source boundary.
        Build their Release outputs with the shared solution so path-only Aspire
        metadata never launches stale Debug binaries. Ordinary Tenants dependencies
-       above continue to consume packages. -->
+       above continue to consume packages. Build all three hosts against the selected
+       SDK so the gateway can load the Tenants adapters into its assembly context. -->
   <ItemGroup>
     <ProjectReference Include="$(HexalithEventStoreRoot)\src\Hexalith.EventStore\Hexalith.EventStore.csproj"
                       Condition="Exists('$(HexalithEventStoreRoot)\src\Hexalith.EventStore\Hexalith.EventStore.csproj')"
+                      AdditionalProperties="HexalithEventStoreVersion=$(HexalithEventStoreVersion)"
                       GlobalPropertiesToRemove="Version"
                       ReferenceOutputAssembly="false" Private="false" IsAspireProjectResource="false" />
     <ProjectReference Include="$(HexalithEventStoreRoot)\src\Hexalith.EventStore.Admin.Server.Host\Hexalith.EventStore.Admin.Server.Host.csproj"
                       Condition="Exists('$(HexalithEventStoreRoot)\src\Hexalith.EventStore.Admin.Server.Host\Hexalith.EventStore.Admin.Server.Host.csproj')"
+                      AdditionalProperties="HexalithEventStoreVersion=$(HexalithEventStoreVersion)"
                       GlobalPropertiesToRemove="Version"
                       ReferenceOutputAssembly="false" Private="false" IsAspireProjectResource="false" />
     <ProjectReference Include="$(HexalithEventStoreRoot)\src\Hexalith.EventStore.Admin.UI\Hexalith.EventStore.Admin.UI.csproj"
                       Condition="Exists('$(HexalithEventStoreRoot)\src\Hexalith.EventStore.Admin.UI\Hexalith.EventStore.Admin.UI.csproj')"
+                      AdditionalProperties="HexalithEventStoreVersion=$(HexalithEventStoreVersion)"
                       GlobalPropertiesToRemove="Version"
                       ReferenceOutputAssembly="false" Private="false" IsAspireProjectResource="false" />
     <ProjectReference Include="..\Hexalith.Tenants\Hexalith.Tenants.csproj"

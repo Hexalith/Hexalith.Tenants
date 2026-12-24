@@ -25,10 +25,19 @@ class ProductPackageSelectionTests(unittest.TestCase):
         packages = ["Hexalith.EventStore.Contracts/5.6.0", "Hexalith.McpCli.Abstractions/3.0.0"]
         if host == "Hexalith.Tenants.AppHost":
             packages.append("Hexalith.EventStore.Aspire/5.6.0")
+        if host == "Hexalith.EventStore":
+            packages = ["Hexalith.EventStore.Contracts/5.3.1", "Hexalith.EventStore.DomainService/5.3.1"]
         if scenario == "stale-domain" and host == "Hexalith.Tenants":
             packages[0] = "Hexalith.EventStore.Contracts/5.3.1"
         runtime = {key: {"runtime": {key.split("/")[0] + ".dll": {}}} for key in packages}
         libraries = {key: {"type": "package", "sha512": "sha512-fixture-hash"} for key in packages}
+        if host == "Hexalith.EventStore":
+            for key, stale in zip(packages, ("stale-gateway-contracts", "stale-gateway-domain"), strict=True):
+                libraries[key] = {"type": "project"}
+                dll = key.split("/")[0] + ".dll"
+                runtime[key]["runtime"][dll]["assemblyVersion"] = "5.3.1.0" if scenario == stale else "5.6.0.0"
+            if scenario == "missing-gateway-version":
+                runtime[packages[0]]["runtime"]["Hexalith.EventStore.Contracts.dll"].clear()
         targets = {"current": runtime.copy(), "other": runtime}
         if host == "Hexalith.Tenants.Api" and scenario == "api-project":
             libraries[packages[1]]["type"] = "project"
@@ -40,7 +49,8 @@ class ProductPackageSelectionTests(unittest.TestCase):
             "runtimeTarget": {"name": "current"}, "targets": targets, "libraries": libraries}))
 
     def test_only_the_restored_and_built_shipping_packages_can_start_the_product_profiles(self):
-        for scenario in ("current", "stale-restore", "stale-domain", "api-project", "ui-inactive", "apphost-hash", "stale-host"):
+        for scenario in ("current", "stale-restore", "stale-domain", "api-project", "ui-inactive", "apphost-hash",
+                         "stale-host", "stale-gateway-contracts", "stale-gateway-domain", "missing-gateway-version"):
             with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 restored = "5.3.1" if scenario == "stale-restore" else "5.6.0"
@@ -56,7 +66,7 @@ class ProductPackageSelectionTests(unittest.TestCase):
                 assets.write_text(json.dumps({"packageFolders": {str(root / "feed"): {}},
                     "targets": {"net11.0": {package: {"type": "package"}}},
                     "libraries": {package: {"type": "package", "path": package.lower(), "sha512": "fixture-hash"}}}))
-                for host in PRODUCT.PROFILE.RUNTIME_HOSTS:
+                for host in (*PRODUCT.PROFILE.RUNTIME_HOSTS, "Hexalith.EventStore"):
                     self.write_manifest(root, host, scenario)
 
                 def command(*arguments, env=None):

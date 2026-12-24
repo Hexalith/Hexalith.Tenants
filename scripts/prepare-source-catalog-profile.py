@@ -250,6 +250,21 @@ def verified_host_revision(root, producer):
 def shipping_runtime_evidence(root):
     eventstore, mcpcli = shipping_versions(root)
     producer = package_producer(root, eventstore)
+    # A matching checkout alone cannot detect an older assembly version inherited
+    # from Builds. The gateway loads the packaged Tenants adapters in-process.
+    gateway = root / "references/Hexalith.EventStore/src/Hexalith.EventStore/Hexalith.EventStore.csproj"
+    gateway_deps = Path(command("dotnet", "msbuild", str(gateway), "-nologo",
+                                "-getProperty:ProjectDepsFilePath", *RELEASE_PACKAGES))
+    gateway_manifest = json.loads(gateway_deps.read_bytes(), object_pairs_hook=unique_object)
+    gateway_target = gateway_manifest["targets"][gateway_manifest["runtimeTarget"]["name"]]
+    # Project keys reflect restore defaults. MSBuild applies the host edge's
+    # AdditionalProperties at compile time, so inspect the actual DLL identities.
+    assembly_version = eventstore + ".0"
+    for name in ("Hexalith.EventStore.Contracts", "Hexalith.EventStore.DomainService"):
+        versions = [entry.get("runtime", {}).get(name + ".dll", {}).get("assemblyVersion")
+                    for key, entry in gateway_target.items() if key.startswith(name + "/")]
+        if versions != [assembly_version]:
+            raise ValueError(f"The EventStore gateway must load {name} {assembly_version} to bind the Tenants adapters.")
     manifests = {}
     for host in RUNTIME_HOSTS:
         project = root / "src" / host / (host + ".csproj")
