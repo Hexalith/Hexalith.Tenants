@@ -6,6 +6,7 @@
   <PropertyGroup>
     <_TenantsNestedReferenceRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)references/'))</_TenantsNestedReferenceRoot>
     <!-- Live host builds pass the shipping versions as explicit MSBuild properties. -->
+    <_TenantsQualifiedCatalogSdk Condition="'$(HexalithEventStoreVersion)' == '7.6.0'">true</_TenantsQualifiedCatalogSdk>
     <_TenantsQualifiedCatalogSdk Condition="('$(HexalithEventStoreVersion)' != '' and '$(HexalithEventStoreVersion)' == '$(HexalithCatalogEventStoreVersion)') or ('$(HexalithEventStoreVersion)' == '6.0.0' and '$(HexalithMcpCliVersion)' == '6.0.0')">true</_TenantsQualifiedCatalogSdk>
     <HexalithTenantsCatalogArtifactsAvailable>false</HexalithTenantsCatalogArtifactsAvailable>
     <HexalithTenantsCatalogSdkVersion>$([System.Text.RegularExpressions.Regex]::Replace('$(HexalithEventStoreVersion)', '\A(3\.129\.[01]|3\.130\.[012]|3\.131\.0|3\.132\.[012]|3\.133\.0|4\.0\.[01234]|4\.[12]\.0|5\.0\.1|5\.1\.[01]|5\.2\.0|5\.3\.[01]|5\.4\.0|5\.5\.[12]|5\.6\.0|5\.7\.1|5\.8\.0)(?:\.0)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\z', '$1'))</HexalithTenantsCatalogSdkVersion>

@@ -830,7 +830,7 @@ public class PackageGovernanceTests {
     }
 
     [Theory]
-    [InlineData("", false, null)]
+    [InlineData("", false, "7.6.0")]
     [InlineData("4.0.0", false, "4.0.0")]
     [InlineData("4.0.1", false, "4.0.1")]
     [InlineData("4.0.2", false, "4.0.2")]
@@ -871,9 +871,7 @@ public class PackageGovernanceTests {
     public Task EventStore_package_floor_preserves_newer_catalog_and_explicit_source_selectionsAsync(
         string selectedVersion,
         bool useSource,
-        string? expectedVersion) {
-        expectedVersion ??= XDocument.Load(Path.Combine(FindRepoRoot(), "references", "Hexalith.Builds", "Props", "Directory.Packages.props"))
-            .Descendants("HexalithEventStoreVersion").Single().Value;
+        string expectedVersion) {
         return EvaluateEventStoreVersionSelectionAsync(selectedVersion, useSource, expectedVersion, globalOverride: false, accepted: true);
     }
 

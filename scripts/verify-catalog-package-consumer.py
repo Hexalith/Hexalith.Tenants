@@ -103,9 +103,10 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
                     qualified = bool(normalized)
                     if selected_mcp in MCPCLI_6_VERSIONS:
                         historical = selected_mcp == '6.0.0' and selected in ('5.8.0', '6.0.0')
-                        if not historical and sdk is None:
+                        shipping = selected == '7.6.0' and selected_mcp == '6.0.3'
+                        if not historical and not shipping and sdk is None:
                             current_sdk = catalog_sdk()
-                        qualified = not retained and (historical or selected == current_sdk)
+                        qualified = not retained and (historical or shipping or selected == current_sdk)
                     if not qualified or (sdk is not None and selected != sdk):
                         raise ValueError('Catalog SDK dependency is not one qualified stable cohort.')
                     sdk = selected

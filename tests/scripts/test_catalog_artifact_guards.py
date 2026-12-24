@@ -157,7 +157,7 @@ for _ in range(50):
 
 
 class CatalogArtifactPackTests(unittest.TestCase):
-    def test_tenants_pins_cli_independently_of_the_builds_default(self):
+    def test_tenants_pins_sdk_and_cli_independently_of_the_builds_defaults(self):
         with tempfile.TemporaryDirectory(prefix='tenants-cli-pin-') as temporary:
             fixture = Path(temporary)
             for name in ('Directory.Build.props', 'Directory.Packages.props', 'global.json'):
@@ -166,7 +166,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
             props.parent.mkdir(parents=True)
             props.write_text("""<Project><PropertyGroup>
                 <HexalithVersionsLoaded>true</HexalithVersionsLoaded>
-                <HexalithEventStoreVersion>7.1.0</HexalithEventStoreVersion>
+                <HexalithEventStoreVersion Condition="'$(HexalithEventStoreVersion)' == ''">7.1.0</HexalithEventStoreVersion>
                 <HexalithMcpCliVersion Condition="'$(HexalithMcpCliVersion)' == ''">5.0.4</HexalithMcpCliVersion>
             </PropertyGroup></Project>""")
             project = fixture / 'Hexalith.Tenants.Contracts.csproj'
@@ -176,7 +176,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
                                     cwd=fixture, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(json.loads(result.stdout)['Properties'],
-                             {'HexalithEventStoreVersion': '7.1.0', 'HexalithMcpCliVersion': '6.0.3'})
+                             {'HexalithEventStoreVersion': '7.6.0', 'HexalithMcpCliVersion': '6.0.3'})
 
     def test_normal_pack_lifecycle_preserves_owner_legacy_and_stale_byte_refusals(self):
         builds = next(path for path in (ROOT / 'references/Hexalith.Builds', ROOT.parent / 'Hexalith.Builds')
@@ -273,13 +273,13 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     'ValidateCatalogSdkSelection;ValidateCanonicalBoundaryPackageCohort',
                     (*package_mode, 'HexalithEventStoreVersion=6.0.0', 'HexalithMcpCliVersion=' + mcp),
                     () if accepted else ("Catalog SDK selection '6.0.0' is not qualified",)))
-            # Builds supplies the default SDK. Tenants pins the CLI independently.
+            # Validate the delivered default separately from the Tenants shipping pair.
             catalog = ET.parse(parent / 'Hexalith.Builds/Props/Directory.Packages.props')
             defaults = catalog.findall('PropertyGroup/HexalithEventStoreVersion')
             self.assertEqual(len(defaults), 1, 'Expected one EventStore default in the Builds catalog')
             sdk_version = defaults[0].text
             self.assertRegex(sdk_version or '', r'\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z')
-            expected = {'HexalithEventStoreVersion': sdk_version, 'HexalithMcpCliVersion': '6.0.3'}
+            expected = {'HexalithEventStoreVersion': '7.6.0', 'HexalithMcpCliVersion': '6.0.3'}
             for options in ((), ('-p:Configuration=Release', '-p:UseHexalithProjectReferences=false', '-p:UseNuGetDeps=true')):
                 with self.subTest(defaults=options):
                     selected = run('msbuild', project('Contracts'), '-nologo', *options,
@@ -518,11 +518,11 @@ class CatalogArtifactPackTests(unittest.TestCase):
                 '5.3.0.0', '5.6.0+sha', '5.6.0.0+sha',
                 '5.1.0', '5.1.0.0', '5.1.0+sha',
                 '5.2.0', '5.2.0.0', '5.2.0+sha',
-                '5.3.0.1', '5.6.0-rc.1', '5.6.0+',
+                '5.3.0.1', '5.6.0-rc.1', '5.6.0+', '7.6.0.0', '7.6.0+sha', '7.6.0-preview.1',
             )
             cohort = 'ValidateCanonicalBoundaryPackageCohort'
             for project_path in projects.values():
-                for sdk in ('5.3.0', '5.8.0'):
+                for sdk in ('5.3.0', '5.8.0', '7.6.0'):
                     add(project_path, cohort, sdk)
                 for sdk in rejected_versions:
                     add(project_path, cohort, sdk, (eventstore_diagnostic, exact_semver_diagnostic))
