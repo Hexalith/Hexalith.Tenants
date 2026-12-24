@@ -74,7 +74,10 @@ def _advertised_projects_and_cohorts():
     projects = tuple(re.findall(r"'\$\(MSBuildProjectName\)'\s*==\s*'([^']+)'", target_condition))
 
     errors = target.findall('Error')
-    eventstore_errors = [error for error in errors if '$(HexalithEventStoreVersion)' in error.get('Condition', '')]
+    # The McpCli compatibility exception also tests EventStore equality.
+    # Only the EventStore guard declares its allowed versions with !=.
+    eventstore_literal = re.compile(r"'\$\(HexalithEventStoreVersion\)'\s*!=\s*'([^']+)'")
+    eventstore_errors = [error for error in errors if eventstore_literal.search(error.get('Condition', ''))]
     if len(eventstore_errors) != 1:
         raise AssertionError(
             f'Expected exactly one HexalithEventStoreVersion <Error> guard in ValidateCanonicalBoundaryPackageCohort, '
@@ -90,7 +93,7 @@ def _advertised_projects_and_cohorts():
     eventstore_error = eventstore_errors[0]
     eventstore_condition = eventstore_error.get('Condition', '')
     eventstore_text = eventstore_error.get('Text', '')
-    cohorts = tuple(re.findall(r"'\$\(HexalithEventStoreVersion\)'\s*!=\s*'([^']+)'", eventstore_condition))
+    cohorts = tuple(eventstore_literal.findall(eventstore_condition))
     diagnostic_versions = tuple(re.findall(r'\b\d+\.\d+\.\d+\b', eventstore_text))
 
     mcpcli_error = mcpcli_errors[0]
