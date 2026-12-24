@@ -16,6 +16,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 IDS = ('Hexalith.Tenants.Contracts', 'Hexalith.Tenants.Server')
+MCPCLI_6_VERSIONS = ('6.0.0', '6.0.2', '6.0.3')
 NORMALIZE_RANGE = runpy.run_path(str(ROOT / 'scripts/validate-nuget-packages.py'))['normalize_range']
 RETAINED_NET10_COHORTS = {
     '4.0.0': '2.0.0',
@@ -45,7 +46,7 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
         raise ValueError("The catalog consumer framework is not qualified.")
     retained = target_framework == 'net10.0'
     # Retain the McpCli versions used by earlier published net11 archives.
-    allowed_mcp = ('2.0.0', '2.0.1') if retained else ('3.0.0', '5.0.0', '5.0.2', '5.0.3', '6.0.0', '6.0.2')
+    allowed_mcp = ('2.0.0', '2.0.1') if retained else ('3.0.0', '5.0.0', '5.0.2', '5.0.3', *MCPCLI_6_VERSIONS)
     current_sdk = None
     archives = {}
     version = None
@@ -100,7 +101,7 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
                     selected = sdk_range[1:].split(',')[0].rstrip(']') if sdk_range.startswith('[') else ''
                     normalized = re.fullmatch(r'(3\.129\.[01]|3\.130\.[012]|3\.131\.0|3\.132\.[012]|3\.133\.0|4\.0\.[01234]|4\.[12]\.0|5\.0\.1|5\.1\.[01]|5\.2\.0|5\.3\.[01]|5\.4\.0|5\.5\.[12]|5\.6\.0|5\.7\.1|5\.8\.0)', selected)
                     qualified = bool(normalized)
-                    if selected_mcp in ('6.0.0', '6.0.2'):
+                    if selected_mcp in MCPCLI_6_VERSIONS:
                         historical = selected_mcp == '6.0.0' and selected in ('5.8.0', '6.0.0')
                         if not historical and sdk is None:
                             current_sdk = catalog_sdk()

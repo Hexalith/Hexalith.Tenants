@@ -46,7 +46,7 @@
   <!-- Every current Tenants archive and the domain host must retain the coordinated major-version cohort,
        including packing without a build against a DLL produced with different global properties.
        Canonical package production requires exact 3-part canonical SemVer literals (no .0 fourth-revision
-       or +metadata aliases), aligning with Directory.Build.props, McpCli.Abstractions 6.0.2, and
+       or +metadata aliases), aligning with Directory.Build.props, McpCli.Abstractions 6.0.3, and
        Hexalith.Builds ValidateHexalithEventStoreReferences. -->
   <Target Name="ValidateCanonicalBoundaryPackageCohort" BeforeTargets="CollectPackageReferences;PrepareForBuild;GenerateNuspec;BuildOnlySettings;Publish;ComputeContainerBaseImage;ComputeContainerConfig;PublishContainer"
           Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Contracts' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Server' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Client' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Testing' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Aspire'">
@@ -55,10 +55,10 @@
     <PropertyGroup>
       <_TenantsLegacyMcpCliSdk Condition="'$(HexalithEventStoreVersion)' == '5.8.0' or '$(HexalithEventStoreVersion)' == '6.0.0'">true</_TenantsLegacyMcpCliSdk>
     </PropertyGroup>
-    <Error Condition="'$(HexalithMcpCliFromSource)' != 'true' and '$(HexalithMcpCliVersion)' != '6.0.2'
+    <Error Condition="'$(HexalithMcpCliFromSource)' != 'true' and '$(HexalithMcpCliVersion)' != '6.0.3'
            and !('$(HexalithMcpCliVersion)' == '6.0.0' and '$(_TenantsLegacyMcpCliSdk)' == 'true')
            and !('$(HexalithMcpCliVersion)' == '$(HexalithCatalogMcpCliVersion)' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(HexalithMcpCliVersion)', '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')))"
-           Text="Canonical Tenants packages require McpCli.Abstractions 6.0.2 as an exact 3-part canonical SemVer literal in package mode (.0 fourth-revision and +metadata aliases are rejected)." />
+           Text="Canonical Tenants packages require McpCli.Abstractions 6.0.3 as an exact 3-part canonical SemVer literal in package mode (.0 fourth-revision and +metadata aliases are rejected)." />
   </Target>
 
   <!-- Foreign repositories can inherit this targets file while generating their own packages. -->

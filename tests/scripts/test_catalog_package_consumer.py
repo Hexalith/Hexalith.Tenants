@@ -201,12 +201,16 @@ class CatalogPackageMetadataTests(unittest.TestCase):
 
     def test_mcpcli_patch_requires_matching_archives_and_current_catalog_sdk(self):
         with patch.object(CONSUMER, 'catalog_sdk', return_value='7.5.1'):
-            current = {'sdk': '7.5.1', 'mcp': '6.0.2'}
-            self.reject(contracts=current, server={**current, 'mcp': '6.0.0'}, message='coordinated McpCli')
-            for sdk in ('5.8.0', '6.0.0', '7.5.0'):
-                with self.subTest(sdk=sdk):
-                    pair = {**current, 'sdk': sdk}
-                    self.reject(contracts=pair, server=pair, message='qualified stable cohort')
+            for mcp in ('6.0.2', '6.0.3'):
+                current = {'sdk': '7.5.1', 'mcp': mcp}
+                for other in ('6.0.0', '6.0.2', '6.0.3'):
+                    if other != mcp:
+                        with self.subTest(mcp=mcp, other=other):
+                            self.reject(contracts=current, server={**current, 'mcp': other}, message='coordinated McpCli')
+                for sdk in ('5.8.0', '6.0.0', '7.5.0'):
+                    with self.subTest(mcp=mcp, sdk=sdk):
+                        pair = {**current, 'sdk': sdk}
+                        self.reject(contracts=pair, server=pair, message='qualified stable cohort')
 
     def test_missing_sdk_dependency_refuses_before_restore(self):
         self.reject(server={'include_dependency': False}, message='required SDK dependency')
@@ -218,11 +222,12 @@ class CatalogPackageMetadataTests(unittest.TestCase):
                 self.reject(server={'mcp': mcp}, message='coordinated McpCli 3.0.0 or 5.0.0 or 5.0.2 or 5.0.3 or 6.0.0')
 
     def test_refreshed_mcpcli_cohort_reaches_restore(self):
-        for mcp, upper in (('3.0.0', '4.0.0'), ('5.0.0', '6.0.0'), ('5.0.2', '6.0.0'), ('5.0.3', '6.0.0'), ('6.0.0', '7.0.0'), ('6.0.2', '7.0.0')):
+        for mcp, upper in (('3.0.0', '4.0.0'), ('5.0.0', '6.0.0'), ('5.0.2', '6.0.0'), ('5.0.3', '6.0.0'),
+                           ('6.0.0', '7.0.0'), ('6.0.2', '7.0.0'), ('6.0.3', '7.0.0')):
             for dependency_range in (mcp, '[' + mcp + ']', '[' + mcp + ', )', '[' + mcp + ', ' + upper + ')'):
                 with self.subTest(mcp=mcp, dependency_range=dependency_range), tempfile.TemporaryDirectory(prefix='tenants-catalog-metadata-') as temporary:
                     root = Path(temporary)
-                    sdk = CONSUMER.catalog_sdk() if mcp == '6.0.2' else '5.8.0'
+                    sdk = CONSUMER.catalog_sdk() if mcp in ('6.0.2', '6.0.3') else '5.8.0'
                     for package_id in CONSUMER.IDS:
                         self.write_package(root, package_id, mcp=dependency_range, sdk=sdk)
 
