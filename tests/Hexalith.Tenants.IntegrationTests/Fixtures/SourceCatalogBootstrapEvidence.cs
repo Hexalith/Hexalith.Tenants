@@ -62,11 +62,11 @@ internal static class SourceCatalogBootstrapEvidence
                 catch (JsonException) { }
                 if (receipt is not null && receipt.Phase != "attempted")
                 {
-                    if (receipt.AttemptId != state.Committed!.AttemptId || receipt.RootDigest != state.Committed.RootDigest
-                        || receipt.PrincipalId != AuthenticatedRouteState.CallerId || receipt.Phase != "accepted"
-                        || string.IsNullOrWhiteSpace(receipt.MessageId)
-                        || receipt.HttpStatus != (int)HttpStatusCode.Accepted)
-                        return (null, "bootstrap-owned-receipt-invalid");
+                    string? failure = ReceiptFailure(receipt, state.Committed!.AttemptId, state.Committed.RootDigest);
+                    if (failure is not null)
+                    {
+                        return (null, failure);
+                    }
                     var status = await AspireTopologyTests.WaitForTerminalStatusAsync(commandApi, receipt.MessageId, humanToken,
                         "platform:global-administrators", token);
                     if (status.CorrelationId != receipt.CorrelationId || status.MessageId != receipt.MessageId
@@ -79,6 +79,33 @@ internal static class SourceCatalogBootstrapEvidence
             }
             await Task.Delay(100, token);
         }
+    }
+
+    /// <summary>Classifies a completed delivery without exposing private identifiers or arbitrary receipt text.</summary>
+    internal static string? ReceiptFailure(TenantBootstrapReceipt receipt, string attemptId, string rootDigest)
+    {
+        if (receipt.AttemptId != attemptId || receipt.RootDigest != rootDigest)
+        {
+            return "bootstrap-owned-catalog-mismatch";
+        }
+
+        if (receipt.PrincipalId != AuthenticatedRouteState.CallerId)
+        {
+            return "bootstrap-owned-principal-mismatch";
+        }
+
+        if (string.IsNullOrWhiteSpace(receipt.MessageId) || string.IsNullOrWhiteSpace(receipt.CorrelationId))
+        {
+            return "bootstrap-owned-command-identity-missing";
+        }
+
+        return (receipt.Phase, receipt.HttpStatus) switch
+        {
+            ("accepted", (int)HttpStatusCode.Accepted) => null,
+            ("already-bootstrapped", (int)HttpStatusCode.Conflict) => "bootstrap-owned-already-bootstrapped",
+            ("response-received", >= 400 and <= 599) => $"bootstrap-owned-http-{receipt.HttpStatus}",
+            _ => "bootstrap-owned-receipt-invalid",
+        };
     }
 
     internal static byte[] ReadPrivate(string path, int maximum)

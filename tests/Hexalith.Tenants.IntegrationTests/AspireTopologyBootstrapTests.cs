@@ -7,6 +7,7 @@ using Hexalith.EventStore.Contracts.Commands;
 using Hexalith.EventStore.Models;
 
 using Hexalith.EventStore.Contracts.Queries;
+using Hexalith.Tenants.Bootstrap;
 using Hexalith.Tenants.Contracts.Queries;
 using Hexalith.Tenants.IntegrationTests.Fixtures;
 using Hexalith.Tenants.UI.Services.Gateways;
@@ -19,6 +20,42 @@ namespace Hexalith.Tenants.IntegrationTests;
 [Collection("BootstrapReadiness")]
 public sealed class AspireTopologyBootstrapTests
 {
+#if HEXALITH_DEVELOPMENT_CATALOG_COHORT
+    /// <summary>Only a matching receipt with both command identifiers can advance to terminal verification.</summary>
+    [Fact]
+    public void OwnedReceiptBindsTheCatalogPrincipalAndCommandBeforeReportingDelivery()
+    {
+        var accepted = new TenantBootstrapReceipt("attempt", "root", "message", "correlation",
+            AuthenticatedRouteState.CallerId, "accepted", 202);
+        static string? Failure(TenantBootstrapReceipt receipt)
+            => SourceCatalogBootstrapEvidence.ReceiptFailure(receipt, "attempt", "root");
+
+        Failure(accepted).ShouldBeNull();
+        Failure(accepted with { AttemptId = "other" }).ShouldBe("bootstrap-owned-catalog-mismatch");
+        Failure(accepted with { RootDigest = "other" }).ShouldBe("bootstrap-owned-catalog-mismatch");
+        Failure(accepted with { PrincipalId = "other", Phase = "response-received", HttpStatus = 503 })
+            .ShouldBe("bootstrap-owned-principal-mismatch");
+        Failure(accepted with { MessageId = "" }).ShouldBe("bootstrap-owned-command-identity-missing");
+        Failure(accepted with { CorrelationId = " " }).ShouldBe("bootstrap-owned-command-identity-missing");
+    }
+
+    /// <summary>HTTP refusals remain failures, with bounded diagnostics for the hosted test report.</summary>
+    [Theory]
+    [InlineData("response-received", 403, "bootstrap-owned-http-403")]
+    [InlineData("response-received", 503, "bootstrap-owned-http-503")]
+    [InlineData("already-bootstrapped", 409, "bootstrap-owned-already-bootstrapped")]
+    [InlineData("accepted", 503, "bootstrap-owned-receipt-invalid")]
+    [InlineData("response-received", 202, "bootstrap-owned-receipt-invalid")]
+    [InlineData("private-sentinel", 202, "bootstrap-owned-receipt-invalid")]
+    [InlineData("accepted", null, "bootstrap-owned-receipt-invalid")]
+    public void OwnedReceiptReportsOnlyKnownDeliveryOutcomes(string phase, int? status, string expected)
+    {
+        var receipt = new TenantBootstrapReceipt("attempt", "root", "message", "correlation",
+            AuthenticatedRouteState.CallerId, phase, status);
+        SourceCatalogBootstrapEvidence.ReceiptFailure(receipt, "attempt", "root").ShouldBe(expected);
+    }
+#endif
+
     [Theory]
     [InlineData(typeof(AspireTopologyFixture))]
     [InlineData(typeof(AuthenticatedTenantsTopologyFixture))]
