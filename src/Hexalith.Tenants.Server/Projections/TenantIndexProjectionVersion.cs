@@ -40,6 +40,7 @@ public static class TenantIndexProjectionVersion
                     writer.WriteBooleanValue(true);
                 }
 
+                if (tenant.IsRun) writer.WriteStringValue("run");
                 writer.WriteEndArray();
             }
             writer.WriteEndArray();

@@ -16,6 +16,8 @@ public static class TenantIntentAdapters
     public static IReadOnlyList<IDeclaredIdempotencyIntentAdapter> Create() => [
         Adapter<CreateTenant>(c => Description(c.Name, c.Description)),
         Adapter<CreateSyntheticTenant>(_ => Fields()),
+        Adapter<CreateRunTenant>(c => Fields(("is-synthetic", c.IsSynthetic))),
+        Adapter<DisableRunTenant>(_ => Fields()),
         Adapter<UpdateTenant>(c => Description(c.Name, c.Description)),
         Adapter<DisableTenant>(_ => Fields()), Adapter<EnableTenant>(_ => Fields()),
         Adapter<RefreshTenantAccess>(_ => Fields()),

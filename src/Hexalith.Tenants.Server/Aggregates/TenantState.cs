@@ -21,10 +21,16 @@ public sealed class TenantState {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? IsSynthetic { get; private set; }
 
+    /// <summary>Gets the immutable run creator, if any, from the first creation.</summary>
+    [JsonInclude]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? RunActorId { get; private set; }
+
     public void Apply(TenantCreated e) {
         ArgumentNullException.ThrowIfNull(e);
         if (string.IsNullOrEmpty(TenantId)) {
             IsSynthetic = e.IsSynthetic;
+            RunActorId = e.RunActorId;
         }
 
         TenantId = e.TenantId;
@@ -177,6 +183,7 @@ public sealed class TenantState {
             Configuration = configuration,
             CreatedAt = CreatedAt,
             IsSynthetic = IsSynthetic,
+            RunActorId = RunActorId,
         };
 
     private void MarkReplayOnlyEventHandled() => _ = TenantId;

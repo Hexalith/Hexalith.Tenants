@@ -120,6 +120,8 @@ The package also declares the Hexalith McpCli module `tenants` (String identifie
 | Contract | Package | Owning aggregate/domain | Fields | Intended caller | Success or rejection outcome |
 | --- | --- | --- | --- | --- | --- |
 | `CreateTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `Name`, `Description?` | Trusted global administrator through the command gateway | `TenantCreated`; `TenantAlreadyExistsRejection`, `InsufficientPermissionsRejection` |
+| `CreateRunTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `IsSynthetic` | Admitted staging service actor with `tenants:create-run` | `TenantCreated` and `UserAddedToTenant`, or `InsufficientPermissionsRejection` |
+| `DisableRunTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId` | Same actor with `tenants:cleanup-run` | `UserRemovedFromTenant` and `TenantDisabled`, or `InsufficientPermissionsRejection` |
 | `CreateSyntheticTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId` | Verified global administrator through the internal lifecycle task | `TenantCreated` with `IsSynthetic` true, or no-op on rerun; `TenantAlreadyExistsRejection`, `SyntheticTenantIdInvalidRejection`, `InsufficientPermissionsRejection` |
 | `UpdateTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId`, `Name`, `Description?` | Tenant contributor/owner or trusted global administrator | `TenantUpdated`; `TenantNotFoundRejection`, `TenantDisabledRejection`, `InsufficientPermissionsRejection` |
 | `DisableTenant` | `Hexalith.Tenants.Contracts` | `TenantAggregate` / `tenants` | `TenantId` | Trusted global administrator | `TenantDisabled`; `TenantNotFoundRejection`, `TenantLifecycleStateAlreadySetRejection`, `InsufficientPermissionsRejection` |
@@ -140,7 +142,7 @@ Every success event below is published to `tenants.events`. The EventStore envel
 
 | Contract | Package | Producing command(s) | Payload fields | Timestamp fields | Intended consumer use |
 | --- | --- | --- | --- | --- | --- |
-| `TenantCreated` | `Hexalith.Tenants.Contracts` | `CreateTenant`, `CreateSyntheticTenant` | `TenantId`, `Name`, `Description?`, `CreatedAt`, `IsSynthetic?` | `CreatedAt` | Create or refresh local tenant lifecycle/configuration projections |
+| `TenantCreated` | `Hexalith.Tenants.Contracts` | `CreateTenant`, `CreateSyntheticTenant`, `CreateRunTenant` | `TenantId`, `Name`, `Description?`, `CreatedAt`, `IsSynthetic?`, `RunActorId?` | `CreatedAt` | Create or refresh local tenant lifecycle/configuration projections |
 | `TenantUpdated` | `Hexalith.Tenants.Contracts` | `UpdateTenant` | `TenantId`, `Name`, `Description?`, `UpdatedAt` | `UpdatedAt` | Refresh tenant display metadata |
 | `TenantDisabled` | `Hexalith.Tenants.Contracts` | `DisableTenant` | `TenantId`, `DisabledAt` | `DisabledAt` | Stop tenant-scoped access or background work |
 | `TenantEnabled` | `Hexalith.Tenants.Contracts` | `EnableTenant` | `TenantId`, `EnabledAt` | `EnabledAt` | Resume tenant-scoped access or background work |
@@ -324,7 +326,8 @@ Creates a new tenant. Requires trusted global administrator authority from the s
 | `Name`        | string         | Display name                        |
 | `Description` | string?        | Optional description                |
 | `CreatedAt`   | DateTimeOffset | Server-generated creation timestamp |
-| `IsSynthetic` | bool?         | Optional creation-time marker. Only `CreateSyntheticTenant` sets it to true. |
+| `IsSynthetic` | bool?         | Immutable exclusion marker for the fixed tenant and marked staging runs. |
+| `RunActorId` | string? | Verified creator of a run tenant. Other tenants omit this field. |
 
 Published on topic: `tenants.events`
 
@@ -960,3 +963,13 @@ DAPR pub/sub guarantees **at-least-once delivery**, not exactly-once. Network re
 `SequenceNumber` can help reason about ordering inside one aggregate stream, such as one managed tenant aggregate. It must not be treated as global ordering across services, tenants, aggregate types, subscriber instances, or redelivery attempts. The sample-consuming-service and Client projection rely on idempotent set/remove operations and bounded last-event metadata rather than global ordering.
 
 For detailed idempotent processing patterns, including message-level deduplication and handler-level idempotency, see [Idempotent Event Processing](idempotent-event-processing.md).
+
+## Staging run tenants
+
+The proposed `tenant-run-lifecycle` flow uses the `tenant-api` surface. The original `tenant-management` flow and operator-only fixed synthetic tenant task retain their administrator requirements. A matching EventStore source build exposes the new commands only on the service surface. With the current released SDK they fail closed under the unsupported step-up policy.
+
+1. Send `CreateRunTenant` to `POST {tenantId}/run` with `platform:tenants`, the canonical run target and boolean `isSynthetic` set to true. A verified empty native source and gateway grant are required. The server records the initiating subject and grants that actor only `TenantReader`. The detail model tracks the reader. Ordinary membership lists omit the run, and the synthetic index marker excludes it from administrator lists.
+2. Use `get-tenant` on that target with the same actor. Both current gateway authority and projected reader membership are required. The subject never receives global administration or a general run tenant grant.
+3. Send `DisableRunTenant` to `POST {tenantId}/run/cleanup` with `platform:tenants` and only the same tenant ID. The original two-event prefix must still name that creator. Cleanup removes the reader and disables the tenant in one batch. Retain the disabled record for audit and refuse re-enablement. Verify the disabled state and empty membership independently. If confirmation is unavailable, report the opaque run and tenant references as outstanding cleanup.
+
+The EventStore actor must enroll the exact managed stream and Tenants must verify its complete command source against the configured platform workload. An unverified caller cannot supply this authority through command extensions. The flow still requires owner review, a compatible published SDK, live realm admission and matched release qualification.

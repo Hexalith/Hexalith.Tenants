@@ -22,7 +22,10 @@ public sealed class TenantIndexReadModel : IReadModelFreshness {
             return;
         }
 
-        Tenants[e.TenantId] = new TenantIndexEntry(e.Name, TenantStatus.Active) { IsSynthetic = e.IsSynthetic };
+        Tenants[e.TenantId] = new TenantIndexEntry(e.Name, TenantStatus.Active) {
+            IsSynthetic = e.IsSynthetic,
+            IsRun = e.RunActorId is not null,
+        };
     }
 
     public void Apply(TenantUpdated e) {
@@ -52,7 +55,7 @@ public sealed class TenantIndexReadModel : IReadModelFreshness {
     public void Apply(UserAddedToTenant e) {
         ArgumentNullException.ThrowIfNull(e);
         EnsureCollections();
-        if (!Tenants.ContainsKey(e.TenantId)) {
+        if (!Tenants.TryGetValue(e.TenantId, out TenantIndexEntry? entry) || entry.IsRun) {
             return;
         }
 

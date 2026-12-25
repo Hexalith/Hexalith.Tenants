@@ -144,6 +144,7 @@ public static class TenantFoldedSnapshotQualification {
             1024L
             + 4L * state.TenantId.Length
             + 4L * state.Name.Length
+            + 4L * (state.RunActorId?.Length ?? 0)
             + 4L * (state.Description?.Length ?? 0));
         if (charge > maximumGraphBytes) {
             throw new InvalidOperationException("SnapshotCaptureLimitExceeded");

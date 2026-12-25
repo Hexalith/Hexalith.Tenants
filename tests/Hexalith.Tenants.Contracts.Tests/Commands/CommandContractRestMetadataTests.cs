@@ -15,6 +15,8 @@ public sealed class CommandContractRestMetadataTests
     public void TenantAggregateCommands_DefineRestContractMetadata()
     {
         AssertTenantCommand(new CreateTenant("tenant-a", "Tenant A", "Description"), "create-tenant", RestVerb.Post, "{tenantId}");
+        AssertTenantCommand(new CreateRunTenant("tenant-a", true), "create-run-tenant", RestVerb.Post, "{tenantId}/run");
+        AssertTenantCommand(new DisableRunTenant("tenant-a"), "disable-run-tenant", RestVerb.Post, "{tenantId}/run/cleanup");
         AssertTenantCommand(new UpdateTenant("tenant-a", "Tenant A", "Description"), "update-tenant", RestVerb.Put, "{tenantId}");
         AssertTenantCommand(new EnableTenant("tenant-a"), "enable-tenant", RestVerb.Post, "{tenantId}/enable");
         AssertTenantCommand(new DisableTenant("tenant-a"), "disable-tenant", RestVerb.Post, "{tenantId}/disable");

@@ -6,6 +6,7 @@ using Hexalith.EventStore.Client.Handlers;
 using Hexalith.EventStore.Client.Projections;
 using Hexalith.EventStore.Contracts.Commands;
 using Hexalith.EventStore.Contracts.Identity;
+using Hexalith.EventStore.DomainService;
 using Hexalith.Tenants.Contracts.Commands;
 using Hexalith.Tenants.Contracts.Enums;
 using Hexalith.Tenants.Contracts.Events;
@@ -51,7 +52,7 @@ public class TenantAggregate : EventStoreAggregate<TenantState>, IAggregateRepla
         ArgumentNullException.ThrowIfNull(envelope);
         string tenantId = envelope.AggregateId;
         return !IsGlobalAdmin(envelope)
-            ? GlobalAdminRequired(tenantId, envelope, state, nameof(CreateTenant))
+            ? InsufficientPermissions(tenantId, envelope, state, nameof(CreateTenant))
             : state is not null
                 ? DomainResult.Rejection([new TenantAlreadyExistsRejection(tenantId)])
                 : DomainResult.Success([new TenantCreated(tenantId, command.Name, command.Description, DateTimeOffset.UtcNow)]);
@@ -69,7 +70,7 @@ public class TenantAggregate : EventStoreAggregate<TenantState>, IAggregateRepla
         string tenantId = envelope.AggregateId;
         if (!IsGlobalAdmin(envelope))
         {
-            return GlobalAdminRequired(tenantId, envelope, state, nameof(CreateSyntheticTenant));
+            return InsufficientPermissions(tenantId, envelope, state, nameof(CreateSyntheticTenant));
         }
 
         if (!TenantCanonicalizer.TryCanonicalize(tenantId, out string canonicalId) || canonicalId != tenantId)
@@ -85,6 +86,65 @@ public class TenantAggregate : EventStoreAggregate<TenantState>, IAggregateRepla
             _ => DomainResult.Success([new TenantCreated(tenantId, tenantId, null, DateTimeOffset.UtcNow, IsSynthetic: true)]),
         };
     }
+
+    /// <summary>Creates a run tenant with a single reader through the authenticated EventStore boundary.</summary>
+    public static DomainResult Handle(CreateRunTenant command, TenantState? state, CommandEnvelope envelope)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(envelope);
+        return CreateRun(command, state, envelope, CompleteCommandSourceContext.Current);
+    }
+
+    /// <summary>Evaluates the command using only the verified complete source supplied by the SDK.</summary>
+    internal static DomainResult CreateRun(CreateRunTenant command, TenantState? state, CommandEnvelope envelope, CompleteCommandSource? source)
+    {
+        if (!command.IsSynthetic || state is { TenantId.Length: > 0 }
+            || !AdmittedRun(command.TenantId, envelope, source) || source!.Events.Count != 0)
+            return InsufficientPermissions(envelope.AggregateId, envelope, state, nameof(CreateRunTenant));
+
+        return DomainResult.Success([
+            new TenantCreated(command.TenantId, command.TenantId, null, DateTimeOffset.UtcNow, IsSynthetic: true)
+            {
+                RunActorId = envelope.UserId,
+            },
+            new UserAddedToTenant(command.TenantId, envelope.UserId, TenantRole.TenantReader),
+        ]);
+    }
+
+    /// <summary>Removes the original reader and closes the run in a single event batch.</summary>
+    public static DomainResult Handle(DisableRunTenant command, TenantState? state, CommandEnvelope envelope)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(envelope);
+        return CleanupRun(command, state, envelope, CompleteCommandSourceContext.Current);
+    }
+
+    /// <summary>Checks the persisted creator against the actor of both authenticated source events.</summary>
+    internal static DomainResult CleanupRun(DisableRunTenant command, TenantState? state, CommandEnvelope envelope, CompleteCommandSource? source)
+    {
+        if (state is null || !AdmittedRun(command.TenantId, envelope, source)
+            || state is not { IsSynthetic: true, Status: TenantStatus.Active, Users.Count: 1 }
+            || state.TenantId != command.TenantId || state.RunActorId != envelope.UserId
+            || state.Users.GetValueOrDefault(envelope.UserId) != TenantRole.TenantReader
+            || source!.Events is not [var created, var granted]
+            || created.EventTypeName != typeof(TenantCreated).FullName || granted.EventTypeName != typeof(UserAddedToTenant).FullName
+            || created.UserId != envelope.UserId || granted.UserId != envelope.UserId || created.CausationId != granted.CausationId)
+            return InsufficientPermissions(envelope.AggregateId, envelope, state, nameof(DisableRunTenant));
+
+        return DomainResult.Success([
+            new UserRemovedFromTenant(command.TenantId, envelope.UserId),
+            new TenantDisabled(command.TenantId, DateTimeOffset.UtcNow),
+        ]);
+    }
+
+    private static bool AdmittedRun(string tenantId, CommandEnvelope envelope, CompleteCommandSource? source)
+        => source is not null && source.Identity == envelope.AggregateIdentity
+            && envelope.TenantId == TenantCanonicalizer.ReservedStorageTenant && envelope.Domain == CreateRunTenant.Domain
+            && tenantId == envelope.AggregateId && tenantId.StartsWith("run-", StringComparison.Ordinal)
+            && TenantCanonicalizer.TryCanonicalize(tenantId, out string canonical) && canonical == tenantId
+            && !IsGlobalAdmin(envelope)
+            && envelope.Extensions?.GetValueOrDefault("eventstore:run-tenant-origin") == "synthetic-service"
+            && !string.IsNullOrWhiteSpace(envelope.Extensions.GetValueOrDefault("eventstore:run-tenant-grant"));
 
     public static DomainResult Handle(UpdateTenant command, TenantState? state, CommandEnvelope envelope) {
         ArgumentNullException.ThrowIfNull(command);
@@ -109,7 +169,7 @@ public class TenantAggregate : EventStoreAggregate<TenantState>, IAggregateRepla
         ArgumentNullException.ThrowIfNull(envelope);
         string tenantId = envelope.AggregateId;
         return !IsGlobalAdmin(envelope)
-            ? GlobalAdminRequired(tenantId, envelope, state, nameof(DisableTenant))
+            ? InsufficientPermissions(tenantId, envelope, state, nameof(DisableTenant))
             : state switch {
                 null => DomainResult.Rejection([new TenantNotFoundRejection(tenantId)]),
                 { Status: TenantStatus.Disabled } => DomainResult.Rejection([
@@ -128,9 +188,10 @@ public class TenantAggregate : EventStoreAggregate<TenantState>, IAggregateRepla
         ArgumentNullException.ThrowIfNull(envelope);
         string tenantId = envelope.AggregateId;
         return !IsGlobalAdmin(envelope)
-            ? GlobalAdminRequired(tenantId, envelope, state, nameof(EnableTenant))
+            ? InsufficientPermissions(tenantId, envelope, state, nameof(EnableTenant))
             : state switch {
                 null => DomainResult.Rejection([new TenantNotFoundRejection(tenantId)]),
+                { RunActorId: not null } => InsufficientPermissions(tenantId, envelope, state, nameof(EnableTenant)),
                 { Status: TenantStatus.Active } => DomainResult.Rejection([
                     new TenantLifecycleStateAlreadySetRejection(
                         tenantId,
@@ -279,7 +340,7 @@ public class TenantAggregate : EventStoreAggregate<TenantState>, IAggregateRepla
             || state is not null && !string.IsNullOrEmpty(state.TenantId)
                 && !string.Equals(state.TenantId, tenantId, StringComparison.Ordinal))
         {
-            return GlobalAdminRequired(tenantId, envelope, state, nameof(RefreshTenantAccess));
+            return InsufficientPermissions(tenantId, envelope, state, nameof(RefreshTenantAccess));
         }
 
         if (state is null || string.IsNullOrEmpty(state.TenantId))
@@ -289,7 +350,7 @@ public class TenantAggregate : EventStoreAggregate<TenantState>, IAggregateRepla
 
         if (!IsGlobalAdmin(envelope) && !IsAuthorized(state, envelope.UserId, TenantRole.TenantOwner))
         {
-            return GlobalAdminRequired(tenantId, envelope, state, nameof(RefreshTenantAccess));
+            return InsufficientPermissions(tenantId, envelope, state, nameof(RefreshTenantAccess));
         }
 
         if (state.Status is not (TenantStatus.Active or TenantStatus.Disabled))
@@ -358,7 +419,7 @@ public class TenantAggregate : EventStoreAggregate<TenantState>, IAggregateRepla
     private static bool IsAuthorized(TenantState state, string actorUserId, TenantRole minimumRole)
         => state.Users is not null && state.Users.TryGetValue(actorUserId, out TenantRole actorRole) && MeetsMinimumRole(actorRole, minimumRole);
 
-    private static DomainResult GlobalAdminRequired(
+    private static DomainResult InsufficientPermissions(
         string tenantId,
         CommandEnvelope envelope,
         TenantState? state,

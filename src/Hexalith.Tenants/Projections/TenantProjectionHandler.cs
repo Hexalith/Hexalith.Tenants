@@ -361,6 +361,8 @@ public sealed class TenantProjectionHandler {
                 || !AuditPayloadProperty(root, "TenantId", out JsonElement tenantId)
                 || tenantId.ValueKind != JsonValueKind.String || tenantId.GetString() != aggregateId
                 || JsonSerializer.Deserialize(evt.Payload, contract, s_options) is not object payload
+                || payload is TenantCreated { RunActorId: not null } run
+                    && (run.IsSynthetic != true || run.RunActorId != evt.UserId || !run.TenantId.StartsWith("run-", StringComparison.Ordinal))
                 || payload is UserAddedToTenant added && added.Role is not (TenantRole.TenantOwner or TenantRole.TenantContributor or TenantRole.TenantReader)
                 || payload is UserRoleChanged changed && (changed.NewRole is not (TenantRole.TenantOwner or TenantRole.TenantContributor or TenantRole.TenantReader)
                     || !Enum.IsDefined(changed.OldRole)))
@@ -402,6 +404,8 @@ public sealed class TenantProjectionHandler {
                     continue;
                 }
 
+                // Fixed synthetic and historical creations do not carry a run creator.
+                if (!present && contract == typeof(TenantCreated) && property.Name == nameof(TenantCreated.RunActorId)) continue;
                 if (!present && Nullable.GetUnderlyingType(property.PropertyType) is not null) continue;
                 if (!present || property.PropertyType == typeof(string)
                     && (value.ValueKind != JsonValueKind.String

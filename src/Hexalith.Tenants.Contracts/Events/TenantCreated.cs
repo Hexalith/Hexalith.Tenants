@@ -7,7 +7,7 @@ namespace Hexalith.Tenants.Contracts.Events;
 /// <param name="Name">The tenant display name.</param>
 /// <param name="Description">The optional description.</param>
 /// <param name="CreatedAt">When the tenant was created.</param>
-/// <param name="IsSynthetic">Whether this is an environment's synthetic tenant. Historical events leave it unset.</param>
+/// <param name="IsSynthetic">Whether this is a fixed or run-scoped synthetic tenant. Historical events leave it unset.</param>
 [method: JsonConstructor]
 public record TenantCreated(
     string TenantId,
@@ -16,6 +16,10 @@ public record TenantCreated(
     DateTimeOffset CreatedAt,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? IsSynthetic = null) : IEventPayload
 {
+    /// <summary>Gets the gateway-attested creator of a staging run. Absent for fixed and ordinary tenants.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? RunActorId { get; init; }
+
     /// <summary>Records the creation of a regular tenant using the original event signature.</summary>
     /// <param name="TenantId">The tenant identifier.</param>
     /// <param name="Name">The tenant display name.</param>

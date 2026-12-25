@@ -12,4 +12,8 @@ public sealed record TenantIndexEntry(string Name, TenantStatus Status)
     /// <summary>Gets the creation-time marker for synthetic tenants.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? IsSynthetic { get; init; }
+
+    /// <summary>Gets whether the reader belongs only to a staging run, outside the ordinary membership index.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsRun { get; init; }
 }

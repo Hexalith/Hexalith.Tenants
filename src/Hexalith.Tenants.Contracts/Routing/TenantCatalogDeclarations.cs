@@ -32,6 +32,12 @@ public static class TenantCatalogDeclarations
             || route.MessageType == CreateSyntheticTenant.CommandType;
         string eligibility = route.MessageType switch
         {
+#if HEXALITH_RUN_TENANT_ADMISSION
+            "create-run-tenant" or "disable-run-tenant" => "service-only",
+#else
+            // The pinned SDK refuses step-up on every surface. Never expose these commands to agents.
+            "create-run-tenant" or "disable-run-tenant" => "step-up",
+#endif
             "set-global-administrator" or "remove-global-administrator" => "confirmation-required",
             "get-global-administrators" or "get-global-administrator-audit" => "UI-only",
             _ => "agent-eligible",
@@ -71,6 +77,8 @@ public static class TenantCatalogDeclarations
     public static IReadOnlyList<CommandIntentDeclaration> Commands { get; } = [
         Command<CreateTenant>("create", false, [new("name", "string"), new("description-is-null", "boolean"), new("description", "string")]),
         Command<CreateSyntheticTenant>("create", false, []),
+        Command<CreateRunTenant>("create-run", true, [new("is-synthetic", "boolean"), new("acting-subject", "string")]),
+        Command<DisableRunTenant>("cleanup-run", true, [new("acting-subject", "string")]),
         Command<UpdateTenant>("update", false, [new("name", "string"), new("description-is-null", "boolean"), new("description", "string")]),
         Command<DisableTenant>("disable", false, []),
         Command<EnableTenant>("enable", false, []),

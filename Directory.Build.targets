@@ -23,6 +23,11 @@
     <DefineConstants>$(DefineConstants);HEXALITH_DEVELOPMENT_CATALOG_SOURCE</DefineConstants>
   </PropertyGroup>
 
+  <!-- The released gateway cannot enforce the service-only staging contract yet. -->
+  <PropertyGroup Condition="'$(HexalithEventStoreFromSource)' == 'true' and Exists('$(HexalithEventStoreRoot)/src/Hexalith.EventStore.Contracts/Commands/RunTenantAdmission.cs')">
+    <DefineConstants>$(DefineConstants);HEXALITH_RUN_TENANT_ADMISSION</DefineConstants>
+  </PropertyGroup>
+
   <!-- Technical HTTP activation v2 is available only in this qualified binary or the enrolled source graph. -->
   <PropertyGroup Condition="'$(_TenantsQualifiedCatalogSdk)' == 'true' or '$(HexalithEventStoreFromSource)' == 'true' or '$(HexalithTenantsCatalogSdkVersion)' == '3.131.0' or '$(HexalithTenantsCatalogSdkVersion)' == '3.132.0' or '$(HexalithTenantsCatalogSdkVersion)' == '3.132.1' or '$(HexalithTenantsCatalogSdkVersion)' == '3.132.2' or '$(HexalithTenantsCatalogSdkVersion)' == '3.133.0' or ('$(HexalithTenantsCatalogSdkVersion)' == '4.0.0' or '$(HexalithTenantsCatalogSdkVersion)' == '4.0.1' or '$(HexalithTenantsCatalogSdkVersion)' == '4.0.2' or '$(HexalithTenantsCatalogSdkVersion)' == '4.0.3' or '$(HexalithTenantsCatalogSdkVersion)' == '4.0.4' or '$(HexalithTenantsCatalogSdkVersion)' == '4.1.0' or '$(HexalithTenantsCatalogSdkVersion)' == '4.2.0' or '$(HexalithTenantsCatalogSdkVersion)' == '5.0.1' or '$(HexalithTenantsCatalogSdkVersion)' == '5.1.0' or '$(HexalithTenantsCatalogSdkVersion)' == '5.1.1' or '$(HexalithTenantsCatalogSdkVersion)' == '5.2.0' or '$(HexalithTenantsCatalogSdkVersion)' == '5.3.0' or '$(HexalithTenantsCatalogSdkVersion)' == '5.3.1' or '$(HexalithTenantsCatalogSdkVersion)' == '5.4.0' or '$(HexalithTenantsCatalogSdkVersion)' == '5.5.1' or '$(HexalithTenantsCatalogSdkVersion)' == '5.5.2' or '$(HexalithTenantsCatalogSdkVersion)' == '5.6.0' or '$(HexalithTenantsCatalogSdkVersion)' == '5.7.1' or '$(HexalithTenantsCatalogSdkVersion)' == '5.8.0')">
     <DefineConstants>$(DefineConstants);HEXALITH_TECHNICAL_HTTP_CATALOG_BINDING</DefineConstants>

@@ -28,7 +28,7 @@ public class TenantCatalogTests
         CompiledRouteCatalogDeclarations.Read([typeof(TenantCatalogDeclarations).Assembly])
             .Select(route => route.RouteId).Order(StringComparer.Ordinal).ShouldBe(approved.Order(StringComparer.Ordinal));
         var adapters = TenantIntentAdapters.Create();
-        adapters.Count.ShouldBe(14);
+        adapters.Count.ShouldBe(16);
         adapters.Select(adapter => adapter.Declaration.Route.RouteId).Order(StringComparer.Ordinal)
             .ShouldBe(TenantCatalogDeclarations.Commands.Select(command => command.Route.RouteId).Order(StringComparer.Ordinal));
     }
@@ -46,6 +46,17 @@ public class TenantCatalogTests
         synthetic.Ingress.ShouldBe("internal");
         var agent = new ClaimsPrincipal(new ClaimsIdentity([new Claim(RouteCatalogSurfacePolicy.ClaimType, "agent")], "test"));
         RouteCatalogSurfacePolicy.Allows(synthetic, agent).ShouldBeFalse();
+        foreach (var route in new[] { "tenants-create-run-tenant", "tenants-disable-run-tenant" })
+        {
+            var run = operations.Single(o => o.RouteId == route);
+            RouteCatalogSurfacePolicy.Allows(run, agent).ShouldBeFalse();
+            var service = new ClaimsPrincipal(new ClaimsIdentity([new Claim(RouteCatalogSurfacePolicy.ClaimType, "service")], "test"));
+#if HEXALITH_RUN_TENANT_ADMISSION
+            RouteCatalogSurfacePolicy.Allows(run, service).ShouldBeTrue();
+#else
+            RouteCatalogSurfacePolicy.Allows(run, service).ShouldBeFalse();
+#endif
+        }
         typeof(TenantIntentAdapters).Assembly.GetCustomAttributes<RouteCatalogAdapterSourceAttribute>()
             .Select(source => source.SourceType).ShouldContain(typeof(TenantIntentAdapters));
     }

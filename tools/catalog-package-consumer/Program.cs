@@ -11,7 +11,7 @@ const string expectedRouteIdsFile = "approved-route-ids-net10.txt";
 const int expectedCommandCount = 12;
 #else
 const string expectedRouteIdsFile = "approved-route-ids.txt";
-const int expectedCommandCount = 14;
+const int expectedCommandCount = 16;
 #endif
 
 string[] expected = File.ReadAllLines(expectedRouteIdsFile).Order(StringComparer.Ordinal).ToArray();
