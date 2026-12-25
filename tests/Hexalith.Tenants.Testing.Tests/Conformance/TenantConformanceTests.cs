@@ -108,6 +108,18 @@ public sealed class TenantConformanceTests {
             ctx.ExecuteTenant(new CreateSyntheticTenant("synthetic"), "synthetic", "admin", isGlobalAdmin: true);
         });
 
+        yield return Scenario("CreateRunTenant rejects unverified direct invocation", typeof(CreateRunTenant), ctx =>
+            ctx.ExecuteTenant(new CreateRunTenant("run-check1", true), "run-check1", "creator", isGlobalAdmin: false));
+        yield return Scenario("CreateRunTenant rejects non-synthetic flag", typeof(CreateRunTenant), ctx =>
+            ctx.ExecuteTenant(new CreateRunTenant("run-check1", false), "run-check1", "creator", isGlobalAdmin: false));
+
+        yield return Scenario("DisableRunTenant rejects unverified direct invocation", typeof(DisableRunTenant), ctx =>
+            ctx.ExecuteTenant(new DisableRunTenant("run-check1"), "run-check1", "creator", isGlobalAdmin: false));
+        yield return Scenario("DisableRunTenant rejects unverified cleanup on active tenant", typeof(DisableRunTenant), ctx => {
+            ctx.CreateActiveTenant("run-check1");
+            ctx.ExecuteTenant(new DisableRunTenant("run-check1"), "run-check1", "creator", isGlobalAdmin: false);
+        });
+
         yield return Scenario("RefreshTenantAccess global-admin snapshot", typeof(RefreshTenantAccess), ctx => {
             ctx.CreateActiveTenant("acme");
             ctx.AddUser("acme", "reader", TenantRole.TenantReader);
@@ -1588,6 +1600,8 @@ public sealed class TenantConformanceTests {
             DomainResult aggregateResult = command switch {
                 CreateTenant c => TenantAggregate.Handle(c, state, envelope),
                 CreateSyntheticTenant c => TenantAggregate.Handle(c, state, envelope),
+                CreateRunTenant c => TenantAggregate.Handle(c, state, envelope),
+                DisableRunTenant c => TenantAggregate.Handle(c, state, envelope),
                 DisableTenant c => TenantAggregate.Handle(c, state, envelope),
                 EnableTenant c => TenantAggregate.Handle(c, state, envelope),
                 UpdateTenant c => TenantAggregate.Handle(c, state, envelope),
@@ -1645,6 +1659,8 @@ public sealed class TenantConformanceTests {
             string? payloadTenantId = command switch {
                 CreateTenant c => c.TenantId,
                 CreateSyntheticTenant c => c.TenantId,
+                CreateRunTenant c => c.TenantId,
+                DisableRunTenant c => c.TenantId,
                 DisableTenant c => c.TenantId,
                 EnableTenant c => c.TenantId,
                 UpdateTenant c => c.TenantId,
