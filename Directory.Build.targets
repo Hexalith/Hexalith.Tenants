@@ -1,4 +1,22 @@
 <Project>
+  <!-- The pinned 7.6 SDK has the shared JWT validator but predates its host registration helpers.
+       A source build must follow the selected producer even when its package version is still 7.6.0. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants'
+      or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Api'
+      or '$(MSBuildProjectName)' == 'Hexalith.Tenants.UI'
+      or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Sample'
+      or '$(MSBuildProjectName)' == 'Hexalith.Tenants.IntegrationTests'
+      or '$(MSBuildProjectName)' == 'Hexalith.Tenants.UI.Tests'
+      or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Sample.Tests'">
+    <_TenantsEventStore76 Condition="('$(HexalithEventStoreFromSource)' != 'true' and '$(HexalithEventStoreVersion)' == '7.6.0')
+        or ('$(HexalithEventStoreFromSource)' == 'true' and !Exists('$(HexalithEventStoreRoot)/src/Hexalith.EventStore.ServiceDefaults/Authentication/JwtHostServiceExtensions.cs'))">true</_TenantsEventStore76>
+    <DefineConstants Condition="'$(_TenantsEventStore76)' == 'true'">$(DefineConstants);HEXALITH_TENANTS_EVENTSTORE_76</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(_TenantsEventStore76)' == 'true' and '$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)src/Compatibility/EventStore76Authentication.cs" Link="Compatibility/EventStore76Authentication.cs" />
+    <Using Include="Hexalith.Tenants.Compatibility" />
+  </ItemGroup>
+
   <!-- Normalize only qualified stable binaries for catalog SDK selection and historical archive checks;
        metadata suffixes do not change their API. Current canonical package production
        (ValidateCanonicalBoundaryPackageCohort) intentionally requires exact 3-part canonical SemVer

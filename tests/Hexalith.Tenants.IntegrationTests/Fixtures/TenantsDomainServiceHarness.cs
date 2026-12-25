@@ -296,6 +296,7 @@ public abstract class TenantsDomainServiceHarness : IAsyncLifetime {
         builder.Configuration[DaprAppChannelToken.ConfigurationKey] = _channelToken;
         builder.Configuration["Authentication:JwtBearer:Issuer"] = "tenants-dapr-fixture";
         builder.Configuration["Authentication:JwtBearer:Audience"] = AppId;
+        builder.Configuration["Authentication:JwtBearer:AllowedAlgorithms:0"] = "HS256";
         builder.Configuration["Authentication:JwtBearer:SigningKey"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         builder.Configuration["Authentication:JwtBearer:AllowInsecureSymmetricKey"] = "true";
         // The actor and domain service share a single sidecar in this fixture.

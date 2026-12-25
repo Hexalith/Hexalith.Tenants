@@ -1055,7 +1055,7 @@ public sealed class TenantsUiCompositionTests
     public async Task Standalone_ui_host_resolves_the_same_server_side_search_composition()
     {
         CapturingLoggerProvider capture = new();
-        await using WebApplicationFactory<global::Program> baseFactory = new();
+        await using WebApplicationFactory<global::Program> baseFactory = TenantsUiCompositionTests.JwtFactory();
         using WebApplicationFactory<global::Program> factory = baseFactory.WithWebHostBuilder(builder =>
             builder.ConfigureServices(services =>
             {
@@ -1340,7 +1340,7 @@ public sealed class TenantsUiCompositionTests
     public async Task Privileged_route_carries_endpoint_authorization_only_when_an_authentication_scheme_is_composed(
         bool oidcEnabled)
     {
-        await using WebApplicationFactory<global::Program> baseFactory = new();
+        await using WebApplicationFactory<global::Program> baseFactory = TenantsUiCompositionTests.JwtFactory();
         using WebApplicationFactory<global::Program> factory = baseFactory.WithWebHostBuilder(builder =>
         {
             if (oidcEnabled)
@@ -1354,9 +1354,9 @@ public sealed class TenantsUiCompositionTests
         });
 
         using IServiceScope serviceScope = factory.Services.CreateScope();
-        bool hasAuthenticationService = serviceScope.ServiceProvider.GetService<IAuthenticationService>() is not null;
-        hasAuthenticationService.ShouldBe(oidcEnabled,
-            "the endpoint metadata assertion must be paired with the topology that can enforce it");
+        var schemes = serviceScope.ServiceProvider.GetRequiredService<IAuthenticationSchemeProvider>();
+        (await schemes.GetSchemeAsync("Bearer")).ShouldNotBeNull();
+        (await schemes.GetAllSchemesAsync()).Any(scheme => scheme.HandlerType.Name == "OpenIdConnectHandler").ShouldBe(oidcEnabled);
 
         Endpoint[] privilegedEndpoints = factory.Services
             .GetServices<EndpointDataSource>()
@@ -1507,7 +1507,7 @@ public sealed class TenantsUiCompositionTests
     [Fact]
     public async Task TenantsUiHost_DoesNotExposeTenantManagementApiEndpoints()
     {
-        await using var factory = new WebApplicationFactory<global::Program>();
+        await using var factory = TenantsUiCompositionTests.JwtFactory();
         Endpoint[] endpoints = factory.Services
             .GetServices<EndpointDataSource>()
             .SelectMany(static source => source.Endpoints)
@@ -2559,4 +2559,11 @@ public sealed class TenantsUiCompositionTests
 
         Should.NotThrow(() => services.AddHexalithTenantsUiModule(configuration, enableGatewayAuthorization: false));
     }
+
+    internal static WebApplicationFactory<global::Program> JwtFactory() =>
+        new WebApplicationFactory<global::Program>().WithWebHostBuilder(builder => builder
+            .UseSetting("Authentication:JwtBearer:Authority", "https://issuer.example.test")
+            .UseSetting("Authentication:JwtBearer:Issuer", "https://issuer.example.test")
+            .UseSetting("Authentication:JwtBearer:Audience", "tenants-ui")
+            .UseSetting("Authentication:JwtBearer:AllowedAlgorithms:0", "RS256"));
 }

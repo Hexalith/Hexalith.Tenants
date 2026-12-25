@@ -354,7 +354,7 @@ if (security is not null) {
     // to EventStore; this mirrors the Sample external API host.
     _ = tenantsApi.WithEventStoreClientCredentials(security);
 
-    if (sample is not null) _ = sample.WithSecurityDependency(security);
+    if (sample is not null) _ = sample.WithJwtBearerSecurity(security).WithSecurityDependency(security);
 }
 else {
     _ = adminUI.WithEnvironment("EventStore__AdminServer__SwaggerUrl", ReferenceExpression.Create($"{adminServerHttps}/swagger/index.html"));
@@ -376,10 +376,17 @@ else {
     ConfigureLocalSymmetricValidation(adminServer, signingKey);
     ConfigureLocalSymmetricValidation(tenants, signingKey);
     ConfigureLocalSymmetricValidation(tenantsApi, signingKey);
+    ConfigureLocalSymmetricValidation(tenantsUI, signingKey);
+    _ = adminUI
+        .WithEnvironment("EventStore__Authentication__Issuer", "hexalith-dev")
+        .WithEnvironment("EventStore__Authentication__Audience", HexalithEventStoreSecurityOptions.DefaultAudience)
+        .WithEnvironment("EventStore__Authentication__AllowedAlgorithms__0", "HS256")
+        .WithEnvironment("EventStore__Authentication__SigningKey", signingKey);
     _ = tenantsApi
         .WithEnvironment("EventStore__Authentication__Authority", string.Empty)
         .WithEnvironment("EventStore__Authentication__Issuer", "hexalith-dev")
         .WithEnvironment("EventStore__Authentication__Audience", HexalithEventStoreSecurityOptions.DefaultAudience)
+        .WithEnvironment("EventStore__Authentication__AllowedAlgorithms__0", "HS256")
         .WithEnvironment("EventStore__Authentication__SigningKey", signingKey);
     if (sample is not null) ConfigureLocalSymmetricValidation(sample, signingKey);
 }

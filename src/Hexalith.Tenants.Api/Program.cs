@@ -1,5 +1,3 @@
-using System.Text;
-
 using Hexalith.EventStore.Client.Registration;
 using Hexalith.EventStore.ServiceDefaults;
 using Hexalith.EventStore.ServiceDefaults.Authentication;
@@ -12,7 +10,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Http.Resilience;
-using Microsoft.IdentityModel.Tokens;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -44,65 +41,13 @@ builder.Services.AddEventStoreDevelopmentRouteCatalogBootstrap(builder.Configura
 #endif
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        if (builder.Environment.IsProduction())
-        {
-            ProductionApiAuthentication.Configure(options, builder.Configuration, builder.Environment);
-            return;
-        }
-
-        options.MapInboundClaims = false;
-
-        string? issuer = builder.Configuration["EventStore:Authentication:Issuer"];
-        string? audience = builder.Configuration["EventStore:Authentication:Audience"];
-
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateIssuerSigningKey = true,
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.FromMinutes(1),
-            ValidAudience = string.IsNullOrWhiteSpace(audience) ? "hexalith-eventstore" : audience,
-        };
-
-        string? authority = FirstConfigured(
-            builder.Configuration["EventStore:Authentication:Authority"],
-            builder.Configuration["Oidc:Authority"]);
-        if (!string.IsNullOrWhiteSpace(authority))
-        {
-            options.Authority = authority;
-            options.RequireHttpsMetadata = builder.Configuration.GetValue("EventStore:Authentication:RequireHttpsMetadata", true);
-            if (!string.IsNullOrWhiteSpace(issuer))
-            {
-                options.TokenValidationParameters.ValidIssuer = issuer;
-            }
-        }
-        else
-        {
-            options.TokenValidationParameters.ValidIssuer = string.IsNullOrWhiteSpace(issuer) ? "hexalith-dev" : issuer;
-
-            string? signingKey = FirstConfigured(
-                builder.Configuration["EventStore:Authentication:SigningKey"],
-                builder.Configuration["Jwt:SigningKey"]);
-            if (string.IsNullOrWhiteSpace(signingKey))
-            {
-                throw new InvalidOperationException("EventStore:Authentication:SigningKey or Jwt:SigningKey is required when neither EventStore:Authentication:Authority nor Oidc:Authority is configured.");
-            }
-
-            if (Encoding.UTF8.GetByteCount(signingKey) < 32)
-            {
-                throw new InvalidOperationException("The configured EventStore:Authentication:SigningKey or Jwt:SigningKey must be at least 32 bytes (256 bits) for HS256 token validation.");
-            }
-
-            options.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
-        }
-    });
-if (builder.Environment.IsProduction())
-{
-    builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme).ValidateOnStart();
-}
+    .AddJwtBearer(options => ApiAuthentication.Configure(options, builder.Configuration, builder.Environment));
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme).ValidateOnStart();
+#if HEXALITH_TENANTS_EVENTSTORE_76
+builder.RequireExplicitBearerSettings("EventStore:Authentication");
+#else
+builder.Services.AddEventStoreJwtInventory();
+#endif
 builder.Services.AddAuthorization();
 #if HEXALITH_DEVELOPMENT_CATALOG_SOURCE
 builder.Services.AddEventStoreHttpHostSecurity();
@@ -189,8 +134,5 @@ app.MapControllers();
 app.MapDefaultEndpoints();
 
 app.Run();
-
-static string? FirstConfigured(string? legacy, string? alias)
-    => !string.IsNullOrWhiteSpace(legacy) ? legacy : alias;
 
 public partial class Program;

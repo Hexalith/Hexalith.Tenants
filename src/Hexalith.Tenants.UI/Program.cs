@@ -1,3 +1,4 @@
+using Hexalith.EventStore.ServiceDefaults.Authentication;
 using Hexalith.FrontComposer.Contracts.Rendering;
 using Hexalith.FrontComposer.Shell.Extensions;
 using Hexalith.Tenants.UI.Components;
@@ -36,6 +37,11 @@ bool authEnabled =
     && !string.IsNullOrWhiteSpace(builder.Configuration["Authentication:OpenIdConnect:ClientId"])
     && !string.IsNullOrWhiteSpace(builder.Configuration["Authentication:OpenIdConnect:ClientSecret"]);
 
+#if HEXALITH_TENANTS_EVENTSTORE_76
+builder.AddHumanBearer(setDefault: !authEnabled);
+#else
+builder.Services.AddEventStoreHumanBearer(setDefault: !authEnabled);
+#endif
 if (authEnabled) {
     // Server-side FrontComposer security is framework-owned plumbing: the authentication bridge, the
     // interactive Server AuthenticationStateProvider (replacing the quickstart's fail-closed anonymous
@@ -82,8 +88,12 @@ app.MapStaticAssets();
 app.UseStaticFiles();
 app.UseRequestLocalization();
 
+#if HEXALITH_TENANTS_EVENTSTORE_76
+app.UseUiBearer();
+#else
+_ = app.UseEventStoreUiBearer();
+#endif
 if (authEnabled) {
-    _ = app.UseAuthentication();
     _ = app.UseAuthorization();
 }
 
@@ -92,7 +102,7 @@ app.UseAntiforgery();
 RazorComponentsEndpointConventionBuilder razorComponents = app.MapRazorComponents<App>()
     .AddAdditionalAssemblies(typeof(Hexalith.FrontComposer.Shell.Components.Layout.FrontComposerShell).Assembly);
 if (authEnabled) {
-    // Route metadata is conditional because the standalone host deliberately has no authentication scheme
+    // Route metadata is conditional because the standalone host has no interactive sign-in scheme
     // when OIDC is absent. A static [Authorize] attribute made that topology answer 500 instead of rendering
     // the page's fail-closed state. With OIDC present, retain endpoint authorization as defence in depth in
     // addition to the page/BFF authorization reflection.

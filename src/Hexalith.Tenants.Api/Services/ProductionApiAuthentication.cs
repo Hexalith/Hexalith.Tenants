@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 
 namespace Hexalith.Tenants.Api.Services;
 
-internal static class ProductionApiAuthentication
+internal static class ApiAuthentication
 {
     private const string DomainSection = "Authentication:JwtBearer";
     private const string ApiSection = "EventStore:Authentication";
@@ -24,16 +24,31 @@ internal static class ProductionApiAuthentication
             contract = contract with { Authority = configuration["Oidc:Authority"] };
         }
 
+        // Preserve the Development defaults only when the caller supplied a key.
+        if (!environment.IsProduction() && section.Path == ApiSection && string.IsNullOrWhiteSpace(contract.SigningKey))
+        {
+            contract = contract with { SigningKey = configuration["Jwt:SigningKey"] };
+        }
+
+        if (environment.IsDevelopment() && !string.IsNullOrWhiteSpace(contract.SigningKey))
+        {
+            contract = contract with
+            {
+                Issuer = section["Issuer"] ?? "hexalith-dev",
+                Audience = section["Audience"] ?? "hexalith-eventstore",
+            };
+        }
+
         List<string> failures = [];
         foreach (string key in new[] { DomainSection + ":SigningKey", ApiSection + ":SigningKey", "Jwt:SigningKey" })
         {
-            if (!string.IsNullOrEmpty(configuration[key]))
+            if (environment.IsProduction() && !string.IsNullOrEmpty(configuration[key]))
             {
                 failures.Add($"{key} must be empty in Production.");
             }
         }
 
-        if (string.IsNullOrWhiteSpace(contract.Audience))
+        if (environment.IsProduction() && string.IsNullOrWhiteSpace(contract.Audience))
         {
             failures.Add($"{section.Path}:Audience must be configured in Production.");
         }

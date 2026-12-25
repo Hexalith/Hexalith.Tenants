@@ -17,12 +17,14 @@ using Shouldly;
 
 namespace Hexalith.Tenants.IntegrationTests;
 
-public sealed class TenantsApiProductionAuthenticationTests
+public sealed class TenantsApiProductionAuthenticationTests : Hexalith.Tenants.Tests.JwtHostTests<TenantsApi::Program>
 {
     private const string DomainSection = "Authentication:JwtBearer";
     private const string ApiSection = "EventStore:Authentication";
     private const string Authority = "https://identity.example.test";
     private const string Audience = "tenants-test";
+
+    protected override string Section => ApiSection;
 
     [Theory]
     [InlineData(DomainSection, false)]
@@ -134,10 +136,10 @@ public sealed class TenantsApiProductionAuthenticationTests
         [$"{section}:AllowedAlgorithms:0"] = SecurityAlgorithms.RsaSha256,
     };
 
-    private static WebApplicationFactory<TenantsApi::Program> CreateHost(Dictionary<string, string?> settings)
+    private static WebApplicationFactory<TenantsApi::Program> CreateHost(Dictionary<string, string?> settings, string environment = "Production")
         => new WebApplicationFactory<TenantsApi::Program>().WithWebHostBuilder(builder =>
         {
-            builder.UseEnvironment(Environments.Production);
+            builder.UseEnvironment(environment);
             builder.ConfigureAppConfiguration((_, configuration) =>
             {
                 configuration.Sources.Clear();

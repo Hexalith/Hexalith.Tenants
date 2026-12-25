@@ -31,7 +31,7 @@ public sealed class TenantsUiHostBoundaryTests
     [Fact]
     public async Task UnsupportedHttpMethodRetainsItsErrorWithoutNotFoundRecovery()
     {
-        await using WebApplicationFactory<global::Program> baseFactory = new();
+        await using WebApplicationFactory<global::Program> baseFactory = TenantsUiCompositionTests.JwtFactory();
         using WebApplicationFactory<global::Program> factory = ConfigureHost(baseFactory, authenticated: false);
         using HttpClient client = CreateClient(factory);
 
@@ -59,7 +59,7 @@ public sealed class TenantsUiHostBoundaryTests
         string expectedLanguage,
         string expectedHeading)
     {
-        await using WebApplicationFactory<global::Program> baseFactory = new();
+        await using WebApplicationFactory<global::Program> baseFactory = TenantsUiCompositionTests.JwtFactory();
         using WebApplicationFactory<global::Program> factory = ConfigureHost(baseFactory, authenticated: false);
         using HttpClient client = CreateClient(factory);
 
@@ -88,7 +88,7 @@ public sealed class TenantsUiHostBoundaryTests
         bool signedIn,
         string heading)
     {
-        await using WebApplicationFactory<global::Program> baseFactory = new();
+        await using WebApplicationFactory<global::Program> baseFactory = TenantsUiCompositionTests.JwtFactory();
         using WebApplicationFactory<global::Program> factory = ConfigureHost(baseFactory, authenticated: true);
         using HttpClient client = CreateClient(factory);
         client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(culture);
@@ -145,7 +145,7 @@ public sealed class TenantsUiHostBoundaryTests
     public async Task AnonymousRoutesRenderScopeDenialBeforeDomainContentOrReads(string path, bool authenticatedHost)
     {
         int gatewayResolutions = 0;
-        await using WebApplicationFactory<global::Program> baseFactory = new();
+        await using WebApplicationFactory<global::Program> baseFactory = TenantsUiCompositionTests.JwtFactory();
         using WebApplicationFactory<global::Program> factory = ConfigureHost(
             baseFactory,
             authenticated: authenticatedHost,
@@ -221,7 +221,7 @@ public sealed class TenantsUiHostBoundaryTests
         string? observedUser = null;
         Type? accessorType = null;
         int gatewayResolutions = 0;
-        await using WebApplicationFactory<global::Program> baseFactory = new();
+        await using WebApplicationFactory<global::Program> baseFactory = TenantsUiCompositionTests.JwtFactory();
         using WebApplicationFactory<global::Program> factory = ConfigureHost(
             baseFactory,
             authenticated: true,
@@ -325,3 +325,5 @@ public sealed class TenantsUiHostBoundaryTests
         client.DefaultRequestHeaders.Add("Cookie", $"{cookie.Cookie.Name}={cookie.TicketDataFormat.Protect(ticket)}");
     }
 }
+
+public sealed class TenantsUIJwtTests : Hexalith.Tenants.Tests.JwtHostTests<global::Program>;

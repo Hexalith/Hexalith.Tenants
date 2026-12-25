@@ -24,6 +24,11 @@ builder.Services
     .AddEventStoreDomainEventHandler<TenantDisabled, MemoriesSearchIndexEventPublisher>()
     .AddEventStoreDomainEventHandler<TenantEnabled, MemoriesSearchIndexEventPublisher>();
 
+#if HEXALITH_TENANTS_EVENTSTORE_76
+builder.AddHumanBearer();
+#else
+builder.Services.AddEventStoreHumanBearer();
+#endif
 builder.Services.AddAuthentication().AddEventStoreSidecarChannelScheme();
 builder.Services.AddEventStoreWorkloadPolicies(EventStoreWorkloadAuthenticationDefaults.WorkloadScheme, []);
 
@@ -49,8 +54,9 @@ app.MapEventStoreDomainEvents();
 // 6. Expose the sample projection to the local Development walkthrough.
 if (app.Environment.IsDevelopment())
 {
-    app.MapAccessCheckEndpoints();
-    app.MapTenantConfigurationEndpoints();
+    var teaching = app.MapGroup("").RequireAuthorization(EventStoreHttpHostSecurityExtensions.CreateHumanPolicy());
+    teaching.MapAccessCheckEndpoints();
+    teaching.MapTenantConfigurationEndpoints();
 }
 
 // 7. The shared EventStore app may probe every configured app-id for admin metadata.

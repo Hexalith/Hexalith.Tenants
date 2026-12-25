@@ -3,6 +3,7 @@
 extern alias TenantsApi;
 
 using Hexalith.Tenants.IntegrationTests.Fixtures;
+using Hexalith.Tenants.Tests;
 
 using System.Diagnostics;
 using System.IdentityModel.Tokens.Jwt;
@@ -315,7 +316,7 @@ public sealed class TenantsApiGeneratedControllerTests
 
         using HttpResponseMessage response = await client.GetAsync("/api/tenants/tenant-alpha", TestContext.Current.CancellationToken);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        response.StatusCode.ShouldBe(secondGrant is null ? HttpStatusCode.Forbidden : HttpStatusCode.Unauthorized);
         gateway.SubmittedQueries.ShouldBeEmpty();
     }
 
@@ -784,12 +785,13 @@ public sealed class TenantsApiGeneratedControllerTests
     public async Task ListTenants_authority_mode_uses_discovery_signing_keys_and_validates_issuer()
     {
         const string authority = "https://identity.example.test";
+        using RSA rsa = RSA.Create(2048);
+        var key = new RsaSecurityKey(rsa) { KeyId = "test-authority" };
         var discoveryConfiguration = new OpenIdConnectConfiguration
         {
             Issuer = authority,
         };
-        discoveryConfiguration.SigningKeys.Add(
-            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSigningKey)));
+        discoveryConfiguration.SigningKeys.Add(key);
 
         CapturingEventStoreGatewayClient gateway = new();
         gateway.EnqueueQueryResult(new PaginatedResult<TenantSummary>([], null, false));
@@ -798,6 +800,8 @@ public sealed class TenantsApiGeneratedControllerTests
             new Dictionary<string, string?>
             {
                 ["EventStore:Authentication:Authority"] = authority,
+                ["EventStore:Authentication:Issuer"] = authority,
+                ["EventStore:Authentication:AllowedAlgorithms:0"] = "RS256",
                 ["EventStore:Authentication:Audience"] = JwtAudience,
                 ["EventStore:Authentication:RequireHttpsMetadata"] = "false",
             },
@@ -809,7 +813,7 @@ public sealed class TenantsApiGeneratedControllerTests
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
             "Bearer",
-            CreateJwt("test-user", "queries:*", authority, JwtAudience));
+            CreateJwt("test-user", "queries:*", authority, JwtAudience, credentials: new SigningCredentials(key, SecurityAlgorithms.RsaSha256)));
         HttpResponseMessage accepted = await client.GetAsync(
             "/api/tenants",
             TestContext.Current.CancellationToken);
@@ -819,7 +823,7 @@ public sealed class TenantsApiGeneratedControllerTests
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
             "Bearer",
-            CreateJwt("test-user", "queries:*", "https://untrusted.example.test", JwtAudience));
+            CreateJwt("test-user", "queries:*", "https://untrusted.example.test", JwtAudience, credentials: new SigningCredentials(key, SecurityAlgorithms.RsaSha256)));
         HttpResponseMessage rejected = await client.GetAsync(
             "/api/tenants",
             TestContext.Current.CancellationToken);
@@ -829,10 +833,10 @@ public sealed class TenantsApiGeneratedControllerTests
     }
 
     [Theory]
-    [InlineData(null, "EventStore:Authentication:SigningKey or Jwt:SigningKey is required when neither EventStore:Authentication:Authority nor Oidc:Authority is configured.")]
-    [InlineData("", "EventStore:Authentication:SigningKey or Jwt:SigningKey is required when neither EventStore:Authentication:Authority nor Oidc:Authority is configured.")]
-    [InlineData("   ", "EventStore:Authentication:SigningKey or Jwt:SigningKey is required when neither EventStore:Authentication:Authority nor Oidc:Authority is configured.")]
-    [InlineData("short-key", "The configured EventStore:Authentication:SigningKey or Jwt:SigningKey must be at least 32 bytes (256 bits) for HS256 token validation.")]
+    [InlineData(null, "EventStore:Authentication requires exactly one of Authority or SigningKey to be configured.")]
+    [InlineData("", "EventStore:Authentication requires exactly one of Authority or SigningKey to be configured.")]
+    [InlineData("   ", "EventStore:Authentication requires exactly one of Authority or SigningKey to be configured.")]
+    [InlineData("short-key", "EventStore:Authentication:SigningKey must be at least 32 bytes (256 bits) for HS256.")]
     public void Symmetric_key_mode_rejects_missing_blank_or_short_signing_key(
         string? signingKey,
         string expectedMessage)
@@ -844,13 +848,12 @@ public sealed class TenantsApiGeneratedControllerTests
             {
                 ["EventStore:Authentication:Issuer"] = JwtIssuer,
                 ["EventStore:Authentication:Audience"] = JwtAudience,
+                ["EventStore:Authentication:AllowedAlgorithms:0"] = "HS256",
                 ["EventStore:Authentication:SigningKey"] = signingKey,
             });
 
-        InvalidOperationException exception = Should.Throw<InvalidOperationException>(() =>
-            factory.Services
-                .GetRequiredService<IOptionsMonitor<JwtBearerOptions>>()
-                .Get(JwtBearerDefaults.AuthenticationScheme));
+        OptionsValidationException exception = JwtHostTests<TenantsApi::Program>.StartupFailure(factory)
+            .ShouldBeOfType<OptionsValidationException>();
 
         exception.Message.ShouldBe(expectedMessage);
     }
@@ -866,6 +869,7 @@ public sealed class TenantsApiGeneratedControllerTests
             {
                 ["EventStore:Authentication:Issuer"] = JwtIssuer,
                 ["EventStore:Authentication:Audience"] = JwtAudience,
+                ["EventStore:Authentication:AllowedAlgorithms:0"] = "HS256",
                 ["EventStore:Authentication:SigningKey"] = signingKey,
             });
 
@@ -885,7 +889,7 @@ public sealed class TenantsApiGeneratedControllerTests
         gateway.EnqueueQueryResult(new PaginatedResult<TenantSummary>([], null, false));
         await using var factory = new TenantsApiWebApplicationFactory(
             gateway,
-            new Dictionary<string, string?> { ["Jwt:SigningKey"] = JwtSigningKey });
+            new Dictionary<string, string?> { ["Jwt:SigningKey"] = JwtSigningKey, ["EventStore:Authentication:AllowedAlgorithms:0"] = "HS256" });
         using HttpClient client = CreateScopedClient(factory);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
             "Bearer",
@@ -900,16 +904,24 @@ public sealed class TenantsApiGeneratedControllerTests
     }
 
     [Fact]
-    public async Task Public_api_accepts_oidc_authority_alias_without_eventstore_authentication_keys()
+    public async Task Public_api_accepts_oidc_authority_alias_with_explicit_validation_settings()
     {
         const string authority = "https://identity.example.test";
+        using RSA rsa = RSA.Create(2048);
+        var key = new RsaSecurityKey(rsa) { KeyId = "test-authority" };
         var discoveryConfiguration = new OpenIdConnectConfiguration { Issuer = authority };
-        discoveryConfiguration.SigningKeys.Add(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSigningKey)));
+        discoveryConfiguration.SigningKeys.Add(key);
         CapturingEventStoreGatewayClient gateway = new();
         gateway.EnqueueQueryResult(new PaginatedResult<TenantSummary>([], null, false));
         await using var factory = new TenantsApiWebApplicationFactory(
             gateway,
-            new Dictionary<string, string?> { ["Oidc:Authority"] = authority },
+            new Dictionary<string, string?>
+            {
+                ["Oidc:Authority"] = authority,
+                ["EventStore:Authentication:Issuer"] = authority,
+                ["EventStore:Authentication:Audience"] = JwtAudience,
+                ["EventStore:Authentication:AllowedAlgorithms:0"] = "RS256",
+            },
             services => services.PostConfigure<JwtBearerOptions>(
                 JwtBearerDefaults.AuthenticationScheme,
                 options => options.ConfigurationManager =
@@ -917,7 +929,7 @@ public sealed class TenantsApiGeneratedControllerTests
         using HttpClient client = CreateScopedClient(factory);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
             "Bearer",
-            CreateJwt("test-user", "queries:*", authority, JwtAudience));
+            CreateJwt("test-user", "queries:*", authority, JwtAudience, credentials: new SigningCredentials(key, SecurityAlgorithms.RsaSha256)));
 
         using HttpResponseMessage response = await client.GetAsync(
             "/api/tenants",
@@ -935,6 +947,7 @@ public sealed class TenantsApiGeneratedControllerTests
             gateway,
             new Dictionary<string, string?>
             {
+                ["EventStore:Authentication:AllowedAlgorithms:0"] = "HS256",
                 ["EventStore:Authentication:SigningKey"] = " ",
                 ["Jwt:SigningKey"] = JwtSigningKey,
                 ["EventStore:Authentication:Issuer"] = JwtIssuer,
@@ -958,6 +971,7 @@ public sealed class TenantsApiGeneratedControllerTests
             new Dictionary<string, string?>
             {
                 ["EventStore:Authentication:Authority"] = " ",
+                ["EventStore:Authentication:AllowedAlgorithms:0"] = "RS256",
                 ["Oidc:Authority"] = "https://identity.example.test",
                 ["EventStore:Authentication:Issuer"] = "https://identity.example.test",
                 ["EventStore:Authentication:Audience"] = JwtAudience,
@@ -978,6 +992,7 @@ public sealed class TenantsApiGeneratedControllerTests
             gateway,
             new Dictionary<string, string?>
             {
+                ["EventStore:Authentication:AllowedAlgorithms:0"] = "HS256",
                 ["EventStore:Authentication:SigningKey"] = JwtSigningKey,
                 ["Jwt:SigningKey"] = "alias-signing-key-that-is-at-least-32-bytes-long",
                 ["EventStore:Authentication:Issuer"] = JwtIssuer,
@@ -1001,6 +1016,7 @@ public sealed class TenantsApiGeneratedControllerTests
             new Dictionary<string, string?>
             {
                 ["EventStore:Authentication:Authority"] = "https://legacy-identity.example.test",
+                ["EventStore:Authentication:AllowedAlgorithms:0"] = "RS256",
                 ["Oidc:Authority"] = "https://alias-identity.example.test",
                 ["EventStore:Authentication:Issuer"] = "https://legacy-identity.example.test",
                 ["EventStore:Authentication:Audience"] = JwtAudience,
@@ -1014,25 +1030,24 @@ public sealed class TenantsApiGeneratedControllerTests
     }
 
     [Fact]
-    public void Short_alias_signing_key_names_both_key_aliases()
+    public void Short_alias_signing_key_fails_shared_validation()
     {
         CapturingEventStoreGatewayClient gateway = new();
         using var factory = new TenantsApiWebApplicationFactory(
             gateway,
             new Dictionary<string, string?>
             {
+                ["EventStore:Authentication:AllowedAlgorithms:0"] = "HS256",
                 ["Jwt:SigningKey"] = "short-key",
                 ["EventStore:Authentication:Issuer"] = JwtIssuer,
                 ["EventStore:Authentication:Audience"] = JwtAudience,
             });
 
-        InvalidOperationException exception = Should.Throw<InvalidOperationException>(() =>
-            factory.Services
-                .GetRequiredService<IOptionsMonitor<JwtBearerOptions>>()
-                .Get(JwtBearerDefaults.AuthenticationScheme));
+        OptionsValidationException exception = JwtHostTests<TenantsApi::Program>.StartupFailure(factory)
+            .ShouldBeOfType<OptionsValidationException>();
 
         exception.Message.ShouldBe(
-            "The configured EventStore:Authentication:SigningKey or Jwt:SigningKey must be at least 32 bytes (256 bits) for HS256 token validation.");
+            "EventStore:Authentication:SigningKey must be at least 32 bytes (256 bits) for HS256.");
     }
 
     private static async Task AssertNotModifiedWithoutStrongETagMapsToBadGatewayAsync(string? eTag)
@@ -1532,7 +1547,6 @@ public sealed class TenantsApiGeneratedControllerTests
             {
                 new Claim("sub", subject),
                 new Claim("permissions", JsonSerializer.Serialize(new[] { permission }), JsonClaimValueTypes.JsonArray),
-                new Claim("tenants", JsonSerializer.Serialize(new[] { "system", "tenant-alpha" }), JsonClaimValueTypes.JsonArray),
             }.Concat((tenantGrants ?? ["tenant-alpha"]).Select(value => new Claim("eventstore:tenant", value)))
                 .Concat(exactPermissions.Select(value => new Claim("eventstore:permission", value)))
                 .Concat((surfaces ?? ["ui"]).Select(surface => new Claim("eventstore:surface", surface))),
@@ -1877,6 +1891,7 @@ public sealed class TenantsApiGeneratedControllerTests
         await using var factory = new WebApplicationFactory<TenantsApi::Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment)
+                .UseSetting("EventStore:Authentication:SigningKey", string.Empty)
                 .UseSetting("EventStore:Authentication:Authority", authority)
                 .UseSetting("EventStore:Authentication:Issuer", authority)
                 .UseSetting("EventStore:Authentication:Audience", JwtAudience)
@@ -2010,7 +2025,7 @@ public sealed class TenantsApiGeneratedControllerTests
         foreach (string argument in new[]
         {
             "--EventStore:Authentication:Issuer=" + JwtIssuer, "--EventStore:Authentication:Audience=" + JwtAudience,
-            "--EventStore:Authentication:SigningKey=" + JwtSigningKey,
+            "--EventStore:Authentication:AllowedAlgorithms:0=HS256", "--EventStore:Authentication:SigningKey=" + JwtSigningKey,
         }) start.ArgumentList.Add(argument);
         foreach (string argument in new[]
         {
@@ -2090,7 +2105,8 @@ public sealed class TenantsApiGeneratedControllerTests
                     {
                         ["EventStore:Authentication:Issuer"] = JwtIssuer,
                         ["EventStore:Authentication:Audience"] = JwtAudience,
-                        ["EventStore:Authentication:SigningKey"] = JwtSigningKey,
+                        ["EventStore:Authentication:AllowedAlgorithms:0"] = "HS256",
+                ["EventStore:Authentication:SigningKey"] = JwtSigningKey,
                     }
                     : authenticationConfiguration);
             });

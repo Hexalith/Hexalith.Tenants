@@ -33,6 +33,7 @@ internal static class NativeOwnerReadServiceComposition
             ["Tenants:EventStoreAppId"] = "eventstore",
             ["Authentication:JwtBearer:Issuer"] = "hexalith-dev",
             ["Authentication:JwtBearer:Audience"] = "hexalith-eventstore",
+            ["Authentication:JwtBearer:AllowedAlgorithms:0"] = "HS256",
             ["Authentication:JwtBearer:SigningKey"] = AspireTopologyFixture.DemoSigningKey,
             ["Authentication:WorkloadIssuer:Workload"] = "tenants",
             ["Authentication:BoundStreamRead:PrivateKey"] = privateKey,

@@ -286,6 +286,7 @@ public sealed class TenantsApiGatewayResilienceTests
                 configuration.Sources.Clear();
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
+                    ["EventStore:Authentication:AllowedAlgorithms:0"] = "HS256",
                     ["EventStore:Authentication:SigningKey"] = capture.SigningKey,
                     ["DAPR_HTTP_ENDPOINT"] = "http://localhost:4367",
                     ["DAPR_API_TOKEN"] = capture.SidecarToken,

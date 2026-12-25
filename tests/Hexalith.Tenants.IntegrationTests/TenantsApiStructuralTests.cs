@@ -122,7 +122,9 @@ public sealed class TenantsApiStructuralTests
         sourceText.ShouldNotContain("DaprAppIdHandler");
         sourceText.ShouldNotContain("TryAddWithoutValidation(\"dapr-app-id\"");
         sourceText.ShouldNotContain("TryAddWithoutValidation(\"dapr-api-token\"");
-        programText.ShouldContain("Encoding.UTF8.GetByteCount(signingKey) < 32");
+        programText.ShouldContain("builder.Services.AddEventStoreJwtInventory();");
+        sourceText.ShouldContain("JwtBearerAuthenticationContract.Validate(");
+        sourceText.ShouldContain("JwtBearerAuthenticationContract.Configure(");
         programText.ShouldContain("app.UseAuthentication();");
         programText.ShouldContain("app.UseAuthorization();");
         programText.ShouldContain("app.MapControllers();");
@@ -244,6 +246,8 @@ public sealed class TenantsApiStructuralTests
         AssertAction(controller, "GetGlobalAdministratorsQueryQueryAsync", typeof(HttpGetAttribute), "~/api/global-administrators");
         AssertAction(controller, "GetGlobalAdministratorAuditQueryQueryAsync", typeof(HttpGetAttribute), "~/api/global-administrators/audit");
 
+        AssertAction(controller, "CreateRunTenantCommandAsync", typeof(HttpPostAttribute), "{tenantId}/run");
+        AssertAction(controller, "DisableRunTenantCommandAsync", typeof(HttpPostAttribute), "{tenantId}/run/cleanup");
         AssertAction(controller, "CreateTenantCommandAsync", typeof(HttpPostAttribute), "{tenantId}");
         AssertAction(controller, "UpdateTenantCommandAsync", typeof(HttpPutAttribute), "{tenantId}");
         AssertAction(controller, "EnableTenantCommandAsync", typeof(HttpPostAttribute), "{tenantId}/enable");
@@ -264,6 +268,8 @@ public sealed class TenantsApiStructuralTests
                 [
                     "AddUserToTenantCommandAsync",
                     "ChangeUserRoleCommandAsync",
+                    "CreateRunTenantCommandAsync",
+                    "DisableRunTenantCommandAsync",
                     "CreateTenantCommandAsync",
                     "DisableTenantCommandAsync",
                     "EnableTenantCommandAsync",

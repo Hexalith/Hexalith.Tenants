@@ -31,7 +31,7 @@ public sealed class SampleSubscriptionHostTests
         const string tenantId = "sample-tenant";
         const string memberId = "reader";
 
-        await using var factory = new WebApplicationFactory<global::Program>()
+        await using var factory = JwtFactory()
             .WithWebHostBuilder(builder => builder.UseEnvironment("Development")
                 .ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
                     new Dictionary<string, string?> { ["APP_API_TOKEN"] = channelToken })));
@@ -82,7 +82,7 @@ public sealed class SampleSubscriptionHostTests
     [InlineData("Production", HttpStatusCode.NotFound)]
     public async Task TeachingRoutesExposeSeededProjectionOnlyInDevelopment(string environment, HttpStatusCode expected)
     {
-        await using var factory = new WebApplicationFactory<global::Program>()
+        await using var factory = JwtFactory()
             .WithWebHostBuilder(builder => builder.UseEnvironment(environment));
         using HttpClient client = factory.CreateClient();
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -93,6 +93,26 @@ public sealed class SampleSubscriptionHostTests
             Members = { ["reader"] = TenantRole.TenantReader },
             Configuration = { ["sample.theme"] = "blue", ["other.plan"] = "hidden" },
         }, cancellationToken);
+
+        using var rsa = System.Security.Cryptography.RSA.Create(2048);
+        if (environment == "Development")
+        {
+            using var refused = await client.GetAsync("/access/sample-tenant/reader", cancellationToken);
+            refused.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+            var options = factory.Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>>().Get("Bearer");
+
+            var key = new Microsoft.IdentityModel.Tokens.RsaSecurityKey(rsa);
+            var metadata = new Microsoft.IdentityModel.Protocols.OpenIdConnect.OpenIdConnectConfiguration { Issuer = "https://issuer.example.test" };
+            metadata.SigningKeys.Add(key);
+            options.ConfigurationManager = new Microsoft.IdentityModel.Protocols.StaticConfigurationManager<Microsoft.IdentityModel.Protocols.OpenIdConnect.OpenIdConnectConfiguration>(metadata);
+            string jwt = new Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler().CreateToken(new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
+            {
+                Issuer = metadata.Issuer, Audience = "sample", Expires = DateTime.UtcNow.AddMinutes(2),
+                SigningCredentials = new(key, "RS256"),
+                Claims = new Dictionary<string, object> { ["sub"] = "reader", ["eventstore:tenant"] = "sample-tenant" },
+            });
+            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwt);
+        }
 
         using HttpResponseMessage access = await client.GetAsync("/access/sample-tenant/reader", cancellationToken);
         using HttpResponseMessage configuration = await client.GetAsync("/configuration/sample-tenant/sample", cancellationToken);
@@ -114,7 +134,7 @@ public sealed class SampleSubscriptionHostTests
     public async Task SubscriptionDiscoveryRequiresTheConfiguredSidecarChannelToken()
     {
         const string channelToken = "sample-test-channel-token";
-        await using var factory = new WebApplicationFactory<global::Program>()
+        await using var factory = JwtFactory()
             .WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, configuration) =>
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
@@ -154,4 +174,13 @@ public sealed class SampleSubscriptionHostTests
             TestContext.Current.CancellationToken);
         eventWithoutChannel.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
+
+    private static WebApplicationFactory<global::Program> JwtFactory() =>
+        new WebApplicationFactory<global::Program>().WithWebHostBuilder(builder => builder
+            .UseSetting("Authentication:JwtBearer:Authority", "https://issuer.example.test")
+            .UseSetting("Authentication:JwtBearer:Issuer", "https://issuer.example.test")
+            .UseSetting("Authentication:JwtBearer:Audience", "sample")
+            .UseSetting("Authentication:JwtBearer:AllowedAlgorithms:0", "RS256"));
 }
+
+public sealed class TenantsSampleJwtTests : Hexalith.Tenants.Tests.JwtHostTests<Hexalith.Tenants.Sample.Handlers.SampleLoggingEventHandler>;

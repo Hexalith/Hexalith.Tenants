@@ -135,7 +135,7 @@ public sealed class GeneratedTenantsSurfaceTests : FrontComposerTestBase
                 ReadModelFreshnessState.Current,
                 isDegraded: false));
 
-        await using WebApplicationFactory<global::Program> factory = new();
+        await using WebApplicationFactory<global::Program> factory = TenantsUiCompositionTests.JwtFactory();
         using WebApplicationFactory<global::Program> configured = factory.WithWebHostBuilder(builder =>
             builder.ConfigureTestServices(services =>
             {

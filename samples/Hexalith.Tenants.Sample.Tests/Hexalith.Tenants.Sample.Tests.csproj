@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../../tests/Shared/JwtHostTests.cs" Link="Host/JwtHostTests.cs" />
     <ProjectReference Include="..\Hexalith.Tenants.Sample\Hexalith.Tenants.Sample.csproj" />
     <ProjectReference Include="..\..\src\Hexalith.Tenants.Testing\Hexalith.Tenants.Testing.csproj" />
   </ItemGroup>

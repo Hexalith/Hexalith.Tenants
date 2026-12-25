@@ -91,6 +91,7 @@ internal sealed class TenantGatewayTestHost(
         {
             ["Authentication:JwtBearer:Issuer"] = Issuer,
             ["Authentication:JwtBearer:Audience"] = Audience,
+            ["Authentication:JwtBearer:AllowedAlgorithms:0"] = "HS256",
             ["Authentication:JwtBearer:SigningKey"] = SigningKey,
             ["Authentication:JwtBearer:RequireHttpsMetadata"] = "false",
             ["Authentication:JwtBearer:AllowInsecureSymmetricKey"] = "true",

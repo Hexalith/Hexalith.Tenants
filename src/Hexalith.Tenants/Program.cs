@@ -149,6 +149,9 @@ builder.Services.AddTransient<IClaimsTransformation, EventStoreClaimsTransformat
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer();
+#if HEXALITH_TENANTS_EVENTSTORE_76
+builder.RequireExplicitBearerSettings();
+#endif
 builder.Services.AddAuthorization();
 
 // Exception handlers — map domain exceptions to RFC 7807 HTTP responses (order: specific before generic)
