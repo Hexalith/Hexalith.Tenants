@@ -250,7 +250,7 @@ if __name__ == '__main__':
     parser.add_argument('--expected-source-sha', default=os.environ.get('GITHUB_SHA'))
     parser.add_argument('--output', type=Path)
     parser.add_argument('--target-framework', choices=('net10.0', 'net11.0'), default='net11.0',
-                        help='net11.0 checks the current 25 routes/25 operations/14 adapters; '
+                        help='net11.0 checks the current 27 routes/27 operations/16 adapters; '
                              'net10.0 checks the retained canonical 23 routes/23 operations/12 adapters.')
     arguments = parser.parse_args()
     if arguments.expected_source_sha is not None and not re.fullmatch('[0-9a-f]{40}', arguments.expected_source_sha):

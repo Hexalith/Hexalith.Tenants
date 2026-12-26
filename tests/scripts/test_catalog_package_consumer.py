@@ -38,12 +38,13 @@ class CatalogPackageMetadataTests(unittest.TestCase):
     @patch.object(CONSUMER, 'catalog_sdk', side_effect=AssertionError('Historical archives need no current catalog'))
     def test_current_and_retained_consumers_select_distinct_inventories_and_dependencies(self, catalog_sdk):
         profiles = (
-            ('net11.0', '5.6.0', '3.0.0', 'approved-route-ids.txt', 25),
-            ('net11.0', '5.7.1', '5.0.0', 'approved-route-ids.txt', 25),
-            ('net11.0', '5.8.0', '5.0.2', 'approved-route-ids.txt', 25),
-            ('net11.0', '5.8.0', '5.0.3', 'approved-route-ids.txt', 25),
-            ('net11.0', '5.8.0', '6.0.0', 'approved-route-ids.txt', 25),
-            ('net11.0', '6.0.0', '6.0.0', 'approved-route-ids.txt', 25),
+            ('net11.0', '5.6.0', '3.0.0', 'approved-route-ids.txt', 27),
+            ('net11.0', '5.7.1', '5.0.0', 'approved-route-ids.txt', 27),
+            ('net11.0', '5.8.0', '5.0.2', 'approved-route-ids.txt', 27),
+            ('net11.0', '5.8.0', '5.0.3', 'approved-route-ids.txt', 27),
+            ('net11.0', '5.8.0', '6.0.0', 'approved-route-ids.txt', 27),
+            ('net11.0', '6.0.0', '6.0.0', 'approved-route-ids.txt', 27),
+            ('net11.0', '7.6.0', '6.0.3', 'approved-route-ids.txt', 27),
             ('net10.0', '4.0.4', '2.0.0', 'approved-route-ids-net10.txt', 23),
             ('net10.0', '4.1.0', '2.0.0', 'approved-route-ids-net10.txt', 23),
             ('net10.0', '4.2.0', '2.0.1', 'approved-route-ids-net10.txt', 23),
@@ -65,7 +66,11 @@ class CatalogPackageMetadataTests(unittest.TestCase):
                     route_ids = (consumer / manifest).read_text().splitlines()
                     self.assertEqual(len(route_ids), route_count)
                     self.assertEqual(len(set(route_ids)), route_count)
-                    for later_route in ('tenants-refresh-tenant-access', 'tenants-create-synthetic-tenant'):
+                    for later_route in (
+                            'tenants-refresh-tenant-access',
+                            'tenants-create-synthetic-tenant',
+                            'tenants-create-run-tenant',
+                            'tenants-disable-run-tenant'):
                         self.assertEqual(later_route in route_ids, framework == 'net11.0')
                     raise InterruptedError('Verified catalog profile before restore')
 

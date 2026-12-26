@@ -83,7 +83,7 @@ public class EventPublicationConfigurationTests {
         program.ShouldContain("IResourceBuilder<ProjectResource>? sample = null;");
         program.ShouldContain("sample = builder.AddProject<HexalithTenantsSample>(\"sample\")");
         program.ShouldContain(".AddEventStoreDomainModule(eventStoreResources, \"sample\"");
-        normalizedProgram.ShouldContain("if (sample is not null) _ = sample.WithSecurityDependency(security);");
+        normalizedProgram.ShouldContain("if (sample is not null) _ = sample.WithJwtBearerSecurity(security).WithSecurityDependency(security);");
         normalizedProgram.ShouldContain("    _ = eventStore.WithJwtBearerSecurity(security);");
         normalizedProgram.ShouldContain(".WithOpenIdConnectSecurity(");
 

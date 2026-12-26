@@ -131,7 +131,7 @@ version override. Its lane requires compiled
 enrollment, the complete owner catalog, all generated HTTP cases, ordinary stale
 artifact refusals, and a fresh packed Contracts/Server consumer. The consumer
 checks source metadata and candidate archive/DLL hashes before discovering all
-25 routes, 25 operations and 14 command adapters through the public SDK APIs.
+27 routes, 27 operations and 16 command adapters through the public SDK APIs.
 
 The four blocking authenticated route suites resolve the Release AppHost's
 EventStore and McpCli defaults and pass them to the linked host builds. After
@@ -151,8 +151,8 @@ package cohorts and an actual source graph also enable
 `HEXALITH_DEVELOPMENT_CATALOG_COHORT`. Only source graphs enable
 `HEXALITH_DEVELOPMENT_CATALOG_SOURCE_REFERENCE`.
 
-The default `net11.0` compiled consumer requires exactly 25 routes, 25 operations
-and 14 command adapters. Use `--target-framework net10.0` for retained canonical
+The default `net11.0` compiled consumer requires exactly 27 routes, 27 operations
+and 16 command adapters. Use `--target-framework net10.0` for retained canonical
 archives with 23 routes, 23 operations and 12 command adapters. That mode requires
 EventStore `4.0.0` through `4.0.4` or `4.1.0` with McpCli.Abstractions `2.0.0`, or
 EventStore `4.2.0` with McpCli.Abstractions `2.0.1`. For other dated archive
