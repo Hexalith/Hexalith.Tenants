@@ -380,15 +380,17 @@ Decision: 2026-12-27 — [Request a separate Administrator MFA decision](#admini
 
 Decision: 2026-12-27 — The requester approved the [prepared MFA change request](#administrator-approval-request) with its recovery, verification and stop conditions. This closes the scope decision. The instruction against live changes remains in force. Keep the publisher disabled, the build request withheld and both exclusivity reviews open.
 
-**Dependency order.** Tenants 8 (immutable API receipt) → [5 (independent reader verification)](story-supply-the-matching-tenants-rest-reader.md) → [6 (separately approved deployment with bootstrap disabled)](story-prepare-the-isolated-delegated-bootstrap-deployment.md) → [7 (separately approved hosted proof, redacted EventStore #455 receipt and Tenants review)](story-prove-hosted-delegated-authority-and-record-the-receipt.md) → [Folders 5.13 (hosted commands) and 5.14 (enrollment queries)](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#downstream-holds) → McpCli 6.1 (enrollment after dependency and release evidence approvals).
+Dropped: 2026-12-27 — Owner superseded Option B1 (`Tenants 8.2.0` + `Gateway 7.1.0` + `Folders 2.7.1`) with **`Tenants 8.3.0` + `EventStore 8.1.0`** (qualifying Tenants and Gateway first, with Folders verified once an EventStore `8.1.0` Folders release lands). Because immutable [`Tenants v8.3.0`](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.3.0) already publishes `registry.hexalith.com/tenants-api:8.3.0` via the ordinary release workflow, this `8.2.0` API backfill story is obsolete. [Backlog/5](story-supply-the-matching-tenants-rest-reader.md) now waits on [Backlog/9](story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md).
+
+**Dependency order (superseded — see [Backlog/1](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#hosted-qualification-work)).** Remaining work now follows Backlog/9 → [5](story-supply-the-matching-tenants-rest-reader.md) → [6](story-prepare-the-isolated-delegated-bootstrap-deployment.md) → [7](story-prove-hosted-delegated-authority-and-record-the-receipt.md) → [Folders 5.13/5.14 (after an EventStore 8.1.0 Folders release)](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#downstream-holds) → McpCli 6.1.
 
 ## File List
 
-The December 27 approval updates this story and the blocker description in the [historical plan](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#verification). The frozen intent and historical evidence remain unchanged.
+The December 27 replan records the `Dropped:` note in this story and updates its historical gitlink inventory through `af1710e9` (`v8.3.0`). No backfill build, publication, or dependency change occurred.
 
 ### Historical gitlink inventory
 
-The [range audit](../../docs/story-gitlink-ci.md) covers `fb0ceac8` through `212e0613`, including the separate [reference sync](https://github.com/Hexalith/Hexalith.Tenants/commit/93e22212b745453d359f67f2fcd4469caa75e097), host alignment, [CiCd, FrontComposer and McpCli sync](https://github.com/Hexalith/Hexalith.Tenants/commit/e57a3b71abec0dfddef34fa17021f721c6efb321), and later reference syncs through `212e0613`. CiCd delivered Builds. These recorded targets authorize no dependency changes.
+The [range audit](../../docs/story-gitlink-ci.md) covers `fb0ceac8` through `af1710e9`, including earlier reference syncs, CiCd Builds deliveries (through `v6.25.0`), and the `v8.3.0` dependency sync (`18365aa8`). These recorded targets authorize no dependency changes.
 
 - `references/Hexalith.AI.Tools`
 - `references/Hexalith.Builds`
@@ -403,13 +405,13 @@ The [range audit](../../docs/story-gitlink-ci.md) covers `fb0ceac8` through `212
 
 | Gitlink | Baseline | Recorded target |
 | --- | --- | --- |
-| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `8b65088a6a606b48eacf2b42e440f4f173d02f1c` |
-| `references/Hexalith.Builds` | `651ce6b45ea853d3d03bb09c785396b861e60b2d` | `f2b7186a7c9e95a74236320d12aa7ef2db4b38e5` |
-| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `42c40d695232f76a1421882595e3510c04d0209b` |
-| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `72cf348dba064fa1cb46540e89053530aa4e82e9` |
-| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `2ecaf16cdea445be8310d0a1666528f8ddfd50a5` |
-| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `2f3e33125ac13f794d391e5eaf3915aef389294e` |
-| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `417a214c77e9cdee44260d1cbd2ca2bca0c61123` |
-| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `410ac28a8a70ce110a7a097b8df3a3fa9fa9d3f9` |
-| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `986d16de32d20ddb5dcbc1fcad599fdcd11749cd` |
-| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `52ab88703ca56fdc383a29bd72c55d037d38abf0` |
+| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `709344a401a184f6c8b7c22073cf72ec957b4886` |
+| `references/Hexalith.Builds` | `651ce6b45ea853d3d03bb09c785396b861e60b2d` | `4abb324547789db4f304f0a56fda67b3f90f1866` |
+| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `e35be0d4a455a0e338b759aa7295623d631954ce` |
+| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `80bf9cabb3cdbfef407980dd8daa0a1184e0e135` |
+| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `9a7bdde3d0a35aca1f08101754628cdf54eaeacf` |
+| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `c5452b1d325d2df32677649a430eb75595533c2b` |
+| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `ec3c91586d5095e35a9cc12a84879f036ebc9d84` |
+| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `a276183a4dcd3d92202ba6265d991620ff904448` |
+| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `576d6c5b7fe237a3176a74459b602c9fd758045d` |
+| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` |

@@ -3,8 +3,7 @@ title: Supply the missing immutable Tenants 8.2.0 API artifact
 type: chore
 ticket: 8
 created: '2026-12-20'
-status: blocked
-blocked_reason: "Publisher disabled. Build request withheld. The signed Administrator reply of 2026-12-27 passed Platform 4.34 checks 1, 2 and 4. Check 3 failed with password and TOTP. Requester approved the MFA change scope on 2026-12-27. Execution held pending a private, time-bound Platform decision and safeguards. Require tested recovery, passkey enrollment, enforced flow and fresh evidence. Identity and Registry exclusivity, legacy rights, first-write protection and publisher scope remain unverified. Require protected delivery, independent review, passing CI and fresh pull-only tag evidence."
+status: dropped
 baseline_revision: a26c4cbf3539457a7c9f346e59686bc0215e3798
 route: oneshot
 route_source: auto
@@ -17,7 +16,6 @@ context:
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
   - _bmad-output/backlog/story-supply-the-matching-tenants-rest-reader.md
   - _bmad-output/backlog/story-verify-option-b1-artifacts-in-the-hosted-lane-plan.md
-blocked_at: "2026-12-27"
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
@@ -102,7 +100,7 @@ The [initial delivery](https://github.com/Hexalith/Hexalith.Tenants/commit/707c3
 
 ### Historical gitlink inventory
 
-The [range audit](../../docs/story-gitlink-ci.md) includes every changed pointer from `a26c4cbf` through `212e0613`. CiCd delivered Builds. The EventStore host alignment and the reference syncs are separate work. These entries record existing history only. They authorize no dependency changes.
+The [range audit](../../docs/story-gitlink-ci.md) includes every changed pointer from `a26c4cbf` through `af1710e9`. CiCd delivered Builds. The EventStore host alignment and the reference syncs are separate work. These entries record existing history only. They authorize no dependency changes.
 
 - `references/Hexalith.AI.Tools`
 - `references/Hexalith.Builds`
@@ -117,16 +115,16 @@ The [range audit](../../docs/story-gitlink-ci.md) includes every changed pointer
 
 | Gitlink | Baseline | Recorded target |
 | --- | --- | --- |
-| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `8b65088a6a606b48eacf2b42e440f4f173d02f1c` |
-| `references/Hexalith.Builds` | `27a6f6b1123fdc961388b149a0145ffa406a9f97` | `f2b7186a7c9e95a74236320d12aa7ef2db4b38e5` |
-| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `42c40d695232f76a1421882595e3510c04d0209b` |
-| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `72cf348dba064fa1cb46540e89053530aa4e82e9` |
-| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `2ecaf16cdea445be8310d0a1666528f8ddfd50a5` |
-| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `2f3e33125ac13f794d391e5eaf3915aef389294e` |
-| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `417a214c77e9cdee44260d1cbd2ca2bca0c61123` |
-| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `410ac28a8a70ce110a7a097b8df3a3fa9fa9d3f9` |
-| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `986d16de32d20ddb5dcbc1fcad599fdcd11749cd` |
-| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `52ab88703ca56fdc383a29bd72c55d037d38abf0` |
+| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `709344a401a184f6c8b7c22073cf72ec957b4886` |
+| `references/Hexalith.Builds` | `27a6f6b1123fdc961388b149a0145ffa406a9f97` | `4abb324547789db4f304f0a56fda67b3f90f1866` |
+| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `e35be0d4a455a0e338b759aa7295623d631954ce` |
+| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `80bf9cabb3cdbfef407980dd8daa0a1184e0e135` |
+| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `9a7bdde3d0a35aca1f08101754628cdf54eaeacf` |
+| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `c5452b1d325d2df32677649a430eb75595533c2b` |
+| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `ec3c91586d5095e35a9cc12a84879f036ebc9d84` |
+| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `a276183a4dcd3d92202ba6265d991620ff904448` |
+| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `576d6c5b7fe237a3176a74459b602c9fd758045d` |
+| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` |
 
 ## Completion Notes List
 
@@ -134,6 +132,6 @@ CiCd advanced Builds to v6.23.0 for the backfill and then to v6.23.1. The source
 
 ## Verification
 
-The Tenants rebase replaced the original baseline `d6e99b72d774d3caffa02af5e41c2b2c340e5dcb` with its patch-equivalent commit recorded above. It directly precedes the [sourcing record](https://github.com/Hexalith/Hexalith.Tenants/commit/338f14bf7face323cb391187f852bbdea8e44ee3). For the original audit, use the plan snapshot from `bf006e4e` with `--ref 338f14bf7face323cb391187f852bbdea8e44ee3`. The working plan now records the full range through `212e0613`.
+The Tenants rebase replaced the original baseline `d6e99b72d774d3caffa02af5e41c2b2c340e5dcb` with its patch-equivalent commit recorded above. It directly precedes the [sourcing record](https://github.com/Hexalith/Hexalith.Tenants/commit/338f14bf7face323cb391187f852bbdea8e44ee3). For the original audit, use the plan snapshot from `bf006e4e` with `--ref 338f14bf7face323cb391187f852bbdea8e44ee3`. The working plan now records the full range through `af1710e9`.
 
 For REQ-08, record the index separately and retrieve the `linux/amd64` child by digest. Verify its source, version and full revision labels against the approved build. Include the immutable child reference, retrieved SHA-256, restore evidence, run and approval links, reviewer and UTC time in the redacted receipt. Exclude credentials and raw logs. The Backlog/5 reviewer must independently retrieve the same bytes and reproduce the hash before fixture verification.

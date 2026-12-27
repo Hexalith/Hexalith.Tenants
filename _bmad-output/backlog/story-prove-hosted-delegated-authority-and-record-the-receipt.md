@@ -2,8 +2,9 @@
 id: 7
 type: story
 title: Prove hosted delegated authority and record the receipt
-baseline_commit: d59aff5a0b659a9f099f158961a4424114bd2752
+baseline_commit: c739087e214a8d58a4dbdfcf5df2241485eb7127
 context:
+  - _bmad-output/backlog/story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders-plan.md
   - docs/production-auth-claim-contract.md
@@ -26,7 +27,7 @@ A Tenants qualification operator and independent reviewer execute [backlog/1 REQ
 - **REQ-01** WHEN the operator accepts the unchanged preflight evidence, Tenants shall submit exactly one internal delegated bootstrap.
 - **REQ-02** WHEN evaluating completion, the operator shall correlate terminal status with both original attempt identifiers.
 - **REQ-03** WHEN verifying persisted authority, Tenants shall confirm the delegated subject through authoritative replay and final metadata comparison.
-- **REQ-04** BEFORE tenant creation, the operator shall confirm current membership through two independent authorized traversals as the configured subject.
+- **REQ-04** WHEN authoritative replay confirms the delegated subject, the operator shall confirm current membership through two independent authorized traversals before any tenant creation.
 - **REQ-05** IF identity or proof validation fails, THEN the receiving system shall refuse the submission without durable changes.
 - **REQ-06** IF delivery or authority remains unresolved, THEN the operator shall restrict recovery to read-only checks using the original handles.
 - **REQ-07** WHEN removal commits, Tenants shall deny the removed administrator's next global-only request.
@@ -46,7 +47,7 @@ A Tenants qualification operator and independent reviewer execute [backlog/1 REQ
 | REQ-07–08 · REQ-04–05 | Establish a second verified administrator and independent tenant access for the original subject. Use authorized commands to remove the original administrator. | Confirm committed removal against the source, then the next global-only denial and continued tenant detail access for that subject. |
 | REQ-09–10 · REQ-06 | Reviewer compares all prerequisite receipts with this run | Record every comparison, failure and unrun case. Only complete passing evidence plus the posted comment permalink clears this qualification gate. |
 
-Verify: Include UTC date and time, reviewer, run URLs, versions, source revisions, package hashes, child digests, reader provenance, Dapr versions, delivery counts, positive and negative outcomes, removal and the verdict. Link the original Option B1 approval and return the new comment permalink to backlog/1 for review.
+Verify: Include UTC date and time, reviewer, run URLs, versions, source revisions, package hashes, child digests, reader provenance, Dapr versions, delivery counts, positive and negative outcomes, removal and the verdict. Record the superseding `Tenants 8.3.0` + `EventStore 8.1.0` owner decision (replacing historical Option B1) and return the new [EventStore #455](https://github.com/Hexalith/Hexalith.EventStore/issues/455) comment permalink to backlog/1 for review.
 
 ## Invariants & Boundaries
 
@@ -60,4 +61,38 @@ Keep only redacted comparisons. Exclude credentials, keys, tokens, personal or a
 
 ## Notes
 
+Decision: 2026-12-27 — Updated the `#455` receipt requirement to record the superseding **`Tenants 8.3.0` + `EventStore 8.1.0`** owner decision (qualifying Tenants and Gateway first). Folders 5.13/5.14 and McpCli 6.1 remain held until both this receipt and a matching EventStore `8.1.0` Folders release pass.
+
 High risk because a false pass releases an administrator boundary. Have a second reader check the proposed receipt and linked evidence for sensitive data before posting.
+
+## File List
+
+The December 27 replan updates this story's `#455` receipt reference to `Tenants 8.3.0` + `EventStore 8.1.0` and normalizes its rebased baseline (`c739087e`, replacing pre-rebase `d59aff5a`) without modifying repository dependencies.
+
+### Historical gitlink inventory
+
+The [range audit](../../docs/story-gitlink-ci.md) covers `c739087e` through `af1710e9`. All pointer changes in range belong to separate repository maintenance, CiCd deliveries, and release syncs through `v8.3.0`. These recorded targets authorize no dependency changes.
+
+- `references/Hexalith.AI.Tools`
+- `references/Hexalith.Builds`
+- `references/Hexalith.CiCd`
+- `references/Hexalith.Commons`
+- `references/Hexalith.EventStore`
+- `references/Hexalith.FrontComposer`
+- `references/Hexalith.McpCli`
+- `references/Hexalith.Memories`
+- `references/Hexalith.Platform`
+- `references/Hexalith.PolymorphicSerializations`
+
+| Gitlink | Baseline | Recorded target |
+| --- | --- | --- |
+| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `709344a401a184f6c8b7c22073cf72ec957b4886` |
+| `references/Hexalith.Builds` | `651ce6b45ea853d3d03bb09c785396b861e60b2d` | `4abb324547789db4f304f0a56fda67b3f90f1866` |
+| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `e35be0d4a455a0e338b759aa7295623d631954ce` |
+| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `80bf9cabb3cdbfef407980dd8daa0a1184e0e135` |
+| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `9a7bdde3d0a35aca1f08101754628cdf54eaeacf` |
+| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `c5452b1d325d2df32677649a430eb75595533c2b` |
+| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `ec3c91586d5095e35a9cc12a84879f036ebc9d84` |
+| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `a276183a4dcd3d92202ba6265d991620ff904448` |
+| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `576d6c5b7fe237a3176a74459b602c9fd758045d` |
+| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` |
