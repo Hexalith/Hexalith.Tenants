@@ -4,7 +4,7 @@ type: chore
 ticket: 8
 created: '2026-12-20'
 status: blocked
-blocked_reason: "Publisher disabled. Build request withheld. Platform 4.34 route reported complete. Proposed values agree but the Network owner receipt is missing from the reviewed records. Both saved private TLS checks failed. TLS trust, phishing-resistant MFA and exact-name proof remain pending. Realm absence is attested only. 4.35 covers disposable tests only. Identity and Registry exclusivity, legacy rights, first-write protection and publisher scope remain unverified. Require protected delivery, independent review, passing CI and fresh pull-only tag evidence."
+blocked_reason: "Publisher disabled. Build request withheld. Platform 4.34 checks 1, 2 and 4 passed in the signed Administrator reply of 2026-12-27; check 3 failed because admin sign-in uses password and TOTP, not a phishing-resistant factor. Passkey enrollment and flow change need separate approval. Identity and Registry exclusivity, legacy rights, first-write protection and publisher scope remain unverified. Require protected delivery, independent review, passing CI and fresh pull-only tag evidence."
 baseline_revision: a26c4cbf3539457a7c9f346e59686bc0215e3798
 route: oneshot
 route_source: auto
@@ -17,7 +17,7 @@ context:
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
   - _bmad-output/backlog/story-supply-the-matching-tenants-rest-reader.md
   - _bmad-output/backlog/story-verify-option-b1-artifacts-in-the-hosted-lane-plan.md
-blocked_at: "2026-12-25"
+blocked_at: "2026-12-27"
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
