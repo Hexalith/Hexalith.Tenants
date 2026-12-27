@@ -4,7 +4,7 @@ type: chore
 ticket: 8
 created: '2026-12-20'
 status: blocked
-blocked_reason: "Publisher disabled. Build request withheld. Platform 4.34 checks 1, 2 and 4 passed in the signed Administrator reply of 2026-12-27; check 3 failed because admin sign-in uses password and TOTP, not a phishing-resistant factor. Passkey enrollment and flow change need separate approval. Identity and Registry exclusivity, legacy rights, first-write protection and publisher scope remain unverified. Require protected delivery, independent review, passing CI and fresh pull-only tag evidence."
+blocked_reason: "Publisher disabled. Build request withheld. The signed Administrator reply of 2026-12-27 passed Platform 4.34 checks 1, 2 and 4. Check 3 failed with password and TOTP. Requester approved the MFA change scope on 2026-12-27. Execution held pending a private, time-bound Platform decision and safeguards. Require tested recovery, passkey enrollment, enforced flow and fresh evidence. Identity and Registry exclusivity, legacy rights, first-write protection and publisher scope remain unverified. Require protected delivery, independent review, passing CI and fresh pull-only tag evidence."
 baseline_revision: a26c4cbf3539457a7c9f346e59686bc0215e3798
 route: oneshot
 route_source: auto
