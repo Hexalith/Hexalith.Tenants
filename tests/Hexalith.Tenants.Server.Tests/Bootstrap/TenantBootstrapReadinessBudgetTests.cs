@@ -98,6 +98,7 @@ public sealed class TenantBootstrapReadinessBudgetTests
             ["Authentication:JwtBearer:Issuer"] = "bootstrap-budget-origin",
             ["Authentication:JwtBearer:Audience"] = "bootstrap-budget-reader",
             ["Authentication:JwtBearer:SigningKey"] = key,
+            ["Authentication:JwtBearer:AllowedAlgorithms:0"] = "HS256",
             ["Authentication:JwtBearer:RequireHttpsMetadata"] = "false",
             ["Authentication:JwtBearer:AllowInsecureSymmetricKey"] = "true",
             ["Authentication:WorkloadIssuer:Workload"] = "tenants",

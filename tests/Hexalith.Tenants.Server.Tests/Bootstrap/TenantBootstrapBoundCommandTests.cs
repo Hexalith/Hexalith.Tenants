@@ -86,6 +86,7 @@ public sealed class TenantBootstrapBoundCommandTests
             ["Authentication:JwtBearer:Issuer"] = "bootstrap-origin",
             ["Authentication:JwtBearer:Audience"] = "bootstrap-reader",
             ["Authentication:JwtBearer:SigningKey"] = key,
+            ["Authentication:JwtBearer:AllowedAlgorithms:0"] = "HS256",
             ["Authentication:JwtBearer:RequireHttpsMetadata"] = "false",
             ["Authentication:JwtBearer:AllowInsecureSymmetricKey"] = "true",
             ["Authentication:WorkloadIssuer:Workload"] = scenario == "missing-caller" ? null : scenario == "selected-caller" ? "tenants-isolated" : "tenants",

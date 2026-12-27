@@ -33,6 +33,7 @@ public class TenantClaimContractTests {
             Issuer = "hexalith-dev",
             Audience = "hexalith-tenants",
             SigningKey = "this-is-a-development-signing-key-minimum-32-chars",
+            AllowedAlgorithms = ["HS256"],
         });
         var configurer = new ConfigureJwtBearerOptions(authOptions, NullLoggerFactory.Instance);
 
