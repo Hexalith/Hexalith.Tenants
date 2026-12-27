@@ -104,7 +104,7 @@ public class HealthEndpointsTests {
     public async Task Ready_development_json_response_is_support_safe_and_hides_exception_internals() {
         // A failing dependency's health data can carry raw adapter internals or stack traces.
         // The development JSON response (exposed by MapDefaultEndpoints) must surface the dependency
-        // category — status + a safe description — but never the raw diagnostic internals.
+        // category — status and a bounded reason — but never the raw diagnostic internals.
         const string rawExceptionMarker = "RAW-EXCEPTION-MARKER-12345";
         const string compactJwtShape = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyIn0.signature";
         const string bearerTokenShape = "Bearer token-material-placeholder";
@@ -144,9 +144,10 @@ public class HealthEndpointsTests {
 
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
         response.Content.Headers.ContentType?.MediaType.ShouldBe("application/json");
-        // Support-safe diagnostics: status + safe category description are allowed.
         body.ShouldContain("Unhealthy");
-        body.ShouldContain("DAPR state store is unreachable");
+        body.ShouldNotContain("DAPR state store is unreachable");
+        body.ShouldContain("unavailable");
+        body.ShouldNotContain("description");
         // Never leak the failing dependency's exception message or stack trace.
         body.ShouldNotContain(rawExceptionMarker);
         body.ShouldNotContain("StackTrace", Case.Insensitive);

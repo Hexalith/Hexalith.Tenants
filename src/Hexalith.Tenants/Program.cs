@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 using Dapr.Actors.Client;
 
 using FluentValidation;
@@ -42,8 +40,10 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 // DAPR-invoked endpoints. The bootstrap service sends commands to EventStore via DAPR HTTP.
 builder.AddEventStoreDomainService(typeof(TenantAggregate).Assembly, typeof(GetTenantQueryHandler).Assembly);
 builder.Services.AddTenantFoldedSnapshotDomainQualification();
+#if HEXALITH_TENANTS_LEGACY_HEALTH_WRITER
 builder.Services.Configure<EventStoreServiceDefaultsOptions>(
-    options => options.DevelopmentHealthResponseWriter = WriteSupportSafeDevelopmentHealthResponseAsync);
+    options => options.DevelopmentHealthResponseWriter = EventStore76Health.WriteResponseAsync);
+#endif
 builder.Services.AddDaprClient();
 string readModelStateStoreName = TenantReadModelStorageOptions.Resolve(
     builder.Configuration[TenantReadModelStorageOptions.ConfigurationKey]);
@@ -225,34 +225,4 @@ static bool IsValidReadModelFreshnessOptions(ReadModelFreshnessOptions options) 
     catch (ArgumentOutOfRangeException) {
         return false;
     }
-}
-
-static async Task WriteSupportSafeDevelopmentHealthResponseAsync(
-    HttpContext httpContext,
-    HealthReport healthReport) {
-    ArgumentNullException.ThrowIfNull(httpContext);
-    ArgumentNullException.ThrowIfNull(healthReport);
-
-    httpContext.Response.ContentType = "application/json; charset=utf-8";
-
-    using MemoryStream stream = new();
-    using (Utf8JsonWriter writer = new(stream, new JsonWriterOptions { Indented = true })) {
-        writer.WriteStartObject();
-        writer.WriteString("status", healthReport.Status.ToString());
-        writer.WriteStartObject("results");
-
-        foreach (KeyValuePair<string, HealthReportEntry> entry in healthReport.Entries) {
-            writer.WriteStartObject(entry.Key);
-            writer.WriteString("status", entry.Value.Status.ToString());
-            writer.WriteString("description", entry.Value.Description);
-            writer.WriteString("duration", entry.Value.Duration.ToString());
-            writer.WriteEndObject();
-        }
-
-        writer.WriteEndObject();
-        writer.WriteEndObject();
-    }
-
-    stream.Position = 0;
-    await stream.CopyToAsync(httpContext.Response.Body, httpContext.RequestAborted).ConfigureAwait(false);
 }

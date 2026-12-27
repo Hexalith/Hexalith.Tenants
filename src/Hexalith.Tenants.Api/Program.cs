@@ -48,6 +48,10 @@ builder.RequireExplicitBearerSettings("EventStore:Authentication");
 #else
 builder.Services.AddEventStoreJwtInventory();
 #endif
+#if HEXALITH_TENANTS_LEGACY_HEALTH_WRITER
+builder.Services.Configure<EventStoreServiceDefaultsOptions>(
+    options => options.DevelopmentHealthResponseWriter = EventStore76Health.WriteResponseAsync);
+#endif
 builder.Services.AddAuthorization();
 #if HEXALITH_DEVELOPMENT_CATALOG_SOURCE
 builder.Services.AddEventStoreHttpHostSecurity();
@@ -76,13 +80,14 @@ IHttpClientBuilder gatewayClient = builder.Services.AddEventStoreGatewayClient(
 // Enclose the 45-second domain query invocation, including its bounded 30-second
 // native read and separate 8-second final observation, on this client only.
 // Earlier transient failures can retry within that total; an attempt timeout consumes it.
-gatewayClient.ConfigureAdditionalHttpMessageHandlers(static (handlers, _) =>
+gatewayClient.ConfigureAdditionalHttpMessageHandlers(RemoveDefaultRetries);
+static void RemoveDefaultRetries(IList<DelegatingHandler> handlers, IServiceProvider _)
 {
     for (int index = handlers.Count - 1; index >= 0; index--)
     {
         if (handlers[index] is ResilienceHandler) handlers.RemoveAt(index);
     }
-});
+}
 gatewayClient.AddStandardResilienceHandler(static options =>
 {
     options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(50);
@@ -101,7 +106,19 @@ gatewayClient
 string? gatewayReadinessEndpoint = builder.Configuration["EventStore:GatewayReadiness:BaseAddress"];
 IHttpClientBuilder gatewayReadinessClient = builder.Services.AddHttpClient(
     EventStoreGatewayReadinessHealthCheck.ClientName,
-    client => client.BaseAddress = new Uri(string.IsNullOrWhiteSpace(gatewayReadinessEndpoint) ? daprHttpEndpoint : gatewayReadinessEndpoint));
+    client =>
+    {
+        client.BaseAddress = new Uri(string.IsNullOrWhiteSpace(gatewayReadinessEndpoint) ? daprHttpEndpoint : gatewayReadinessEndpoint);
+        client.MaxResponseContentBufferSize = 16384;
+    })
+    .ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler
+    {
+        AllowAutoRedirect = false,
+        UseCookies = false,
+        UseProxy = false,
+    })
+    .RemoveAllLoggers()
+    .ConfigureAdditionalHttpMessageHandlers(RemoveDefaultRetries);
 if (string.IsNullOrWhiteSpace(gatewayReadinessEndpoint))
 {
     _ = gatewayReadinessClient.AddEventStoreDaprServiceInvocation("eventstore", daprApiToken);
@@ -119,7 +136,9 @@ if (!app.Environment.IsDevelopment())
     _ = app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+app.UseWhen(
+    static context => context.Request.Path.Value is not ("/alive" or "/ready" or "/health"),
+    static branch => branch.UseHttpsRedirection());
 app.UseRouting();
 #if HEXALITH_DEVELOPMENT_CATALOG_COHORT
 app.UseEventStoreDevelopmentGeneratedRestCatalogReceiver();

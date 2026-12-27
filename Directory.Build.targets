@@ -21,10 +21,17 @@
       or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Sample.Tests'">
     <_TenantsEventStore76 Condition="('$(HexalithEventStoreFromSource)' != 'true' and '$(HexalithEventStoreVersion)' == '7.6.0')
         or ('$(HexalithEventStoreFromSource)' == 'true' and !Exists('$(HexalithEventStoreRoot)/src/Hexalith.EventStore.ServiceDefaults/Authentication/JwtHostServiceExtensions.cs'))">true</_TenantsEventStore76>
+    <_TenantsLegacyHealthWriter Condition="('$(HexalithEventStoreFromSource)' != 'true' and '$(HexalithEventStoreVersion)' != '' and $([MSBuild]::VersionLessThan('$(HexalithEventStoreVersion)', '8.2.0')))
+        or ('$(HexalithEventStoreFromSource)' == 'true' and !Exists('$(HexalithEventStoreRoot)/src/Hexalith.EventStore.ServiceDefaults/DaprReadinessCheck.cs'))">true</_TenantsLegacyHealthWriter>
     <DefineConstants Condition="'$(_TenantsEventStore76)' == 'true'">$(DefineConstants);HEXALITH_TENANTS_EVENTSTORE_76</DefineConstants>
+    <DefineConstants Condition="'$(_TenantsLegacyHealthWriter)' == 'true'">$(DefineConstants);HEXALITH_TENANTS_LEGACY_HEALTH_WRITER</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(_TenantsEventStore76)' == 'true' and '$(UsingMicrosoftNETSdkWeb)' == 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)src/Compatibility/EventStore76Authentication.cs" Link="Compatibility/EventStore76Authentication.cs" />
+    <Using Include="Hexalith.Tenants.Compatibility" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_TenantsLegacyHealthWriter)' == 'true' and '$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)src/Compatibility/EventStore76Health.cs" Link="Compatibility/EventStore76Health.cs" />
     <Using Include="Hexalith.Tenants.Compatibility" />
   </ItemGroup>
 

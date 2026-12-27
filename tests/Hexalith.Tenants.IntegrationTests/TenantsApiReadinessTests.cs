@@ -37,6 +37,7 @@ public sealed class TenantsApiReadinessTests
 
     [Theory]
     [InlineData(HttpStatusCode.OK, HttpStatusCode.OK)]
+    [InlineData(HttpStatusCode.NoContent, HttpStatusCode.ServiceUnavailable)]
     [InlineData(HttpStatusCode.ServiceUnavailable, HttpStatusCode.ServiceUnavailable)]
     public async Task Ready_FollowsGatewayThroughConfiguredDaprEndpoint_AliveRemainsIndependent(
         HttpStatusCode gatewayStatus,
@@ -65,6 +66,34 @@ public sealed class TenantsApiReadinessTests
         handler.DaprApiToken.ShouldBe("readiness-sidecar-token");
     }
 
+    [Theory]
+    [InlineData("/alive")]
+    [InlineData("/ready")]
+    [InlineData("/health")]
+    public async Task HttpProbes_DoNotRedirectToHttps(string path)
+    {
+        var handler = new CaptureHandler(HttpStatusCode.OK);
+        using WebApplicationFactory<TenantsApi::Program> factory = new WebApplicationFactory<TenantsApi::Program>()
+            .WithWebHostBuilder(builder =>
+            {
+                _ = builder.UseSetting("EventStore:Authentication:SigningKey", "readiness-test-signing-key-at-least-32-bytes");
+                _ = builder.UseSetting("DAPR_HTTP_ENDPOINT", "http://localhost:4367");
+                _ = builder.UseSetting("HTTPS_PORT", "8443");
+                builder.ConfigureServices(services =>
+                    services.AddHttpClient(TenantsApi::Hexalith.Tenants.Api.Services.EventStoreGatewayReadinessHealthCheck.ClientName)
+                        .ConfigurePrimaryHttpMessageHandler(() => handler));
+            });
+        using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("http://localhost"),
+            AllowAutoRedirect = false,
+        });
+
+        using HttpResponseMessage response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
     [Fact]
     public async Task Ready_WhenGatewayCallThrows_ReturnsServiceUnavailable_AliveRemainsIndependent()
     {
@@ -91,11 +120,12 @@ public sealed class TenantsApiReadinessTests
         HealthCheckResult result = await check.CheckHealthAsync(new HealthCheckContext(), TestContext.Current.CancellationToken);
         result.Status.ShouldBe(HealthStatus.Unhealthy);
         result.Description.ShouldBe("EventStore gateway /ready is unavailable.");
-        result.Exception.ShouldBeOfType<InvalidOperationException>();
+        result.Exception.ShouldBeNull();
     }
 
     [Theory]
     [InlineData(HttpStatusCode.OK, HttpStatusCode.OK)]
+    [InlineData(HttpStatusCode.NoContent, HttpStatusCode.ServiceUnavailable)]
     [InlineData(HttpStatusCode.ServiceUnavailable, HttpStatusCode.ServiceUnavailable)]
     public async Task Ready_WithExplicitGatewayHealthEndpoint_FollowsGatewayWithoutInvocationHeaders(
         HttpStatusCode gatewayStatus,
@@ -125,7 +155,29 @@ public sealed class TenantsApiReadinessTests
         handler.DaprApiToken.ShouldBeNull();
     }
 
-    private sealed class CaptureHandler(HttpStatusCode status, bool throwOnSend = false) : HttpMessageHandler
+    [Theory]
+    [InlineData("text/plain", "Healthy", HealthStatus.Healthy)]
+    [InlineData("text/html", "Healthy", HealthStatus.Unhealthy)]
+    [InlineData("text/plain", "", HealthStatus.Unhealthy)]
+    [InlineData("application/json", "{", HealthStatus.Unhealthy)]
+    [InlineData("application/json", """{"status":"Healthy","results":{}}""", HealthStatus.Unhealthy)]
+    [InlineData("application/json", """{"status":"Healthy","results":{"x":{"status":"Degraded"}}}""", HealthStatus.Unhealthy)]
+    [InlineData("application/json", """{"status":"Degraded","results":{"x":{"status":"Degraded"}}}""", HealthStatus.Degraded)]
+    public async Task GatewayResponseMustBeAConsistentReport(string media, string body, HealthStatus expected)
+    {
+        var services = new ServiceCollection();
+        services.AddHttpClient(TenantsApi::Hexalith.Tenants.Api.Services.EventStoreGatewayReadinessHealthCheck.ClientName,
+            client => client.BaseAddress = new Uri("http://localhost:4367"))
+            .ConfigurePrimaryHttpMessageHandler(() => new CaptureHandler(HttpStatusCode.OK, media: media, body: body));
+        using var provider = services.BuildServiceProvider();
+        var check = new TenantsApi::Hexalith.Tenants.Api.Services.EventStoreGatewayReadinessHealthCheck(
+            provider.GetRequiredService<IHttpClientFactory>());
+        HealthCheckResult result = await check.CheckHealthAsync(new HealthCheckContext(), TestContext.Current.CancellationToken);
+        result.Status.ShouldBe(expected);
+        result.Exception.ShouldBeNull();
+    }
+
+    private sealed class CaptureHandler(HttpStatusCode status, bool throwOnSend = false, string media = "text/plain", string body = "Healthy") : HttpMessageHandler
     {
         public Uri? RequestUri { get; private set; }
 
@@ -147,7 +199,7 @@ public sealed class TenantsApiReadinessTests
                 throw new InvalidOperationException("Gateway unavailable.");
             }
 
-            return Task.FromResult(new HttpResponseMessage(status));
+            return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, System.Text.Encoding.UTF8, media) });
         }
     }
 }
