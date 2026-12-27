@@ -353,11 +353,11 @@ Decision: 2026-12-27 — The Administrator's signed reply (private SHA-256 prefi
 
 ## File List
 
-The December 25 review updates this story and the blocker metadata in the [historical plan](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#verification). Its intent and evidence through `8564b69e` remain unchanged.
+The December 27 review updates this story and the blocker metadata in the [historical plan](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact-plan.md#verification). Its intent and evidence through `8564b69e` remain unchanged.
 
 ### Historical gitlink inventory
 
-The [range audit](../../docs/story-gitlink-ci.md) covers `fb0ceac8` through `73415fba`, including the separate [reference sync](https://github.com/Hexalith/Hexalith.Tenants/commit/93e22212b745453d359f67f2fcd4469caa75e097), host alignment and [CiCd, FrontComposer and McpCli sync](https://github.com/Hexalith/Hexalith.Tenants/commit/e57a3b71abec0dfddef34fa17021f721c6efb321). CiCd delivered Builds. These recorded targets authorize no dependency changes.
+The [range audit](../../docs/story-gitlink-ci.md) covers `fb0ceac8` through `212e0613`, including the separate [reference sync](https://github.com/Hexalith/Hexalith.Tenants/commit/93e22212b745453d359f67f2fcd4469caa75e097), host alignment, [CiCd, FrontComposer and McpCli sync](https://github.com/Hexalith/Hexalith.Tenants/commit/e57a3b71abec0dfddef34fa17021f721c6efb321), and later reference syncs through `212e0613`. CiCd delivered Builds. These recorded targets authorize no dependency changes.
 
 - `references/Hexalith.AI.Tools`
 - `references/Hexalith.Builds`
@@ -372,13 +372,13 @@ The [range audit](../../docs/story-gitlink-ci.md) covers `fb0ceac8` through `734
 
 | Gitlink | Baseline | Recorded target |
 | --- | --- | --- |
-| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `894a4078097b397cfd48d58df38411f2e0aa3c86` |
-| `references/Hexalith.Builds` | `651ce6b45ea853d3d03bb09c785396b861e60b2d` | `7077a301e6156e21f0f5fdf74d9cc3c6e8a2ac73` |
-| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `cc4a69dbe5c4178bddcd68842ff15912e1b47a14` |
-| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `b86bbd6384a75662b0266b4edb0764ba467c6742` |
-| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `964bf9c0576b0918533f045e5fd0177106a284df` |
-| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `8d1a488f873cd0eb2268380bca89a83b20c66afb` |
-| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `9fb0c10b9ff3279df7ff7e1b4f5968a986e16d69` |
-| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `ed5cc5bb5ca27955a12d7fe860f5dca193674810` |
-| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `2e8a69271a1190081e199b29f4e524e7ba1e68be` |
-| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `ddf6878c4b028d14be099692340027299b2b03a4` |
+| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `8b65088a6a606b48eacf2b42e440f4f173d02f1c` |
+| `references/Hexalith.Builds` | `651ce6b45ea853d3d03bb09c785396b861e60b2d` | `f2b7186a7c9e95a74236320d12aa7ef2db4b38e5` |
+| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `42c40d695232f76a1421882595e3510c04d0209b` |
+| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `72cf348dba064fa1cb46540e89053530aa4e82e9` |
+| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `2ecaf16cdea445be8310d0a1666528f8ddfd50a5` |
+| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `2f3e33125ac13f794d391e5eaf3915aef389294e` |
+| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `417a214c77e9cdee44260d1cbd2ca2bca0c61123` |
+| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `410ac28a8a70ce110a7a097b8df3a3fa9fa9d3f9` |
+| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `986d16de32d20ddb5dcbc1fcad599fdcd11749cd` |
+| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `52ab88703ca56fdc383a29bd72c55d037d38abf0` |

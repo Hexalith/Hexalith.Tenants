@@ -102,7 +102,7 @@ The [initial delivery](https://github.com/Hexalith/Hexalith.Tenants/commit/707c3
 
 ### Historical gitlink inventory
 
-The [range audit](../../docs/story-gitlink-ci.md) includes every changed pointer from `a26c4cbf` through `8564b69e`. CiCd delivered Builds. The EventStore host alignment and the reference syncs are separate work. These entries record existing history only. They authorize no dependency changes.
+The [range audit](../../docs/story-gitlink-ci.md) includes every changed pointer from `a26c4cbf` through `212e0613`. CiCd delivered Builds. The EventStore host alignment and the reference syncs are separate work. These entries record existing history only. They authorize no dependency changes.
 
 - `references/Hexalith.AI.Tools`
 - `references/Hexalith.Builds`
@@ -117,16 +117,16 @@ The [range audit](../../docs/story-gitlink-ci.md) includes every changed pointer
 
 | Gitlink | Baseline | Recorded target |
 | --- | --- | --- |
-| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `26606bfe2115c188533dec7eb19616b672894fec` |
-| `references/Hexalith.Builds` | `27a6f6b1123fdc961388b149a0145ffa406a9f97` | `77f4b55bf596b7bd2a06cc70bcebb0a0d95b05ba` |
-| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `34a3f69150cd14614d5443696dd2298037961c32` |
-| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `516b07c782814610710d5d6c99bfa407c7bbabed` |
-| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `964bf9c0576b0918533f045e5fd0177106a284df` |
-| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `c2ff0fe2d225ff0aeef5579629bc70eb91dbc5e1` |
-| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `f0bf270054075a47e6e24b3204751839061c67ce` |
-| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `5f3c8c565b0681ee38b8d6d5feb81143301c00d3` |
-| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `d7e06a172732a86dd041eed880641795c1aebcde` |
-| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `962b7f295567c7cec67ba5d796d52e3f30eb554f` |
+| `references/Hexalith.AI.Tools` | `22a9db454b9b6e3a31a4ead2194ac1ce960de731` | `8b65088a6a606b48eacf2b42e440f4f173d02f1c` |
+| `references/Hexalith.Builds` | `27a6f6b1123fdc961388b149a0145ffa406a9f97` | `f2b7186a7c9e95a74236320d12aa7ef2db4b38e5` |
+| `references/Hexalith.CiCd` | `3d6b34372186124ef1e0e25d86c622ec2e2c80c8` | `42c40d695232f76a1421882595e3510c04d0209b` |
+| `references/Hexalith.Commons` | `d4ff44cbd889c142732f8161f2f98ea618b2d1f3` | `72cf348dba064fa1cb46540e89053530aa4e82e9` |
+| `references/Hexalith.EventStore` | `713f7c77071133f39b4246d3fc15b7ec63d9880f` | `2ecaf16cdea445be8310d0a1666528f8ddfd50a5` |
+| `references/Hexalith.FrontComposer` | `74105034a02ee125c3ad18a2947767c95717823b` | `2f3e33125ac13f794d391e5eaf3915aef389294e` |
+| `references/Hexalith.McpCli` | `b2962ecae7691a0275bda1a092b980ae600384bd` | `417a214c77e9cdee44260d1cbd2ca2bca0c61123` |
+| `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `410ac28a8a70ce110a7a097b8df3a3fa9fa9d3f9` |
+| `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `986d16de32d20ddb5dcbc1fcad599fdcd11749cd` |
+| `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `52ab88703ca56fdc383a29bd72c55d037d38abf0` |
 
 ## Completion Notes List
 
@@ -134,6 +134,6 @@ CiCd advanced Builds to v6.23.0 for the backfill and then to v6.23.1. The source
 
 ## Verification
 
-The Tenants rebase replaced the original baseline `d6e99b72d774d3caffa02af5e41c2b2c340e5dcb` with its patch-equivalent commit recorded above. It directly precedes the [sourcing record](https://github.com/Hexalith/Hexalith.Tenants/commit/338f14bf7face323cb391187f852bbdea8e44ee3). For the original audit, use the plan snapshot from `bf006e4e` with `--ref 338f14bf7face323cb391187f852bbdea8e44ee3`. The working plan now records the full range through `8564b69e`.
+The Tenants rebase replaced the original baseline `d6e99b72d774d3caffa02af5e41c2b2c340e5dcb` with its patch-equivalent commit recorded above. It directly precedes the [sourcing record](https://github.com/Hexalith/Hexalith.Tenants/commit/338f14bf7face323cb391187f852bbdea8e44ee3). For the original audit, use the plan snapshot from `bf006e4e` with `--ref 338f14bf7face323cb391187f852bbdea8e44ee3`. The working plan now records the full range through `212e0613`.
 
 For REQ-08, record the index separately and retrieve the `linux/amd64` child by digest. Verify its source, version and full revision labels against the approved build. Include the immutable child reference, retrieved SHA-256, restore evidence, run and approval links, reviewer and UTC time in the redacted receipt. Exclude credentials and raw logs. The Backlog/5 reviewer must independently retrieve the same bytes and reproduce the hash before fixture verification.
