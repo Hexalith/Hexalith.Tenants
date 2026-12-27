@@ -85,6 +85,7 @@ class DummyServer(ThreadingHTTPServer):
         self.hosted_bootstrap = None
         self.legacy = False
         self.metadata = {}
+        self.second_page_metadata = {}
         self.paged = False
         self.membership_refusal = None
         self.bootstrap = False
@@ -205,8 +206,8 @@ class DummyHandler(BaseHTTPRequestHandler):
             'X-Hexalith-Projection-Version': 'fixture-version',
         }
         metadata.update(self.server.metadata)
-        if self.server.mode == 'mixed_version' and second_page:
-            metadata['X-Hexalith-Projection-Version'] = 'other-version'
+        if second_page:
+            metadata.update(self.server.second_page_metadata)
         headers = []
         for name, value in metadata.items():
             if value is not None:
@@ -309,8 +310,21 @@ if platform_api 'fixture.invalid".fixture' -fsS "$TENANTS_API_URL/api/global-adm
     def test_paged_membership_requires_same_version_on_every_page(self):
         self.server.paged = True
         self.run_shell('has_admin_membership "$ADMIN_TOKEN" fixture-human || exit 10')
-        self.server.mode = 'mixed_version'
-        self.run_shell('if has_admin_membership "$ADMIN_TOKEN" "$ADMIN_SUBJECT"; then exit 10; fi')
+        self.run_shell('has_admin_membership "$ADMIN_TOKEN" "$ADMIN_SUBJECT" || exit 10')
+        for metadata in (
+            {'X-Hexalith-Projection-Version': 'other-version'},
+            {'X-Hexalith-Is-Stale': 'true'},
+            {'X-Hexalith-Projection-Lifecycle': 'Stale'},
+            {'X-Hexalith-Is-Degraded': 'true'},
+            {'X-Hexalith-Query-Provenance': None},
+            {'X-Hexalith-Projection-Version': None},
+            {'X-Hexalith-Projection-Version': ['fixture-version'] * 2},
+        ):
+            with self.subTest(metadata=metadata):
+                self.server.second_page_metadata = metadata
+                self.server.calls.clear()
+                self.run_shell('if has_admin_membership "$ADMIN_TOKEN" "$ADMIN_SUBJECT"; then exit 10; fi')
+                self.assertEqual(len(self.server.calls), 2)
 
     def test_wrong_case_and_missing_subject_do_not_confirm_membership(self):
         self.run_shell('if has_admin_membership "$ADMIN_TOKEN" Fixture-Admin; then exit 10; fi')
