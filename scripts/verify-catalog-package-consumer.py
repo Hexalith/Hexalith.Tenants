@@ -29,14 +29,14 @@ RETAINED_NET10_COHORTS = {
 }
 
 
-def catalog_sdk():
+def catalog_version(family):
     """Follow the Builds import order in Directory.Packages.props."""
     for parent in (ROOT / 'references', ROOT.parent, ROOT.parent.parent):
         props = parent / 'Hexalith.Builds/Props/Directory.Packages.props'
         if props.is_file():
-            versions = ET.parse(props).findall('./PropertyGroup/HexalithEventStoreVersion')
+            versions = ET.parse(props).findall(f'./PropertyGroup/Hexalith{family}Version')
             if len(versions) != 1 or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', versions[0].text or ''):
-                raise ValueError('Expected one canonical stable EventStore version in the Builds catalog.')
+                raise ValueError(f'Expected one canonical stable {family} version in the Builds catalog.')
             return versions[0].text
     return None
 
@@ -84,7 +84,10 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
             except ValueError as error:
                 raise ValueError('Catalog package requires a well-formed inclusive McpCli dependency range.') from error
             selected_mcp = mcp_range[1:].split(',')[0].rstrip(']') if mcp_range.startswith('[') else None
-            if selected_mcp not in allowed_mcp or mcp is not None and selected_mcp != mcp:
+            # Retained releases remain verifiable without a checkout of the current catalog.
+            catalog_only = selected_mcp not in allowed_mcp
+            if (catalog_only and (retained or not selected_mcp or selected_mcp != catalog_version('McpCli'))
+                    or mcp is not None and selected_mcp != mcp):
                 raise ValueError('Catalog package requires one coordinated McpCli '
                                  + ' or '.join(allowed_mcp) + ' dependency cohort.')
             mcp = selected_mcp
@@ -101,12 +104,12 @@ def verify(directory, expected_source=None, output=None, target_framework="net11
                     selected = sdk_range[1:].split(',')[0].rstrip(']') if sdk_range.startswith('[') else ''
                     normalized = re.fullmatch(r'(3\.129\.[01]|3\.130\.[012]|3\.131\.0|3\.132\.[012]|3\.133\.0|4\.0\.[01234]|4\.[12]\.0|5\.0\.1|5\.1\.[01]|5\.2\.0|5\.3\.[01]|5\.4\.0|5\.5\.[12]|5\.6\.0|5\.7\.1|5\.8\.0)', selected)
                     qualified = bool(normalized)
-                    if selected_mcp in MCPCLI_6_VERSIONS:
+                    if catalog_only or selected_mcp in MCPCLI_6_VERSIONS:
                         historical = (selected_mcp == '6.0.0' and selected in ('5.8.0', '6.0.0')) or (selected_mcp == '6.0.3' and selected == '7.6.0')
-                        shipping = selected == '8.1.0' and selected_mcp == '6.0.5'
-                        if not historical and not shipping and sdk is None:
-                            current_sdk = catalog_sdk()
-                        qualified = not retained and (historical or shipping or selected == current_sdk)
+                        historical = historical or (selected == '8.1.0' and selected_mcp == '6.0.5')
+                        if not historical and sdk is None:
+                            current_sdk = catalog_version('EventStore')
+                        qualified = not retained and (historical or selected == current_sdk)
                     if not qualified or (sdk is not None and selected != sdk):
                         raise ValueError('Catalog SDK dependency is not one qualified stable cohort.')
                     sdk = selected

@@ -829,8 +829,23 @@ public class PackageGovernanceTests {
         }
     }
 
+    [Fact]
+    public Task EventStore_package_defaults_follow_the_imported_catalogAsync() {
+        string catalog = CentralPackageFiles(FindRepoRoot()).First(path => Path.GetFileName(Path.GetDirectoryName(path)) == "Props");
+        string expected = XDocument.Load(catalog).Descendants("HexalithEventStoreVersion").Single().Value;
+        expected.ShouldNotBeNullOrWhiteSpace();
+        return EvaluateEventStoreVersionSelectionAsync(string.Empty, false, expected, globalOverride: false, accepted: true);
+    }
+
     [Theory]
-    [InlineData("", false, "8.1.0")]
+    [InlineData("3.128.2")]
+    [InlineData("3.128.3")]
+    [InlineData("3.128.4-preview.1")]
+    [InlineData("3.128.4-preview.1+metadata-with-dash")]
+    public Task EventStore_package_floor_rejects_older_local_selectionsAsync(string selectedVersion)
+        => EvaluateEventStoreVersionSelectionAsync(selectedVersion, false, selectedVersion, globalOverride: false, accepted: false);
+
+    [Theory]
     [InlineData("4.0.0", false, "4.0.0")]
     [InlineData("4.0.1", false, "4.0.1")]
     [InlineData("4.0.2", false, "4.0.2")]
@@ -855,12 +870,8 @@ public class PackageGovernanceTests {
     [InlineData("3.132.1", false, "3.132.1")]
     [InlineData("3.132.2", false, "3.132.2")]
     [InlineData("3.133.0", false, "3.133.0")]
-    [InlineData("3.128.2", false, "3.128.4")]
-    [InlineData("3.128.3", false, "3.128.4")]
-    [InlineData("3.128.4-preview.1", false, "3.128.4")]
     [InlineData("3.128.4", false, "3.128.4")]
     [InlineData("3.128.4+metadata-with-dash", false, "3.128.4+metadata-with-dash")]
-    [InlineData("3.128.4-preview.1+metadata-with-dash", false, "3.128.4")]
     [InlineData("3.128.10", false, "3.128.10")]
     [InlineData("3.128.5", false, "3.128.5")]
     [InlineData("3.129.0-preview.1", false, "3.129.0-preview.1")]
@@ -1358,7 +1369,7 @@ public class PackageGovernanceTests {
             string standardOutput = await output;
             string standardError = await error;
             if (!accepted) {
-                process.ExitCode.ShouldNotBe(0, "An older global package override must fail before restore or build.");
+                process.ExitCode.ShouldNotBe(0, "An older package selection must fail before restore or build.");
                 (standardOutput + standardError).ShouldContain(requireSdkSelection ? "is not qualified" : requireCatalogPackage
                     ? "Published Tenants packages require the qualified EventStore"
                     : "must be at least 3.128.4 for completion recovery");
@@ -2094,7 +2105,7 @@ public class PackageGovernanceTests {
         return [.. violations];
     }
 
-    private static HashSet<string> GetCentralPackageIds(string repoRoot) {
+    private static IEnumerable<string> CentralPackageFiles(string repoRoot) {
         string[] packagePropsFiles =
         [
             Path.Combine(repoRoot, "Directory.Packages.props"),
@@ -2103,8 +2114,11 @@ public class PackageGovernanceTests {
             Path.Combine(repoRoot, "..", "..", "Hexalith.Builds", "Props", "Directory.Packages.props"),
         ];
 
-        return packagePropsFiles
-            .Where(File.Exists)
+        return packagePropsFiles.Where(File.Exists);
+    }
+
+    private static HashSet<string> GetCentralPackageIds(string repoRoot) {
+        return CentralPackageFiles(repoRoot)
             .Select(XDocument.Load)
             .SelectMany(document => document.Descendants("PackageVersion"))
             .Select(package => package.Attribute("Include")?.Value)

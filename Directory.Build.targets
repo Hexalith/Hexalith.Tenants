@@ -3,14 +3,14 @@
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants'
       or '$(MSBuildProjectName)' == 'Hexalith.Tenants.IntegrationTests'
       or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Server.Tests'">
-    <DefineConstants Condition="('$(HexalithEventStoreFromSource)' != 'true' and ('$(HexalithEventStoreVersion)' == '8.0.0' or '$(HexalithEventStoreVersion)' == '8.1.0'))
+    <DefineConstants Condition="('$(HexalithEventStoreFromSource)' != 'true' and $(HexalithEventStoreVersion.StartsWith('8.')))
         or ('$(HexalithEventStoreFromSource)' == 'true' and Exists('$(HexalithEventStoreRoot)/src/Hexalith.EventStore.Server/Pipeline/RequestPipelineServiceCollectionExtensions.cs'))">$(DefineConstants);TENANTS_EVENTSTORE_REQUEST_PIPELINE</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants'">
     <DefineConstants Condition="'$(HexalithUsePublishedSdkForHostedTests)' == 'true' and '$(HexalithTenantsVersion)' == '8.2.6'">$(DefineConstants);TENANTS_CONTRACTS_826</DefineConstants>
   </PropertyGroup>
 
-  <!-- The pinned 7.6 SDK has the shared JWT validator but predates its host registration helpers.
+  <!-- The legacy 7.6 SDK has the shared JWT validator but predates its host registration helpers.
        A source build must follow the selected producer even when its package version is still 7.6.0. -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants'
       or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Api'
@@ -34,9 +34,11 @@
        literals with no .0 fourth-revision or +metadata aliases. -->
   <PropertyGroup>
     <_TenantsNestedReferenceRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)references/'))</_TenantsNestedReferenceRoot>
-    <!-- Live host builds pass the shipping versions as explicit MSBuild properties. -->
-    <_TenantsQualifiedCatalogSdk Condition="'$(HexalithEventStoreVersion)' == '8.1.0'">true</_TenantsQualifiedCatalogSdk>
-    <_TenantsQualifiedCatalogSdk Condition="('$(HexalithEventStoreVersion)' != '' and '$(HexalithEventStoreVersion)' == '$(HexalithCatalogEventStoreVersion)') or ('$(HexalithEventStoreVersion)' == '6.0.0' and '$(HexalithMcpCliVersion)' == '6.0.0')">true</_TenantsQualifiedCatalogSdk>
+    <!-- Explicit hosted builds can still select the previously qualified release pair. -->
+    <_TenantsCompatibilitySdk Condition="'$(HexalithEventStoreVersion)' == '8.1.0' and '$(HexalithEventStoreVersion)' != '$(HexalithCatalogEventStoreVersion)'">true</_TenantsCompatibilitySdk>
+    <_TenantsQualifiedCatalogSdk Condition="'$(_TenantsCompatibilitySdk)' == 'true'
+        or ('$(HexalithEventStoreVersion)' == '$(HexalithCatalogEventStoreVersion)' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(HexalithEventStoreVersion)', '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')))
+        or ('$(HexalithEventStoreVersion)' == '6.0.0' and '$(HexalithMcpCliVersion)' == '6.0.0')">true</_TenantsQualifiedCatalogSdk>
     <HexalithTenantsCatalogArtifactsAvailable>false</HexalithTenantsCatalogArtifactsAvailable>
     <HexalithTenantsCatalogSdkVersion>$([System.Text.RegularExpressions.Regex]::Replace('$(HexalithEventStoreVersion)', '\A(3\.129\.[01]|3\.130\.[012]|3\.131\.0|3\.132\.[012]|3\.133\.0|4\.0\.[01234]|4\.[12]\.0|5\.0\.1|5\.1\.[01]|5\.2\.0|5\.3\.[01]|5\.4\.0|5\.5\.[12]|5\.6\.0|5\.7\.1|5\.8\.0)(?:\.0)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\z', '$1'))</HexalithTenantsCatalogSdkVersion>
   </PropertyGroup>
@@ -81,7 +83,7 @@
   <!-- Every current Tenants archive and the domain host must retain the coordinated major-version cohort,
        including packing without a build against a DLL produced with different global properties.
        Canonical package production requires exact 3-part canonical SemVer literals (no .0 fourth-revision
-       or +metadata aliases), aligning with Directory.Build.props, McpCli.Abstractions 6.0.5, and
+       or +metadata aliases), aligning with the Builds catalog and
        Hexalith.Builds ValidateHexalithEventStoreReferences. -->
   <Target Name="ValidateCanonicalBoundaryPackageCohort" BeforeTargets="CollectPackageReferences;PrepareForBuild;GenerateNuspec;BuildOnlySettings;Publish;ComputeContainerBaseImage;ComputeContainerConfig;PublishContainer"
           Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Contracts' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Server' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Client' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Testing' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Aspire'">
@@ -92,8 +94,9 @@
     </PropertyGroup>
     <Error Condition="'$(HexalithMcpCliFromSource)' != 'true' and '$(HexalithMcpCliVersion)' != '6.0.5'
            and !('$(HexalithMcpCliVersion)' == '6.0.0' and '$(_TenantsLegacyMcpCliSdk)' == 'true')
-           and !('$(HexalithMcpCliVersion)' == '$(HexalithCatalogMcpCliVersion)' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(HexalithMcpCliVersion)', '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')))"
-           Text="Canonical Tenants packages require McpCli.Abstractions 6.0.5 as an exact 3-part canonical SemVer literal in package mode (.0 fourth-revision and +metadata aliases are rejected)." />
+           and !(('$(_TenantsCompatibilitySdk)' != 'true' or '$(HexalithEventStoreFromSource)' == 'true')
+                 and '$(HexalithMcpCliVersion)' == '$(HexalithCatalogMcpCliVersion)' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(HexalithMcpCliVersion)', '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')))"
+           Text="Canonical Tenants packages require McpCli.Abstractions from the Builds catalog or a qualified compatibility release as an exact 3-part canonical SemVer literal. An explicit EventStore compatibility release requires the matching McpCli version." />
   </Target>
 
   <!-- Foreign repositories can inherit this targets file while generating their own packages. -->
@@ -105,7 +108,7 @@
 
   <!-- Carry the owning EventStore source identity through ordinary local project edges.
        A source mapping mode, or an active producer mapping, owns dependency versions
-       without per-edge overrides. Published package versions remain pinned in Directory.Build.props. -->
+       without per-edge overrides. Published package defaults come from the Builds catalog. -->
   <ItemGroup Condition="'$(HexalithEventStoreFromSource)' == 'true' and '$(HexalithSourceMappingMode)' != 'source' and ('$(HexalithSourceMappingHash)' == '' or '$(HexalithSourceMappingApplies)' != 'true')">
     <ProjectReference Update="@(ProjectReference)">
       <AdditionalProperties>%(ProjectReference.AdditionalProperties);HexalithEventStoreVersion=$(HexalithEventStoreVersion)</AdditionalProperties>
@@ -121,8 +124,7 @@
     </ItemGroup>
   </Target>
 
-  <!-- Global command-line properties cannot be raised by the default floor in props.
-       Refuse an older package selection before restore or compilation consumes it. -->
+  <!-- Reject missing or obsolete package selections without rewriting the catalog. -->
   <Target Name="ValidateEventStorePackageFloor" BeforeTargets="CollectPackageReferences;PrepareForBuild"
           Condition="'$(HexalithEventStoreFromSource)' != 'true' and !$(MSBuildProjectFullPath.StartsWith('$(_TenantsNestedReferenceRoot)'))">
     <Error Condition="'$(HexalithEventStoreVersion)' == '' or $([MSBuild]::VersionLessThan('$(HexalithEventStoreVersion)', '3.128.4')) or ($([MSBuild]::VersionEquals('$(HexalithEventStoreVersion)', '3.128.4')) and $([System.Text.RegularExpressions.Regex]::IsMatch('$(HexalithEventStoreVersion)', '^[^+]*-')))"

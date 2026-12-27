@@ -35,7 +35,7 @@ class CatalogPackageMetadataTests(unittest.TestCase):
             archive.writestr(package_id + '.nuspec', ET.tostring(package))
             archive.writestr('lib/' + framework + '/' + package_id + '.dll', b'not executable')
 
-    @patch.object(CONSUMER, 'catalog_sdk', side_effect=AssertionError('Historical archives need no current catalog'))
+    @patch.object(CONSUMER, 'catalog_version', side_effect=AssertionError('Historical archives need no current catalog'))
     def test_current_and_retained_consumers_select_distinct_inventories_and_dependencies(self, catalog_sdk):
         profiles = (
             ('net11.0', '5.6.0', '3.0.0', 'approved-route-ids.txt', 27),
@@ -205,15 +205,38 @@ class CatalogPackageMetadataTests(unittest.TestCase):
                             pair = {'sdk': sdk, 'mcp': mcp}
                             self.reject(contracts=pair, server=pair, message='qualified stable cohort')
 
+    def test_new_catalog_mcpcli_is_accepted_only_with_its_sdk(self):
+        with tempfile.TemporaryDirectory(prefix='tenants-catalog-versions-') as temporary:
+            root = Path(temporary)
+            props = root / 'references/Hexalith.Builds/Props/Directory.Packages.props'
+            props.parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / 'global.json', root / 'global.json')
+            shutil.copytree(ROOT / 'tools/catalog-package-consumer', root / 'tools/catalog-package-consumer')
+            props.write_text("""<Project><PropertyGroup>
+                <HexalithEventStoreVersion>8.7.2</HexalithEventStoreVersion>
+                <HexalithMcpCliVersion>6.7.3</HexalithMcpCliVersion>
+            </PropertyGroup></Project>""")
+            with patch.object(CONSUMER, 'ROOT', root):
+                for package_id in CONSUMER.IDS:
+                    self.write_package(root, package_id, sdk='8.7.2', mcp='6.7.3')
+                with patch.object(CONSUMER.subprocess, 'run', side_effect=InterruptedError) as run:
+                    with self.assertRaises(InterruptedError):
+                        CONSUMER.verify(root)
+                    self.assertEqual(run.call_args.args[0][:2], ['dotnet', 'restore'])
+                pair = {'sdk': '8.7.1', 'mcp': '6.7.3'}
+                self.reject(contracts=pair, server=pair, message='qualified stable cohort')
+                pair = {'sdk': '8.7.2', 'mcp': '6.7.4'}
+                self.reject(contracts=pair, server=pair, message='coordinated McpCli')
+
     def test_shipping_sdk_requires_matching_cli_and_exact_stable_version(self):
-        with patch.object(CONSUMER, 'catalog_sdk', return_value='8.0.0'):
+        with patch.object(CONSUMER, 'catalog_version', return_value='8.0.0'):
             for sdk, mcp in (('8.1.0', '6.0.3'), ('8.1.0-preview.1', '6.0.5'), ('8.1.1', '6.0.5')):
                 with self.subTest(sdk=sdk, mcp=mcp):
                     pair = {'sdk': sdk, 'mcp': mcp}
                     self.reject(contracts=pair, server=pair, message='qualified stable cohort')
 
     def test_mcpcli_patch_requires_matching_archives_and_current_catalog_sdk(self):
-        with patch.object(CONSUMER, 'catalog_sdk', return_value='8.0.0'):
+        with patch.object(CONSUMER, 'catalog_version', return_value='8.0.0'):
             for mcp in ('6.0.2', '6.0.3', '6.0.5'):
                 current = {'sdk': '8.0.0', 'mcp': mcp}
                 for other in ('6.0.0', '6.0.2', '6.0.3', '6.0.5'):
@@ -240,7 +263,7 @@ class CatalogPackageMetadataTests(unittest.TestCase):
             for dependency_range in (mcp, '[' + mcp + ']', '[' + mcp + ', )', '[' + mcp + ', ' + upper + ')'):
                 with self.subTest(mcp=mcp, dependency_range=dependency_range), tempfile.TemporaryDirectory(prefix='tenants-catalog-metadata-') as temporary:
                     root = Path(temporary)
-                    sdk = {'6.0.2': CONSUMER.catalog_sdk(), '6.0.3': '7.6.0', '6.0.5': '8.1.0'}.get(mcp, '5.8.0')
+                    sdk = {'6.0.2': CONSUMER.catalog_version('EventStore'), '6.0.3': '7.6.0', '6.0.5': '8.1.0'}.get(mcp, '5.8.0')
                     for package_id in CONSUMER.IDS:
                         self.write_package(root, package_id, mcp=dependency_range, sdk=sdk)
 

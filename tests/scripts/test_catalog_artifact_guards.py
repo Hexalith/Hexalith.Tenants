@@ -157,26 +157,49 @@ for _ in range(50):
 
 
 class CatalogArtifactPackTests(unittest.TestCase):
-    def test_tenants_pins_sdk_and_cli_independently_of_the_builds_defaults(self):
-        with tempfile.TemporaryDirectory(prefix='tenants-cli-pin-') as temporary:
+    def test_tenants_uses_the_imported_package_catalog(self):
+        builds = next(path for path in (ROOT / 'references/Hexalith.Builds', ROOT.parent / 'Hexalith.Builds')
+                      if (path / 'Props/Directory.Packages.props').is_file())
+        with tempfile.TemporaryDirectory(prefix='tenants-catalog-') as temporary:
             fixture = Path(temporary)
-            for name in ('Directory.Build.props', 'Directory.Packages.props', 'global.json'):
+            for name in ('Directory.Build.props', 'Directory.Build.targets', 'Directory.Packages.props', 'global.json'):
                 shutil.copyfile(ROOT / name, fixture / name)
             props = fixture / 'references/Hexalith.Builds/Props/Directory.Packages.props'
-            props.parent.mkdir(parents=True)
-            props.write_text("""<Project><PropertyGroup>
-                <HexalithVersionsLoaded>true</HexalithVersionsLoaded>
-                <HexalithEventStoreVersion Condition="'$(HexalithEventStoreVersion)' == ''">7.1.0</HexalithEventStoreVersion>
-                <HexalithMcpCliVersion Condition="'$(HexalithMcpCliVersion)' == ''">5.0.4</HexalithMcpCliVersion>
-            </PropertyGroup></Project>""")
-            project = fixture / 'Hexalith.Tenants.Contracts.csproj'
+            shutil.copytree(builds / 'Props', props.parent)
+            catalog = ET.parse(props)
+            expected = {
+                'HexalithEventStoreVersion': '8.7.2',
+                'HexalithMcpCliVersion': '6.7.3',
+                'HexalithFrontComposerVersion': '6.7.4',
+                'HexalithMemoriesVersion': '4.7.5',
+                'HexalithPolymorphicSerializationsVersion': '2.7.6',
+            }
+            for name, value in expected.items():
+                catalog.find('PropertyGroup/' + name).text = value
+            catalog.write(props, encoding='utf-8')
+            project = fixture / 'Hexalith.Tenants.csproj'
             project.write_text('<Project Sdk="Microsoft.NET.Sdk" />')
-            result = subprocess.run(['dotnet', 'msbuild', project.name, '-nologo', '-p:Configuration=Release',
-                                     '-getProperty:HexalithEventStoreVersion,HexalithMcpCliVersion'],
-                                    cwd=fixture, capture_output=True, text=True, timeout=60)
+            command = ['dotnet', 'msbuild', project.name, '-nologo', '-p:Configuration=Release',
+                       '-target:CollectPackageReferences', '-getProperty:' + ','.join(expected) + ',DefineConstants',
+                       '-getItem:PackageVersion']
+            result = subprocess.run(command, cwd=fixture, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertEqual(json.loads(result.stdout)['Properties'],
-                             {'HexalithEventStoreVersion': '8.1.0', 'HexalithMcpCliVersion': '6.0.5'})
+            evaluation = json.loads(result.stdout)
+            properties = evaluation['Properties']
+            constants = properties.pop('DefineConstants').split(';')
+            self.assertEqual(properties, expected)
+            self.assertIn('TENANTS_EVENTSTORE_REQUEST_PIPELINE', constants)
+            packages = {row['Identity']: row['Version'] for row in evaluation['Items']['PackageVersion']}
+            for package in ('Hexalith.EventStore.Contracts', 'Hexalith.EventStore.Server', 'Hexalith.McpCli.Abstractions',
+                            'Hexalith.FrontComposer.Shell', 'Hexalith.Memories.Contracts', 'Hexalith.PolymorphicSerializations'):
+                self.assertEqual(packages[package], expected['Hexalith' + package.split('.')[1] + 'Version'])
+            for version in ('', '3.128.3'):
+                with self.subTest(unusable_sdk=version):
+                    catalog.find('PropertyGroup/HexalithEventStoreVersion').text = version
+                    catalog.write(props, encoding='utf-8')
+                    result = subprocess.run(command, cwd=fixture, capture_output=True, text=True, timeout=60)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn('EventStore', result.stdout + result.stderr)
 
     def test_normal_pack_lifecycle_preserves_owner_legacy_and_stale_byte_refusals(self):
         builds = next(path for path in (ROOT / 'references/Hexalith.Builds', ROOT.parent / 'Hexalith.Builds')
@@ -253,8 +276,8 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     ('HexalithEventStoreVersion', '5.1.2', "Catalog SDK selection '5.1.2' is not qualified"),
                     ('HexalithEventStoreVersion', '5.1.1-preview.1', "Catalog SDK selection '5.1.1-preview.1' is not qualified"),
                     ('HexalithEventStoreVersion', '5.1.0-preview.1', "Catalog SDK selection '5.1.0-preview.1' is not qualified"),
-                    ('HexalithMcpCliVersion', '1.1.0', 'Canonical Tenants packages require McpCli.Abstractions 6.0.5'),
-                    ('HexalithMcpCliVersion', '2.0.1', 'Canonical Tenants packages require McpCli.Abstractions 6.0.5')):
+                    ('HexalithMcpCliVersion', '1.1.0', 'Canonical Tenants packages require McpCli.Abstractions from the Builds catalog'),
+                    ('HexalithMcpCliVersion', '2.0.1', 'Canonical Tenants packages require McpCli.Abstractions from the Builds catalog')):
                 with self.subTest(canonical_guard=property_name):
                     rejected = run('build', project('Contracts'), '--no-restore', *common,
                                    f'-p:{property_name}={version}')
@@ -273,13 +296,14 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     'ValidateCatalogSdkSelection;ValidateCanonicalBoundaryPackageCohort',
                     (*package_mode, 'HexalithEventStoreVersion=6.0.0', 'HexalithMcpCliVersion=' + mcp),
                     () if accepted else ("Catalog SDK selection '6.0.0' is not qualified",)))
-            # Validate the delivered default separately from the Tenants shipping pair.
+            # The sibling Builds catalog supplies both defaults.
             catalog = ET.parse(parent / 'Hexalith.Builds/Props/Directory.Packages.props')
             defaults = catalog.findall('PropertyGroup/HexalithEventStoreVersion')
             self.assertEqual(len(defaults), 1, 'Expected one EventStore default in the Builds catalog')
             sdk_version = defaults[0].text
             self.assertRegex(sdk_version or '', r'\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z')
-            expected = {'HexalithEventStoreVersion': '8.1.0', 'HexalithMcpCliVersion': '6.0.5'}
+            expected = {'HexalithEventStoreVersion': sdk_version,
+                        'HexalithMcpCliVersion': catalog.findtext('PropertyGroup/HexalithMcpCliVersion')}
             for options in ((), ('-p:Configuration=Release', '-p:UseHexalithProjectReferences=false', '-p:UseNuGetDeps=true')):
                 with self.subTest(defaults=options):
                     selected = run('msbuild', project('Contracts'), '-nologo', *options,
@@ -293,14 +317,14 @@ class CatalogArtifactPackTests(unittest.TestCase):
                 guards.append(GuardCase(project('Contracts'), 'ValidateCanonicalBoundaryPackageCohort',
                     ('Configuration=Release', *package_mode, f'HexalithMcpCliVersion={selected_mcp}',
                      f'HexalithCatalogMcpCliVersion={catalog_mcp}'),
-                    () if should_pass else ('Canonical Tenants packages require McpCli.Abstractions 6.0.5',)))
+                    () if should_pass else ('Canonical Tenants packages require McpCli.Abstractions from the Builds catalog',)))
             for package in PACKAGES:
                 with self.subTest(old_mcpcli_current_package=package):
                     output = parent / ('old-mcpcli-rejected-' + package)
                     packed = run('pack', project(package), '--no-build', '--no-restore', *common,
                                  '-p:HexalithMcpCliVersion=1.1.0', '--output', str(output))
                     self.assertNotEqual(packed.returncode, 0, packed.stdout + packed.stderr)
-                    self.assertIn('Canonical Tenants packages require McpCli.Abstractions 6.0.5', packed.stdout + packed.stderr)
+                    self.assertIn('Canonical Tenants packages require McpCli.Abstractions from the Builds catalog', packed.stdout + packed.stderr)
                     self.assertFalse(list(output.glob('*.nupkg')))
                 for sdk in ('3.128.4', '3.133.0', '4.0.4', '4.1.0', '4.2.0', '5.0.1', '5.1.1', '5.2.0'):
                     with self.subTest(old_sdk_current_package=package, sdk=sdk):
@@ -408,7 +432,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
 
             host_project = 'src/Hexalith.Tenants/Hexalith.Tenants.csproj'
             cohort_diagnostic = 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'
-            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 6.0.5'
+            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions from the Builds catalog'
 
             guards = []
 
@@ -468,7 +492,7 @@ class CatalogArtifactPackTests(unittest.TestCase):
 
             eventstore_diagnostic = 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'
             exact_semver_diagnostic = 'exact 3-part canonical SemVer'
-            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions 6.0.5'
+            mcp_diagnostic = 'Canonical Tenants packages require McpCli.Abstractions from the Builds catalog'
 
             def evaluate(project_path, target, sdk, *extra_args):
                 return subprocess.run(
@@ -522,8 +546,11 @@ class CatalogArtifactPackTests(unittest.TestCase):
             )
             cohort = 'ValidateCanonicalBoundaryPackageCohort'
             for project_path in projects.values():
-                for sdk in ('5.3.0', '5.8.0', '8.1.0'):
+                for sdk in ('5.3.0', '5.8.0'):
                     add(project_path, cohort, sdk)
+                add(project_path, cohort, '8.1.0', (), 'HexalithMcpCliVersion=6.0.5')
+                add(project_path, cohort, '8.1.0', ('requires the matching McpCli',),
+                    'HexalithMcpCliVersion=6.0.4', 'HexalithCatalogMcpCliVersion=6.0.4')
                 for sdk in rejected_versions:
                     add(project_path, cohort, sdk, (eventstore_diagnostic, exact_semver_diagnostic))
                 for mcp_override in ('5.0.0', '5.0.1', '5.0.2', '6.0.0.0', '6.0.0+sha', '6.0.0.0+sha', '6.0.1',

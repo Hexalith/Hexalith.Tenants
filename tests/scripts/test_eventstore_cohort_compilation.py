@@ -96,17 +96,18 @@ def _advertised_projects_and_cohorts():
     cohorts = tuple(eventstore_literal.findall(eventstore_condition))
     diagnostic_versions = tuple(re.findall(r'\b\d+\.\d+\.\d+\b', eventstore_text))
 
-    mcpcli_error = mcpcli_errors[0]
-    mcpcli_condition = mcpcli_error.get('Condition', '')
-    mcpcli_text = mcpcli_error.get('Text', '')
-    mcpcli_versions = tuple(re.findall(r"'\$\(HexalithMcpCliVersion\)'\s*!=\s*'([^']+)'", mcpcli_condition))
-    if len(mcpcli_versions) != 1:
-        raise AssertionError(
-            f'Expected exactly one HexalithMcpCliVersion literal in ValidateCanonicalBoundaryPackageCohort, '
-            f'found {mcpcli_versions!r}.',
-        )
+    mcpcli_text = mcpcli_errors[0].get('Text', '')
+    return projects, cohorts, diagnostic_versions, eventstore_text, mcpcli_text
 
-    return projects, cohorts, diagnostic_versions, eventstore_text, mcpcli_versions[0], mcpcli_text
+
+def _catalog_mcpcli_version():
+    for parent in (ROOT / 'references', ROOT.parent, ROOT.parent.parent):
+        catalog = parent / 'Hexalith.Builds/Props/Directory.Packages.props'
+        if catalog.is_file():
+            version, = ET.parse(catalog).findall('PropertyGroup/HexalithMcpCliVersion')
+            return version.text
+    raise AssertionError('Could not locate the Builds package catalog.')
+
 
 
 class RealEventStoreCohortCompilationTests(unittest.TestCase):
@@ -134,7 +135,6 @@ class RealEventStoreCohortCompilationTests(unittest.TestCase):
             advertised_cohorts,
             diagnostic_versions,
             eventstore_text,
-            mcpcli_version,
             mcpcli_text,
         ) = _advertised_projects_and_cohorts()
         expected_project_names = {name for name, _, _ in PRODUCTION_PROJECTS}
@@ -145,6 +145,7 @@ class RealEventStoreCohortCompilationTests(unittest.TestCase):
         self.assertIn(EXACT_SEMVER_DELIMITER, mcpcli_text)
         for version in advertised_cohorts:
             self.assertRegex(version, r'^\d+\.\d+\.\d+$')
+        mcpcli_version = _catalog_mcpcli_version()
         self.assertRegex(mcpcli_version, r'^\d+\.\d+\.\d+$')
 
         workspace_assets_before = _snapshot_workspace_assets()
@@ -243,7 +244,7 @@ class RealEventStoreCohortCompilationTests(unittest.TestCase):
         self._assert_workspace_assets_unchanged(workspace_assets_before)
 
     def test_incompatible_older_and_alias_eventstore_versions_remain_rejected_on_real_projects(self):
-        _, advertised_cohorts, _, eventstore_text, _, mcpcli_text = _advertised_projects_and_cohorts()
+        _, advertised_cohorts, _, eventstore_text, mcpcli_text = _advertised_projects_and_cohorts()
         self.assertIn(EXACT_SEMVER_DELIMITER, eventstore_text)
         self.assertIn(EXACT_SEMVER_DELIMITER, mcpcli_text)
         eventstore_diagnostic_prefix = eventstore_text.split(EXACT_SEMVER_DELIMITER)[0]
