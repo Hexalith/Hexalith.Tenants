@@ -6,13 +6,26 @@ interactive: true
 review: "medium"
 hosted_verification: passed
 requester_signoff: approved
-independent_review: waived_by_owner
+independent_review: pending
 artifact_clearance: approved
-artifact_clearance_scope: "Tenants 8.3.0 + EventStore 8.1.0 artifacts only, run 52169746311, attempt 1"
+artifact_clearance_scope: "Tenants 8.3.0 + EventStore 8.1.0 artifacts only, run 52170565948, attempt 1, artifact 18000476217"
+owner_reference: B9-H02
 baseline_revision: "96a5af952ecfc96dad3da52c708c0228bb282189"
 ---
 
+## Owner approval for run 52170565948
+
+**APPROVED · B9-H02 · Recorded 2026-12-27 21:37 UTC** · [Attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52170565948/attempts/1) · [Receipt 18000476217](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52170565948/artifacts/18000476217)
+
+The owner approved the two Tenants 8.3.0 packages and three `linux/amd64` children in this receipt only. AI reviewer `B9-AI-52170565948-1` recorded **APPROVED** at `2026-12-27T21:30:54Z`. All eight checks matched the release, package and image tables below, including the distinct domain and API hosts. The [access confirmation](story-supply-the-matching-tenants-rest-reader-result.md#owner-decision-for-fixture-verification) records pull-only access to all three repositories with no write or admin grants.
+
+The [hosted job](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52170565948/job/161324507132) recorded its result at `2026-12-27T20:59:57Z`. The ZIP SHA-256 is `d344f48173f8b58d1c3b770573229221645f22a4550a3bc26f59c3e563d20b85`. The `tenants-gateway.json` SHA-256 is `b320d73abf11b895d3cb1352c84ceb8c0a1a534abafd545d97782e8a2bb965bf`.
+
+The [CiCd record](https://github.com/Hexalith/Hexalith.CiCd/blob/9c061566a2a9912abfdaf37f5677615a68140e68/_bmad-output/initiative-cicd/verify-tenants-gateway-result.md) retains its automated verdict of withheld pending independent human review. This owner approval does not extend the earlier waiver or authorize reader handoff, deployment, bootstrap, Folders or McpCli work.
+
 ## Hosted verification receipt
+
+The following historical decision and verification record cover run `52169746311` only. Its artifact values also match the [newer attempt](#owner-approval-for-run-52170565948).
 
 **8 of 8 automated hosted checks passed · Backlog/9 · 2026-12-27 20:51:45–20:52:46 UTC · Artifact-only clearance granted by [owner exception](#owner-sign-off-and-sole-contributor-exception).**
 

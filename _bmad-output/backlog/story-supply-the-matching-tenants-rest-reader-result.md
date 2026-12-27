@@ -1,12 +1,14 @@
 ---
 title: "Supply the matching Tenants REST reader"
 ticket: 5
-status: ready-for-dev
+status: blocked
 baseline_revision: "5a4ab8dbf3eb71f5f2d06cb523b9324a3918a7b6"
 artifact_clearance: approved
 artifact_clearance_scope: "Backlog/5 fixture verification only, run 52170565948, attempt 1, artifact 18000476217"
 independent_review: waived_by_owner
 reader_handoff: withheld
+blocked_at: "2026-12-27"
+blocked_reason: "REQ-04 failed. The approved reader returned HTTP 503 for missing read permission and for the wrong platform scope. Handoff withheld."
 ---
 
 ## Owner decision for fixture verification
