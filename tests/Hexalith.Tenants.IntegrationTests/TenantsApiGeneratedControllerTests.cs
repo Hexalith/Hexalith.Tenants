@@ -57,7 +57,11 @@ using Hexalith.Tenants.UI.State.TenantCommands;
 using Hexalith.Tenants.Projections;
 using Hexalith.Tenants.UI.Services.Gateways;
 
+#if TENANTS_EVENTSTORE_REQUEST_PIPELINE
+using Hexalith.EventStore.Server.Pipeline;
+#else
 using MediatR;
+#endif
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
@@ -2201,8 +2205,13 @@ public sealed class TenantsApiGeneratedControllerTests
 
             routed.Success.ShouldBeTrue(routed.ErrorMessage);
             JsonElement routedPayload = routed.Payload.ShouldNotBeNull();
+#if TENANTS_EVENTSTORE_REQUEST_PIPELINE
+            IRequestDispatcher mediator = Substitute.For<IRequestDispatcher>();
+            _ = mediator.SendAsync(Arg.Any<SubmitQuery>(), Arg.Any<CancellationToken>())
+#else
             IMediator mediator = Substitute.For<IMediator>();
             _ = mediator.Send(Arg.Any<SubmitQuery>(), Arg.Any<CancellationToken>())
+#endif
                 .Returns(new SubmitQueryResult(
                     correlationId,
                     routedPayload,

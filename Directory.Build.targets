@@ -1,8 +1,12 @@
 <Project>
-  <!-- The hosted executable follows its selected SDK and published contract independently. -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants'">
-    <DefineConstants Condition="('$(HexalithEventStoreFromSource)' != 'true' and '$(HexalithEventStoreVersion)' == '8.0.0')
+  <!-- The hosted executable and test hosts follow their selected SDK and published contract independently. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants'
+      or '$(MSBuildProjectName)' == 'Hexalith.Tenants.IntegrationTests'
+      or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Server.Tests'">
+    <DefineConstants Condition="('$(HexalithEventStoreFromSource)' != 'true' and ('$(HexalithEventStoreVersion)' == '8.0.0' or '$(HexalithEventStoreVersion)' == '8.1.0'))
         or ('$(HexalithEventStoreFromSource)' == 'true' and Exists('$(HexalithEventStoreRoot)/src/Hexalith.EventStore.Server/Pipeline/RequestPipelineServiceCollectionExtensions.cs'))">$(DefineConstants);TENANTS_EVENTSTORE_REQUEST_PIPELINE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants'">
     <DefineConstants Condition="'$(HexalithUsePublishedSdkForHostedTests)' == 'true' and '$(HexalithTenantsVersion)' == '8.2.6'">$(DefineConstants);TENANTS_CONTRACTS_826</DefineConstants>
   </PropertyGroup>
 
@@ -31,7 +35,7 @@
   <PropertyGroup>
     <_TenantsNestedReferenceRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)references/'))</_TenantsNestedReferenceRoot>
     <!-- Live host builds pass the shipping versions as explicit MSBuild properties. -->
-    <_TenantsQualifiedCatalogSdk Condition="'$(HexalithEventStoreVersion)' == '7.6.0'">true</_TenantsQualifiedCatalogSdk>
+    <_TenantsQualifiedCatalogSdk Condition="'$(HexalithEventStoreVersion)' == '8.1.0'">true</_TenantsQualifiedCatalogSdk>
     <_TenantsQualifiedCatalogSdk Condition="('$(HexalithEventStoreVersion)' != '' and '$(HexalithEventStoreVersion)' == '$(HexalithCatalogEventStoreVersion)') or ('$(HexalithEventStoreVersion)' == '6.0.0' and '$(HexalithMcpCliVersion)' == '6.0.0')">true</_TenantsQualifiedCatalogSdk>
     <HexalithTenantsCatalogArtifactsAvailable>false</HexalithTenantsCatalogArtifactsAvailable>
     <HexalithTenantsCatalogSdkVersion>$([System.Text.RegularExpressions.Regex]::Replace('$(HexalithEventStoreVersion)', '\A(3\.129\.[01]|3\.130\.[012]|3\.131\.0|3\.132\.[012]|3\.133\.0|4\.0\.[01234]|4\.[12]\.0|5\.0\.1|5\.1\.[01]|5\.2\.0|5\.3\.[01]|5\.4\.0|5\.5\.[12]|5\.6\.0|5\.7\.1|5\.8\.0)(?:\.0)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\z', '$1'))</HexalithTenantsCatalogSdkVersion>
@@ -77,7 +81,7 @@
   <!-- Every current Tenants archive and the domain host must retain the coordinated major-version cohort,
        including packing without a build against a DLL produced with different global properties.
        Canonical package production requires exact 3-part canonical SemVer literals (no .0 fourth-revision
-       or +metadata aliases), aligning with Directory.Build.props, McpCli.Abstractions 6.0.3, and
+       or +metadata aliases), aligning with Directory.Build.props, McpCli.Abstractions 6.0.5, and
        Hexalith.Builds ValidateHexalithEventStoreReferences. -->
   <Target Name="ValidateCanonicalBoundaryPackageCohort" BeforeTargets="CollectPackageReferences;PrepareForBuild;GenerateNuspec;BuildOnlySettings;Publish;ComputeContainerBaseImage;ComputeContainerConfig;PublishContainer"
           Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Contracts' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Server' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Client' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Testing' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Aspire'">
@@ -86,10 +90,10 @@
     <PropertyGroup>
       <_TenantsLegacyMcpCliSdk Condition="'$(HexalithEventStoreVersion)' == '5.8.0' or '$(HexalithEventStoreVersion)' == '6.0.0'">true</_TenantsLegacyMcpCliSdk>
     </PropertyGroup>
-    <Error Condition="'$(HexalithMcpCliFromSource)' != 'true' and '$(HexalithMcpCliVersion)' != '6.0.3'
+    <Error Condition="'$(HexalithMcpCliFromSource)' != 'true' and '$(HexalithMcpCliVersion)' != '6.0.5'
            and !('$(HexalithMcpCliVersion)' == '6.0.0' and '$(_TenantsLegacyMcpCliSdk)' == 'true')
            and !('$(HexalithMcpCliVersion)' == '$(HexalithCatalogMcpCliVersion)' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(HexalithMcpCliVersion)', '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')))"
-           Text="Canonical Tenants packages require McpCli.Abstractions 6.0.3 as an exact 3-part canonical SemVer literal in package mode (.0 fourth-revision and +metadata aliases are rejected)." />
+           Text="Canonical Tenants packages require McpCli.Abstractions 6.0.5 as an exact 3-part canonical SemVer literal in package mode (.0 fourth-revision and +metadata aliases are rejected)." />
   </Target>
 
   <!-- Foreign repositories can inherit this targets file while generating their own packages. -->

@@ -830,7 +830,7 @@ public class PackageGovernanceTests {
     }
 
     [Theory]
-    [InlineData("", false, "7.6.0")]
+    [InlineData("", false, "8.1.0")]
     [InlineData("4.0.0", false, "4.0.0")]
     [InlineData("4.0.1", false, "4.0.1")]
     [InlineData("4.0.2", false, "4.0.2")]

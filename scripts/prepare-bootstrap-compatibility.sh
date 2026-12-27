@@ -23,10 +23,14 @@ pin = ET.parse(Path(sys.argv[2]) / "Directory.Build.props").find(
     """PropertyGroup/HexalithEventStoreVersion[@Condition="'$(HexalithEventStoreVersion)' == ''"]""")
 version = pin.text if pin is not None else versions[0].text
 declarations = json.loads((root / "release-declarations.json").read_bytes())
-# Immutable v7.6.0 predates its inclusion in the shared Builds catalog.
+# Immutable v7.6.0 and v8.1.0 predate their inclusion in the shared Builds catalog.
 declarations.setdefault("eventstore/7.6.0", {
     "repository": "Hexalith.EventStore", "version": "7.6.0",
     "commit": "7642e92e54ded6f5337a0ab8f86929b34c1ce515",
+})
+declarations.setdefault("eventstore/8.1.0", {
+    "repository": "Hexalith.EventStore", "version": "8.1.0",
+    "commit": "9a7bdde3d0a35aca1f08101754628cdf54eaeacf",
 })
 release = declarations["eventstore/" + version]
 if release["repository"] != "Hexalith.EventStore" or release["version"] != version or not re.fullmatch("[0-9a-f]{40}", release["commit"]):

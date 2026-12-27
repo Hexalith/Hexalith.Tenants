@@ -45,6 +45,7 @@ class CatalogPackageMetadataTests(unittest.TestCase):
             ('net11.0', '5.8.0', '6.0.0', 'approved-route-ids.txt', 27),
             ('net11.0', '6.0.0', '6.0.0', 'approved-route-ids.txt', 27),
             ('net11.0', '7.6.0', '6.0.3', 'approved-route-ids.txt', 27),
+            ('net11.0', '8.1.0', '6.0.5', 'approved-route-ids.txt', 27),
             ('net10.0', '4.0.4', '2.0.0', 'approved-route-ids-net10.txt', 23),
             ('net10.0', '4.1.0', '2.0.0', 'approved-route-ids-net10.txt', 23),
             ('net10.0', '4.2.0', '2.0.1', 'approved-route-ids-net10.txt', 23),
@@ -205,17 +206,17 @@ class CatalogPackageMetadataTests(unittest.TestCase):
                             self.reject(contracts=pair, server=pair, message='qualified stable cohort')
 
     def test_shipping_sdk_requires_matching_cli_and_exact_stable_version(self):
-        with patch.object(CONSUMER, 'catalog_sdk', return_value='7.5.1'):
-            for sdk, mcp in (('7.6.0', '6.0.2'), ('7.6.0-preview.1', '6.0.3'), ('7.6.1', '6.0.3')):
+        with patch.object(CONSUMER, 'catalog_sdk', return_value='8.0.0'):
+            for sdk, mcp in (('8.1.0', '6.0.3'), ('8.1.0-preview.1', '6.0.5'), ('8.1.1', '6.0.5')):
                 with self.subTest(sdk=sdk, mcp=mcp):
                     pair = {'sdk': sdk, 'mcp': mcp}
                     self.reject(contracts=pair, server=pair, message='qualified stable cohort')
 
     def test_mcpcli_patch_requires_matching_archives_and_current_catalog_sdk(self):
-        with patch.object(CONSUMER, 'catalog_sdk', return_value='7.5.1'):
-            for mcp in ('6.0.2', '6.0.3'):
-                current = {'sdk': '7.5.1', 'mcp': mcp}
-                for other in ('6.0.0', '6.0.2', '6.0.3'):
+        with patch.object(CONSUMER, 'catalog_sdk', return_value='8.0.0'):
+            for mcp in ('6.0.2', '6.0.3', '6.0.5'):
+                current = {'sdk': '8.0.0', 'mcp': mcp}
+                for other in ('6.0.0', '6.0.2', '6.0.3', '6.0.5'):
                     if other != mcp:
                         with self.subTest(mcp=mcp, other=other):
                             self.reject(contracts=current, server={**current, 'mcp': other}, message='coordinated McpCli')
@@ -235,11 +236,11 @@ class CatalogPackageMetadataTests(unittest.TestCase):
 
     def test_refreshed_mcpcli_cohort_reaches_restore(self):
         for mcp, upper in (('3.0.0', '4.0.0'), ('5.0.0', '6.0.0'), ('5.0.2', '6.0.0'), ('5.0.3', '6.0.0'),
-                           ('6.0.0', '7.0.0'), ('6.0.2', '7.0.0'), ('6.0.3', '7.0.0')):
+                           ('6.0.0', '7.0.0'), ('6.0.2', '7.0.0'), ('6.0.3', '7.0.0'), ('6.0.5', '7.0.0')):
             for dependency_range in (mcp, '[' + mcp + ']', '[' + mcp + ', )', '[' + mcp + ', ' + upper + ')'):
                 with self.subTest(mcp=mcp, dependency_range=dependency_range), tempfile.TemporaryDirectory(prefix='tenants-catalog-metadata-') as temporary:
                     root = Path(temporary)
-                    sdk = {'6.0.2': CONSUMER.catalog_sdk(), '6.0.3': '7.6.0'}.get(mcp, '5.8.0')
+                    sdk = {'6.0.2': CONSUMER.catalog_sdk(), '6.0.3': '7.6.0', '6.0.5': '8.1.0'}.get(mcp, '5.8.0')
                     for package_id in CONSUMER.IDS:
                         self.write_package(root, package_id, mcp=dependency_range, sdk=sdk)
 

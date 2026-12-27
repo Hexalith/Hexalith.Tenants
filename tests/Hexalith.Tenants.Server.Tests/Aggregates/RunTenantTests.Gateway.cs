@@ -34,7 +34,11 @@ using Hexalith.Tenants.Contracts.Queries;
 using Hexalith.Tenants.Contracts.Routing;
 using Hexalith.Tenants.Server.Routing;
 
+#if TENANTS_EVENTSTORE_REQUEST_PIPELINE
+using Hexalith.EventStore.Server.Pipeline;
+#else
 using MediatR;
+#endif
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -92,6 +96,16 @@ public sealed partial class RunTenantTests
         var grants = services.GetRequiredService<RealmAdmissionProjection>();
         grants.Rebuild(1, DateTimeOffset.UtcNow, [(Actor, Group), ("other", Group)]);
         var catalog = await CatalogAsync(token);
+#if TENANTS_EVENTSTORE_REQUEST_PIPELINE
+        var mediator = Substitute.For<IRequestDispatcher>();
+        SubmitCommand? dispatched = null;
+        mediator.SendAsync(Arg.Any<SubmitCommand>(), token).Returns(call =>
+        {
+            dispatched = call.Arg<SubmitCommand>();
+            return new SubmitCommandResult(dispatched.CorrelationId);
+        });
+        mediator.SendAsync(Arg.Any<SubmitQuery>(), token).Returns(async call =>
+#else
         var mediator = Substitute.For<IMediator>();
         SubmitCommand? dispatched = null;
         mediator.Send(Arg.Any<SubmitCommand>(), token).Returns(call =>
@@ -100,6 +114,7 @@ public sealed partial class RunTenantTests
             return new SubmitCommandResult(dispatched.CorrelationId);
         });
         mediator.Send(Arg.Any<SubmitQuery>(), token).Returns(async call =>
+#endif
         {
             var query = call.Arg<SubmitQuery>();
             query.IsGlobalAdmin.ShouldBeFalse();

@@ -97,15 +97,15 @@ result records are uploaded; raw observations and key material remain private.
 
 ## Published SDK qualification
 
-Tenants pins [EventStore `7.6.0`](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v7.6.0)
-and McpCli.Abstractions `6.0.3`. The live host uses the same EventStore source
+Tenants pins [EventStore `8.1.0`](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v8.1.0)
+and McpCli.Abstractions `6.0.5`. The live host uses the same EventStore source
 revision as the packages. Tenant-access recovery requires its snapshot-budget
 API. Catalog archive admission retains the exact canonical-scope cohorts
 `4.0.0`, `4.0.1`, `4.0.2`, `4.0.3`, `4.0.4`, `4.1.0`, `4.2.0`, `5.0.1`, `5.1.0`, `5.1.1`, `5.2.0`, `5.3.0`, `5.3.1`, `5.4.0`, `5.5.1`, `5.5.2`, `5.6.0`, `5.7.1` and `5.8.0`.
-The net11 archive consumer also accepts the EventStore `6.0.0` / McpCli `6.0.0` pair. Current package
+The net11 archive consumer also accepts the EventStore `6.0.0` / McpCli `6.0.0` and `7.6.0` / `6.0.3` pairs. Current package
 production (`ValidateCanonicalBoundaryPackageCohort`) requires exact 3-part
 canonical SemVer literals for EventStore (`5.3.0`, `5.3.1`, `5.4.0`, `5.5.1`,
-`5.5.2`, `5.6.0`, `5.7.1`, `5.8.0`, `7.6.0`, or the exact selected catalog SDK)
+`5.5.2`, `5.6.0`, `5.7.1`, `5.8.0`, `8.1.0`, or the exact selected catalog SDK)
 and McpCli.Abstractions. The same rules apply to packing without a build.
 `.0` fourth-revision aliases (such as `5.3.0.0` or `5.6.0.0`)
 and `+metadata` suffixes (such as `5.6.0+sha`) are refused at the canonical
