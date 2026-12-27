@@ -105,8 +105,12 @@ builder.Services.AddEventStoreDataProtection(builder.Configuration, "Hexalith.Te
 
 // Register only owner handlers. The domain host receives canonical workload calls from EventStore;
 // importing the gateway handler assembly would require the gateway's actor/admission infrastructure.
+#if TENANTS_EVENTSTORE_REQUEST_PIPELINE
+builder.Services.AddEventStoreRequestPipeline(cfg => {
+#else
 builder.Services.AddMediatR(cfg => {
     _ = cfg.RegisterServicesFromAssemblyContaining<Program>();
+#endif
     _ = cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
     _ = cfg.AddOpenBehavior(typeof(AuthorizationBehavior<,>));
 });

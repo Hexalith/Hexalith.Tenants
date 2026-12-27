@@ -1,4 +1,11 @@
 <Project>
+  <!-- The hosted executable follows its selected SDK and published contract independently. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants'">
+    <DefineConstants Condition="('$(HexalithEventStoreFromSource)' != 'true' and '$(HexalithEventStoreVersion)' == '8.0.0')
+        or ('$(HexalithEventStoreFromSource)' == 'true' and Exists('$(HexalithEventStoreRoot)/src/Hexalith.EventStore.Server/Pipeline/RequestPipelineServiceCollectionExtensions.cs'))">$(DefineConstants);TENANTS_EVENTSTORE_REQUEST_PIPELINE</DefineConstants>
+    <DefineConstants Condition="'$(HexalithUsePublishedSdkForHostedTests)' == 'true' and '$(HexalithTenantsVersion)' == '8.2.6'">$(DefineConstants);TENANTS_CONTRACTS_826</DefineConstants>
+  </PropertyGroup>
+
   <!-- The pinned 7.6 SDK has the shared JWT validator but predates its host registration helpers.
        A source build must follow the selected producer even when its package version is still 7.6.0. -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants'

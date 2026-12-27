@@ -361,8 +361,13 @@ public sealed class TenantProjectionHandler {
                 || !AuditPayloadProperty(root, "TenantId", out JsonElement tenantId)
                 || tenantId.ValueKind != JsonValueKind.String || tenantId.GetString() != aggregateId
                 || JsonSerializer.Deserialize(evt.Payload, contract, s_options) is not object payload
+#if TENANTS_CONTRACTS_826
+                // The published 8.2.6 contract cannot attest a run creator.
+                || payload is TenantCreated && AuditPayloadProperty(root, "RunActorId", out _)
+#else
                 || payload is TenantCreated { RunActorId: not null } run
                     && (run.IsSynthetic != true || run.RunActorId != evt.UserId || !run.TenantId.StartsWith("run-", StringComparison.Ordinal))
+#endif
                 || payload is UserAddedToTenant added && added.Role is not (TenantRole.TenantOwner or TenantRole.TenantContributor or TenantRole.TenantReader)
                 || payload is UserRoleChanged changed && (changed.NewRole is not (TenantRole.TenantOwner or TenantRole.TenantContributor or TenantRole.TenantReader)
                     || !Enum.IsDefined(changed.OldRole)))
@@ -404,8 +409,10 @@ public sealed class TenantProjectionHandler {
                     continue;
                 }
 
+#if !TENANTS_CONTRACTS_826
                 // Fixed synthetic and historical creations do not carry a run creator.
                 if (!present && contract == typeof(TenantCreated) && property.Name == nameof(TenantCreated.RunActorId)) continue;
+#endif
                 if (!present && Nullable.GetUnderlyingType(property.PropertyType) is not null) continue;
                 if (!present || property.PropertyType == typeof(string)
                     && (value.ValueKind != JsonValueKind.String
