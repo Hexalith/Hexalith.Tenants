@@ -14,7 +14,7 @@ Before you begin, verify that the following tools are installed and working. Run
 dotnet --version
 ```
 
-Expected: `11.0.100` or a later patch in the same feature band. The repository pins SDK `11.0.100` in [`global.json`](../global.json) with `rollForward: latestPatch`.
+Expected: `11.0.101` or a later patch in the same feature band. The repository pins SDK `11.0.101` in [`global.json`](../global.json) with `rollForward: latestPatch`.
 
 The current applications and consumers target `net11.0`. Verify `dotnet --list-runtimes` includes `Microsoft.NETCore.App 11.0.x` and `Microsoft.AspNetCore.App 11.0.x`. Retained archive compatibility checks keep their explicit original framework and may additionally require the .NET 10 runtimes.
 
