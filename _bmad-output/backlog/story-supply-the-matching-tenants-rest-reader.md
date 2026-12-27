@@ -72,6 +72,8 @@ Decision: 2026-12-20 — [Backlog/8](story-supply-the-missing-immutable-tenants-
 
 Decision: 2026-12-27 — Owner superseded Option B1 with **`Tenants 8.3.0` + `EventStore 8.1.0`** and dropped [Backlog/8](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md) because `Tenants v8.3.0` already publishes `tenants-api:8.3.0`. Repointed this story to wait on [Backlog/9](story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md) and updated its reader provenance target to `Tenants 8.3.0` (`af1710e947f07d5ce9246f918215cc526302d271`, EventStore SDK `8.1.0`).
 
+Decision: 2026-12-27 — [Owner exception B5-H01](story-supply-the-matching-tenants-rest-reader-result.md#owner-decision-for-fixture-verification) clears the artifact hold for the separate reader fixture only. Use CiCd run `52170565948`, attempt 1, artifact `18000476217` alongside the completed Backlog/9 receipt. All reader checks and handoff remain pending.
+
 High risk because an incorrect reader can falsely confirm administrator membership. As an additional check, compare a stale fixture with a current one containing the same roster.
 
 ## File List
