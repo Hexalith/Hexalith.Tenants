@@ -1,22 +1,30 @@
 ---
 title: "Verify Tenants 8.3.0 and EventStore 8.1.0 artifacts in the hosted lane"
 ticket: 9
-status: built
+status: done
 interactive: true
 review: "medium"
 hosted_verification: passed
-independent_review: pending
-artifact_clearance: withheld
+requester_signoff: approved
+independent_review: waived_by_owner
+artifact_clearance: approved
+artifact_clearance_scope: "Tenants 8.3.0 + EventStore 8.1.0 artifacts only, run 52169746311, attempt 1"
 baseline_revision: "96a5af952ecfc96dad3da52c708c0228bb282189"
 ---
 
 ## Hosted verification receipt
 
-**8 of 8 automated hosted checks passed · Backlog/9 · 2026-12-27 20:51:45–20:52:46 UTC · Artifact clearance withheld pending Release Operations review.**
+**8 of 8 automated hosted checks passed · Backlog/9 · 2026-12-27 20:51:45–20:52:46 UTC · Artifact-only clearance granted by [owner exception](#owner-sign-off-and-sole-contributor-exception).**
 
 [Hosted run `52169746311`, attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52169746311/attempts/1) executed [`verify-tenants-gateway.yml`](https://github.com/Hexalith/Hexalith.CiCd/blob/2e01877aec76f386a281b0f2f5ab60d6ec62e7a8/.github/workflows/verify-tenants-gateway.yml) on a fresh GitHub-hosted `ubuntu-24.04` x64 runner at workflow revision `2e01877aec76f386a281b0f2f5ab60d6ec62e7a8` after Registry Operations confirmed `pull_access_confirmed=true` at dispatch. The uploaded [redacted receipt artifact `18000490618`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52169746311/artifacts/18000490618) (`tenants-gateway-52169746311-1`) verified with archive SHA-256 `c8286b98b90a5a5f5668145c6feaa92f4369c53b80545ba0da4f51f3dce85cf9` and extracted `tenants-gateway.json` SHA-256 `039fef51ccc6c0e0f742f302d3085b925241a6fee380ac44cdf2653213fa29db`.
 
-Per the automated receipt, `"automated_result": "passed"` while `"clearance": "withheld"` and `"reviewer": "pending independent review"`. Record Release Operations review / owner clearance before starting [Backlog/5](story-supply-the-matching-tenants-rest-reader.md) fixture execution or [Backlog/6](story-prepare-the-isolated-delegated-bootstrap-deployment.md) deployment.
+### Owner sign-off and sole-contributor exception
+
+**Artifact-only clearance granted by owner exception** · `2026-12-27 21:01 UTC` · Owner reference `B9-H01` · [Run `52169746311`, attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52169746311/attempts/1) · [Artifact `18000490618`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52169746311/artifacts/18000490618)
+
+The owner identified themselves as the sole contributor (same account that dispatched run `52169746311`), approved the 8 passing automated checks, explicitly waived independent human review for this exact attempt, and accepted the risk of approving their own run. No independent human review occurred. The original uploaded receipt (`tenants-gateway.json`) retains its automated verdict `"clearance": "withheld"` and `"reviewer": "pending independent review"`.
+
+Clearance covers only the two Tenants `8.3.0` NuGet packages and three `linux/amd64` container children verified in artifact `18000490618`. This exception does not carry over to another attempt or any changed artifact. [Backlog/5](story-supply-the-matching-tenants-rest-reader.md) fixture verification, [Backlog/6](story-prepare-the-isolated-delegated-bootstrap-deployment.md) deployment, [Backlog/7](story-prove-hosted-delegated-authority-and-record-the-receipt.md) bootstrap and hosted proof, Folders 5.13/5.14, and McpCli 6.1 each retain their own separate gates.
 
 ### Release and CI provenance (REQ-02)
 
@@ -53,8 +61,8 @@ All three immutable tags resolved cleanly via authenticated pull-only access on 
 | REQ-03 | [`tools/verify_tenants_gateway.py`](https://github.com/Hexalith/Hexalith.CiCd/blob/2e01877aec76f386a281b0f2f5ab60d6ec62e7a8/tools/verify_tenants_gateway.py) | Hosted `python3 -I tools/verify_tenants_gateway.py packages` on `ubuntu-24.04` SDK `11.0.101` (and independent local empty-cache `dotnet restore`) | **PASS.** `Contracts` (`8a62d33a...`) and `Server` (`dde3ec8f...`) archive hashes, commits (`af1710e9...`), and all five resolved `EventStore 8.1.0` dependencies matched. |
 | REQ-04 | [`tools/verify_tenants_gateway.py`](https://github.com/Hexalith/Hexalith.CiCd/blob/2e01877aec76f386a281b0f2f5ab60d6ec62e7a8/tools/verify_tenants_gateway.py) | Hosted `python3 -I tools/verify_tenants_gateway.py images` in run `52169746311` | **PASS.** Resolved each immutable tag to its parent OCI index and pulled all three `linux/amd64` child manifests and 7 layers each by full digest. |
 | REQ-05 | [`tools/verify_tenants_gateway.py`](https://github.com/Hexalith/Hexalith.CiCd/blob/2e01877aec76f386a281b0f2f5ab60d6ec62e7a8/tools/verify_tenants_gateway.py) | Hosted `python3 -I tools/verify_tenants_gateway.py images` + artifact `18000490618` JSON inspection | **PASS.** All three child manifests matched `linux/amd64`, OCI `source`/`version`/`revision` labels, audited payload index/child digests, and distinct host entrypoints (`Hexalith.Tenants.dll`, `Hexalith.Tenants.Api.dll`, `Hexalith.EventStore.dll`). |
-| REQ-06 | [Hosted verification receipt](#hosted-verification-receipt) | Inspected `tenants-gateway.json` (`automated_result`, `clearance`, `reviewer`) | **PASS.** All 8/8 automated checks passed; artifact clearance remains explicitly withheld pending Release Operations human review / sign-off. |
-| REQ-07 | [Hosted verification receipt](#hosted-verification-receipt) | Downloaded [artifact `18000490618`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52169746311/artifacts/18000490618) into `$TMPDIR`, verified archive SHA-256 `c8286b98...` and JSON SHA-256 `039fef51...` | **PASS (automated receipt complete; human reviewer sign-off pending).** Redacted receipt binds run URL, UTC time, CI/release links, package hashes, parent index digests, `linux/amd64` child digests, labels, and verdict without credentials, tokens, personal identifiers, or raw logs. |
+| REQ-06 | [Owner sign-off and sole-contributor exception](#owner-sign-off-and-sole-contributor-exception) | Inspected `tenants-gateway.json` (`automated_result: passed`, `clearance: withheld`) and recorded owner sign-off (`B9-H01`, `2026-12-27 21:01 UTC`) | **PASS (owner exception).** All 8/8 automated checks passed; sole-contributor owner waived independent human review and approved artifact-only clearance for run `52169746311` attempt 1. |
+| REQ-07 | [Hosted verification receipt](#hosted-verification-receipt) | Downloaded [artifact `18000490618`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52169746311/artifacts/18000490618) into `$TMPDIR`, verified archive SHA-256 `c8286b98...` and JSON SHA-256 `039fef51...`, recorded redacted owner reference `B9-H01` | **PASS.** Redacted receipt binds run URL, UTC time, redacted owner reference `B9-H01` (`independent_review: waived_by_owner`), CI/release links, package hashes, parent index digests, `linux/amd64` child digests, labels, and artifact-only clearance verdict without credentials, tokens, personal identifiers, or raw logs. |
 | Invariants & Boundaries | [Backlog/9 invariants](story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md#invariants--boundaries) | `git status --short`; `python3 scripts/validate-story-gitlinks.py` on Backlog/9 story and result | **PASS.** Built Backlog/4 plan untouched; zero credential switches, zero local builds or substitutions, zero submodule pointer changes; Folders 5.13/5.14 and McpCli 6.1 remain held. |
 
 ## Historical interrupted receipt (2026-12-27 20:24–20:26 UTC)
