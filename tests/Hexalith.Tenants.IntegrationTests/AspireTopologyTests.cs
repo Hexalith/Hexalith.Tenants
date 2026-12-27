@@ -438,7 +438,7 @@ public class AspireTopologyTests : IDisposable {
             timeout.Token);
         persistedAfterAdd.Members.ShouldContainKeyAndValue(userId, TenantRole.TenantContributor);
 
-        JsonElement granted = await WaitForAccessAsync(tenantId, userId, "granted", timeout.Token);
+        JsonElement granted = await WaitForAccessAsync(tenantId, userId, "granted", token, timeout.Token);
         GetStringProperty(granted, "role").ShouldBe(nameof(TenantRole.TenantContributor));
 
         SubmitCommandRequest removeCommand = CreateCommand("tenants", tenantId,
@@ -459,7 +459,7 @@ public class AspireTopologyTests : IDisposable {
             TenantProjectionVersionFormat.SequencePrefix + removeStatus.CommittedEventSequence.Value.ToString(CultureInfo.InvariantCulture), timeout.Token);
         persistedAfterRemoval.Members.ShouldNotContainKey(userId);
 
-        JsonElement denied = await WaitForAccessAsync(tenantId, userId, "denied", timeout.Token);
+        JsonElement denied = await WaitForAccessAsync(tenantId, userId, "denied", token, timeout.Token);
         GetStringProperty(denied, "reason").ShouldBe("User is not a member");
 
         TenantAuditSnapshot auditSnapshot = await LoadPersistedAuditConsumerSnapshotAsync(
@@ -671,13 +671,16 @@ public class AspireTopologyTests : IDisposable {
         string tenantId,
         string userId,
         string expectedAccess,
+        string bearerToken,
         CancellationToken cancellationToken) {
         DateTimeOffset deadline = DateTimeOffset.UtcNow.Add(SampleProjectionTimeout);
         string lastAccess = "not found";
 
         while (DateTimeOffset.UtcNow <= deadline) {
-            using HttpResponseMessage response = await _fixture.SampleClient.GetAsync(
-                $"/access/{tenantId}/{userId}",
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"/access/{tenantId}/{userId}");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearerToken);
+            using HttpResponseMessage response = await _fixture.SampleClient.SendAsync(
+                request,
                 cancellationToken);
 
             if (response.StatusCode == HttpStatusCode.OK) {
