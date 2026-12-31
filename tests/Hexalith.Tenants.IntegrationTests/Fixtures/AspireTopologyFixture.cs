@@ -513,9 +513,9 @@ public class AspireTopologyFixture : TenantsAspireHarness<Projects.Hexalith_Tena
             ? new AspireResource[] { new("sample", "http", SampleClientTimeout, SampleHealthTimeout, WaitForAliveness: true, SampleHealthTimeout) }
             : [],
 #if HEXALITH_DEVELOPMENT_CATALOG_COHORT
-        // The source qualification also drives the real Admin UI's existing SSR/client transport.
+        // Address the protected Admin UI directly over HTTPS so redirects cannot drop the bearer.
         .. IsSourceCatalogProfile
-            ? new AspireResource[] { new("eventstore-admin-ui", "http", TenantsApiClientTimeout, TenantsApiHealthTimeout, WaitForAliveness: false, TenantsApiHealthTimeout) }
+            ? new AspireResource[] { new("eventstore-admin-ui", "https", TenantsApiClientTimeout, TenantsApiHealthTimeout, WaitForAliveness: false, TenantsApiHealthTimeout) }
             : [],
 #endif
         // HTTPS is required because tenants-api redirects HTTP. Aliveness is polled by the Story 4.7

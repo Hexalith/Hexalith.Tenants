@@ -95,9 +95,14 @@ public sealed class SourceCatalogOwnerProfileTests(AspireTopologyFixture fixture
         detail.Metadata.ETag.ShouldNotBeNullOrWhiteSpace();
         var conditionalRead = await ReadWithTransientRetryAsync(ct => rest.GetTenantAsync(new GetTenantQuery { TenantId = tenantId }, detail.Metadata.ETag, ct), deadline.Token);
         conditionalRead.IsNotModified.ShouldBeTrue(conditionalRead.ToString());
+        // The Admin UI requires a human bearer before rendering the protected page.
+        using var anonymousPage = await fixture.AdminUiClient.GetAsync("/dapr", deadline.Token);
+        anonymousPage.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        using var adminRequest = new HttpRequestMessage(HttpMethod.Get, "/dapr");
+        adminRequest.Headers.Authorization = new("Bearer", AspireTopologyTests.CreateDemoJwt([], readOnly: true));
         // This SSR page calls the actual Admin UI issuer and named Dapr client, then
         // the marked Admin receiver and its independently bound Gateway owner reader.
-        using var adminPage = await fixture.AdminUiClient.GetAsync("/dapr", deadline.Token);
+        using var adminPage = await fixture.AdminUiClient.SendAsync(adminRequest, deadline.Token);
         adminPage.StatusCode.ShouldBe(HttpStatusCode.OK);
         string adminHtml = await adminPage.Content.ReadAsStringAsync(deadline.Token);
         adminHtml.ShouldContain("DAPR Infrastructure"); adminHtml.ShouldContain("statestore");

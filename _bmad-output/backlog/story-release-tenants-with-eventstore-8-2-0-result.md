@@ -45,6 +45,8 @@ Used isolated disposable workspaces based on `fcf4c3abef74c3245f40dbe54078d0d2c3
 
 [CI](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/52938435821/job/163898318695) failed `ProductionGatewayHasOneScopedStandardPipelineAndPreservesOtherClients`. [Release](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/52939811534/job/163902940676) stopped at the exact-source CI gate. Reproduced locally, exit 2. Readiness intentionally removes retries within its three-second limit. Tests now require one probe attempt, no bearer forwarding, and unchanged standard policies for the gateway and ordinary client.
 
+[PR #99](https://github.com/Hexalith/Hexalith.Tenants/pull/99) at `0afc5d20` passed all 856 ordinary integration tests. The [CI evidence](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/52956811356/artifacts/18327338647) matches the local generator and API dependency manifest. The [catalog-owner job](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/52956811356/job/163974955851) then returned 401 on the anonymous Admin UI request. The fixture now checks anonymous refusal and sends a separate read-only synthetic bearer directly over HTTPS. A disposable Kestrel probe returned 401 then 200 with one loopback GET. Full catalog-owner confirmation requires fresh CI.
+
 Pending independent comparison of the immutable Tenants tag, source, CI and publish jobs, payload ID and SHA-256, five archives, Contracts and Server revisions and direct SDK pins, both OCI indexes and distinct Linux amd64 children, API dependencies and ServiceDefaults bytes. Record the reviewer's name, UTC time and verdict before releasing evidence to Backlog/10.
 
 ## Review
@@ -60,3 +62,4 @@ The Builds gitlink changed only through CiCd delivery, as recorded in the [story
 - `scripts/prepare-source-catalog-profile.py`, `scripts/tests/test_product_integration.py`
 - `tests/Hexalith.Tenants.IntegrationTests/TenantsApiGeneratedControllerTests.cs`, `TenantsApiGatewayResilienceTests.cs`, `TenantsApiReadinessTests.cs`
 - `tests/scripts/test_bootstrap_handoff.py`
+- `tests/Hexalith.Tenants.IntegrationTests/Fixtures/AspireTopologyFixture.cs`, `tests/Hexalith.Tenants.IntegrationTests/SourceCatalogOwnerProfileTests.cs`
