@@ -55,13 +55,16 @@ inputDocuments:
   - docs/demo.md
   - docs/sample-consuming-service-walkthrough.md
   # --- Project context (AI agent rules) ---
-  - _bmad-output/project-context.md
+  - AGENTS.md
+  - _bmad-output/initiative-tenants/initiative-tenants.md
+  - docs/development-route-catalog.md
+  - docs/tenant-configuration-read-policy.md
   - references/Hexalith.EventStore/_bmad-output/project-context.md
 workflowType: 'architecture'
 lastStep: 8
 status: 'complete'
 completedAt: '2026-06-03'
-updatedAt: '2026-11-21'
+updatedAt: '2026-12-31'
 architectureSpineStatus: 'final'
 architectureRun: '_bmad-output/initiative-tenants/architecture-tenants-2026-11-20'
 architectureSpineMerged: true
@@ -81,7 +84,7 @@ date: '2026-06-02'
 
 ## Canonical Architecture Spine
 
-AD-1 through AD-15 govern Tenants UI composition and its contracts with the public API, the domain and downstream services. The November update incorporates the approved audit and the revised PRD. The [decision log](../architecture-tenants-2026-11-20/.memlog.md) continues the [archived architecture run](../../archive/planning-artifacts/architecture-tenants-2026-06-25/.memlog.md).
+AD-1 through AD-15 govern Tenants UI composition and its contracts with the public API, the domain and downstream services. The [initiative](../initiative-tenants.md) defines the requirements and deployment handoff. The [decision log](../architecture-tenants-2026-11-20/.memlog.md) continues the [archived architecture run](../../archive/planning-artifacts/architecture-tenants-2026-06-25/.memlog.md).
 
 ### Design Paradigm
 
@@ -144,7 +147,8 @@ Tenants Management UI is a **FrontComposer-composed domain UI**: FrontComposer o
 
 - **Binds:** receipts, consequence previews, rejection text, copy actions, and resource files.
 - **Prevents:** shell-owned domain wording, fragment-assembled localization, and unsafe data leaking into rendered output.
-- **Rule:** Tenants owns whole-string localized domain copy. Parameterized resources use indexed .NET composite formatting, with the same meaning for each argument index in every culture. A copy control receives only the exact value and identifier kind positively approved by its authorized surface. The BFF maps receipts and previews to support-safe fields before display. The PRD requires proof-only fields to stay outside rendered components. The server-side grid currently receives internal correlation and sequence fields. Keep that conformance finding open. [PRD validation](../prd-tenants-2026-06-02/validation-report.md)
+- **Rule:** Tenants owns whole-string localized domain copy. Parameterized resources use indexed .NET composite formatting, with the same meaning for each argument index in every culture. A copy control receives only the exact value and identifier kind positively approved by its authorized surface. The BFF maps receipts and previews to support-safe fields before display.
+- **Open audit conformance issue.** The [PRD](../prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#L363) excludes proof-only fields from rendered component inputs. The [query gateway](../../../src/Hexalith.Tenants.UI/Services/Gateways/TenantQueryGateway.cs#L1272-L1289) retains command correlation and aggregate sequence only for `UserRemovedFromTenant`. The [audit page](../../../src/Hexalith.Tenants.UI/Components/Pages/TenantAuditPage.razor#L222) passes those rows to the server-side grid. The [serialization test](../../../tests/Hexalith.Tenants.UI.Tests/Services/Gateways/TenantQueryGatewayTests.cs#L1073-L1109) checks JSON redaction. It does not establish compliance at the component boundary. No browser disclosure was established.
 - **Configuration:** Apply deployment display policy in the BFF before browser-facing composition. Every key must match the exact display-safe set. Ordinary callers also require an ordinal prefix grant. Administrators bypass only the prefix check. Missing or malformed policy withholds configuration for everyone. The authorized API preserves the full consumer contract. [Configuration read policy](../../../docs/tenant-configuration-read-policy.md)
 
 ### AD-10 - Memories Is Search-As-Index-Only [ADOPTED]
@@ -169,7 +173,10 @@ Tenants Management UI is a **FrontComposer-composed domain UI**: FrontComposer o
 - **Unresolved attempts.** Continue tracking the original message until terminal evidence or an operation-specific end to local tracking. A membership projection timeout changes the displayed outcome to `UnableToVerify`. Add-member, change-role and remove-member keep the lease and the original recovery handle, including across read-only navigation. [Membership recovery](../../../docs/quickstart.md#ui-membership-projection-wait)
 - **Ending local tracking.** Enable, disable, set-configuration and remove-configuration can release their own lease on explicit abandonment or expiry of their bounded retention period. Set-configuration holds its lease while the local dispatch is running, even if its retention window expires. Remove-configuration invalidates outstanding local work before releasing its lease so a late completion cannot affect a newer attempt. The remote outcome stays unknown. [Set-configuration release](../../../src/Hexalith.Tenants.UI/Components/Tenants/Configuration/SetTenantConfigurationFlow.razor) · [Remove-configuration release](../../../src/Hexalith.Tenants.UI/Components/Tenants/Configuration/RemoveTenantConfigurationFlow.razor)
 - **Recovery after release.** Ending local tracking neither cancels nor resends the remote command. Authorized reads and audit remain available subject to their own evidence rules. A late result belongs to the original attempt. Before a subsequent write, obtain current authoritative evidence for that action, repeat its admission checks and review a new preview wherever required. Give the new attempt its own message ID. [Lifecycle decision](../tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-disable-or-enable-tenant-with-complete-preview-plan.md) · [Configuration set](../tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-set-namespaced-configuration-with-complete-preview-plan.md) · [Configuration removal](../tickets/epic-tenant-onboarding-lifecycle-and-configuration/tickets/story-remove-configuration-key-with-complete-preview-plan.md)
-- **Confirmation.** Require the command-specific postcondition on an authoritative read and qualifying evidence beyond the pre-submit baseline. Use `already applied` only when the operation explicitly defines that outcome and authoritative evidence establishes it. Examples include an authorized same-role NoOp and a `UserNotInTenant` removal rejection followed by a fresh read proving the target is absent. Both describe the observed state without attributing a change to this attempt. `UpdateTenant` emits `TenantUpdated` even for identical metadata. If the submitted values already matched the baseline, confirmation requires matching tenant detail and qualifying audit evidence attributable to this attempt. Without that audit evidence, matching values and an unrelated version advance leave the outcome `unable to verify`. [Metadata confirmation](../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantUpdateMetadataCommandSnapshot.cs) · [Same-value regression cases](../../../tests/Hexalith.Tenants.UI.Tests/State/TenantUpdateMetadataCommandSnapshotTests.cs) · [Removal rejection and re-query](../../../tests/Hexalith.Tenants.UI.Tests/State/TenantRemoveMemberCommandSnapshotTests.cs)
+- **Confirmation.** Require the command-specific postcondition on an authoritative read and qualifying evidence beyond the pre-submit baseline. Use `already applied` only when the operation explicitly defines that outcome and authoritative evidence establishes it. Examples include an authorized same-role NoOp and a `UserNotInTenant` removal rejection followed by a fresh read proving the target is absent. Both describe the observed state without attributing a change to this attempt. [Removal rejection and re-query](../../../tests/Hexalith.Tenants.UI.Tests/State/TenantRemoveMemberCommandSnapshotTests.cs)
+- **Metadata edits.** `UpdateTenant` emits `TenantUpdated` even for identical metadata. If the submitted values already matched the baseline, confirmation requires matching tenant detail and qualifying audit evidence attributable to this attempt. Without that audit evidence, matching values and an unrelated version advance leave the outcome `unable to verify`. [Metadata confirmation](../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantUpdateMetadataCommandSnapshot.cs) · [Same-value regression cases](../../../tests/Hexalith.Tenants.UI.Tests/State/TenantUpdateMetadataCommandSnapshotTests.cs)
+- **Membership changes.** For an add, role change or removal, require a current authoritative tenant detail read showing the intended result. The tracked attempt must have event evidence (`EventsStored`, `EventsPublished` or completion with a positive event count). Preserve that evidence across later status reads. A completion with no event count cannot establish it alone. Use the [shared membership check](../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantMembershipCommandProvenance.cs) for ordered advancement beyond the captured baseline, including its one-way transition from a legacy version to a tenant sequence. A regression or arbitrary change between opaque versions cannot confirm a write. [Regression cases](../../../tests/Hexalith.Tenants.UI.Tests/State/TenantAddMemberCommandSnapshotTests.cs#L80-L99)
+- **Removal confirmation.** The [removal snapshot](../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantRemoveMemberCommandSnapshot.cs#L314-L339) also requires the projection to reach the committed sequence for this attempt. When the baseline is ordered, the committed sequence must exceed it. Verify the receipt separately.
 - **High-impact actions.** Before opening the preview, dispatching or retrying delivery, recheck caller authority, projection freshness under AD-8, input validity, required gateway capabilities, circuit and aggregate admission, and a measured viewport that can show the complete safety context. For lifecycle and configuration controls, check reflected authority first. When it is missing or indeterminate, show the permission reason and withhold tenant freshness, state and domain outcomes. At dispatch and retry, also match the reviewed preview to the current target and consequences. Phone layouts are read-only for these actions. An unknown or unsafe measurement, including after resize, blocks the write and displays the reason. Authorized read-only triage and status lookup remain available. [Responsive requirements](../prd-tenants-2026-06-02/prd-tenants-2026-06-02.md) · [Member removal](../../../src/Hexalith.Tenants.UI/Components/Tenants/Members/RemoveTenantMemberFlow.razor) · [Administrator controls](../../../src/Hexalith.Tenants.UI/Components/Pages/GlobalAdministratorsPage.razor)
 - **Recovery:** First-member bootstrap requires an active tenant with no prior membership. Restoring an owner on a previously populated, ownerless tenant requires a global administrator. Removing the last tenant owner carries a warning and additional confirmation. Independently, verified global-administrator standing of the target member also requires elevated confirmation, even when other owners remain. Show unresolved platform standing as unknown. The removal changes tenant membership only. Removing platform authority is a separate governance command, and the domain prohibits removing the last global administrator. [Member removal requirements](../../../docs/tenants-ui-remove-user-from-tenant-journey-spec.md#32-cases-requiring-elevated-friction)
 - **Proof:** For a correction, verify the exact attempt and its committed sequence. Confirm only when a fresh, ordered projection of the same aggregate reaches or exceeds that sequence and shows the intended effect. Keep the original receipt. Tenant correction reports `MissingSupport` for pairing and clears the pair. Governance may link two receipts only after reauthorization in the originating circuit and independent protected evidence for the source and corrective attempt. For member removal, show the tenant, target and current role with the other seven [required preview facts](../../../docs/tenants-ui-remove-user-from-tenant-journey-spec.md#21-preview-content-enumerated-exactly). Require proof capability before dispatch and stable, complete evidence for the exact attempt and sequence before exposing the receipt. A confirmed local change can outlive an inconclusive audit read. [Correction contracts and acceptance](../prd-tenants-2026-06-02/prd-tenants-2026-06-02.md)
@@ -184,7 +191,7 @@ Tenants Management UI is a **FrontComposer-composed domain UI**: FrontComposer o
 
 - **Binds:** NFR-1..NFR-5, container deployment, configuration, secrets, health, telemetry, and replica count.
 - **Prevents:** embedding secrets, treating UI memory as durable truth, shipping bespoke observability, or scaling InteractiveServer with incompatible key/session/cursor assumptions.
-- **Rule:** externalize configuration and secrets; consume shared health, telemetry, and non-root SDK-container defaults; keep persistent truth outside the UI host; and do not scale InteractiveServer beyond one replica until shared DataProtection, circuit/session routing, and cursor durability are verified. Both public REST and domain hosts require valid Production OIDC at startup. Run all four hosted suites in the conformance table on one Tenants revision with its shipping packages.
+- **Rule:** externalize configuration and secrets; consume shared health, telemetry, and non-root SDK-container defaults; keep persistent truth outside the UI host; and do not scale InteractiveServer beyond one replica until shared DataProtection, circuit/session routing, and cursor durability are verified. Both public REST and domain hosts require valid Production OIDC at startup. Run the four hosted route suites on one Tenants revision with its shipping packages. Require independent evidence for the catalog owner profile.
 - **Executable host provenance.** In disposable package-mode CI, select the EventStore host commit declared by Builds for the shipping EventStore version. Require that checkout to match the producer commit in the restored `Hexalith.EventStore.Aspire` package. Verify the AppHost package hash against the restore. For AppHost, domain, API and UI, record each runtime target, manifest SHA-256 and verified package identities. [Host selection](../../../scripts/prepare-bootstrap-compatibility.sh) · [Package and runtime verification](../../../scripts/prepare-source-catalog-profile.py)
 
 ### AD-15 - Downstream Access Requires a Verified Consumer Checkpoint [ADOPTED]
@@ -195,29 +202,33 @@ Tenants Management UI is a **FrontComposer-composed domain UI**: FrontComposer o
 
 ### Conformance and qualification, 20 November 2026
 
+**Updated 30 December 2026.** The table lists current checks. The dated results below apply only to the candidates tested.
+
 The direct REST client and protected search cursor implement the July transport and paging decisions. Platform ownership of orchestration remains the target. The repository AppHost still composes the local topology. The standalone UI still lacks shared health and OpenTelemetry wiring. Keep it single-replica pending verified shared Data Protection, circuit routing and cursor durability.
 
 Both the public REST and domain hosts validate Production OIDC before serving. Require an HTTPS authority and discovery, expected issuer and audience, and an explicit asymmetric signing algorithm. Development signing keys are refused in Production. The UI host uses server-side OIDC sign-in and relays the caller's token. [Production authentication settings](../../../docs/production-auth-readiness.md)
 
 | Qualification check | Owner | Acceptance evidence |
 | --- | --- | --- |
-| Hosted release qualification | Release owner | Require `rest` (cold bootstrap and authenticated REST), `persisted` (worker-backed delivery and persisted state), `anonymous-ui` (access denial) and `authenticated-ui` (authorized browser flows) on the same candidate and shipping package set. Verify the EventStore producer, restored packages and runtime manifests as required by AD-14. All four jobs passed for Tenants `9196587b`, including their package provenance checks. [Candidate evidence](../sprint-change-proposal-2026-11-21/sprint-change-proposal-2026-11-21.md) |
+| Hosted release qualification | Release owner | Require `rest` (cold bootstrap and authenticated REST), `persisted` (worker-backed delivery and persisted state), `anonymous-ui` (access denial) and `authenticated-ui` (authorized browser flows) on the same candidate and shipping package set. Verify the EventStore producer, restored packages and runtime manifests as required by AD-14. |
+| Catalog ownership | Tenants integration owner | Run the separate `catalog-owner` profile. The [owner test](../../../tests/Hexalith.Tenants.IntegrationTests/SourceCatalogOwnerProfileTests.cs#L25-L49) checks the committed catalog across four hosts. It also checks bootstrap, persisted effects and REST reads. Record this evidence separately from the four hosted route results. [Profile registry](../../../scripts/run-product-integration.py#L24-L28) · [Qualification guide](../../../docs/development-route-catalog.md#L89) |
 | First access-enforcing consumer | Consumer deployment owner | Demonstrate authorized history access, durable shared state and correct access after a delayed removal and restart. |
 | Deployed identity | Deployment owner | Verify real issuer, audience, discovery TLS, ingress and key rotation. Record redacted evidence. |
 | Tenant-index capacity | Deployment owner | Measure index size, write contention and update latency at representative load. Preserve the same index version for equivalent replayed state. Revisit partitioning when deployed measurements justify it. |
+
+**November evidence.** All four hosted route suites passed for Tenants `9196587b`, including their package provenance checks. [Candidate evidence](../sprint-change-proposal-2026-11-21/sprint-change-proposal-2026-11-21.md)
 
 The September audit-grid reference run passed for 500 entries and 50-row pages. The approved p75/p95 budgets are 2.5/4.0 seconds for initial render, 1.5/3.0 seconds for results and 200/500 milliseconds for feedback. Qualify the release candidate on the dedicated environment and repeat after relevant audit query, BFF, grid or paging changes. The audit-grid result and tenant-index capacity check measure different workloads. [Performance contract](../tickets/epic-audit-evidence-and-corrective-recovery/evidence/story-5-1-performance-decision.md) · [November audit](../sprint-change-proposal-2026-11-20/sprint-change-proposal-2026-11-20.md) · [Open owner checks](../archive-v6/sprint-status.yaml)
 
 ### Deferred Decisions
 
-- Complete all-users inventory only after an authorization-scoped backend query exists.
+- Tenants UI can offer an all-users inventory only after the API provides an authorization-scoped query.
 - Replace approved fallbacks when FrontComposer ships reusable equivalents.
 - Expose freshness `aging` only when EventStore provides the necessary projection metadata on the wire.
 - Revisit multi-replica cursor durability when shared DataProtection/cursor durability lands.
 - Remove the repository-owned AppHost when a platform/composing host owns the full Tenants topology.
-- Reconcile `_bmad-output/project-context.md` with AD-13 and the governing domain-module boundary in a separately authorized project-context update.
 - Claim RTL/WCAG 2.2 only after the pinned Fluent/FrontComposer behavior is verified.
-- Any future sensitive-value reveal needs its own approval and audited display policy. AD-9 governs current configuration display.
+- Tenants UI must obtain separate approval and an audited display policy before revealing sensitive values. AD-9 governs current configuration display.
 
 ## Project Context Analysis
 
@@ -267,9 +278,8 @@ verbatim) — translating directly into a **shared typed UI truth-state model**.
 - Complexity level: **HIGH.** Drivers: eventual-consistency correctness as the core
   thesis; a 5-dimension truth-state model with casing-significant canonical vocabularies
   for badges, lifecycle, feedback, reasons, freshness and audit (AD-7) and a strict
-  non-collapse invariant; role-scoped multi-tenant authorization reflection; a heavy,
-  partly-missing external dependency (FrontComposer) gating even the MVP; first-class
-  a11y/l10n/responsive-fail-closed; hard support-safety rules.
+  non-collapse invariant, role-scoped authorization, FrontComposer dependencies,
+  accessibility, localization, responsive controls and support-safe evidence.
 - Implemented architectural surface: the **Blazor InteractiveServer UI host** plus shell
   composition, query and command gateways, typed lifecycle/truth snapshots,
   authorization reflection, localization, and domain UI components over FrontComposer.
@@ -279,8 +289,8 @@ verbatim) — translating directly into a **shared typed UI truth-state model**.
 - **Consume-only backend (fixed):** six read categories (`GET /api/tenants`,
   `/api/tenants/{tenantId}`, `/api/tenants/{tenantId}/users`, `/api/users/{userId}/tenants`,
   `/api/tenants/{tenantId}/audit`, `/api/global-administrators`, with governance audit at `/api/global-administrators/audit`) + `POST /api/v1/commands` +
-  `GET /api/v1/commands/status/{messageId}`. No new endpoints; receipts/previews/
-  status, receipts, and previews assembled server-side in the BFF from safe read-model fields.
+  `GET /api/v1/commands/status/{messageId}`. The server-side BFF assembles receipts and previews
+  from approved read-model fields without adding endpoints.
 - **FrontComposer owns shared UI.** Per repo domain-
   boundary policy, missing shared UI capability belongs in FrontComposer, not Tenants.
   The June 5 Story 1.0 spike recorded that `FC-LYT`, `FC-CMD`,
@@ -296,9 +306,9 @@ verbatim) — translating directly into a **shared typed UI truth-state model**.
   cursor/pinning/list-state capability as a FrontComposer concern.
 - **Fluent UI Blazor 5.1.0** — exact token/component/ARIA names
   verified against the pinned package at build; none asserted available without check.
-- **Build baseline, 21 November 2026.** Tenants targets `net11.0` with SDK 11.0.100 and Aspire AppHost SDK 17.0.0. The default package build inherits the EventStore family from Builds and selects McpCli 3.0.0 in Tenants. Source debugging is opt-in. [SDK](../../../global.json) · [Tenants build properties](../../../Directory.Build.props) · [Central package catalog](../../../references/Hexalith.Builds/Props/Directory.Packages.props)
-- **Catalog revisions.** Tenants `f15f6170` records Builds `a8e2ae29`, which defaults to EventStore 5.3.1, FrontComposer 6.0.0 and Memories 4.0.0. That revision lacks the release declaration required by host selection. The refreshed Builds checkout `e1380b8` selects EventStore 5.4.0, FrontComposer 6.0.1 and Memories 4.1.0 and supplies the declaration. Qualify each candidate with its recorded Builds revision under AD-14. [Refreshed catalog](https://github.com/Hexalith/Hexalith.Builds/blob/e1380b813b230022db0b8656ac3a0480e57c07e8/Props/Directory.Packages.props) · [Release declarations](https://github.com/Hexalith/Hexalith.Builds/blob/e1380b813b230022db0b8656ac3a0480e57c07e8/Props/release-declarations.json)
-- **Dapr profile.** The pulled Builds catalog declares runtime 1.19.2 and CLI 1.19.1. The Tenants authenticated-routes job installs runtime 1.18.7 and CLI 1.18.2. Record the pair exercised by the candidate when reporting hosted results. [Builds runtime qualification](https://github.com/Hexalith/Hexalith.Builds/blob/e1380b813b230022db0b8656ac3a0480e57c07e8/docs/dapr-runtime-1.19.2.md) · [Tenants CI](../../../.github/workflows/ci.yml)
+- **Build baseline, 30 December 2026.** Tenants targets `net11.0`. [global.json](../../../global.json) selects SDK 11.0.101 with latest-patch roll-forward. The [AppHost](../../../src/Hexalith.Tenants.AppHost/Hexalith.Tenants.AppHost.csproj#L1) selects Aspire AppHost SDK 17.0.2. Source debugging is opt-in.
+- **Package selection.** [Tenants build properties](../../../Directory.Build.props) import the Builds catalog for EventStore, McpCli, FrontComposer, Memories and PolymorphicSerializations. For each candidate, verify its recorded Builds revision and restored packages. The [catalog at the reviewed gitlink](https://github.com/Hexalith/Hexalith.Builds/blob/1d72b6423af72badf922eec5fa673f1051e550dd/Props/Directory.Packages.props) selects EventStore 8.1.0, McpCli 6.0.6, FrontComposer 6.6.2 and Memories 4.6.0. A different local checkout cannot establish the shipped versions.
+- **Runtime evidence.** Record the Dapr runtime and CLI versions exercised by each candidate. The [November validation](../architecture-tenants-2026-11-20/validation/2026-11-21/validation-report.md) describes the earlier catalog and hosted runs.
 - **Identity.** Canonical public tenant IDs are 1–64 ASCII letters, digits or hyphens, with alphanumeric endpoints. Normalize to lowercase without trimming. User IDs retain their literal identity. Duplicate canonical grants, malformed grants and the reserved public tenant `system` fail closed. The client supplies the operation’s declared scope. The receiving service verifies it against the catalog. Internal stream identities stay private. [Identity and scope rules](../../../docs/production-auth-claim-contract.md)
 
 - **Async, eventually-consistent integration:** commands return `202` + correlationId;
@@ -327,9 +337,7 @@ verbatim) — translating directly into a **shared typed UI truth-state model**.
    InteractiveServer circuit-reconnect re-derivation.
 4. **Support-safety / privacy (§10)** — no tokens, payloads, correlation-ids, raw metadata,
    or PII in any surface/log/receipt/copy; safe localized rejection text only.
-5. **Accessibility (WCAG 2.1 AA; conditional 2.2)** — no-color-only, live-region politeness
-   (assertive reserved for failures), complete-or-exit every workflow; non-removable even
-   under fallback.
+5. **Accessibility.** Retain WCAG 2.1 AA, non-color cues, live-region announcements and a way to complete or exit every workflow, including fallback flows. WCAG 2.2 remains conditional. See [process patterns](#process-patterns) for the open announcement decision.
 6. **Localization** — Tenants owns whole-string domain resources with indexed composite-format arguments. FrontComposer owns shell copy (AD-9).
 7. **Canonical state vocabularies (CP-10)** — verbatim, casing-significant; a single shared
    enumeration source across components.
@@ -394,7 +402,7 @@ dotnet new blazor -n Hexalith.Tenants.UI -o src/Hexalith.Tenants.UI \
 
 **Architectural Decisions Provided by Starter:**
 
-**Language & Runtime:** C# / .NET 11 (`net11.0`, SDK `11.0.100`), `Microsoft.NET.Sdk.Web`;
+**Language & Runtime:** C# / .NET 11 (`net11.0`, [SDK selection](../../../global.json)), `Microsoft.NET.Sdk.Web`;
 Nullable + ImplicitUsings + `TreatWarningsAsErrors` + `ConfigureAwait(false)` per repo props.
 
 **UI / Styling:** Microsoft Fluent UI Blazor v5 (`5.1.0`) from the central package catalog; semantic theme roles, no bespoke palette; Fluent type ramp /
@@ -408,10 +416,9 @@ no equivalent (governance allowlist in `DomainUiFluentConformanceTests`). See
 `sprint-change-proposal-2026-06-18-fluent-only-components-and-styles.md`.
 
 **Shell / Composition:** Hexalith.FrontComposer.Shell — shell layout (FC-LYT), navigation from
-registered domain manifests, projection DataGrid (FC-TBL), command dispatch, theming. Consumed
-via the Shell's registration extensions + a Tenants domain manifest + projection routing (exact
-`AddHexalithFrontComposer*` / registry / route API names to be confirmed against the Shell source
-in the integration spec).
+registered domain manifests, projection DataGrid (FC-TBL), command dispatch and theming.
+The [UI host](../../../src/Hexalith.Tenants.UI/Program.cs#L25-L30) calls `AddHexalithFrontComposerQuickstart`
+and registers `TenantsFrontComposerDomain` through `AddHexalithDomain`.
 
 **State Management:** typed immutable Tenants snapshots and lifecycle models under `State/`;
 FrontComposer owns shell state, while Tenants owns domain truth state under AD-4 and AD-7.
@@ -510,7 +517,7 @@ existing projections only.
 
 - **Render mode:** Blazor **InteractiveServer**; components kept render-mode-agnostic where
   practical to preserve a future Auto option. Root composes `FluentProviders` + the FrontComposer
-  shell. *(Reconcile the UX `EXPERIENCE.md` "Auto" assumption to InteractiveServer.)*
+  shell. InteractiveServer supersedes the earlier UX assumption of Auto.
 - **Shell composition:** compose `Hexalith.FrontComposer.Shell` and register exactly one
   `/tenants` shell entry. The workspace owns Tenants and Users tabs/scope modes; tenant detail,
   Global Administrators, and Audit remain contextual or policy-gated routes (AD-1 and AD-2).
@@ -525,7 +532,7 @@ existing projections only.
 
 - **UI host and orchestration.** Tenants publishes the InteractiveServer SDK container `tenants-ui`. The repository AppHost currently wires the UI, public API, domain, EventStore, Memories and identity provider. AD-13 assigns long-term topology ownership to the composing platform.
 - **Identity and operations.** Configure the UI's OIDC client separately from the REST and domain hosts' bearer validation. Shared health and telemetry integration on the standalone UI and the scaling evidence in AD-14 are outstanding.
-- **Release.** Package-mode Release qualification uses the four hosted profiles in the November conformance table. Local builds, unit suites and restored manifests provide separate evidence.
+- **Release.** Keep the four shipping-package route results and the mandatory `catalog-owner` result distinct. Apply AD-14 and verify the [host selection for each profile](../../../scripts/prepare-source-catalog-profile.py#L389-L405). Local builds, unit suites and restored manifests provide separate evidence.
 
 ### Decision Impact Analysis
 
@@ -536,7 +543,7 @@ existing projections only.
 3. Add initial command flows for FR-10/11/13/14.
 4. Add high-impact, audit, and recovery flows for FR-12/15-17/19/20-25.
 
-The BFF now implements AD-6. Current release and deployment responsibilities are recorded in the [November conformance table](#conformance-and-qualification-20-november-2026).
+The BFF implements AD-6. Use the [qualification table](#conformance-and-qualification-20-november-2026) for required checks and the [initiative handoff](../initiative-tenants.md#deployment-handoff) for deployment status.
 
 **Cross-Component Dependencies:**
 The **typed truth-state model**, **canonical-vocabulary library**, **BFF query/command gateway**,
@@ -554,9 +561,8 @@ remains FrontComposer-owned future work.
   (2026-06-05; see `_bmad-output/initiative-tenants/tickets/epic-trustworthy-tenant-discovery-and-access-review/evidence/story-1-0-spike-note-2026-06-05.md`).
 - ✅ Resolve the **FC-TBL grid decision** before Story 1.2 tenant-list implementation — closed by
   Story 1.2 with Tenants-specific grid/table composition.
-- ✅ Correct the **ULID-vs-string** spec discrepancy; reconcile the UX **"Auto"** assumption to
-  InteractiveServer; resolve the **Users-nav IA** to "contextual." Epic 1 implementation follows
-  all three.
+- ✅ Use string tenant and user IDs, InteractiveServer and the Users workspace tab for lookup.
+  Member rows also offer contextual navigation to Users (AD-2).
 
 ## Implementation Patterns & Consistency Rules
 
@@ -565,7 +571,7 @@ remains FrontComposer-owned future work.
 **Critical conflict points:** ~10 areas where agents building surfaces could diverge — most
 dangerously the **canonical state vocabularies**, **localization keys**, **automation selectors**,
 the **tenant-list presentations**, and the **command-confirmation flow**. C# language/style is **not
-re-stated** here — it is governed by `project-context.md` (file-scoped namespaces, Allman,
+re-stated** here — it is governed by [repository guidance](../../../AGENTS.md) (file-scoped namespaces, Allman,
 `_camelCase` fields, `I`-prefix, `Async` suffix, namespace=folder, no copyright headers,
 `ConfigureAwait(false)`, central package versions, `.slnx` only) and inherited verbatim.
 
@@ -616,7 +622,7 @@ E2E in its own tier.
   through `Resources/`, never hand-typed at call sites.
   Casing is significant — badge `audit pending` vs state-machine `audit_pending` stay distinct; **no
   agent unifies them**. The library is the single source.
-- **Timestamps:** absolute, culture-formatted, monospace; **never relative-only**.
+- **Timestamps.** Show absolute times. Localize formatting except for audit grid and receipt timestamps, which use invariant `yyyy-MM-dd HH:mm:ss UTC` after UTC conversion. Localize the surrounding labels. Conversion cannot repair missing or invalid wire evidence. [Approved audit rules](../../../docs/tenants-ui-audit-evidence-and-compensating-recovery-spec.md#L42-L47)
 - **Identifiers.** Display tenant and user IDs as strings. Copy the complete approved literal only after the authorized surface approves its kind and value (AD-9). Public tenant routes use the canonical tenant ID (AD-6).
 - **Truth-state shape:** every status = `{ token + freshness + absolute-timestamp + accessible-name }`;
   color never the sole carrier (icon + text always present).
@@ -627,7 +633,7 @@ E2E in its own tier.
   BFF gateways/composition services. The **non-collapse invariant is enforced by the state model** —
   `accepted`, `confirmed`, and `audit available` are distinct fields and never overwrite the last
   confirmed projection with in-flight intent.
-- **Command confirmation (D2).** A status update, refresh or notification can trigger an authoritative re-query. For ordinary commands require the intended postcondition plus qualifying evidence beyond the baseline. An identical metadata edit also requires audit proof for this attempt (AD-12). Corrections require the fresh, ordered projection of the same aggregate to reach the verified attempt's committed sequence and show its intended effect. Receipt availability follows its own proof contract (AD-12).
+- **Command confirmation (D2).** A status update, refresh or notification can trigger an authoritative re-query. Apply the operation-specific rules in AD-12. For membership changes require the postcondition, tracked event evidence and ordered projection progress. Removal also requires reaching the committed sequence. An identical metadata edit also requires audit proof for this attempt (AD-12). Corrections require the fresh, ordered projection of the same aggregate to reach the verified attempt's committed sequence and show its intended effect. Receipt availability follows its own proof contract (AD-12).
 - **Idempotency.** Allocate one ULID `messageId` per command attempt and reuse it for an eligible delivery retry and status lookup. Correlation is protected matching evidence and remains server-side.
 
 ### Process Patterns
@@ -635,9 +641,8 @@ E2E in its own tier.
 - **Tenant-list presentation.** Render `Ready` rows and route `Loading`, `Empty`, `FilteredEmpty`, `Error`, `Unauthorized`, `Stale`, `Degraded` and `SearchPageEmpty` through the shared list-state presentation (AD-7). Offer reset for filtered results, refresh for stale data, and the available actions for degraded data. A search page with no visible hits says nothing about the complete tenant list.
 - **Preview eligibility.** Validate inputs, authority and freshness before opening any consequence preview. For high-impact actions, apply AD-12 at preview, dispatch and delivery retry. Recheck measured viewport safety after resize and display the reason whenever required safety context cannot fit.
 - **Error and rejection handling.** Select a localized reason and a named recovery action for each failure under the API recovery rules. Offer forward corrections. Keep undo, rollback, hidden edits, raw problem details, payloads and stack traces out of operator-facing recovery copy.
-- **Live-region politeness:** bound to a **dedicated announcement-intent field**, never derived from
-  `BadgeColor`/`MessageBarIntent`; `assertive` reserved for rejection/failure/`unable to verify`/
-  `degraded`/destructive-block; else `polite`; **never announce success before projection confirm**.
+- **Live-region politeness.** Use announcement intent independently of color or visual severity. Use assertive announcements for rejection, failure, inability to verify and destructive blockers. Use polite announcements for routine progress. Never announce success before projection confirmation.
+- Product and UX still need to resolve the [announcement rule for degraded reads](#architecture-validation-and-handoff).
 - **Focus:** every modal/preview traps focus; `Esc`/cancel is a **safe non-committing** escape; focus
   **returns to the launching control** on close/cancel/submit/failure.
 
@@ -659,7 +664,7 @@ confirmation, audit unavailable, last-owner warning, permission-missing, command
 projection-pending, focus escape/cancel no-commit, and data unavailable but not authorization-denied)
 keyed on `data-testid`; a guard test fails any surface that references a raw state literal instead of
 the Vocabulary library. Command-flow tests must show that a retained attempt blocks siblings on the same aggregate while another aggregate can proceed. Exercise the operation-specific release and recovery rules in AD-12.
-Pattern changes are recorded here + in `project-context.md`.
+Record shared pattern changes here and keep the [repository guidance](../../../AGENTS.md) consistent.
 
 ### Pattern Examples
 
@@ -705,11 +710,11 @@ tenants/
 
 ### Architectural Boundaries
 
-**API boundary (the trust edge):** the `Services/Gateways/` are the **only** egress to the backend
-— caller-scoped generated Tenants REST reads (AD-6) plus EventStore `POST /api/v1/commands` and
-`GET /api/v1/commands/status/{messageId}`; projection notification is a nudge only. The
-**browser never calls the backend** and never holds a token (InteractiveServer, D1). No new backend
-endpoints (NFR-5).
+**API boundary.** Only server-side gateways and their collaborators contact the backend.
+They invoke caller-scoped Tenants REST reads (AD-6), EventStore command submission and status
+lookup, and Memories candidate search (AD-10). Only Tenants reads establish row truth.
+Projection notifications trigger re-query only. The browser never calls those services directly
+or receives the backend bearer token.
 
 **Component boundary:** components render typed snapshots and may call the injected BFF
 composition/gateway contracts; they never create backend clients or call Tenants, EventStore, or
@@ -730,17 +735,19 @@ approved fallbacks (FC-AUD/FC-CNS), per the domain-boundary policy.
 
 ### Requirements to Structure Mapping
 
-| Feature group (FRs) | Lives in | Phase |
-|---|---|---|
-| 7.1 Discovery & Triage (FR-1..4) | `Components/Pages/TenantsWorkspace`, `Components/Users/*` | 2a |
-| 7.2 Detail & Config view (FR-5..7) | `Components/Pages/TenantDetailPage`, `Components/Tenants/TenantConfigurationView` | 2a |
-| 7.3 Member & Access review (FR-8..9) | `Components/Tenants/Members/MemberAccessReview` | 2a |
-| 7.4 Member & Role mgmt (FR-10..12) | `Components/Tenants/Members/{AddUser,ChangeRole,RemoveUser}Flow` | 2b/2c |
-| 7.5 Lifecycle (FR-13..15) | `Components/Tenants/{CreateTenant,EditTenantMetadata,DisableEnableTenant}Flow` | 2b/2c |
-| 7.6 Configuration mgmt (FR-16..17) | `Components/Tenants/TenantConfigurationView` (edit) | 2c |
-| 7.7 Global-admin governance (FR-18..19) | `Components/Pages/GlobalAdministratorsPage`, `State/GlobalAdministrators/*` | 2a/2c |
-| 7.8 Audit trail & evidence (FR-20..23) | `Components/Pages/TenantAuditPage` and `Components/Tenants/Audit/{AuditDataGrid,AuditEvidenceReceipt,AuditAvailabilityState}` | 2c |
-| 7.9 Compensating recovery (FR-24..25) | `Components/Tenants/Audit/CorrectionStartPanel` plus `State/TenantAudit/TenantCorrection*` models | 2c |
+Paths below are relative to [the UI host](../../../src/Hexalith.Tenants.UI/). AD-3 through AD-5 and AD-11 apply across all surfaces.
+
+| Feature group (FRs) | Main component or folder | Governing decisions | Phase |
+|---|---|---|---|
+| 7.1 Discovery & Triage (FR-1..4) | `Components/Pages/TenantsWorkspace.razor`, `Components/Users/` | AD-1, AD-2, AD-6, AD-10 | 2a |
+| 7.2 Detail & Config view (FR-5..7) | `Components/Pages/TenantDetailPage.razor`, `Components/Tenants/TenantConfigurationView.razor` | AD-6, AD-8, AD-9 | 2a |
+| 7.3 Member & Access review (FR-8..9) | `Components/Tenants/Members/MemberAccessReview.razor` | AD-6, AD-7, AD-8 | 2a |
+| 7.4 Member & Role mgmt (FR-10..12) | `Components/Tenants/Members/` — `AddTenantMemberFlow`, `ChangeTenantMemberRoleFlow`, `RemoveTenantMemberFlow` | AD-7, AD-8, AD-12, AD-15 | 2b/2c |
+| 7.5 Lifecycle (FR-13..15) | `Components/Tenants/CreateTenantFlow.razor`, `Components/Tenants/Metadata/EditTenantMetadataFlow.razor`, `Components/Tenants/Lifecycle/` | AD-8, AD-12 | 2b/2c |
+| 7.6 Configuration mgmt (FR-16..17) | `Components/Tenants/Configuration/` — `SetTenantConfigurationFlow`, `RemoveTenantConfigurationFlow` | AD-8, AD-9, AD-12 | 2c |
+| 7.7 Global-admin governance (FR-18..19) | `Components/Pages/GlobalAdministratorsPage.razor`, `State/GlobalAdministrators/` | AD-6, AD-8, AD-12 | 2a/2c |
+| 7.8 Audit trail & evidence (FR-20..23) | `Components/Pages/TenantAuditPage.razor`, `Components/Tenants/Audit/` | AD-2, AD-7, AD-9 | 2c |
+| 7.9 Compensating recovery (FR-24..25) | `Components/Tenants/Audit/` — `CorrectionStartPanel`, `TenantCorrectionStartPanel`, `GlobalAdministratorCorrectionPanel` and `State/TenantAudit/` | AD-7, AD-9, AD-12 | 2c |
 
 **Cross-cutting concerns → location:** truth/lifecycle/audit models → `State/`; query and command
 egress → `Services/Gateways/`; support safety → `Services/SupportSafety`; localization →
@@ -760,6 +767,8 @@ flowchart LR
     UI -->|conditional read| API["tenants-api"]
     API -->|caller-authorized query| ES["EventStore"]
     UI -->|command or status| ES
+    UI -->|search| Memories["Memories search index"]
+    Memories -->|candidate IDs only| UI
     ES --> Domain["Tenants handlers and projections"]
     Domain -->|committed events| Consumer["Consumer-owned checkpoint"]
     Consumer -->|repair from authorized history| ES
@@ -784,13 +793,16 @@ Command acceptance starts tracking. The UI re-queries the authoritative projecti
 
 ## Architecture Validation and Handoff
 
-The canonical decisions cover the 25 functional requirements across Phases 2a–2c. Direct read transport, protected search continuation and aggregate-scoped command admission are implemented. Use the [revised PRD and addendum](../prd-tenants-2026-06-02/prd-tenants-2026-06-02.md) for operation-specific acceptance and the [November conformance table](#conformance-and-qualification-20-november-2026) for outstanding release and rollout evidence.
+**Approved for Tenants on 31 December 2026.** The requester approved the 30 December architecture revision and the [independent writer and operator authority design](../../../docs/decisions/independent-writer-and-operator-authority.md#status). The open conformance questions and deployment checks below still require separate decisions or evidence.
+
+The canonical decisions cover all 25 functional requirements across Phases 2a–2c. Direct REST reads, protected search continuation and aggregate-scoped command admission are implemented. Use the [PRD](../prd-tenants-2026-06-02/prd-tenants-2026-06-02.md) and [addendum](../prd-tenants-2026-06-02/addendum.md) for acceptance. The [initiative handoff](../initiative-tenants.md#deployment-handoff) records the deployment checks and the skipped performance job on the December 4 release.
 
 | Remaining architecture question | Closure condition |
 | --- | --- |
-| Server-component audit data (AD-9) | Align the grid input with the approved PRD boundary, or obtain an explicit boundary change and verify it. Keep proof-only identifiers out of rendered output, clipboard, client serialization and logs. |
+| Server-component audit data (AD-9) | Tenants UI must keep [removal proof matching](../../../src/Hexalith.Tenants.UI/State/TenantCommands/TenantRemoveMemberCommandSnapshot.cs#L438-L446) server-side and pass only approved fields to the grid, or obtain explicit approval to revise the boundary. Verify component inputs, rendered output, announcements, clipboard, serialization and logs separately. |
+| Degraded reads | [Experience guidance](../ux-tenants-2026-06-02/EXPERIENCE.md#L152) and the [list presenter](../../../src/Hexalith.Tenants.UI/Components/Shared/ListSurfaceStates.razor#L71-L73) also treat degraded results as assertive. The [PRD](../prd-tenants-2026-06-02/prd-tenants-2026-06-02.md#L353) and [accessibility specification](../../../docs/tenants-ui-accessibility-localization-and-acceptance-evidence-spec.md#L82) omit degradation alone. Product and UX must agree on the rule for degraded reads before changing shared controls or their acceptance tests. |
 | UI operations and topology (AD-13/14) | Migrate local composition to its platform owner and verify shared health/telemetry. Verify shared keys, circuit routing and cursor durability before adding replicas. |
 | Causal receipt pairing (AD-12) | Keep tenant pairing unavailable until a protected contract can establish a deterministic original/correction link. Governance pairing has its own delivered contract. |
 | Product acceptance | Product and Release still own the proposed SM-6 observation method. A cohort with no observed command journeys provides no false-success rate. RTL and WCAG 2.2 claims require evidence on the candidate's actual UI packages. |
 
-The sprint tracker records hosted results per candidate. The first enforcing consumer, deployed identity and tenant-index capacity still require evidence from their deployment owners. The dedicated audit-grid performance check applies to the candidate and changes defined in its contract. [Sprint tracker](../archive-v6/sprint-status.yaml) · [Audit-grid performance contract](../tickets/epic-audit-evidence-and-corrective-recovery/evidence/story-5-1-performance-decision.md)
+Runtime sign-off awaits evidence for the first enforcing consumer, deployed identity and tenant-index capacity on the confirmed deployment. Apply the [audit-grid performance contract](../tickets/epic-audit-evidence-and-corrective-recovery/evidence/story-5-1-performance-decision.md) to each qualifying candidate. Keep [hosted delegated bootstrap and enrollment](../initiative-tenants.md#notes) on their separate qualification path.

@@ -4,6 +4,7 @@ type: story
 title: Prove hosted delegated authority and record the receipt
 baseline_commit: c739087e214a8d58a4dbdfcf5df2241485eb7127
 context:
+  - _bmad-output/backlog/story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md
   - _bmad-output/backlog/story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders-plan.md
@@ -20,11 +21,13 @@ risk: high
 
 ## Description
 
+**Blocked pending fresh verification, accepted preflight and separate execution authorization. Keep bootstrap disabled.**
+
 A Tenants qualification operator and independent reviewer execute [backlog/1 REQ-04–06](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#verification) on the [prepared hosted lane](story-prepare-the-isolated-delegated-bootstrap-deployment.md). An authorized release owner records the dated redacted outcome in [EventStore #455](https://github.com/Hexalith/Hexalith.EventStore/issues/455).
 
 ## Requirements
 
-- **REQ-01** WHEN the operator accepts the unchanged preflight evidence, Tenants shall submit exactly one internal delegated bootstrap.
+- **REQ-01** WHEN the owner separately authorizes execution on the accepted unchanged preflight, Tenants shall submit exactly one internal delegated bootstrap.
 - **REQ-02** WHEN evaluating completion, the operator shall correlate terminal status with both original attempt identifiers.
 - **REQ-03** WHEN verifying persisted authority, Tenants shall confirm the delegated subject through authoritative replay and final metadata comparison.
 - **REQ-04** WHEN authoritative replay confirms the delegated subject, the operator shall confirm current membership through two independent authorized traversals before any tenant creation.
@@ -47,7 +50,7 @@ A Tenants qualification operator and independent reviewer execute [backlog/1 REQ
 | REQ-07–08 · REQ-04–05 | Establish a second verified administrator and independent tenant access for the original subject. Use authorized commands to remove the original administrator. | Confirm committed removal against the source, then the next global-only denial and continued tenant detail access for that subject. |
 | REQ-09–10 · REQ-06 | Reviewer compares all prerequisite receipts with this run | Record every comparison, failure and unrun case. Only complete passing evidence plus the posted comment permalink clears this qualification gate. |
 
-Verify: Include UTC date and time, reviewer, run URLs, versions, source revisions, package hashes, child digests, reader provenance, Dapr versions, delivery counts, positive and negative outcomes, removal and the verdict. Record the superseding `Tenants 8.3.0` + `EventStore 8.1.0` owner decision (replacing historical Option B1) and return the new [EventStore #455](https://github.com/Hexalith/Hexalith.EventStore/issues/455) comment permalink to backlog/1 for review.
+Verify: Include UTC date and time, reviewer, run URLs, versions, source revisions, package hashes, child digests, reader provenance, Dapr versions, delivery counts, positive and negative outcomes, removal and the verdict. Record the fresh owner decision for the exact pair verified in Backlog/10 and accepted in Backlog/5 and Backlog/6 and return the new [EventStore #455](https://github.com/Hexalith/Hexalith.EventStore/issues/455) comment permalink to backlog/1 for review.
 
 ## Invariants & Boundaries
 
@@ -64,6 +67,8 @@ Keep only redacted comparisons. Exclude credentials, keys, tokens, personal or a
 Decision: 2026-12-27 — Updated the `#455` receipt requirement to record the superseding **`Tenants 8.3.0` + `EventStore 8.1.0`** owner decision (qualifying Tenants and Gateway first). Folders 5.13/5.14 and McpCli 6.1 remain held until both this receipt and a matching EventStore `8.1.0` Folders release pass.
 
 High risk because a false pass releases an administrator boundary. Have a second reader check the proposed receipt and linked evidence for sensitive data before posting.
+
+Decision: 2026-12-28 — Keep the proof blocked behind Backlog/6. Historical approvals and this replan grant no authority to enable either flag or submit bootstrap.
 
 ## File List
 
@@ -96,3 +101,16 @@ The [range audit](../../docs/story-gitlink-ci.md) covers `c739087e` through `af1
 | `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `a276183a4dcd3d92202ba6265d991620ff904448` |
 | `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `576d6c5b7fe237a3176a74459b602c9fd758045d` |
 | `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` |
+
+### Subsequent repository maintenance
+
+The replan changes no dependencies. These separate deliveries extend the inventory to the planning baseline.
+
+| Gitlink | At `af1710e9` | At `ecd9ccd5` |
+| --- | --- | --- |
+| `references/Hexalith.Builds` | `4abb324547789db4f304f0a56fda67b3f90f1866` | `1d72b6423af72badf922eec5fa673f1051e550dd` |
+| `references/Hexalith.CiCd` | `e35be0d4a455a0e338b759aa7295623d631954ce` | `46bd00d6f63725e1a44f13649f7eb2baa4cff30e` |
+| `references/Hexalith.EventStore` | `9a7bdde3d0a35aca1f08101754628cdf54eaeacf` | `bc45a64fec0dfa7cf2330331adc5b58e789517df` |
+| `references/Hexalith.FrontComposer` | `c5452b1d325d2df32677649a430eb75595533c2b` | `97f09a0f2969d4a59719fcf261ea8ee3bf4c1243` |
+| `references/Hexalith.Memories` | `a276183a4dcd3d92202ba6265d991620ff904448` | `308dc8ab0a88e68e186660bd35fc0051d97fab59` |
+| `references/Hexalith.Platform` | `576d6c5b7fe237a3176a74459b602c9fd758045d` | `699e58078831535134ff8c99ce4693928df799fd` |

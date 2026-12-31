@@ -4,6 +4,7 @@ type: story
 title: Prepare the isolated delegated bootstrap deployment
 baseline_commit: c739087e214a8d58a4dbdfcf5df2241485eb7127
 context:
+  - _bmad-output/backlog/story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md
   - _bmad-output/backlog/story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders-plan.md
@@ -11,7 +12,7 @@ context:
   - deploy/source-authority-settings.example.json
   - docs/production-auth-claim-contract.md
   - docs/production-auth-readiness.md
-after: [3, 5, 9]
+after: [3, 5, 10]
 refined: false
 hitl: true
 risk: high
@@ -21,7 +22,7 @@ risk: high
 
 ## Description
 
-Hosted Operations and identity administrators combine the [tested Dapr policy](story-authorize-bound-bootstrap-without-dapr-replay.md), [verified Tenants 8.3.0 and EventStore 8.1.0 artifacts](story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md) and [approved REST reader](story-supply-the-matching-tenants-rest-reader.md) in a fresh lane. They hand off a deployment with bootstrap disabled to the [proof operator](story-prove-hosted-delegated-authority-and-record-the-receipt.md).
+**Blocked.** Hosted Operations and identity administrators need the [tested Dapr policy](story-authorize-bound-bootstrap-without-dapr-replay.md), [fresh artifact clearance](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md) and [accepted REST reader](story-supply-the-matching-tenants-rest-reader.md) for the same deployment. Preflight keeps both bootstrap flags off.
 
 ## Requirements
 
@@ -36,7 +37,7 @@ Hosted Operations and identity administrators combine the [tested Dapr policy](s
 
 | Case | Input | Expected result and check |
 | --- | --- | --- |
-| REQ-01–02 | Three prerequisite receipts, isolated network, fresh dedicated store and disposable negative fixtures | Match runtime artifacts including the `tenants-api:8.3.0` reader verified in Backlog/9 and Backlog/5. Confirm empty bootstrap history, no startup dispatch, one controlled submitter and no automatic restart with bootstrap enabled. Never reset shared state. |
+| REQ-01–02 | Three prerequisite receipts, isolated network, fresh dedicated store and disposable negative fixtures | Match runtime artifacts by digest to Backlog/10, including the identical `tenants-api` child accepted by Operations in Backlog/5. Confirm empty bootstrap history, no startup dispatch, one controlled submitter and no automatic restart with bootstrap enabled. Never reset shared state. |
 | REQ-03 | Trusted issuer, audience, endpoint and lifetime, secret-provider credentials | Validated `sub` equals `Tenants:BootstrapGlobalAdminUserId` and command target. Check JSON boolean `global_admin=true` and `global-administrators:bootstrap`. Provision the scoped reader, second administrator candidate and independent tenant permission fixture. |
 | REQ-04 | Workload `tenants`, audience `eventstore`, paired RSA keys | Verify separate `eventstore:command-submit` and `eventstore:stream-read` assertions, exact proof bindings, command domain only `global-administrators` and read domains only `tenants,global-administrators`. |
 | REQ-05–06 | Effective configuration, read-only readiness and synthetic transport controls away from the fresh store | Check actual app IDs, mTLS identity, namespace, receiver ACLs, application-channel authentication, signed callbacks, self-probe, REST reachability and no replay on either hop. Confirm receiver counting and private event 2008 capture are available. |
@@ -54,6 +55,8 @@ Verify: Confirm that the scoped GET reaches the reader but cannot return adminis
 Decision: 2026-12-27 — Repointed prerequisites from `[3, 4, 5]` to `[3, 5, 9]` after the owner superseded Option B1 with **`Tenants 8.3.0` + `EventStore 8.1.0`** (qualifying Tenants and Gateway first, with Folders verified once an EventStore `8.1.0` Folders release lands).
 
 High risk because startup can persist administrator authority. Independently confirm the negative fixtures cannot write to the proof store. Board status alone never replaces prerequisite receipts.
+
+Decision: 2026-12-28 — Replace the historical Backlog/9 dependency with Backlog/10. Require fresh clearance and a passing reader handoff before deployment. Review status alone cannot lift this hold.
 
 ## File List
 
@@ -86,3 +89,16 @@ The [range audit](../../docs/story-gitlink-ci.md) covers `c739087e` through `af1
 | `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `a276183a4dcd3d92202ba6265d991620ff904448` |
 | `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `576d6c5b7fe237a3176a74459b602c9fd758045d` |
 | `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` |
+
+### Subsequent repository maintenance
+
+The replan changes no dependencies. These separate deliveries extend the inventory to the planning baseline.
+
+| Gitlink | At `af1710e9` | At `ecd9ccd5` |
+| --- | --- | --- |
+| `references/Hexalith.Builds` | `4abb324547789db4f304f0a56fda67b3f90f1866` | `1d72b6423af72badf922eec5fa673f1051e550dd` |
+| `references/Hexalith.CiCd` | `e35be0d4a455a0e338b759aa7295623d631954ce` | `46bd00d6f63725e1a44f13649f7eb2baa4cff30e` |
+| `references/Hexalith.EventStore` | `9a7bdde3d0a35aca1f08101754628cdf54eaeacf` | `bc45a64fec0dfa7cf2330331adc5b58e789517df` |
+| `references/Hexalith.FrontComposer` | `c5452b1d325d2df32677649a430eb75595533c2b` | `97f09a0f2969d4a59719fcf261ea8ee3bf4c1243` |
+| `references/Hexalith.Memories` | `a276183a4dcd3d92202ba6265d991620ff904448` | `308dc8ab0a88e68e186660bd35fc0051d97fab59` |
+| `references/Hexalith.Platform` | `576d6c5b7fe237a3176a74459b602c9fd758045d` | `699e58078831535134ff8c99ce4693928df799fd` |

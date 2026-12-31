@@ -4,6 +4,7 @@ type: story
 title: Supply the matching Tenants REST reader
 baseline_commit: c739087e214a8d58a4dbdfcf5df2241485eb7127
 context:
+  - _bmad-output/backlog/story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md
   - _bmad-output/backlog/story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders-plan.md
@@ -11,7 +12,7 @@ context:
   - docs/production-auth-claim-contract.md
   - docs/quickstart.md
   - deploy/dapr/README.md
-after: [9]
+after: [10]
 refined: true
 hitl: true
 risk: high
@@ -21,11 +22,11 @@ risk: high
 
 ## Description
 
-Tenants Release checks the approved `tenants-api` 8.3.0 artifact and hosted verification receipt from [Backlog/9](story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md). Tenants verifies that exact reader on a separate fixture before handing it to [hosted Operations](story-prepare-the-isolated-delegated-bootstrap-deployment.md).
+**Reader handoff withheld.** The [8.3.0 fixture](story-supply-the-matching-tenants-rest-reader-result.md#fixture-verdict) returned HTTP 503 for two required REQ-04 denials. Resume only after [Backlog/10, fresh hosted verification](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md) clears the exact replacement and the owner separately approves that attempt for fixture use. Tenants Release must repeat every check on the approved reader before [Operations preflight](story-prepare-the-isolated-delegated-bootstrap-deployment.md).
 
 ## Requirements
 
-- **REQ-01** WHEN Release Operations supplies the verified `tenants-api:8.3.0` receipt from Backlog/9, Tenants Release shall match the retrieved artifact to the approved release record.
+- **REQ-01** WHEN the owner approves fixture verification, Tenants Release shall match the retrieved reader to the new hosted receipt.
 - **REQ-02** WHEN an authorized administrator requests the scoped list, the reader shall return the fixture's paginated administrator roster.
 - **REQ-03** IF approval, provenance or any required check fails or remains unverified, THEN Tenants Release shall withhold the reader handoff.
 - **REQ-04** IF the caller lacks authentication, read permission, correct scope or persisted administrator authority, THEN the reader shall deny access to the roster.
@@ -35,7 +36,7 @@ Tenants Release checks the approved `tenants-api` 8.3.0 artifact and hosted veri
 
 ## Invariants & Boundaries
 
-Use the generated REST route on a separate fixture. Keep bootstrap disabled. Leave existing releases, the five NuGet packages and centrally owned workflows unchanged. Match the verified `tenants-api:8.3.0` child digest from [Backlog/9](story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md) without substituting another release or local build.
+Use the generated REST route on a separate fixture with both bootstrap flags false. Send no commands. Use the exact reviewed `tenants-api` child without rebuilding or patching it. Keep the old result and approvals intact. Record the new attempt separately.
 
 [Deployment preflight](story-prepare-the-isolated-delegated-bootstrap-deployment.md#verification) owns reachability and refusal before bootstrap in the fresh lane. Only the [hosted proof](story-prove-hosted-delegated-authority-and-record-the-receipt.md#verification) establishes live membership.
 
@@ -43,21 +44,23 @@ Use the generated REST route on a separate fixture. Keep bootstrap disabled. Lea
 
 | Case | Input | Expected result and check |
 | --- | --- | --- |
-| REQ-01 | Backlog/9 hosted receipt, release run, immutable reference and SHA-256 | Compare the retrieved `tenants-api:8.3.0` artifact with the release record for Tenants 8.3.0 revision `af1710e947f07d5ce9246f918215cc526302d271` and resolved EventStore SDK 8.1.0. Verify the pulled `linux/amd64` child digest and OCI source, version and full revision. |
+| REQ-01 | Backlog/10 receipt and new fixture approval for the same attempt | Verify receipt hashes, release and payload mapping, parent index, pulled and running `linux/amd64` child digest, source, full revision, version and API entrypoint. Compare the running reader’s ServiceDefaults assembly hash with the corrected SDK package. Verify runtime dependencies against the same selection. |
 | REQ-02 | Persisted administrator with `global-administrators:read` and `X-Hexalith-Scope: platform:global-administrators` | Call `GET /api/global-administrators` through the reader. Confirm `get-global-administrators` routing through EventStore. Follow each opaque cursor until `hasMore=false`. Compare all `items[].userId` values with the fixture roster. |
-| REQ-04 | Repeat without a bearer, without read permission, with the wrong scope, then as a nonmember with an administrator hint | Each request is refused without roster data. A missing route or service failure cannot count as denial. |
+| REQ-04 | Repeat between successful reads, changing one input at a time | No bearer gives 401. A persisted administrator without `global-administrators:read` or with `platform:tenants` instead of the required scope gets 403 in each case. All three stop before gateway dispatch. A hinted nonmember with otherwise valid grants gets 403 on authoritative verification. No refusal discloses roster data. |
+| REQ-04 | Malformed scope, then unavailable catalog authority or declaration drift | Expect 400 for malformed scope and 503 for catalog failures with zero dispatches. A missing route or 5xx never proves an authorization refusal. |
 | REQ-05 | Two pages with the exact subject on the second | Check `X-Hexalith-Query-Provenance=ProjectionBacked` and one nonempty `X-Hexalith-Projection-Version` across pages. Require `X-Hexalith-Projection-Lifecycle=Current` or, only when absent, `X-Hexalith-Is-Stale=false`. Any supplied stale or degraded flag must be false. |
 | REQ-05 | Complete roster with no exact match, including a case variant alone | Membership remains unconfirmed. Compare the literal subject across all pages. |
 | REQ-05 | Exact match on page one, then a missing continuation, stale or degraded page, version change, missing required header or duplicate projection header | Each incomplete or inconsistent traversal must leave membership unconfirmed despite the earlier match. |
 | REQ-06 | Public route inventory from the tested reader | Inspect the inventory without sending a command. Confirm no public route maps to bootstrap. |
-| REQ-03 | Domain image or packages alone, unapproved local build, tag alone, mismatched provenance, failed or unrun check | Withhold clearance. Escalate missing publication or digest mismatch to the release owner and Hexalith.CiCd. Changing the approved `Tenants 8.3.0` + `EventStore 8.1.0` cohort requires an explicit owner decision and repeat verification. |
+| REQ-03 | Historical approval, missing evidence, tag alone, local build, changed input, failed or skipped check | Withhold handoff. Escalate publication or digest discrepancies to the release owner and Hexalith.CiCd. A new combination requires a new owner decision and fresh hosted and fixture checks. |
 | REQ-07 | Passing artifact comparison and fixture checks | Record approval and run links, immutable reference, hash, version comparisons, UTC time, reviewer and outcomes. Exclude credentials, personal identifiers, payloads, raw metadata, ETags and cursors. |
 
 Verify: Have Operations match the receipt hash to the tested reader and compare the two-page success with a run whose final page changes version. Only the first confirms fixture membership.
 
 ## References
 
-- Artifacts — [Backlog/9, hosted Tenants 8.3.0 and EventStore 8.1.0 verification](story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md#verification)
+- Artifacts — [Backlog/10, hosted replacement checks](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#verification)
+- Expected behavior — [EventStore generated platform admission checks](https://github.com/Hexalith/Hexalith.EventStore/blob/a01cfffea9ff43770e1f4caf9fb63b2d77b8309c/_bmad-output/initiative-eventstore/generated-rest-platform-authorization-result.md#verification--ac-proof)
 - Gap — [Local REST reader finding](story-qualify-tenants-delegated-bootstrap-for-hosted-folders-plan.md#implementation-notes)
 - Release — [backlog/1, published artifacts](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#release-decision)
 - Contract — [Administrator query](../../docs/event-contract-reference.md#query-and-dto-contracts) and [canonical scopes](../../docs/production-auth-claim-contract.md#current-7x-canonical-scope-contract)
@@ -75,6 +78,8 @@ Decision: 2026-12-27 — Owner superseded Option B1 with **`Tenants 8.3.0` + `Ev
 Decision: 2026-12-27 — [Owner exception B5-H01](story-supply-the-matching-tenants-rest-reader-result.md#owner-decision-for-fixture-verification) clears the artifact hold for the separate reader fixture only. Use CiCd run `52170565948`, attempt 1, artifact `18000476217` alongside the completed Backlog/9 receipt. All reader checks and handoff remain pending.
 
 High risk because an incorrect reader can falsely confirm administrator membership. As an additional check, compare a stale fixture with a current one containing the same roster.
+
+Decision: 2026-12-28 — The failed fixture supersedes the pending checks above. Backlog/9 and B5-H01 cover only the historical attempts. No approval or review waiver transfers. Require fresh Operations comparison of the tested digest and both traversals before lifting the hold.
 
 ## File List
 
@@ -107,3 +112,16 @@ The [range audit](../../docs/story-gitlink-ci.md) covers `c739087e` through `af1
 | `references/Hexalith.Memories` | `f9cdd3fdd33796254aae4853b7e9429a16bb5829` | `a276183a4dcd3d92202ba6265d991620ff904448` |
 | `references/Hexalith.Platform` | `da8857b8c19e0cd40f6c3b9e40ac9b80fd186703` | `576d6c5b7fe237a3176a74459b602c9fd758045d` |
 | `references/Hexalith.PolymorphicSerializations` | `42d990413c128f735d73cbffa4382d7a8a617d03` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` |
+
+### Subsequent repository maintenance
+
+The replan changes no dependencies. These separate deliveries extend the inventory to the planning baseline.
+
+| Gitlink | At `af1710e9` | At `ecd9ccd5` |
+| --- | --- | --- |
+| `references/Hexalith.Builds` | `4abb324547789db4f304f0a56fda67b3f90f1866` | `1d72b6423af72badf922eec5fa673f1051e550dd` |
+| `references/Hexalith.CiCd` | `e35be0d4a455a0e338b759aa7295623d631954ce` | `46bd00d6f63725e1a44f13649f7eb2baa4cff30e` |
+| `references/Hexalith.EventStore` | `9a7bdde3d0a35aca1f08101754628cdf54eaeacf` | `bc45a64fec0dfa7cf2330331adc5b58e789517df` |
+| `references/Hexalith.FrontComposer` | `c5452b1d325d2df32677649a430eb75595533c2b` | `97f09a0f2969d4a59719fcf261ea8ee3bf4c1243` |
+| `references/Hexalith.Memories` | `a276183a4dcd3d92202ba6265d991620ff904448` | `308dc8ab0a88e68e186660bd35fc0051d97fab59` |
+| `references/Hexalith.Platform` | `576d6c5b7fe237a3176a74459b602c9fd758045d` | `699e58078831535134ff8c99ce4693928df799fd` |
