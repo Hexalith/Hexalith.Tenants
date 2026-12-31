@@ -58,6 +58,16 @@ public sealed class TenantsGlobalAdministratorAuthority(
             || source.ObservedAt > clock.GetUtcNow()
             || !NativeSourceProofCodec.IsValid(proof, Identity, source.Head, 1)) throw new TenantsGlobalAdministratorAuthorityUnavailableException();
 
+        HashSet<string> administrators = Fold(source, cancellationToken);
+        NativeSourceObservation? final = await metadata.ReadAsync(Identity, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (final is null || final.Proof != proof || final.ObservedAt < source.ObservedAt || final.ObservedAt > clock.GetUtcNow()) throw new TenantsGlobalAdministratorAuthorityUnavailableException();
+        _verifiedAdministrators = administrators;
+        return administrators.Contains(userId);
+    }
+
+    internal static HashSet<string> Fold(AuthoritativeEventStream source, CancellationToken cancellationToken)
+    {
         var state = new GlobalAdministratorsState();
         long sequence = 0;
         long bytes = 0;
@@ -99,11 +109,7 @@ public sealed class TenantsGlobalAdministratorAuthority(
             }
         }
 
-        NativeSourceObservation? final = await metadata.ReadAsync(Identity, cancellationToken).ConfigureAwait(false);
-        cancellationToken.ThrowIfCancellationRequested();
-        if (final is null || final.Proof != proof || final.ObservedAt < source.ObservedAt || final.ObservedAt > clock.GetUtcNow()) throw new TenantsGlobalAdministratorAuthorityUnavailableException();
-        _verifiedAdministrators = state.Administrators.ToHashSet(StringComparer.Ordinal);
-        return _verifiedAdministrators.Contains(userId);
+        return state.Administrators.ToHashSet(StringComparer.Ordinal);
     }
 
     private static bool HasRequiredIdentifier(JsonElement value, string camelCase, string pascalCase)

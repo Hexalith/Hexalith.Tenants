@@ -143,7 +143,7 @@ public sealed class TenantReadAuthorityQueryHandlerTests
         return await DomainQueryDispatcher.ExecuteAsync(services, query, TestContext.Current.CancellationToken);
     }
 
-    private static AuthoritativeEventStream Source(TenantRole role, bool revoked = false, bool disabled = false)
+    internal static AuthoritativeEventStream Source(TenantRole role, bool revoked = false, bool disabled = false)
     {
         var identity = new AggregateIdentity("system", "tenants", "tenant-a");
         var now = DateTimeOffset.UtcNow.AddSeconds(-1);
