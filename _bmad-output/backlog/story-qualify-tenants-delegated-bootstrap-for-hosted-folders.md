@@ -17,7 +17,7 @@ risk: high
 
 ## Description
 
-**Qualification withheld on 31 December 2026.** [EventStore 8.2.0 publication is verified](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#publication-prerequisite). The [reader failed two refusal checks](story-supply-the-matching-tenants-rest-reader-result.md#fixture-verdict). A [new Tenants release](story-release-tenants-with-eventstore-8-2-0.md) must precede fresh hosted verification. Keep both bootstrap flags disabled.
+**Qualification withheld on 31 December 2026.** [EventStore 8.2.0 publication is verified](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#publication-prerequisite). The [reader failed two refusal checks](story-supply-the-matching-tenants-rest-reader-result.md#fixture-verdict). [Tenants 8.3.1 was published](story-release-tenants-with-eventstore-8-2-0-result.md#release-inventory). The failed CiCd scan keeps the handoff on hold. Keep both bootstrap flags disabled.
 
 **Replanned on 27 December 2026 to `Tenants 8.3.0` + `EventStore 8.1.0` (Tenants and Gateway first; Folders deferred until an EventStore `8.1.0` Folders release lands).** The [historical 20 December 2026 Option B1 local diagnostic](story-qualify-tenants-delegated-bootstrap-for-hosted-folders-plan.md#implementation-notes) stopped before startup: all five fresh pulls required authentication, four cached images matched, and Gateway was absent. No bootstrap was submitted and no live event 2008 handles exist. The board's review state describes that earlier local work only.
 
@@ -77,7 +77,7 @@ Decision: 2026-12-27 — Superseded Option B1 with **`Tenants 8.3.0` + `EventSto
 | [4 · Verify Option B1 artifacts](story-verify-option-b1-artifacts-in-the-hosted-lane.md) *(historical, superseded)* | Registry and Release Operations | Retained Option B1 receipt only; does not carry over to `Tenants 8.3.0` + `EventStore 8.1.0`. |
 | [8 · Immutable Tenants 8.2.0 API artifact](story-supply-the-missing-immutable-tenants-8-2-0-api-artifact.md) *(dropped)* | Registry Operations and Tenants Release | Dropped as obsolete because `Tenants v8.3.0` publishes `tenants-api:8.3.0` natively. |
 | [9 · Tenants 8.3.0 and EventStore 8.1.0](story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md) *(done)* | Registry and Release Operations | Historical artifact receipt only. |
-| [11 · Release Tenants with EventStore 8.2.0](story-release-tenants-with-eventstore-8-2-0.md) *(blocked)* | Tenants Release | After CiCd delivers the catalog, prove package-mode refusal and membership behavior and supply the immutable release with both hosts to Backlog/10. |
+| [11 · Release Tenants with EventStore 8.2.0](story-release-tenants-with-eventstore-8-2-0.md) *(built, handoff withheld)* | Tenants Release | [Release evidence](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate) identifies both hosts. REQ-09 blocks handoff to Backlog/10. |
 | [10 · Fresh hosted verification](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md) *(blocked)* | Registry and Release Operations | After 11, owner selection and a [matching verifier](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#before-hosted-dispatch), obtain new pull-only confirmation, verify both releases, packages and all three children, and obtain fresh clearance. |
 | [5 · Matching REST reader](story-supply-the-matching-tenants-rest-reader.md) | Tenants Release and Operations | After 10 and separate fixture approval, repeat all checks on the exact API child. Require Operations acceptance. |
 | [6 · Isolated deployment](story-prepare-the-isolated-delegated-bootstrap-deployment.md) | Hosted Operations and identity administrators | After 3, 5 and 10, attest fresh store, deployed artifacts matching both new receipts, enrolled identities, keys, channels, callbacks and effective policies with bootstrap disabled. |
@@ -199,3 +199,9 @@ Prior repository maintenance from `ecd9ccd5` to `25ce2e27` accounts for the foll
 | `references/Hexalith.Memories` | `308dc8ab0a88e68e186660bd35fc0051d97fab59` | `29f3715e0b50226860aee9042cc6d94f31338575` |
 | `references/Hexalith.Platform` | `699e58078831535134ff8c99ce4693928df799fd` | `e8bc84d5d911145fe6a9a0ffd00d24b7906d6835` |
 | `references/Hexalith.PolymorphicSerializations` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` | `b7b163f776512fe9fcb21869839f6fe239a51340` |
+
+CiCd delivered Builds 6.27.1 separately in `fcf4c3ab`. The current checkout uses its EventStore 8.2.0 catalog.
+
+| Gitlink | At `25ce2e27` | At `fcf4c3ab` |
+| --- | --- | --- |
+| `references/Hexalith.Builds` | `1d72b6423af72badf922eec5fa673f1051e550dd` | `2d3665a65ca6647b57537dffa4351f0e4e8e659d` |

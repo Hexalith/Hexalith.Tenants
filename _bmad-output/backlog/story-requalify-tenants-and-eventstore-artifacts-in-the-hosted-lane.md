@@ -19,7 +19,7 @@ risk: high
 
 ## Description
 
-**Blocked on [Backlog/11, the matching Tenants release](story-release-tenants-with-eventstore-8-2-0.md).** Registry and Release Operations must independently verify that release with EventStore 8.2.0 before the owner can clear artifacts for a specific hosted attempt.
+**Blocked on the [Backlog/11 handoff](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate).** Tenants 8.3.1 was published. The CiCd duplicate scan failed. Registry and Release Operations must independently verify that release with EventStore 8.2.0 before the owner can clear artifacts for a specific hosted attempt.
 
 ## Publication prerequisite
 
@@ -34,7 +34,7 @@ risk: high
 
 ## Before hosted dispatch
 
-1. Obtain the Backlog/11 release evidence, including generator selection and the API runtime dependencies. Record the release owner's explicit selection of both immutable releases and exact digests.
+1. Resolve the Backlog/11 handoff hold and review the release evidence, including generator selection and the API runtime dependencies. Record the release owner's explicit selection of both immutable releases and exact digests.
 2. Require Hexalith.CiCd to supply a verifier pinned to that pair and record its revision. The [current verifier](https://github.com/Hexalith/Hexalith.CiCd/blob/028108d4b5b24325815420162b3bc9be4aa81ee4/tools/verify_tenants_gateway.py) still pins Tenants 8.3.0 and EventStore 8.1.0.
 3. Record fresh Registry Operations confirmation for this attempt under REQ-01. Withhold dispatch if any prerequisite is missing or changes.
 
@@ -85,6 +85,7 @@ High risk because image labels alone cannot prove SDK selection. Independently i
 Prior repository maintenance from `ecd9ccd5` to `25ce2e27` accounts for the following gitlinks. This replan changes no dependencies.
 
 - `references/Hexalith.AI.Tools`
+- `references/Hexalith.Builds`
 - `references/Hexalith.CiCd`
 - `references/Hexalith.Commons`
 - `references/Hexalith.EventStore`
@@ -105,3 +106,9 @@ Prior repository maintenance from `ecd9ccd5` to `25ce2e27` accounts for the foll
 | `references/Hexalith.Memories` | `308dc8ab0a88e68e186660bd35fc0051d97fab59` | `29f3715e0b50226860aee9042cc6d94f31338575` |
 | `references/Hexalith.Platform` | `699e58078831535134ff8c99ce4693928df799fd` | `e8bc84d5d911145fe6a9a0ffd00d24b7906d6835` |
 | `references/Hexalith.PolymorphicSerializations` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` | `b7b163f776512fe9fcb21869839f6fe239a51340` |
+
+CiCd delivered Builds 6.27.1 separately in `fcf4c3ab`. The current checkout uses its EventStore 8.2.0 catalog.
+
+| Gitlink | At `25ce2e27` | At `fcf4c3ab` |
+| --- | --- | --- |
+| `references/Hexalith.Builds` | `1d72b6423af72badf922eec5fa673f1051e550dd` | `2d3665a65ca6647b57537dffa4351f0e4e8e659d` |
