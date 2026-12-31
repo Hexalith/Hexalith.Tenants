@@ -53,6 +53,8 @@ PACKAGE_LINE_SCOPE = [
 # the 100% branch requirement to this logic specifically — NOT to total solution branch
 # coverage. Add query/projection isolation files here as those implementation areas land.
 DEFAULT_ISOLATION_AUTH_TARGETS = [
+    "src/Hexalith.Tenants/Authorization/BindingReaderAuthority.cs",
+    "src/Hexalith.Tenants/Authorization/BindingWriterAuthority.cs",
     "src/Hexalith.Tenants.Server/Aggregates/TenantAggregate.cs",
     "src/Hexalith.Tenants.Server/Aggregates/GlobalAdministratorsAggregate.cs",
     "src/Hexalith.Tenants.Server/Validators/ChangeUserRoleValidator.cs",
