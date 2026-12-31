@@ -203,19 +203,21 @@ def shipping_versions(root):
     return versions
 
 
-def package_producer(root, version):
+def package_producer(root, version, *, generator=False):
     """Read the official source revision from the restored catalog package."""
-    assets = json.loads((root / "src/Hexalith.Tenants.AppHost/obj/project.assets.json").read_text(encoding="utf-8"),
+    project = "Hexalith.Tenants.Api" if generator else "Hexalith.Tenants.AppHost"
+    directory = root / "src" / project
+    assets = json.loads((directory / "obj/project.assets.json").read_text(encoding="utf-8"),
                         object_pairs_hook=unique_object)
-    package_id = "Hexalith.EventStore.Aspire"
+    package_id = "Hexalith.EventStore.RestApi.Generators" if generator else "Hexalith.EventStore.Aspire"
     package = package_id + "/" + version
     targets = assets["targets"]
     if not targets:
-        raise ValueError("The restored AppHost has no targets.")
+        raise ValueError(f"The restored {project} has no targets.")
     for target in targets.values():
         matches = [key for key in target if key.startswith(package_id + "/")]
         if matches != [package] or target[package].get("type") != "package":
-            raise ValueError("The AppHost did not resolve the selected catalog package for every target.")
+            raise ValueError(f"{project} did not resolve the selected catalog package for every target.")
     entry = assets["libraries"].get(package)
     if (not isinstance(entry, dict) or entry.get("type") != "package"
             or not isinstance(entry.get("sha512"), str) or not entry["sha512"]):
@@ -223,7 +225,7 @@ def package_producer(root, version):
     relative = Path(entry["path"])
     if relative.is_absolute() or ".." in relative.parts:
         raise ValueError("The restored catalog package path is invalid.")
-    candidates = [Path(folder) / relative / "hexalith.eventstore.aspire.nuspec" for folder in assets["packageFolders"]]
+    candidates = [Path(folder) / relative / (package_id.lower() + ".nuspec") for folder in assets["packageFolders"]]
     candidates = [path for path in candidates if path.is_file() and not path.is_symlink()]
     if len(candidates) != 1:
         raise ValueError("The restored catalog package producer is ambiguous or absent.")
@@ -235,8 +237,37 @@ def package_producer(root, version):
     if (repository is None or repository.get("url", "").removesuffix(".git").rstrip("/") != "https://github.com/Hexalith/Hexalith.EventStore"
             or re.fullmatch(r"[0-9a-f]{40}", repository.get("commit", "")) is None):
         raise ValueError("The restored catalog package has no exact producer revision.")
-    return {"id": package_id, "version": version, "sha512": entry["sha512"],
-            "revision": repository.get("commit")}
+    producer = {"id": package_id, "version": version, "sha512": entry["sha512"],
+                "revision": repository.get("commit")}
+    if generator:
+        producer["assemblySha256"] = api_generator_digest(
+            directory / (project + ".csproj"), producer, candidates[0].parent, entry["files"])
+    return producer
+
+
+def api_generator_digest(project, producer, package_root, files):
+    """Match the default Release analyzer input to the API's restored package."""
+    inputs = json.loads(command("dotnet", "msbuild", str(project), "-nologo", "-p:Configuration=Release",
+        "-t:ResolveLockFileAnalyzers", "-getItem:Analyzer",
+        "-getProperty:HexalithEventStoreVersion,HexalithCatalogEventStoreVersion,UseNuGetDeps,"
+        "UseHexalithProjectReferences,HexalithEventStoreFromSource"), object_pairs_hook=unique_object)
+    properties = inputs["Properties"]
+    if (properties["HexalithEventStoreVersion"] != producer["version"]
+            or properties["HexalithCatalogEventStoreVersion"] != producer["version"]
+            or properties["UseNuGetDeps"] != "true" or properties["UseHexalithProjectReferences"] != "false"
+            or properties["HexalithEventStoreFromSource"] == "true"):
+        raise ValueError("The API requires the default catalog package selection.")
+    name = producer["id"] + ".dll"
+    analyzers = [item for item in inputs["Items"]["Analyzer"] if Path(item["Identity"]).name == name]
+    if len(analyzers) != 1:
+        raise ValueError("Expected exactly one REST generator input.")
+    item = analyzers[0]
+    assembly = Path(item["Identity"])
+    if (item.get("NuGetPackageId") != producer["id"] or item.get("NuGetPackageVersion") != producer["version"]
+            or not assembly.is_file() or not assembly.resolve().is_relative_to(package_root.resolve())
+            or assembly.relative_to(package_root).as_posix() not in files):
+        raise ValueError("The REST generator must come from the restored API package.")
+    return digest(assembly)
 
 
 def verified_host_revision(root, producer):
@@ -250,6 +281,9 @@ def verified_host_revision(root, producer):
 def shipping_runtime_evidence(root):
     eventstore, mcpcli = shipping_versions(root)
     producer = package_producer(root, eventstore)
+    generator = package_producer(root, eventstore, generator=True)
+    if generator["revision"] != producer["revision"]:
+        raise ValueError("The REST generator and AppHost SDK must have the same producer revision.")
     # A matching checkout alone cannot detect an older assembly version inherited
     # from Builds. The gateway loads the packaged Tenants adapters in-process.
     gateway = root / "references/Hexalith.EventStore/src/Hexalith.EventStore/Hexalith.EventStore.csproj"
@@ -277,6 +311,8 @@ def shipping_runtime_evidence(root):
         expected = {"Hexalith.EventStore.Contracts": eventstore, "Hexalith.McpCli.Abstractions": mcpcli}
         if host == "Hexalith.Tenants.AppHost":
             expected[producer["id"]] = eventstore
+        if host == "Hexalith.Tenants.Api":
+            expected.update({"Hexalith.EventStore.Client": eventstore, "Hexalith.EventStore.ServiceDefaults": eventstore})
         for package_id, version in expected.items():
             key = package_id + "/" + version
             matches = [entry for entry in target if entry.startswith(package_id + "/")]
@@ -287,7 +323,7 @@ def shipping_runtime_evidence(root):
                 raise ValueError("The built AppHost catalog package hash differs from its restore.")
         manifests[host] = {"runtimeTarget": runtime, "manifestSha256": hashlib.sha256(data).hexdigest(), "packages": expected}
     return {"sdkSource": verified_host_revision(root, producer),
-            "sdkPackageProducer": producer, "runtimeManifests": manifests}
+            "sdkPackageProducer": producer, "apiGenerator": generator, "runtimeManifests": manifests}
 
 
 def active_processes(directory):

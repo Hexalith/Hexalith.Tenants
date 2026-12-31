@@ -199,6 +199,10 @@ class DummyHandler(BaseHTTPRequestHandler):
             users = []
         if self.server.paged:
             users = ['fixture-human'] if second_page else ['fixture-admin']
+            if second_page:
+                invalid = {'invalid_item': None, 'control': 'invalid\x85user', 'too_long': 'a' * 255 + '😀'}
+                if self.server.mode in invalid:
+                    users = [invalid[self.server.mode]]
         metadata = {
             'X-Hexalith-Query-Provenance': 'ProjectionBacked',
             'X-Hexalith-Projection-Lifecycle': 'Current',
@@ -214,8 +218,11 @@ class DummyHandler(BaseHTTPRequestHandler):
                 headers.extend((name, item) for item in (value if isinstance(value, list) else [value]))
         if self.server.mode == 'malformed':
             return self.reply('invalid-body', headers=headers)
+        cursor = 'next' if self.server.paged and not second_page else None
+        if second_page and self.server.mode == 'stray_cursor':
+            cursor = 'stray'
         return self.reply({'items': [{'userId': user} for user in users],
-                           'cursor': 'next' if self.server.paged and not second_page else None,
+                           'cursor': cursor,
                            'hasMore': self.server.mode == 'bad_cursor' or (self.server.paged and not second_page)}, headers=headers)
 
 
@@ -319,12 +326,33 @@ if platform_api 'fixture.invalid".fixture' -fsS "$TENANTS_API_URL/api/global-adm
             {'X-Hexalith-Query-Provenance': None},
             {'X-Hexalith-Projection-Version': None},
             {'X-Hexalith-Projection-Version': ['fixture-version'] * 2},
+            {'X-Hexalith-Projection-Lifecycle': ['Current'] * 2},
+            {'X-Hexalith-Is-Stale': ['false'] * 2},
+            {'X-Hexalith-Is-Degraded': ['false'] * 2},
+            {'X-Hexalith-Query-Provenance': ['ProjectionBacked'] * 2},
         ):
             with self.subTest(metadata=metadata):
                 self.server.second_page_metadata = metadata
                 self.server.calls.clear()
                 self.run_shell('if has_admin_membership "$ADMIN_TOKEN" "$ADMIN_SUBJECT"; then exit 10; fi')
                 self.assertEqual(len(self.server.calls), 2)
+
+    def test_paged_membership_requires_complete_roster_and_literal_subject(self):
+        self.server.paged = True
+        for mode, subject in (('normal', 'Fixture-Human'), ('normal', 'absent'),
+                              ('bad_cursor', 'fixture-admin'), ('invalid_item', 'fixture-admin'),
+                              ('stray_cursor', 'fixture-admin'), ('control', 'fixture-admin'),
+                              ('too_long', 'fixture-admin')):
+            with self.subTest(mode=mode, subject=subject):
+                self.server.mode = mode
+                self.server.calls.clear()
+                self.run_shell(f'if has_admin_membership "$ADMIN_TOKEN" {subject}; then exit 10; fi')
+                self.assertEqual(len(self.server.calls), 2)
+
+    def test_handoff_preserves_significant_subject_spaces(self):
+        self.server.status = 'Rejected'
+        self.run_shell('if grant_human_access; then exit 10; fi', stdin=' fixture-human \n')
+        self.assertEqual(self.server.payloads[0]['payload']['UserId'], ' fixture-human ')
 
     def test_wrong_case_and_missing_subject_do_not_confirm_membership(self):
         self.run_shell('if has_admin_membership "$ADMIN_TOKEN" Fixture-Admin; then exit 10; fi')

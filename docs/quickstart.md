@@ -250,12 +250,26 @@ request_budget() {
   ((remaining > 0)) || return 1
   if ((remaining < REQUEST_TIMEOUT)); then printf '%s' "$remaining"; else printf '%s' "$REQUEST_TIMEOUT"; fi
 }
-projection_version() {
-  python3 - "$1" <<'PYTHON'
+membership_page_version() {
+  python3 - "$1" 3<<< "$2" <<'PYTHON'
 from email.parser import Parser
 from pathlib import Path
-import re, sys
+import json, re, sys, unicodedata
 try:
+    page = json.load(open(3))
+    items, more, cursor = page["items"], page["hasMore"], page.get("cursor")
+    if not isinstance(items, list) or len(items) > 100 or not isinstance(more, bool):
+        raise ValueError()
+    for item in items:
+        user = item["userId"]
+        if (not isinstance(user, str) or not user.strip() or len(user.encode("utf-16-le")) > 512
+                or any(unicodedata.category(c) == "Cc" for c in user)):
+            raise ValueError()
+    if more:
+        if not items or not isinstance(cursor, str) or not cursor.strip():
+            raise ValueError()
+    elif cursor not in (None, ""):
+        raise ValueError()
     block = re.split(r"\r?\n\r?\n", Path(sys.argv[1]).read_text().strip())[-1]
     headers = Parser().parsestr("\n".join(block.splitlines()[1:]))
     def one(name, required=True):
@@ -282,7 +296,7 @@ try:
     if not version or len(version) > 4096 or any(ord(c) < 32 or ord(c) == 127 for c in version):
         raise ValueError()
     print(version)
-except (ValueError, OSError):
+except (ValueError, OSError, TypeError, KeyError):
     sys.exit(1)
 PYTHON
 }
@@ -296,11 +310,10 @@ has_admin_membership() {
       -H 'X-Hexalith-Scope: platform:global-administrators' \
       "$TENANTS_API_URL/api/global-administrators" --data-urlencode "pageSize=100" \
       --data-urlencode "cursor=$cursor") || { rm -f "$headers"; return 1; }
-    next_version=$(projection_version "$headers") || { rm -f "$headers"; return 1; }
+    next_version=$(membership_page_version "$headers" "$body") || { rm -f "$headers"; return 1; }
     rm -f "$headers"
     [[ -z "$version" || "$version" == "$next_version" ]] || return 1
     version="$next_version"
-    jq -e '(.items | type) == "array" and (.hasMore | type) == "boolean"' >/dev/null <<< "$body" || return 1
     if jq -e --arg subject "$subject" '.items | any(.userId == $subject)' >/dev/null <<< "$body"; then found=true; fi
     if jq -e '.hasMore == false' >/dev/null <<< "$body"; then [[ "$found" == true ]]; return; fi
     cursor=$(jq -er '.cursor | select(type == "string" and length > 0)' <<< "$body") || return 1
@@ -406,8 +419,8 @@ grant_human_access() {
   [[ -z "${HANDOFF_MESSAGE_ID:-}" && -z "${HANDOFF_CORRELATION_ID:-}" ]] || return 1
   verify_configured_identity && has_admin_membership "$ADMIN_TOKEN" "$ADMIN_SUBJECT" || return 1
   HANDOFF_PROJECTED=false
-  read -r -p "Provisioned human's exact IdP subject: " HUMAN_SUBJECT
-  [[ -n "$HUMAN_SUBJECT" ]] || return 1
+  IFS= read -r -p "Provisioned human's exact IdP subject: " HUMAN_SUBJECT || return 1
+  [[ "$HUMAN_SUBJECT" =~ [^[:space:]] ]] || return 1
   HANDOFF_SUBJECT="$HUMAN_SUBJECT"
   HANDOFF_MESSAGE_ID=$(new_ulid)
   HANDOFF_CORRELATION_ID=$(new_ulid)

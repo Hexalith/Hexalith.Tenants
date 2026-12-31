@@ -61,6 +61,7 @@ public sealed class TenantsApiReadinessTests
 
         ready.StatusCode.ShouldBe(expectedReady);
         alive.StatusCode.ShouldBe(HttpStatusCode.OK);
+        handler.Attempts.ShouldBe(1);
         handler.RequestUri.ShouldBe(new Uri("http://localhost:4367/ready"));
         handler.DaprAppId.ShouldBe("eventstore");
         handler.DaprApiToken.ShouldBe("readiness-sidecar-token");
@@ -179,6 +180,8 @@ public sealed class TenantsApiReadinessTests
 
     private sealed class CaptureHandler(HttpStatusCode status, bool throwOnSend = false, string media = "text/plain", string body = "Healthy") : HttpMessageHandler
     {
+        public int Attempts { get; private set; }
+
         public Uri? RequestUri { get; private set; }
 
         public string? DaprAppId { get; private set; }
@@ -187,6 +190,7 @@ public sealed class TenantsApiReadinessTests
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            Attempts++;
             RequestUri = request.RequestUri;
             DaprAppId = request.Headers.TryGetValues("dapr-app-id", out IEnumerable<string>? values)
                 ? values.Single()

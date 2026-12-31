@@ -59,11 +59,13 @@ public sealed class TenantsApiGatewayResilienceTests
         int discovery = Array.FindIndex(handlers, type => type.FullName!.Contains("ServiceDiscovery", StringComparison.Ordinal));
         discovery.ShouldBeGreaterThan(resilience);
         discovery.ShouldBeLessThan(forwarding);
-        foreach (string name in new[] { ReadinessCheck.ClientName, "api-budget-unrelated-control" })
-        {
-            capture.HandlerTypes[name].Count(type => type == typeof(ResilienceHandler)).ShouldBe(1);
-            capture.HandlerTypes[name].ShouldNotContain(typeof(ForwardingHandler));
-        }
+        // Readiness has one attempt within its own three-second health-check budget.
+        Type[] probe = capture.HandlerTypes[ReadinessCheck.ClientName];
+        probe.ShouldNotContain(typeof(ResilienceHandler));
+        probe.ShouldNotContain(typeof(ForwardingHandler));
+        Type[] unrelated = capture.HandlerTypes["api-budget-unrelated-control"];
+        unrelated.Count(type => type == typeof(ResilienceHandler)).ShouldBe(1);
+        unrelated.ShouldNotContain(typeof(ForwardingHandler));
 
         IOptionsMonitor<HttpStandardResilienceOptions> options = factory.Services
             .GetRequiredService<IOptionsMonitor<HttpStandardResilienceOptions>>();

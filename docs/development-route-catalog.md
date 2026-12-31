@@ -153,6 +153,13 @@ with its TRX results. It records the package producer commit, executable source
 gitlink, runtime package versions and hash of each checked manifest. The
 product integration hook records the same evidence before the ordinary tier.
 
+For the API, check `apiGenerator` in that file. It identifies the restored
+EventStore REST generator, its producer revision and the SHA-256 of the
+assembly selected by MSBuild. The API entry under `runtimeManifests` must
+also list EventStore Client, Contracts and ServiceDefaults at the selected
+version. Compare these with the published API image separately. The generator
+runs at compile time and does not ship in the runtime image.
+
 Binary qualification enables `HEXALITH_DEVELOPMENT_CATALOG_SOURCE`; the canonical
 4.x, 5.0.1, 5.1.x, 5.2.0, 5.3.x, 5.4.0, 5.5.x, 5.6.0, 5.7.1 and 5.8.0
 package cohorts and an actual source graph also enable

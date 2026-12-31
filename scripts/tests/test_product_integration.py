@@ -25,6 +25,10 @@ class ProductPackageSelectionTests(unittest.TestCase):
         packages = ["Hexalith.EventStore.Contracts/5.6.0", "Hexalith.McpCli.Abstractions/3.0.0"]
         if host == "Hexalith.Tenants.AppHost":
             packages.append("Hexalith.EventStore.Aspire/5.6.0")
+        if host == "Hexalith.Tenants.Api":
+            packages.extend(["Hexalith.EventStore.Client/5.6.0", "Hexalith.EventStore.ServiceDefaults/5.6.0"])
+            if scenario == "stale-client":
+                packages[2] = "Hexalith.EventStore.Client/5.3.1"
         if host == "Hexalith.EventStore":
             packages = ["Hexalith.EventStore.Contracts/5.3.1", "Hexalith.EventStore.DomainService/5.3.1"]
         if scenario == "stale-domain" and host == "Hexalith.Tenants":
@@ -41,6 +45,8 @@ class ProductPackageSelectionTests(unittest.TestCase):
         targets = {"current": runtime.copy(), "other": runtime}
         if host == "Hexalith.Tenants.Api" and scenario == "api-project":
             libraries[packages[1]]["type"] = "project"
+        if host == "Hexalith.Tenants.Api" and scenario == "source-defaults":
+            libraries[packages[3]]["type"] = "project"
         if host == "Hexalith.Tenants.UI" and scenario == "ui-inactive":
             del targets["current"][packages[1]]
         if host == "Hexalith.Tenants.AppHost" and scenario == "apphost-hash":
@@ -50,7 +56,9 @@ class ProductPackageSelectionTests(unittest.TestCase):
 
     def test_only_the_restored_and_built_shipping_packages_can_start_the_product_profiles(self):
         for scenario in ("current", "stale-restore", "stale-domain", "api-project", "ui-inactive", "apphost-hash",
-                         "stale-host", "stale-gateway-contracts", "stale-gateway-domain", "missing-gateway-version"):
+                         "stale-host", "stale-gateway-contracts", "stale-gateway-domain", "missing-gateway-version",
+                         "stale-client", "source-defaults", "generator-project", "generator-revision",
+                         "generator-missing", "generator-substitute", "sdk-override"):
             with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 restored = "5.3.1" if scenario == "stale-restore" else "5.6.0"
@@ -66,6 +74,25 @@ class ProductPackageSelectionTests(unittest.TestCase):
                 assets.write_text(json.dumps({"packageFolders": {str(root / "feed"): {}},
                     "targets": {"net11.0": {package: {"type": "package"}}},
                     "libraries": {package: {"type": "package", "path": package.lower(), "sha512": "fixture-hash"}}}))
+                generator = "Hexalith.EventStore.RestApi.Generators"
+                key = generator + "/5.6.0"
+                relative = "analyzers/dotnet/cs/" + generator + ".dll"
+                dll = root / "feed" / key.lower() / relative
+                dll.parent.mkdir(parents=True)
+                dll.write_bytes(b"fixture-generator")
+                if scenario == "generator-substitute":
+                    (root / dll.name).write_bytes(b"unrelated-generator")
+                revision = ("b" if scenario == "generator-revision" else "e") * 40
+                (root / "feed" / key.lower() / (generator.lower() + ".nuspec")).write_text(
+                    f'<package><metadata><id>{generator}</id><version>5.6.0</version>'
+                    f'<repository url="https://github.com/Hexalith/Hexalith.EventStore" commit="{revision}" />'
+                    '</metadata></package>')
+                api_assets = root / "src/Hexalith.Tenants.Api/obj/project.assets.json"
+                api_assets.parent.mkdir(parents=True)
+                api_assets.write_text(json.dumps({"packageFolders": {str(root / "feed"): {}},
+                    "targets": {"net11.0": {key: {"type": "package"}}},
+                    "libraries": {key: {"type": "project" if scenario == "generator-project" else "package",
+                                        "path": key.lower(), "sha512": "fixture-hash", "files": [relative]}}}))
                 for host in (*PRODUCT.PROFILE.RUNTIME_HOSTS, "Hexalith.EventStore"):
                     self.write_manifest(root, host, scenario)
 
@@ -74,6 +101,14 @@ class ProductPackageSelectionTests(unittest.TestCase):
                         self.assertIn("-p:Configuration=Release", arguments)
                         if "-getProperty:ProjectDepsFilePath" in arguments:
                             return str(root / (Path(arguments[2]).stem + ".deps.json"))
+                        if "-getItem:Analyzer" in arguments:
+                            self.assertIn("-t:ResolveLockFileAnalyzers", arguments)
+                            location = root / dll.name if scenario == "generator-substitute" else dll
+                            analyzer = {"Identity": str(location), "NuGetPackageId": generator, "NuGetPackageVersion": "5.6.0"}
+                            return json.dumps({"Properties": {"HexalithEventStoreVersion": "5.6.0",
+                                "HexalithCatalogEventStoreVersion": "" if scenario == "sdk-override" else "5.6.0",
+                                "UseNuGetDeps": "true", "UseHexalithProjectReferences": "false", "HexalithEventStoreFromSource": ""},
+                                "Items": {"Analyzer": [] if scenario == "generator-missing" else [analyzer]}})
                         self.assertNotIn("HexalithEventStoreVersion", env)
                         self.assertNotIn("HexalithMcpCliVersion", env)
                         self.assertFalse(any(arg.startswith("-p:HexalithEventStoreVersion=") for arg in arguments))
@@ -92,6 +127,9 @@ class ProductPackageSelectionTests(unittest.TestCase):
                         self.assertTrue(all(call.kwargs["producer"] == restored for call in cold.call_args_list))
                         report = json.loads((root / "tenants-product-profiles/package-provenance.json").read_text())
                         self.assertEqual(set(report["runtimeManifests"]), set(PRODUCT.PROFILE.RUNTIME_HOSTS))
+                        self.assertEqual(report["apiGenerator"]["assemblySha256"], hashlib.sha256(dll.read_bytes()).hexdigest())
+                        api_packages = report["runtimeManifests"]["Hexalith.Tenants.Api"]["packages"]
+                        self.assertEqual(api_packages["Hexalith.EventStore.ServiceDefaults"], restored)
                         self.assertNotIn(temporary, json.dumps(report))
                     else:
                         with self.assertRaises(ValueError):

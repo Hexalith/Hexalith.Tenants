@@ -1534,7 +1534,8 @@ public sealed class TenantsApiGeneratedControllerTests
         string audience = JwtAudience,
         IReadOnlyList<string>? surfaces = null,
         IReadOnlyList<string>? tenantGrants = null,
-        SigningCredentials? credentials = null)
+        SigningCredentials? credentials = null,
+        string[]? routePermissions = null)
     {
         credentials ??= new SigningCredentials(
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSigningKey)),
@@ -1552,7 +1553,7 @@ public sealed class TenantsApiGeneratedControllerTests
                 new Claim("sub", subject),
                 new Claim("permissions", JsonSerializer.Serialize(new[] { permission }), JsonClaimValueTypes.JsonArray),
             }.Concat((tenantGrants ?? ["tenant-alpha"]).Select(value => new Claim("eventstore:tenant", value)))
-                .Concat(exactPermissions.Select(value => new Claim("eventstore:permission", value)))
+                .Concat((routePermissions ?? exactPermissions).Select(value => new Claim("eventstore:permission", value)))
                 .Concat((surfaces ?? ["ui"]).Select(surface => new Claim("eventstore:surface", surface))),
             notBefore: DateTime.UtcNow.AddMinutes(-1),
             expires: DateTime.UtcNow.AddMinutes(10),
@@ -1753,12 +1754,138 @@ public sealed class TenantsApiGeneratedControllerTests
         ];
 
 #if HEXALITH_DEVELOPMENT_CATALOG_SOURCE
+    /// <summary>Exercises the generated administrator actions with a single exact grant and an explicit scope.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AdministratorAdmissionDistinguishesCallerRefusalsFromDispatchAsync(bool command)
+    {
+        var gateway = new CapturingEventStoreGatewayClient();
+        await using var factory = new TenantsApiWebApplicationFactory(gateway);
+        using HttpClient client = factory.CreateClient();
+        const string scope = "platform:global-administrators";
+        string permission = command ? "global-administrators:set" : "global-administrators:read";
+        HttpStatusCode success = command ? HttpStatusCode.Accepted : HttpStatusCode.OK;
+
+        await CheckAdministratorRequestAsync(client, gateway, command, permission, scope, success);
+        for (int repeat = 0; repeat < 2; repeat++)
+        {
+            await CheckAdministratorRequestAsync(client, gateway, command, "", scope, HttpStatusCode.Forbidden);
+            await CheckAdministratorRequestAsync(client, gateway, command, permission, "platform:tenants", HttpStatusCode.Forbidden);
+        }
+        await CheckAdministratorRequestAsync(client, gateway, command, null, scope, HttpStatusCode.Unauthorized);
+        await CheckAdministratorRequestAsync(client, gateway, command, permission, "platform:bad--scope", HttpStatusCode.BadRequest);
+        await CheckAdministratorRequestAsync(client, gateway, command, permission, scope, success);
+        if (!command)
+        {
+            await CheckAdministratorRequestAsync(client, gateway, false, permission, scope, HttpStatusCode.ServiceUnavailable,
+                gatewayUnavailable: true);
+        }
+    }
+
+    /// <summary>A missing lease or changed permission is a service failure even when a caller lacks a grant.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task AdministratorCatalogFailuresStopBeforeDispatchAsync(bool command, bool drift)
+    {
+        var gateway = new CapturingEventStoreGatewayClient();
+        IRouteCatalogAuthority authority;
+        if (drift)
+        {
+            authority = CreateCatalogAuthority(includeCommands: true, schemaThree: true,
+                changedPermissionFor: command ? SetGlobalAdministrator.CommandType : GetGlobalAdministratorsQuery.QueryType);
+        }
+        else
+        {
+            authority = Substitute.For<IRouteCatalogAuthority>();
+            authority.AcquireAsync(Arg.Any<CancellationToken>()).Returns(_ =>
+                Task.FromException<RouteCatalogDispatchLease>(new RouteCatalogUnavailableException("Fixture unavailable.")));
+        }
+
+        await using var factory = new TenantsApiWebApplicationFactory(gateway, configureServices: services =>
+            services.AddSingleton(authority));
+        using HttpClient client = factory.CreateClient();
+        foreach (string grant in new[] { command ? "global-administrators:set" : "global-administrators:read", "" })
+        {
+            await CheckAdministratorRequestAsync(client, gateway, command, grant, "platform:global-administrators",
+                HttpStatusCode.ServiceUnavailable);
+        }
+        _ = authority.Received(2).AcquireAsync(Arg.Any<CancellationToken>());
+    }
+
+    private static async Task CheckAdministratorRequestAsync(
+        HttpClient client, CapturingEventStoreGatewayClient gateway, bool command, string? grant, string scope,
+        HttpStatusCode expected, bool gatewayUnavailable = false)
+    {
+        const string marker = "fixture-roster-entry";
+        int queries = gateway.SubmittedQueries.Count;
+        int commands = gateway.SubmittedCommands.Count;
+        if (expected == HttpStatusCode.OK)
+        {
+            gateway.EnqueueQueryResult(new PaginatedResult<GlobalAdministratorSummary>([new(marker)], null, false));
+        }
+        else if (expected == HttpStatusCode.Accepted)
+        {
+            gateway.EnqueueCommandResult("fixture-command");
+        }
+        else if (gatewayUnavailable)
+        {
+            gateway.EnqueueQueryFailure(new EventStoreGatewayException(503, "Service Unavailable"));
+        }
+
+        using var request = command
+            ? new HttpRequestMessage(HttpMethod.Post, "/api/global-administrators/user.alpha/set")
+            {
+                Content = JsonContent.Create(new SetGlobalAdministrator("user.alpha"), options: JsonOptions),
+            }
+            : new HttpRequestMessage(HttpMethod.Get, "/api/global-administrators");
+        request.Headers.Add("X-Hexalith-Scope", scope);
+        if (grant is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer",
+                CreateJwt("test-user", "fixture", routePermissions: grant.Length == 0 ? [] : [grant]));
+        }
+
+        using HttpResponseMessage response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+        response.StatusCode.ShouldBe(expected);
+        gateway.SubmittedQueries.Count.ShouldBe(queries + (expected == HttpStatusCode.OK || gatewayUnavailable ? 1 : 0));
+        gateway.SubmittedCommands.Count.ShouldBe(commands + (expected == HttpStatusCode.Accepted ? 1 : 0));
+        string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        if (expected == HttpStatusCode.OK)
+        {
+            body.ShouldContain(marker);
+        }
+        else if (!response.IsSuccessStatusCode)
+        {
+            string[] forbidden = [marker, "platform:global-administrators",
+                command ? "global-administrators:set" : "global-administrators:read"];
+            foreach (string value in response.Headers.Concat(response.Content.Headers).SelectMany(header => header.Value).Append(body))
+            {
+                foreach (string field in forbidden)
+                {
+                    value.Contains(field, StringComparison.Ordinal).ShouldBeFalse("refusals must omit roster and admission details");
+                }
+            }
+        }
+    }
+
     /// <summary>Supplies the owner-declared leased snapshot for isolated generated HTTP proofs.</summary>
-    private static IRouteCatalogAuthority CreateCatalogAuthority(bool includeCommands = false, bool schemaThree = false)
+    private static IRouteCatalogAuthority CreateCatalogAuthority(
+        bool includeCommands = false, bool schemaThree = false, string? changedPermissionFor = null)
     {
         IReadOnlyList<RouteContractDeclaration> declarations = includeCommands
             ? [.. TenantCatalogDeclarations.Commands.Select(command => command.Route), .. TenantCatalogDeclarations.Queries]
             : TenantCatalogDeclarations.Queries;
+        if (changedPermissionFor is not null)
+        {
+            RouteContractDeclaration target = declarations.Single(route => route.MessageType == changedPermissionFor);
+            declarations = declarations.Select(route => route == target
+                ? route with { PlatformAdmission = new(target.PlatformAdmission!.Namespace, "global-administrators:other") }
+                : route).ToArray();
+        }
         IReadOnlyList<IdempotencyCatalogEntry> admission = includeCommands
             ? TenantCatalogDeclarations.Commands.Select(command => DevelopmentIdempotencyBindings.Bind(command, 1)).ToArray()
             : [];
