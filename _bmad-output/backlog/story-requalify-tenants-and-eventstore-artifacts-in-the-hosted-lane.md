@@ -4,11 +4,12 @@ type: story
 title: Requalify Tenants and EventStore artifacts in the hosted lane
 baseline_commit: ecd9ccd5bece180e858c4b98e35230fd00cfd8ae
 context:
+  - _bmad-output/backlog/story-release-tenants-with-eventstore-8-2-0.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
   - _bmad-output/backlog/story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane-result.md
   - _bmad-output/backlog/story-supply-the-matching-tenants-rest-reader-result.md
   - docs/production-auth-readiness.md
-after: []
+after: [11]
 refined: false
 hitl: true
 risk: high
@@ -18,25 +19,30 @@ risk: high
 
 ## Description
 
-**Blocked before selection.** Registry Operations and Release Operations must independently verify a new pair of releases before [Backlog/5, reader verification](story-supply-the-matching-tenants-rest-reader.md) or [Backlog/6, deployment](story-prepare-the-isolated-delegated-bootstrap-deployment.md) may use them. The release owner must approve the exact pair and later decide artifact clearance for the specific hosted attempt.
+**Blocked on [Backlog/11, the matching Tenants release](story-release-tenants-with-eventstore-8-2-0.md).** Registry and Release Operations must independently verify that release with EventStore 8.2.0 before the owner can clear artifacts for a specific hosted attempt.
 
 ## Publication prerequisite
 
-[EventStore CI](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52313443406) passed at `a01cfffea9ff43770e1f4caf9fb63b2d77b8309c`, the merge of [PR #477, generated command coverage](https://github.com/Hexalith/Hexalith.EventStore/pull/477). It [contains the authorization fix](https://github.com/Hexalith/Hexalith.EventStore/compare/d922549b93bdb2e518068e68858523228886f1dd...a01cfffea9ff43770e1f4caf9fb63b2d77b8309c).
+**Verified 31 December 2026 for planning only.** [EventStore 8.2.0](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v8.2.0) is the candidate. [Tenants 8.3.0](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.3.0) still uses SDK 8.1.0 and [failed two reader controls](story-supply-the-matching-tenants-rest-reader-result.md#fixture-verdict). Replacing the Gateway alone leaves that reader unchanged.
 
-**[Release 52319441143, attempt 1](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52319441143/attempts/1) failed at 2026-12-28 15:15:39 UTC.** The dispatch head was the PR merge, but the [release job](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52319441143/job/161824756319) selected completion of the older 8.1.1 draft. The [digest-verified outcome](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52319441143/artifacts/18060314096) records `failed` at `a2cc7830bd9d850006f9a18f0fae25cb36e6e5b4`. Both [Python](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52319441143/job/161810628356) and [C#](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52319441143/job/161810628425) CodeQL gates reported alert #400. GitHub skipped publication. Completing that draft would still leave the fix unpublished.
+| Evidence | Comparison |
+| --- | --- |
+| Source | Immutable tag and release point to `73f7c664e8323be142acf45e5019de3c5e33e31b`. Both the [authorization fix](https://github.com/Hexalith/Hexalith.EventStore/compare/d922549b93bdb2e518068e68858523228886f1dd...73f7c664e8323be142acf45e5019de3c5e33e31b) and [generated command coverage](https://github.com/Hexalith/Hexalith.EventStore/compare/a01cfffea9ff43770e1f4caf9fb63b2d77b8309c...73f7c664e8323be142acf45e5019de3c5e33e31b) are ancestors. |
+| Publication | [CI](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52325017837) and [Release with publish job](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52492910452/job/162409228236) passed on that revision. Published 2026-12-29 10:14:34 UTC. [Audited ZIP](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52492910452/artifacts/18133586407) SHA-256 `8be6880cae1775e1fd155c90ee53149da55adcfb3a286d0ccaafea34c8c4903c`. |
+| Packages | All 14 NuGet.org archive hashes match the [publication manifest](https://github.com/Hexalith/Hexalith.EventStore/releases/download/v8.2.0/hexalith-package-publication.v1.json). Package IDs, versions, nuspec revisions and file hashes match the audited payload, apart from the added NuGet signature. Download SHA-256 for ServiceDefaults is `8863ba9e567dc241f35f9a8c3a0123c417d8452bde8d741a521b4aba8bb12fdf` and for RestApi.Generators is `776ae5a4fa69813bd798e7f45ca90002070bfb70f7971808a10859b25bedaec3`. |
+| Gateway | Registry `registry.hexalith.com/eventstore:8.2.0` index `sha256:1d5350392aac22bc7829490af630dd34b8c9f18d1647df39bf6ee29918a773d2` and Linux amd64 child `sha256:5d7da0526887d2456ed6f507a8a60c505a7475d0714f1add423ce76d5496bbb3` match `containers/container-28.tar`. OCI source, version, revision and EventStore entrypoint agree. Verified config and seven layer hashes in the archive. Fresh hosted pulls remain required. |
 
-**Excluded at 15:16 UTC on 2026-12-28.** All 11 inspected NuGet archives at 8.1.1, including [ServiceDefaults](https://api.nuget.org/v3-flatcontainer/hexalith.eventstore.servicedefaults/8.1.1/hexalith.eventstore.servicedefaults.8.1.1.nupkg) and [RestApi.Generators](https://api.nuget.org/v3-flatcontainer/hexalith.eventstore.restapi.generators/8.1.1/hexalith.eventstore.restapi.generators.8.1.1.nupkg), and the registry's `eventstore:8.1.1` Linux amd64 child identify `a2cc7830bd9d850006f9a18f0fae25cb36e6e5b4`. That revision [predates the fix](https://github.com/Hexalith/Hexalith.EventStore/compare/a2cc7830bd9d850006f9a18f0fae25cb36e6e5b4...d922549b93bdb2e518068e68858523228886f1dd). The decompiled route filter matches 8.1.0. The child's digest is `sha256:ceb51779d4cd4978578ce933ffa637a420db8ffbfddec9e615b11a890f882165`. Registry checks covered the index, child manifest and labels only. The latest immutable GitHub release was still [8.1.0](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v8.1.0).
+## Before hosted dispatch
 
-1. Require an immutable EventStore release with successful exact-source CI and publication. Prove the released revision includes both commits. Match downloaded SDK archive hashes, embedded revisions and the registry's `eventstore` index, Linux amd64 child and OCI labels to the release payload.
-2. Only then prepare the candidate and create the Tenants SDK upgrade story. Add its ID to this story's prerequisites. Require the corrected catalog through the normal Builds delivery, package-mode Release regressions for generated reads and commands, the membership helper, full CI and a normal Tenants release with matching `tenants` and `tenants-api` images. Verify generator selection in restore assets and runtime SDK versions in the API image.
-3. Record the owner's exact release selection. Require Hexalith.CiCd to supply a verifier pinned to those releases. The [December verifier](https://github.com/Hexalith/Hexalith.CiCd/blob/028108d4b5b24325815420162b3bc9be4aa81ee4/tools/verify_tenants_gateway.py) pins Tenants 8.3.0 and EventStore 8.1.0. Rerunning it cannot qualify replacements.
+1. Obtain the Backlog/11 release evidence, including generator selection and the API runtime dependencies. Record the release owner's explicit selection of both immutable releases and exact digests.
+2. Require Hexalith.CiCd to supply a verifier pinned to that pair and record its revision. The [current verifier](https://github.com/Hexalith/Hexalith.CiCd/blob/028108d4b5b24325815420162b3bc9be4aa81ee4/tools/verify_tenants_gateway.py) still pins Tenants 8.3.0 and EventStore 8.1.0.
+3. Record fresh Registry Operations confirmation for this attempt under REQ-01. Withhold dispatch if any prerequisite is missing or changes.
 
 ## Requirements
 
 - **REQ-01** BEFORE dispatch, Registry Operations shall attest pull-only access to all three repositories for this hosted attempt.
 - **REQ-02** WHEN checking the two releases, Release Operations shall verify the provenance of each audited payload against its immutable source.
-- **REQ-03** WHEN restoring the published Tenants packages, the runner shall resolve all five EventStore dependencies to the selected corrected SDK.
+- **REQ-03** WHEN restoring the published Tenants packages, the runner shall resolve all five EventStore dependencies to the selected EventStore 8.2.0 SDK.
 - **REQ-04** WHEN pulling each image, the runner shall verify the Linux amd64 child against its audited archive.
 - **REQ-05** IF a check or approval is missing, fails or changes, THEN Release Operations shall withhold clearance.
 - **REQ-06** WHEN verification ends, Release Operations shall record a redacted verdict for that attempt alone.
@@ -55,7 +61,9 @@ Verify: Independently reproduce the package hashes and map each reviewed child t
 
 ## Invariants & Boundaries
 
-Keep bootstrap disabled. No deployment, local substitutes, credential changes or raw logs. Artifact clearance alone cannot authorize a fixture, handoff or hosted proof. Preserve previous receipts and decisions verbatim.
+Keep `Tenants:BootstrapGlobalAdminEnabled=false` and `Tenants:BootstrapBoundWorkloadEnabled=false` explicitly set. No deployment, local substitutes, credential changes or raw logs. Preserve previous receipts and decisions verbatim.
+
+After clearance, [Backlog/5, reader verification](story-supply-the-matching-tenants-rest-reader.md) requires separate recorded fixture approval, a complete rerun and Operations acceptance on the same API child. [Backlog/6, preflight](story-prepare-the-isolated-delegated-bootstrap-deployment.md) keeps both flags off. Only the release owner may separately authorize one controlled startup for [Backlog/7, hosted proof](story-prove-hosted-delegated-authority-and-record-the-receipt.md). Require that recorded approval against the accepted, unchanged preflight before enabling either flag. Keep the [downstream holds](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#downstream-holds).
 
 ## References
 
@@ -66,6 +74,34 @@ Keep bootstrap disabled. No deployment, local substitutes, credential changes or
 
 Decision: 2026-12-28 — Keep Backlog/9 done for its original releases. This follow-up owns fresh hosted checks only. B9-H01, B9-H02 and B5-H01 grant no authority here. No prior access confirmation, review or waiver carries forward.
 
-Unknown: Which immutable corrected EventStore and matching Tenants releases, owner selection and CiCd verifier revision will be available for this attempt?
+Decision: 2026-12-31 — The verified 8.2.0 publication satisfies the condition for opening Backlog/11. The [failed 8.1.1 release attempt](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52319441143/attempts/1) targeted a [pre-fix revision](https://github.com/Hexalith/Hexalith.EventStore/compare/a2cc7830bd9d850006f9a18f0fae25cb36e6e5b4...d922549b93bdb2e518068e68858523228886f1dd) and remains excluded. No pair selection, clearance or execution approval is recorded here.
+
+Unknown: Which immutable Tenants release will the owner select with EventStore 8.2.0, and which CiCd verifier revision will pin that exact pair?
 
 High risk because image labels alone cannot prove SDK selection. Independently inspect the API child offline and compare its dependency manifest with the SDK recorded in the Tenants release.
+
+## File List
+
+Prior repository maintenance from `ecd9ccd5` to `25ce2e27` accounts for the following gitlinks. This replan changes no dependencies.
+
+- `references/Hexalith.AI.Tools`
+- `references/Hexalith.CiCd`
+- `references/Hexalith.Commons`
+- `references/Hexalith.EventStore`
+- `references/Hexalith.FrontComposer`
+- `references/Hexalith.McpCli`
+- `references/Hexalith.Memories`
+- `references/Hexalith.Platform`
+- `references/Hexalith.PolymorphicSerializations`
+
+| Gitlink | At `ecd9ccd5` | At `25ce2e27` |
+| --- | --- | --- |
+| `references/Hexalith.AI.Tools` | `709344a401a184f6c8b7c22073cf72ec957b4886` | `c405d17cc717c9633e54697952d82ebb6586fb74` |
+| `references/Hexalith.CiCd` | `46bd00d6f63725e1a44f13649f7eb2baa4cff30e` | `028108d4b5b24325815420162b3bc9be4aa81ee4` |
+| `references/Hexalith.Commons` | `80bf9cabb3cdbfef407980dd8daa0a1184e0e135` | `3890587da30ff441c5e7110f227e447a06186fdd` |
+| `references/Hexalith.EventStore` | `bc45a64fec0dfa7cf2330331adc5b58e789517df` | `73f7c664e8323be142acf45e5019de3c5e33e31b` |
+| `references/Hexalith.FrontComposer` | `97f09a0f2969d4a59719fcf261ea8ee3bf4c1243` | `e2b038c8441cd9bb05641129e6ed50c62884ef17` |
+| `references/Hexalith.McpCli` | `ec3c91586d5095e35a9cc12a84879f036ebc9d84` | `7409a8b5b95130b6cad9e9f80235da65495c8be8` |
+| `references/Hexalith.Memories` | `308dc8ab0a88e68e186660bd35fc0051d97fab59` | `29f3715e0b50226860aee9042cc6d94f31338575` |
+| `references/Hexalith.Platform` | `699e58078831535134ff8c99ce4693928df799fd` | `e8bc84d5d911145fe6a9a0ffd00d24b7906d6835` |
+| `references/Hexalith.PolymorphicSerializations` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` | `b7b163f776512fe9fcb21869839f6fe239a51340` |
