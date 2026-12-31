@@ -19,7 +19,7 @@ risk: high
 
 ## Description
 
-**Catalog delivered. Publication and independent release review pending.** Tenants Release must show that generated routes distinguish caller denials from service failures, then give [Backlog/10, hosted verification](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md) a reviewed, immutable Tenants release built with EventStore 8.2.0.
+**Published and independently compared. Handoff withheld under REQ-09.** [Tenants v8.3.1](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.3.1) uses EventStore 8.2.0. The generated routes distinguish caller denials from service failures. See the [redacted evidence and scan finding](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate) before considering [Backlog/10](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md).
 
 ## Requirements
 
@@ -56,7 +56,7 @@ Keep both bootstrap flags explicitly false. Use isolated synthetic tests only. N
 
 ## Notes
 
-CiCd delivered [Builds 6.27.1](https://github.com/Hexalith/Hexalith.Tenants/commit/fcf4c3abef74c3245f40dbe54078d0d2c37b09d5) on 31 December 2026. Its [catalog](https://github.com/Hexalith/Hexalith.Builds/blob/v6.27.1/Props/Directory.Packages.props) selects EventStore 8.2.0. The [producer declaration](https://github.com/Hexalith/Hexalith.Builds/blob/v6.27.1/Props/release-declarations.json) matches Backlog/10. Qualify the package build and withhold handoff until the published artifacts pass independent comparison.
+CiCd delivered [Builds 6.27.1](https://github.com/Hexalith/Hexalith.Tenants/commit/fcf4c3abef74c3245f40dbe54078d0d2c37b09d5) on 31 December 2026. Its [catalog](https://github.com/Hexalith/Hexalith.Builds/blob/v6.27.1/Props/Directory.Packages.props) selects EventStore 8.2.0. The [producer declaration](https://github.com/Hexalith/Hexalith.Builds/blob/v6.27.1/Props/release-declarations.json) matches Backlog/10. The [independent release review](story-release-tenants-with-eventstore-8-2-0-result.md#review) matched the published artifacts. The separate CiCd duplicate scan failed. Keep hosted verification, reader handoff, deployment and bootstrap blocked.
 
 High risk because a false refusal verdict can hide a service outage. Independently compare an authorized read against an unavailable gateway (503, one dispatch) with a catalog outage (503, zero dispatches).
 
