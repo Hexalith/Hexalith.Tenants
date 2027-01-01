@@ -84,6 +84,19 @@ class ReleaseArtifactVerificationTests(unittest.TestCase):
         self.assertFalse(any("https://www.nuget.org/api/v2/package/" in argument
                              for call in self.fixture.calls() for argument in call))
 
+    def test_implicit_version_refuses_mixed_versions_and_wrong_ids_at_constant_count(self):
+        package_id = self.fixture.ids[0]
+        package = self.fixture.root / "nupkgs" / (package_id + ".1.2.3.nupkg")
+        for identity, version, diagnostic in ((package_id, "1.2.4", "versions disagree"),
+                                              (self.fixture.ids[1], "1.2.3", "inventory does not match")):
+            with self.subTest(identity=identity, version=version):
+                with zipfile.ZipFile(package, "w") as archive:
+                    archive.writestr(package_id + ".nuspec", f"<package><metadata><id>{identity}</id>"
+                                     f"<version>{version}</version><license>MIT</license><readme>README.md</readme>"
+                                     "</metadata></package>")
+                    archive.writestr("README.md", package_id)
+                self.assertIn(diagnostic, self.run_verifier(False).stderr)
+
     def test_changed_nuget_bytes_reject_and_revoke_old_success(self):
         self.run_verifier()
         self.fixture.destinations["nuget_content"] = {self.fixture.ids[-1]: "unexpected"}

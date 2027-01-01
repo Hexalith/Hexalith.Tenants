@@ -19,7 +19,7 @@ risk: high
 
 ## Description
 
-**Blocked on the [Backlog/11 handoff](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate).** Tenants 8.3.1 was published. The CiCd duplicate scan failed. Registry and Release Operations must independently verify that release with EventStore 8.2.0 before the owner can clear artifacts for a specific hosted attempt.
+**Blocked on the [Backlog/11 handoff](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold).** Tenants 8.3.1 has [publication evidence and a failed scan](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate). Registry and Release Operations must independently verify the exact Tenants release the owner selects after the hold lifts, paired with EventStore 8.2.0.
 
 ## Publication prerequisite
 
@@ -71,6 +71,8 @@ After clearance, [Backlog/5, reader verification](story-supply-the-matching-tena
 - Reader failure — [Backlog/5, fixture verdict](story-supply-the-matching-tenants-rest-reader-result.md#fixture-verdict)
 
 ## Notes
+
+Decision: 2026-12-31 — Treat 8.3.1 as historical evidence while the scan hold remains. A repaired successor needs its own release evidence, selection and verifier. Preserve all existing dispatch and approval checks.
 
 Decision: 2026-12-28 — Keep Backlog/9 done for its original releases. This follow-up owns fresh hosted checks only. B9-H01, B9-H02 and B5-H01 grant no authority here. No prior access confirmation, review or waiver carries forward.
 

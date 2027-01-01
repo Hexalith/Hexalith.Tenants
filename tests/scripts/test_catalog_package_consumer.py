@@ -278,6 +278,17 @@ class CatalogPackageMetadataTests(unittest.TestCase):
                             CONSUMER.verify(root, 'a' * 40)
                         run.assert_called_once()
 
+    def test_equivalent_sdk_and_mcpcli_ranges_select_the_same_restore(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.write_package(root, 'Hexalith.Tenants.Contracts', sdk='>= 5.0.1', mcp='[3.0]')
+            self.write_package(root, 'Hexalith.Tenants.Server', sdk='[5.0.1.0,)', mcp='[3.0.0, 3.0.0]')
+            with patch.object(CONSUMER.subprocess, 'run', side_effect=InterruptedError) as run:
+                with self.assertRaises(InterruptedError):
+                    CONSUMER.verify(root, 'a' * 40)
+                run.assert_called_once()
+                self.assertEqual(run.call_args.args[0][:2], ['dotnet', 'restore'])
+
     def test_exclusive_or_malformed_mcpcli_ranges_refuse_before_restore(self):
         for dependency_range in ('(3.0.0, )', '(2.0.0, 3.0.0]', '(, 3.0.0]',
                                  '[3.0.0, 2.0.0)', '[3.0.0, 3.0.0)', '[3.0.0, )garbage',

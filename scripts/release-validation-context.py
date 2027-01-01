@@ -81,15 +81,15 @@ def packages(root: Path, projects: list[tuple[str, Path]], version: str) -> list
 def capture(manifest: Path) -> None:
     root, projects = VALIDATOR.load_release_projects(manifest)
     version, source = identity(root)
-    VALIDATOR.load_dependency_boundaries(manifest)
     context = safe_path(root / ".hexalith/release-candidate/validation-context", root)
     if context.exists():
         raise ValueError("Release validation context already exists")
     rows = []
     contents = []
-    for _, project in projects:
+    for package_id, project in projects:
         path = safe_path(project.parent / "obj/project.assets.json", root)
         assets = VALIDATOR.load_json_object(path, "Restore assets")
+        VALIDATOR.restore_dependencies(assets, package_id, project, root, path)
         relative = project.relative_to(root).as_posix()
         # Other absolute fields are not consumed by the package-boundary validator.
         # Preserve all dependency evidence; only the source-project identity becomes portable.
@@ -126,12 +126,10 @@ def restore(manifest: Path) -> None:
         content = path.read_bytes()
         if not isinstance(row, dict) or row != {"project": relative, "sha256": sha256(content)}:
             raise ValueError("Restore context asset identity or bytes changed")
-        assets = VALIDATOR.load_json_object(path, "Restore context assets")
-        project_data = VALIDATOR.require_object(assets.get("project"), "project", path)
-        restore_data = VALIDATOR.require_object(project_data.get("restore"), "project.restore", path)
-        if restore_data.get("projectPath") != relative:
+        assets = VALIDATOR.decode_json_object(content, path, "Restore context assets")
+        VALIDATOR.restore_dependencies(assets, package_id, project, root, path)
+        if assets["project"]["restore"]["projectPath"] != relative:
             raise ValueError("Restore context must use its manifest-relative source project")
-        VALIDATOR.load_restore_dependencies(package_id, project, root, path)
         target = safe_path(project.parent / "obj/project.assets.json", root)
         if target.exists():
             raise ValueError(f"Refusing to replace existing restore evidence: {target}")
@@ -146,11 +144,11 @@ def restore(manifest: Path) -> None:
             with target.open("xb") as output:
                 created.append(target)
                 output.write(content)
+        VALIDATOR.load_dependency_boundaries(manifest)
     except BaseException:
         for target in reversed(created):
             target.unlink(missing_ok=True)
         raise
-    VALIDATOR.load_dependency_boundaries(manifest)
 
 
 def main() -> int:
