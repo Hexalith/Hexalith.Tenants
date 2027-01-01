@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { createRequire } from 'node:module';
+import { chromium } from '../../performance/tenant-audit/chromium.mjs';
 import test from 'node:test';
 import { combineListViewports, createFunctionalNavigation, functionalWaitMilliseconds } from './authenticated-live-route-waits.mjs';
 
-const require = createRequire(new URL('../../performance/tenant-audit/package.json', import.meta.url));
-const { chromium } = require('@playwright/test');
 const check = (condition, label) => assert.ok(condition, label);
 
 test('only a qualified cold authenticated UI worker with one or two unpaged seeds may combine list viewports', () => {

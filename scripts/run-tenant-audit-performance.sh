@@ -64,7 +64,7 @@ result_dir=$(cd "$result_dir" && pwd)
 printf '%s\n' 'scripts/run-tenant-audit-performance.sh' > "$result_dir/command.txt"
 
 cd "$repo_root"
-if ! node "$performance_dir/prepare-run.mjs" "$result_dir" \
+if ! node tests/performance/tenant-audit/prepare-run.mjs "$result_dir" \
     "$fallback_source" "${AUDIT_PERF_PAGE_SIZE:-}" > "$result_dir/run-mode.json"; then
     printf '%s\n' 'Audit measurement mode validation failed.' > "$result_dir/setup-failure.txt"
     exit 1
@@ -164,9 +164,10 @@ dotnet build "$performance_dir/seed.csproj" --configuration Release -m:1 --no-re
 # The solution intentionally excludes Memories from Release, but AppHost launches it with --no-build.
 dotnet build "$memories_server_project" --configuration Release -m:1 --no-restore
 dotnet build-server shutdown
-npm ci --prefix "$performance_dir" --ignore-scripts
-npm run typecheck --prefix "$performance_dir"
-(cd "$performance_dir" && npx playwright install chromium)
+npm --prefix tests/performance/tenant-audit ci --ignore-scripts
+npm --prefix tests/performance/tenant-audit run typecheck
+# Require the installed workspace CLI. A missing installation must fail before seeding.
+node tests/performance/tenant-audit/node_modules/@playwright/test/cli.js install chromium
 
 # Executing the Release AppHost assembly is essential: Aspire's development CLI starts project
 # resources with --configuration Debug even after a Release solution build. The assembly's
@@ -266,4 +267,4 @@ if [[ "$smoke" == 1 ]]; then
     export AUDIT_PERF_SAMPLES=1 AUDIT_PERF_BATCHES=1 AUDIT_PERF_WARMUPS=1
 fi
 
-npm run measure --prefix "$performance_dir"
+npm --prefix tests/performance/tenant-audit run measure

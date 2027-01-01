@@ -18,7 +18,7 @@ risk: high
 
 ## Description
 
-Remove the strict JSON and package metadata matches with Conversations and FrontComposer. Prove the release validator still rejects ambiguous evidence, incomplete archives and dependency drift across clean checkouts. Return separate regression and scan evidence to [Backlog/11, release review](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold).
+Remove the strict JSON and package metadata matches with Conversations and FrontComposer while retaining rejection of ambiguous evidence, incomplete archives and dependency drift across clean checkouts. Return separate regression and scan evidence to [Backlog/11, release review](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold).
 
 ## Requirements
 
@@ -81,6 +81,10 @@ Record the tested SHA, commands, results and before/after evidence for each find
 - Policy — [CiCd duplicate scan](../../references/Hexalith.CiCd/docs/duplicate-scan.md#detector-and-reports), detector and reports
 
 ## Notes
+
+Decision: 2027-01-01 — Keep REQ-07 blocked. [The seven tested changes](story-remove-duplicate-nuget-evidence-checks-result.md#verification--ac-proof) are committed at `3c158299`. Preserve the corrupt payload, duplicate member, mixed-case archive, duplicate manifest and handoff refusal checks. The [local comparison](story-remove-duplicate-nuget-evidence-checks-result.md#scan-evidence) clears indexes 5 and 1 locally. Discovery selected the validator and attributed zero of the 207 diagnostics to it.
+
+Tenants package maintainers should verify the strict JSON and nuspec checks remain reachable on the [deciding scan](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold), including any moved behavior. Compare both endpoints and return the four suite results, restoration refusals and fresh-pack checks. The extended replay alone found a pre-existing packer match with Commons (Tenants 113–128 → 109–124, Commons 66–81). Track it separately. If expanded discovery selects it, route shared logic to Builds through CiCd and require a clean comparison before handoff.
 
 Decision: 2026-12-31 — Implement in parallel with [Backlog/12, consumer validation](story-remove-duplicate-consumer-package-checks.md). Use private fixtures and the NuGet and handoff suites. Neither repair needs the other's output. Keep shared callers compatible. Backlog/11 requires both on one fresh pack and the separate CiCd issue #54 Builds identity disposition. REQ-09 in Backlog/11 still blocks Backlog/10 and downstream execution. Keep both bootstrap flags false.
 

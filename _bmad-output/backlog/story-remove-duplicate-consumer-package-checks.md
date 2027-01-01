@@ -18,7 +18,7 @@ risk: high
 
 ## Description
 
-Remove the five consumer validator matches with FrontComposer. Prove that a clean consumer can compile against Contracts and Client and run the Testing package without infrastructure. Return separate regression and scan evidence to [Backlog/11, release review](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold).
+Remove the five consumer validator matches with FrontComposer while preserving a clean Contracts and Client build and an infrastructure-free Testing run. Return separate regression and scan evidence to [Backlog/11, release review](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold).
 
 ## Requirements
 
@@ -58,7 +58,7 @@ Add executable regressions to the product hook's existing Python discovery. Star
 | REQ-13 | Capture a successful invocation | Exactly Contracts + Client restore, its build, Testing restore, its build, then `dotnet <TestingConsumer.dll> -parallel none -noLogo` from the Release net11.0 output. Both builds use `--no-restore --configuration Release -warnaserror -p:WarningsNotAsErrors=NU1603`. |
 | REQ-06, 14 | Fresh Release pack, real SDK, no DAPR, Docker or live backend needed by the consumer | Compile registration, command, event and query usage. Observe a passing xUnit test for successful creation of `acme`, exactly one `TenantCreated` and projected name `Acme Corp`. Require the version header, Contracts + Client build line, Testing unit test line and exit 0. Change the expected name in a disposable fixture to prove the test actually fails. |
 | REQ-07, 15–16 | Force distinct codes 21–25 at steps 1–5 in separate runs. Then simulate a missing executable. | Each log ends at the failing step. Stderr contains `Consumer package-reference validation failed` with that code or the launch error. Return the injected code or 1 for launch failure. No success summary. |
-| REQ-08 | Compare the [five December 31 findings](#notes) with the central report for the repaired SHA | Verify selection of the validator and all extracted behavior. Check both endpoints for moved or new matches. Account separately for the four computed working-directory diagnostics. Missing coverage cannot prove removal. |
+| REQ-08 | Compare the [five December 31 findings](#notes) with the central report for the repaired SHA | Verify selection of the validator, its test and all extracted behavior. Check both endpoints for moved or new matches. Reconcile the four original process diagnostics against the three below and any newly reached code. Missing coverage cannot prove removal. |
 
 Verify: Run `run-with-temp python3 -B -m unittest discover -s scripts/tests -p 'test_*.py' -v` and identify the new cases. Inside a disposable `run-with-temp` checkout with fresh package-mode Release output, run `python3 scripts/validate-consumer-package-references.py "$TMPDIR/packages" --work-directory "$TMPDIR/consumer"`. Repeat on a copy missing Server. Expect success then refusal before restore. Confirm the full product hook still exercises the catalog consumer and both validators.
 
@@ -71,6 +71,10 @@ Record the tested SHA, commands, results and before/after evidence for each find
 - Policy — [CiCd duplicate scan](../../references/Hexalith.CiCd/docs/duplicate-scan.md#detector-and-reports), detector and reports
 
 ## Notes
+
+Decision: 2027-01-01 — Keep REQ-08 blocked. The [consumer regressions and five local comparisons](story-remove-duplicate-consumer-package-checks-result.md#duplicate-evidence) stand. Both recorded file hashes match `3c158299`. The [combined replay](story-remove-duplicate-nuget-evidence-checks-result.md#scan-evidence) found no Tenants pair. The [release review](story-release-tenants-with-eventstore-8-2-0.md#discovery-owners) owns the common scan and dependency evidence.
+
+Tenants package maintainers should trace the four former working-directory errors (89 via 228, 230, 249 and 97 via 243) to the current restore and build environments (229, 231) and Testing assembly working directory (215 via 236). Prove the fixed commands, per-project directories, private cache and isolation switches to CiCd. If discovery cannot resolve a bounded call, return the caller and refusal cases for a scanner fix. Repeat the process failures and real consumer check above after any source change. Return selection evidence and both endpoints for indexes 6, 7, 0, 2 and 4 on the deciding central scan.
 
 Decision: 2026-12-31 — Implement in parallel with [Backlog/13, NuGet evidence](story-remove-duplicate-nuget-evidence-checks.md). Use a separate consumer test file and private workspace. Neither repair needs the other's output. Keep shared callers compatible. Backlog/11 requires both on one fresh pack and the separate CiCd issue #54 Builds identity disposition. REQ-09 in Backlog/11 still blocks Backlog/10 and downstream execution. Keep both bootstrap flags false.
 

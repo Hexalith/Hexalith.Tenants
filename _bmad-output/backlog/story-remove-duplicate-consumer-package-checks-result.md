@@ -5,11 +5,15 @@ interactive: true
 review: medium
 status: blocked
 baseline_revision: "04835cd3aacc9d70b25b793b7e88a8581430b07b"
-blocked_at: "2026-12-31"
-blocked_reason: "REQ-08 needs a central CiCd scan of the repaired revision. The concurrent merge also moved ten undeclared gitlinks."
+blocked_at: "2027-01-01"
+blocked_reason: "REQ-08 awaits the deciding CiCd scan. Verify five consumer pairs stay absent with complete coverage, including three unresolved process diagnostics. Backlog/11 tracks the separate nine-gitlink range."
 ---
 
 # Consumer package checks
+
+## January 1 REPLAN follow-up
+
+The [dependency review](eventstore-alignment-2027-01-01.md) and [discovery reconciliation](discovery-2027-01-01.md) cover the unstaged changes over `3c158299`. The 48 script tests passed, including all 11 consumer tests. All five consumer pairs stayed absent through each local replay. REQ-08 remains blocked. The scanner still cannot prove the two private restore/build environments and the TestingConsumer working directory. Retain all three occurrences in the deciding scan comparison.
 
 **Blocked for central verification.** Keep [Backlog 11](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold) on hold. Neither bootstrap flag changed. No release, hosted check or deployment ran.
 

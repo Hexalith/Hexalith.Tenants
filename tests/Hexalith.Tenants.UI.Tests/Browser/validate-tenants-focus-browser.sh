@@ -3,6 +3,17 @@ set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 project_root="$(cd -- "$script_dir/../../.." && pwd)"
+# Resolve caller-supplied paths before running the checked-in helpers from the repository root.
+if [[ -n "${CHROMIUM_BIN:-}" && "$CHROMIUM_BIN" != /* ]]; then
+    CHROMIUM_BIN="$PWD/$CHROMIUM_BIN"
+fi
+if [[ -n "${TENANTS_HEADLESS_SHELL:-}" && "$TENANTS_HEADLESS_SHELL" != /* ]]; then
+    TENANTS_HEADLESS_SHELL="$PWD/$TENANTS_HEADLESS_SHELL"
+fi
+if [[ -n "${TMPDIR:-}" && "$TMPDIR" != /* ]]; then
+    TMPDIR="$PWD/$TMPDIR"
+fi
+cd "$project_root"
 harness_path="$script_dir/tenants-focus-browser-validation.html"
 build_configuration="${TENANTS_BROWSER_BUILD_CONFIGURATION:-}"
 if [[ -z "$build_configuration" ]]; then
@@ -211,18 +222,16 @@ if [[ -n "${TENANTS_HEADLESS_SHELL:-}" ]]; then
     fi
     dump_browser_path="$TENANTS_HEADLESS_SHELL"
 fi
-node_bin="$(command -v node || true)"
-if [[ -z "$node_bin" ]]; then
+if ! command -v node >/dev/null 2>&1; then
     echo "Node is required to capture the validation DOM." >&2
     exit 1
 fi
-chromium_executable="$browser_path"
 run_chromium() {
     local scenario_name="$1"
     local output_path="$2"
     shift 2
     local exit_status
-    if timeout --kill-after=5s "${browser_timeout_seconds}s" "$chromium_executable" "$@" \
+    if timeout --kill-after=5s "${browser_timeout_seconds}s" "$@" \
         >"$output_path" 2>"${output_path}.stderr"; then
         return 0
     else
@@ -246,13 +255,11 @@ dump_dom() {
         fi
         chrome_args+=("$arg")
     done
-    chromium_executable="$node_bin"
     run_chromium "$scenario_name" "$output_path" \
-        "$script_dir/dump-validation-dom.mjs" \
+        node tests/Hexalith.Tenants.UI.Tests/Browser/dump-validation-dom.mjs \
         "$dump_browser_path" \
         "$url" \
         "${chrome_args[@]}"
-    chromium_executable="$browser_path"
 }
 
 run_browser() {
@@ -880,7 +887,7 @@ if grep -qE '"GET /untrusted-(fixture\.(js|css)|availability\.css) ' "$validatio
 fi
 printf '%s\n' "Untrusted fixture asset query parameters (module, css, availabilityCss): correctly rejected without fetching untrusted assets"
 
-run_chromium "browser version" "$validation_tmp/browser-version.txt" --version
+run_chromium "browser version" "$validation_tmp/browser-version.txt" "$browser_path" --version
 browser_version="$(head -n 1 "$validation_tmp/browser-version.txt")"
 positive_report="$(grep -o '<output id="validation-report">[^<]*' "$positive_output" | sed 's/.*>//')"
 desktop_report="$(grep -o '<output id="validation-report">[^<]*' "$desktop_output" | sed 's/.*>//')"
@@ -895,4 +902,4 @@ printf '%s\n' "Removal-dialog in-flow and hidden CSS mutations: correctly reject
 printf '%s\n' "Unstacked availability recoveries at 390px: correctly rejected"
 
 # Check the real Fluent status selector names using Chromium's accessibility tree.
-node "$script_dir/validate-status-filter-label-browser.mjs" "$build_configuration" "$dump_browser_path" "$browser_timeout_seconds"
+node tests/Hexalith.Tenants.UI.Tests/Browser/validate-status-filter-label-browser.mjs "$build_configuration" "$dump_browser_path" "$browser_timeout_seconds"

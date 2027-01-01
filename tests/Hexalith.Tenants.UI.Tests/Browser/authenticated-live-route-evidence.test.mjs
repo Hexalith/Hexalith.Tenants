@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { chromium } from '../../performance/tenant-audit/chromium.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -12,9 +12,6 @@ import {
     createLiveRouteCheckpoint,
     recordFailureDiagnostics,
 } from './authenticated-live-route-evidence.mjs';
-
-const require = createRequire(new URL('../../performance/tenant-audit/package.json', import.meta.url));
-const { chromium } = require('@playwright/test');
 
 test('atomic progress retains completed cases and the current phase before pending work', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'tenants-browser-checkpoint-'));

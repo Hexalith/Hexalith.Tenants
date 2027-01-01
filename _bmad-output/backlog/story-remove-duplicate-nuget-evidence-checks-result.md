@@ -6,10 +6,14 @@ interactive: true
 review: medium
 baseline_revision: "04835cd3aacc9d70b25b793b7e88a8581430b07b"
 blocked_at: "2027-01-01"
-blocked_reason: "REQ-07 requires a central scan of the repaired revision. CiCd fixed the Builds probe in PR #55. Local discovery still reports 207 diagnostics."
+blocked_reason: "REQ-07 requires the deciding central scan. Local replay finds no Tenants pairs but reports 318 diagnostics across the expanded selection."
 ---
 
 # NuGet evidence checks
+
+## January 1 REPLAN follow-up
+
+The [dependency review](eventstore-alignment-2027-01-01.md) and [discovery reconciliation](discovery-2027-01-01.md) cover the unstaged changes over `3c158299`. All 117 direct tests passed again. Both NuGet pairs stayed absent in each local replay. Selection grew from 33 to 55 Tenants files and diagnostics from 207 to 318. REQ-07 remains blocked until the deciding central scan proves complete coverage. Preserve the earlier run identities below.
 
 **1 January 2027 · Blocked on REQ-07.** [Backlog 11](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold) still requires central verification of both repairs and a fresh release candidate. CiCd closed [issue #54](https://github.com/Hexalith/Hexalith.CiCd/issues/54). Both bootstrap flags stayed false. No publication or deployment.
 

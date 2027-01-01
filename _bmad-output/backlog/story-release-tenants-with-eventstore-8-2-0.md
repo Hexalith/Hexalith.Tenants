@@ -19,7 +19,9 @@ risk: high
 
 ## Description
 
-**Published and independently compared. Handoff withheld under REQ-09.** [Tenants v8.3.1](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.3.1) uses EventStore 8.2.0. Preserve the [original release evidence](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate). Tenants Release needs both validator repairs, CiCd's Builds disposition and fresh acceptance evidence before handing a candidate to [Backlog/10, hosted verification](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md).
+**Handoff withheld under REQ-09**
+
+[Tenants v8.3.1](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.3.1) with EventStore 8.2.0 [passed publication and independent comparison but failed scan acceptance](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate). Before [Backlog/10, hosted verification](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md), an independent reviewer must verify the successor artifacts and the release owner must record a handoff verdict after all gates pass.
 
 ## Requirements
 
@@ -50,20 +52,69 @@ On 31 December 2026, [nightly 52972294344](https://github.com/Hexalith/Hexalith.
 
 The [deciding scan 52972359284](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52972359284), attempt 1 at CiCd `33d284fc629d55a2d4e1b0f397afad559a03a40d`, covered Tenants `d1bb61803ca8d22bf77085546307c7121498c6f1`. Verified [hexalith-nightly-scan-1, artifact 18333650524](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52972359284/artifacts/18333650524) SHA-256 `4ed661c7471c962409fbb556d0bc4516d2ebd7d1b96804f74cc4adda6c6b7e5e`. All seven Tenants pairs match the [preceding scan 52948714317](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52948714317/artifacts/18322762549). Both selected 32 Tenants files.
 
-| Owner | Required return |
-| --- | --- |
-| Tenants package maintainers | [12 · Five consumer matches](story-remove-duplicate-consumer-package-checks.md) and [13 · Two NuGet evidence matches](story-remove-duplicate-nuget-evidence-checks.md) can proceed independently. Supply executable regressions and before/after scan evidence for each pair. |
-| Hexalith.CiCd | [Issue #54 · Builds identity](https://github.com/Hexalith/Hexalith.CiCd/issues/54) tracks `references/Hexalith.Builds: pinned-source probe failed: invalid module repository identity`. The delivered gitlink and checkout both match Builds 6.27.1 at `2d3665a65ca6647b57537dffa4351f0e4e8e659d`. Require the owner disposition, controller revision, positive and negative pin checks and a fresh scan free of this error. |
-| Tenants Release | Reconcile all 209 diagnostics, including the Builds probe. The increase from 208 comes from the MSBuild analyzer call through the wrapper at `scripts/prepare-source-catalog-profile.py:250`. Retain the analyzer proof. Assign source defects to their maintainers and scanner defects to CiCd with run links. Unresolved coverage blocks handoff. |
+### January 1 evidence
+
+- **Tenants packages.** [Consumer checks](story-remove-duplicate-consumer-package-checks.md#notes) and [NuGet evidence](story-remove-duplicate-nuget-evidence-checks.md#notes) remain blocked on REQ-08 and REQ-07 respectively. The two consumer hashes and the [seven-file patch digest](story-remove-duplicate-nuget-evidence-checks-result.md#verification--ac-proof) match [3c158299](https://github.com/Hexalith/Hexalith.Tenants/commit/3c158299dc4635c670df3b03f644054dce2eb9c0). The 117 direct tests passed. The [fresh pack and hook](story-remove-duplicate-nuget-evidence-checks-result.md#fresh-package-check) passed both validators, catalog discovery, 178 Python tests, 148 Node tests and Chromium checks. Contracts passed 878/878. Counts overlap. Package metadata used `9ae88df0`. The last shared check stopped on uncommitted inputs. The UI test owner should track the separate `Detail_lifecycle_actions_fail_closed_while_authorization_is_pending` timeout on the base. The retry passed 8,161/8,161.
+- **Hexalith.CiCd.** [Issue #54](https://github.com/Hexalith/Hexalith.CiCd/issues/54) closed through [PR #55](https://github.com/Hexalith/Hexalith.CiCd/pull/55). The [owner's positive and negative pin tests](https://github.com/Hexalith/Hexalith.CiCd/blob/76a80b9adeaa8e2e7b25baf9e27c38ccb1d38c92/_bmad-output/initiative-cicd/issue-54-builds-pin-result.md) and [local replay](story-remove-duplicate-nuget-evidence-checks-result.md#central-blockers) support the fix. Controller `76a80b9a` resolved Builds 6.27.1 at `2d3665a6`. The Tenants CiCd gitlink still points to `33d284fc`. Require the actual central report to confirm the pin.
+- **Tenants dependencies.** For each of the three stories, `python3 scripts/validate-story-gitlinks.py <story-file> --ref da78fa9a` passes. Without `--ref da78fa9a`, each exits 1 on nine undeclared pointers isolated in [079aeba1](https://github.com/Hexalith/Hexalith.Tenants/commit/079aeba14731b19d7045862eb9348609f4850e1f). The earlier ten-pointer repair report is obsolete. Only Backlog/11 also spans the declared Builds delivery. Review these as separate dependency work, preserve the story baselines and require a clean check for each new change.
+- **Tenants Release.** [Nightly 53121334387](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53121334387), attempt 1, [dispatched](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53121334387/artifacts/18393832817) `9ae88df0`. [CI 53118057107](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53118057107/job/164486756319) passed coverage (1,970/2,000 lines and 266/266 branches), then `python3 scripts/run-product-integration.py --ordinary-only` exited 1. [Release 53121544690](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53121544690/job/164497729583) refused that source. [CI 53122295644](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53122295644) on `3c158299` was in progress at 10:04 UTC. Neither revision has a qualifying scan in the reviewed evidence.
+
+**10:21 UTC update.** [CI 53122295644, attempt 1](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53122295644/job/164500097025) on `3c158299` checked out EventStore `0c789325`. The unit hook passed. At 10:20:51 UTC, `python3 scripts/run-product-integration.py --ordinary-only` exited 1. The log withholds the underlying exception. The latest [central scan](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52972359284) still covers `d1bb6180`. Neither the five consumer matches (12, REQ-08) nor the two NuGet matches (13, REQ-07) have central clearance. Keep REQ-09 in force. A scan of `3c158299` cannot qualify the January 1 dispatch of `9ae88df0`.
+
+### Discovery owners
+
+The [December report](#remediation-ownership) had 209 errors. With the same controller, the repair replaced four consumer working-directory errors with three process errors (208). The corrected controller removed only the Builds probe on either input (208 on the release, **207 on the repair**). Of the 207, 204 persist unchanged. All 33 selected file hashes match the committed Git blobs at `3c158299`, including the added consumer test. The [local detector replay](story-remove-duplicate-nuget-evidence-checks-result.md#scan-evidence) reduced seven Tenants pairs to zero across 411 files. The remaining EventStore/Works pair is separate.
+
+**54 under `scripts/` + 146 under UI Browser + 7 under `tests/integration/` = 207 open diagnostics across 17 files.** There are 201 distinct combinations of path, normalized diagnostic, statement and caller digests. Six repeated occurrences in the focus shell still count. Neither controller records any [accepted Tenants gaps](../../references/Hexalith.CiCd/docs/duplicate-scan.md#reviewed-coverage-gaps). CiCd owns scanner behavior across every row.
+
+| Tenants owner | Count | Files and checks to preserve |
+| --- | ---: | --- |
+| Unit hook | 2 | `run-product-unit-checks.sh` lines 16 and 27. Trace all nine Python suites and the locked Chromium lookup. |
+| Package validation | 5 | [Consumer processes](story-remove-duplicate-consumer-package-checks.md#notes) (3) and `verify-catalog-package-consumer.py` (2). Resolve the range helper and DLL directory. Retain private restore, archive hashes and catalog proof. |
+| Catalog integration | 30 | `prepare-source-catalog-profile.py` (17, including wrapper 31 → analyzer 250), `run-product-integration.py` (4), `test_product_integration.py` (7), `test_platform_source_root.py` and `test_source_catalog_profile.py` (1 each). Trace imports, child environments, wrapper options and `GITHUB_ENV`. Preserve MSBuild generator provenance and profile isolation. |
+| Performance | 17 | `run-product-nightly.sh` (16) and `test_performance_progress_hook.py` (1). Trace substitutions, conditions and fixture directory. Preserve daily execution, private Redis, progress ownership and cleanup refusals. |
+| UI browser | 131 | `validate-tenants-focus-browser.sh` reports 51 unknown operands, 38 compound commands, 21 substitutions, 11 computed commands, 8 embedded interpreter inputs, one timeout and one unresolved script. Verify fixture binaries, DOM helpers, timeouts, mutations and cleanup. |
+| UI browser | 15 | `authenticated-live-route-evidence.test.mjs` (3), `authenticated-live-route-waits.test.mjs` (2), `validate-authenticated-workspace-focus.mjs` (4), `workspace-focus-host-identity.mjs` (1) and its test (5). Trace imports, process arguments and environment. Prove the existing Playwright lock under `tests/performance/tenant-audit` for both Browser lockfile reports. |
+| Dapr integration | 7 | `qualify-dapr-read-retries.py` reports four computed invocations and three environment errors. Preserve real HTTPS/mTLS, single-call 503, four-call retry mutation, slow success and deadline controls. |
+
+### Next actions
+
+1. **Tenants dependencies and integration.** Resolve the [host mismatch](#eventstore-host-check) in a separate reviewed dependency change aligning only the root EventStore gitlink to the 8.2.0 producer. Keep the mismatch refusal. After a clean Release build in a disposable workspace, run `python3 scripts/prepare-source-catalog-profile.py --shipping-runtime-evidence "$TMPDIR/runtime.json"`. Require matching generator, SDK, host and runtime evidence, then the ordinary tier and all five isolated profiles in full CI.
+2. **Tenants source owners in parallel.** Start with `tests/scripts/$suite` and `$script_dir/validate-status-filter-label-browser.mjs` (line 898). The 33-file selection omits the nine suites, that helper and `dump-validation-dom.mjs`. Compare actual targets with selected paths and hashes. Correct ambiguous product calls in Tenants. Run the entire product hook and the integration and performance checks in their normal lanes. Recount newly reached sources and findings after each change. A lower count with missing targets fails.
+3. **Hexalith.CiCd scanner owner.** For bounded calls discovery still cannot follow, Tenants should supply the [failed scan](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52972359284), controller and source revisions, path, diagnostic, statement and caller hashes, occurrence count, expected targets and minimal positive and unsafe variants. Start with the workspace-relative Playwright lookup and process wrappers. CiCd should return regression tests that discover every permitted target and still reject unsafe indirection, the controller revision and before/after selection. Tenants Release must reconcile every occurrence and any additions against the fresh report. No new exceptions.
 
 For both stories, keep Tenants-specific validation in Tenants. Reuse shared Builds functionality where available. If common behavior needs a new shared capability, request it from Builds and await CiCd delivery before consuming it. Preserve all discovery paths, tests, audits, warning and coverage gates. No cosmetic rewrites to evade detection, exclusions, suppressions, new waivers, threshold changes or edits to centrally owned files or pins.
+
+### EventStore host check
+
+CI checked out EventStore `0c789325`, still pinned at Tenants `3c158299`. Both 8.2.0 Aspire and REST generator nuspecs match the Builds declaration at `73f7c664e8323be142acf45e5019de3c5e33e31b`. The CI log omits the underlying exception. Locally, `bash scripts/prepare-bootstrap-compatibility.sh --check` confirms the commit exists. The following independent check exits 1 with “The EventStore host checkout differs from the restored package producer.” Expect the declared SHA and exit 0 after alignment.
+
+```sh
+run-with-temp python3 -B - <<'PY'
+import json, pathlib, runpy
+root = pathlib.Path.cwd()
+catalog = root / "references/Hexalith.Builds/Props/release-declarations.json"
+pin = json.loads(catalog.read_text())["eventstore/8.2.0"]["commit"]
+profile = runpy.run_path("scripts/prepare-source-catalog-profile.py")
+print(profile["verified_host_revision"](root, {"revision": pin}))
+PY
+```
+
+**January 1 isolated comparison.** Two disposable checkouts of `3c158299` used the same Builds and Platform revisions. Only the EventStore host differed. In each checkout, `dir` named its private root under `$TMPDIR`. Both builds passed with four warnings. The runtime check exited 1 at `0c789325` with the exact mismatch above. At `73f7c664` it exited 0 with matching 8.2.0 SDK and generator revisions and manifests for AppHost, domain, API and UI. This isolates a release blocker without attributing the redacted CI failure to a single cause.
+
+```sh
+dotnet build src/Hexalith.Tenants.AppHost/Hexalith.Tenants.AppHost.csproj -m:1 --configuration Release -p:UseHexalithProjectReferences=false -p:UseNuGetDeps=true --disable-build-servers
+python3 -B scripts/prepare-source-catalog-profile.py --shipping-runtime-evidence "$dir/runtime.json"
+```
+
+The consumer suite passed 11 tests and the four NuGet evidence suites passed 117. Repeat verification on the reviewed dependency change, including the full product checks and central scan. These local results grant no hosted authority.
 
 ## Lifting the REQ-09 hold
 
 Tenants Release may lift the hold only when **all** checks below agree on one immutable candidate. Keep the hold if any required check fails or is skipped, or if evidence is missing, stale or inconsistent.
 
 1. **Prove the repairs.** Review both tickets' test evidence and the CiCd disposition. Require a clean package-mode Release build, both validators on the same fresh pack, full product checks, a passing `python3 references/Hexalith.Builds/check.py` and green exact-source CI. Repeat REQ-01–07 on the candidate. Keep both bootstrap flags false.
-2. **Verify the deciding scan.** Use the [first qualifying scan](../../references/Hexalith.CiCd/docs/duplicate-scan.md#detector-and-reports) on main since the current nightly attempt started whose Tenants row matches the dispatch SHA. Capture the run, attempt, controller SHA, artifact name, ID and SHA-256. Require exactly one matching row, complete coverage under unchanged policy (jscpd 5.4.3, weak mode, 10 lines / 50 tokens), no run-level errors, no Builds probe failure and zero findings with Tenants at either endpoint. Account for all discovery errors under the existing central policy. No unaccepted errors may remain. A later clean scan cannot replace the deciding failure.
+2. **Verify the deciding scan.** Use the [first qualifying scan](../../references/Hexalith.CiCd/docs/duplicate-scan.md#detector-and-reports) on main since the current nightly attempt started whose Tenants row matches the dispatch SHA. Capture the run, attempt, controller SHA, artifact name, ID and SHA-256. Require exactly one matching row, complete coverage under unchanged policy (jscpd 5.4.3, weak mode, 10 lines / 50 tokens), no run-level errors, no Builds probe failure and zero findings with Tenants at either endpoint. Reconcile all errors under the existing central policy. With no accepted Tenants gaps, require zero discovery errors. Review any new test-boundary observations separately. A later clean scan cannot replace the deciding failure.
 3. **Check nightly acceptance.** For the new normal nightly, run `python3 references/Hexalith.CiCd/tools/nightly_acceptance.py --run <nightly-id> --module Hexalith.Tenants --receipt <receipt-path>`. Require exit 0 and a Tenants `pass` with matching scan, release, all required CodeQL jobs and delivery proof if a bump was pushed. Retain the receipt with the nightly run and attempt. A local scan or publication alone is insufficient.
 4. **Bind the publication.** A changed Tenants SHA requires a newly published successor and fresh REQ-08 comparison. Match dispatch, CI, tag, publication source, payload, five packages, distinct host children and EventStore 8.2.0 proofs. Never combine a clean successor scan with v8.3.1 artifacts. Record the independent reviewer, UTC time, evidence links and release owner's explicit handoff verdict in a new redacted receipt. Preserve earlier receipts unchanged.
 
@@ -80,6 +131,8 @@ Keep `Tenants:BootstrapGlobalAdminEnabled=false` and `Tenants:BootstrapBoundWork
 - Release — [Published SDK qualification](../../docs/development-route-catalog.md#published-sdk-qualification) and [membership verification](../../docs/quickstart.md#verify-configured-administrator-membership)
 
 ## Notes
+
+Decision: 2027-01-01 — Keep the release in review under REQ-09. Run the [dependency correction and discovery work](#next-actions) in parallel. Both validator stories still gate the same successor. No change to completed work, approval boundaries or hosted prerequisites.
 
 Decision: 2026-12-31 — Split remediation by validator because package consumption and archive integrity have different failure modes. Both tickets gate the outstanding release decision only. Leave the built receipt in review and the hosted chain blocked. Neither ticket closure nor resolution of the CiCd issue lifts REQ-09.
 

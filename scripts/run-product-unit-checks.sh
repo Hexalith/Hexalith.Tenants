@@ -3,18 +3,15 @@ set -euo pipefail
 
 # Contracts.Tests owns the executable recovery, destination and NuGet range
 # suites. These remaining product suites have no second CI owner.
-for suite in \
-    test_bootstrap_handoff.py \
-    test_catalog_artifact_guards.py \
-    test_catalog_package_consumer.py \
-    test_create_synthetic_tenant.py \
-    test_dapr_read_policy_evidence.py \
-    test_eventstore_cohort_compilation.py \
-    test_hosted_package_profile.py \
-    test_release_validation_context.py \
-    test_tenant_audit_source_provenance.py; do
-    python3 "tests/scripts/$suite"
-done
+python3 tests/scripts/test_bootstrap_handoff.py
+python3 tests/scripts/test_catalog_artifact_guards.py
+python3 tests/scripts/test_catalog_package_consumer.py
+python3 tests/scripts/test_create_synthetic_tenant.py
+python3 tests/scripts/test_dapr_read_policy_evidence.py
+python3 tests/scripts/test_eventstore_cohort_compilation.py
+python3 tests/scripts/test_hosted_package_profile.py
+python3 tests/scripts/test_release_validation_context.py
+python3 tests/scripts/test_tenant_audit_source_provenance.py
 python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
 node --test \
     tests/Hexalith.Tenants.UI.Tests/Browser/authenticated-live-route-waits.test.mjs \
@@ -24,7 +21,8 @@ node --test \
 
 # Use the browser installed centrally for the locked functional workspace.
 export CHROMIUM_BIN
-CHROMIUM_BIN="$(node -e 'const {createRequire}=require("node:module");const {resolve}=require("node:path");const load=createRequire(resolve("tests/performance/tenant-audit/package.json"));console.log(load("@playwright/test").chromium.executablePath());')"
+CHROMIUM_BIN="$(node tests/performance/tenant-audit/chromium.mjs)"
+test -x "$CHROMIUM_BIN"
 TENANTS_BROWSER_BUILD_CONFIGURATION=Release tests/Hexalith.Tenants.UI.Tests/Browser/validate-tenants-focus-browser.sh
 
 # Pack the existing Release assets and prove both archive integrity and actual
