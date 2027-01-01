@@ -191,6 +191,40 @@ os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
         index.write_text(json.dumps(original))
         self.assert_restore_refused('manifest-relative')
 
+    def test_index_must_bind_manifest_and_asset_project_in_clean_checkout(self):
+        index = self.bundle / 'index.json'
+        original = index.read_bytes()
+        document = json.loads(original)
+        document['manifest_sha256'] = '0' * 64
+        index.write_text(json.dumps(document))
+        self.assert_restore_refused('manifest or package bytes changed')
+
+        document = json.loads(original)
+        document['assets'][0]['project'] = document['assets'][1]['project']
+        index.write_text(json.dumps(document))
+        self.assert_restore_refused('asset identity or bytes changed')
+
+    def test_mixed_case_extra_archive_cannot_bypass_either_inventory(self):
+        directory = self.publish / 'nupkgs'
+        shutil.copyfile(next(directory.glob('*.nupkg')), directory / 'Extra.NuPkg')
+        self.assert_restore_refused('package inventory')
+        shutil.copyfile(directory / 'Extra.NuPkg', self.prepare / 'nupkgs/Extra.NuPkg')
+        self.assert_package_failure(self.validate(self.prepare), 'Expected 5 packages, found 6')
+
+    def test_damaged_payload_fails_metadata_and_capture(self):
+        shutil.rmtree(self.prepare / '.hexalith/release-candidate/validation-context')
+        package = next((self.prepare / 'nupkgs').glob('*.Aspire.*.nupkg'))
+        member = 'lib/net11.0/Hexalith.Tenants.Aspire.dll'
+        with zipfile.ZipFile(package, 'a') as archive:
+            archive.writestr(member, b'fixture payload')
+        self.assert_success(self.validate(self.prepare))
+        package.write_bytes(package.read_bytes().replace(b'fixture payload', b'changed payload'))
+        self.assert_package_failure(self.validate(self.prepare), member)
+        result = self.context(self.prepare, 'capture')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Release validation context failed:', result.stderr)
+        self.assertIn(member, result.stderr)
+
     def test_five_canonical_packages_and_inventory_failures(self):
         packages = self.manifest['packages']
         ids = sorted(row['id'] for row in packages)

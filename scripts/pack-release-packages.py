@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import argparse
-import json
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "tools" / "release-packages.json"
+LOAD_JSON_OBJECT = runpy.run_path(str(ROOT / "scripts/validate-nuget-packages.py"))["load_json_object"]
 
 
 def load_package_projects(manifest: Path = MANIFEST) -> list[str]:
@@ -21,12 +22,7 @@ def load_package_projects(manifest: Path = MANIFEST) -> list[str]:
     and proves each ID absent before publishing, so packing from a second hard-coded
     list would let published output drift from the inventory that was proven.
     """
-    with manifest.open("r", encoding="utf-8") as handle:
-        data = json.load(handle)
-
-    if not isinstance(data, dict):
-        raise ValueError(f"{manifest} must contain a JSON object.")
-
+    data = LOAD_JSON_OBJECT(manifest, "Release package manifest")
     packages = data.get("packages")
     if not isinstance(packages, list) or not packages:
         raise ValueError(f"{manifest} must contain a non-empty 'packages' array.")

@@ -89,6 +89,15 @@ class NuGetDependencyRangeTests(unittest.TestCase):
         self.package.write_bytes(b"broken")
         self.check_cli(False, "zip")
 
+    def test_duplicate_payload_names_cannot_hide_a_damaged_entry(self):
+        member = "lib/net10.0/Fixture.dll"
+        self.write_fixture(self.group(), members=("README.md", member))
+        self.check_cli()
+        with zipfile.ZipFile(self.package, "a") as archive:
+            with self.assertWarnsRegex(UserWarning, "Duplicate name"):
+                archive.writestr(member, "replacement")
+        self.check_cli(False, "duplicate archive member")
+
     def test_manifest_and_restore_structure_precede_count(self):
         self.write_fixture(self.group())
         self.check_cli()

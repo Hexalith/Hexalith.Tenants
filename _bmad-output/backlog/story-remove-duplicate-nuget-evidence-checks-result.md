@@ -2,60 +2,71 @@
 title: "Remove duplicate NuGet evidence checks"
 ticket: 13
 status: blocked
-blocked_at: "2026-12-31"
-blocked_reason: "REQ-07 requires the central scan of the repaired revision. Concurrent commit 38dc3c0e introduced ten undeclared gitlink changes."
 interactive: true
 review: medium
 baseline_revision: "04835cd3aacc9d70b25b793b7e88a8581430b07b"
+blocked_at: "2027-01-01"
+blocked_reason: "REQ-07 requires a central scan of the repaired revision. CiCd fixed the Builds probe in PR #55. Local discovery still reports 207 diagnostics."
 ---
 
 # NuGet evidence checks
 
-**Local regressions pass. Release handoff remains blocked.** [Backlog 11](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold) still requires both repairs, the [Builds identity disposition](https://github.com/Hexalith/Hexalith.CiCd/issues/54), central scan coverage and a fresh candidate. Both bootstrap flags stayed false. No publication or deployment.
+**1 January 2027 · Blocked on REQ-07.** [Backlog 11](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold) still requires central verification of both repairs and a fresh release candidate. CiCd closed [issue #54](https://github.com/Hexalith/Hexalith.CiCd/issues/54). Both bootstrap flags stayed false. No publication or deployment.
 
 ## Verification & AC Proof
 
-Tested the six files at `216ccf8ff8b63a9f0addfb905e55e33e0f4edf52` in the working tree based on `38dc3c0e`. V denotes [the NuGet validator](../../scripts/validate-nuget-packages.py) and H denotes [the handoff](../../scripts/release-validation-context.py). The following suites use disposable fixtures.
+Resumed the earlier repair from `216ccf8ff8b63a9f0addfb905e55e33e0f4edf52`. Tested [main at 9ae88df0](https://github.com/Hexalith/Hexalith.Tenants/commit/9ae88df0fc102cd07008819907adf659b76a7838) with seven uncommitted script and test edits. SHA-256 of `git diff --binary 9ae88df0 -- scripts tests` was `67a4888e6d8b389213033050dc23a5bbf21d8a1532ba2abaeeb283ad36a40d34`. The builds used the base commit for repository metadata. [CI 53118057107](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53118057107) covers that commit only.
+
+All 117 tests below passed. V denotes [the NuGet validator](../../scripts/validate-nuget-packages.py) and H denotes [the handoff](../../scripts/release-validation-context.py). The following suites use disposable fixtures.
 
 | Suite | Executed command | Passed |
 | --- | --- | ---: |
-| N | `run-with-temp python3 -B tests/scripts/test_nuget_dependency_ranges.py` | 20 |
-| H | `run-with-temp python3 -B tests/scripts/test_release_validation_context.py` | 29 |
-| D | `run-with-temp python3 -B tests/scripts/test_release_artifact_verification.py` | 34 |
+| N | `run-with-temp python3 -B tests/scripts/test_nuget_dependency_ranges.py` | 21 |
+| H | `run-with-temp python3 -B tests/scripts/test_release_validation_context.py` | 32 |
+| D | `run-with-temp python3 -B tests/scripts/test_release_artifact_verification.py` | 36 |
 | C | `run-with-temp python3 -B tests/scripts/test_catalog_package_consumer.py` | 28 |
 
 | ID | Implementation (file:line) | Executed Test / Command | Observed Result |
 | --- | --- | --- | --- |
-| REQ-01 | V:133, H:113,129 | H duplicate keys | Identical and conflicting keys at root and nested in arrays failed with the property name, including digest-matched assets. |
-| REQ-02 | V:155,171,566 | H empty inventory, N structure | Missing, invalid UTF-8, truncated and malformed documents failed before counting. |
-| REQ-03 | V:566 | N archive, H inventory, D implicit version | One and five packages passed. Symbols ignored. Missing, extra, duplicate, undeclared and mixed versions failed. |
-| REQ-04 | V:414,448 | N metadata, H compressed README, D | Plain and namespaced packages passed. Corrupt archives, malformed XML, ambiguous fields, missing license and missing or wrong-case README failed. |
-| REQ-05 | V:186,522 | N framework swaps, C SDK and McpCli | Matched direct and central IDs and ranges. Rejected ID and version swaps. Incompatible catalog ranges stopped before restore. |
-| REQ-06 | V:468,512 | N forbidden edges and technical exceptions | Rejected restored host, sample, test and unapproved ServiceDefaults edges. Checked framework and range on all three exceptions. |
+| REQ-01 | V:133, H:113,129, [packer](../../scripts/pack-release-packages.py):25 | H duplicate keys, D explicit version | Identical and conflicting keys at root and nested in arrays failed with the property name, including digest-matched assets. Explicit-version verification refused a repeated manifest key. |
+| REQ-02 | V:155,171,575 | H empty inventory, N structure | Missing, invalid UTF-8, truncated and malformed documents failed before counting. |
+| REQ-03 | V:448,575, H:64, [destination](../../scripts/verify-release-artifacts.sh):50,75 | N archive, H inventory, D both version modes | One and five packages passed. Symbols ignored. Missing, extra (including mixed-case extensions), duplicate, undeclared and mixed versions failed. |
+| REQ-04 | V:414,453 | N metadata and duplicate payload, H damaged DLL and compressed README, D | Plain and namespaced packages passed. CRC failures, duplicate ZIP names, malformed XML, ambiguous fields, missing license and missing or wrong-case README failed. |
+| REQ-05 | V:186,532 | N framework swaps, C SDK and McpCli | Matched direct and central IDs and ranges. Rejected ID and version swaps. Incompatible catalog ranges stopped before restore. |
+| REQ-06 | V:478,522 | N forbidden edges and technical exceptions | Rejected restored host, sample, test and unapproved ServiceDefaults edges. Checked framework and range on all three exceptions. |
 | REQ-07 | V:133,414 | Local replay below | NOT VERIFIED centrally. Both local pairs cleared. |
 | REQ-08 | V:314 | N manifest, H production inventory | Root override and tools manifest passed. Rejected aliases, missing projects and escapes. |
 | REQ-09 | V:171,186 | N attribution, H paths | Absolute and relative paths passed. Wrong project, style, ID and escaped assets failed. |
 | REQ-10 | V:241,383,429 | N ambiguous and misplaced records | Rejected conflicting framework sets, malformed arrays and objects, repeated IDs and ungrouped records. |
-| REQ-11 | V:486 | N sibling | Produced minimum passed. Exact and old pins failed. |
-| REQ-12 | V:502 | N dependency-free and excluded edges | Omission passed for empty effective groups. |
-| REQ-13 | V:598 | N and H CLI output | Sorted canonical IDs and distinct dependency names matched. |
-| REQ-14 | V:606 | N and H failure checks | Exit 1, specific stderr cause and no success summary. |
+| REQ-11 | V:500 | N sibling | Produced minimum passed. Exact and old pins failed. |
+| REQ-12 | V:512 | N dependency-free and excluded edges | Omission passed for empty effective groups. |
+| REQ-13 | V:608 | N and H CLI output | Sorted canonical IDs and distinct dependency names matched. |
+| REQ-14 | V:616 | N and H failure checks | Exit 1, specific stderr cause and no success summary. |
 | REQ-15 | H:81,109 | H two checkouts and drift | Only project paths changed. Restore preceded metadata and consumer. Captured dependency drift stopped the consumer and preserved restored evidence. |
-| REQ-16 | H:113, scripts/require-prepared-release-packages.sh:23 | H publisher log | Changing package bytes or a copied asset stopped both validators. |
+| REQ-16 | H:113, scripts/require-prepared-release-packages.sh:23 | H publisher log | Changing package bytes or a copied asset stopped both validators. Separate manifest digest and asset project mutations failed on clean checkouts. |
 | REQ-17 | H:131,147 | H existing evidence, late failure and readback | Preserved existing bytes. Rolled back newly created files. |
-| Invariants & Boundaries | V:554, scripts/run-product-unit-checks.sh:14,40 | D, C, Contracts, fresh pack | Kept callers, manifest override, product hooks, audit, warning and coverage settings. Branch gitlinks failed separately below. |
+| Invariants & Boundaries | V:564, scripts/run-product-unit-checks.sh:14,40 | D, C, Contracts, fresh pack | Kept callers, manifest override, product hooks, audit, warning and coverage settings. See the separate gitlink checks below. |
 
 ## Fresh package check
 
-Used `run-with-temp`, SDK 11.0.101, the checkout pins, `UseNuGetDeps=true` and `UseHexalithProjectReferences=false`. Built Contracts, Client, Server, Testing and Aspire serially with `dotnet build "src/Hexalith.Tenants.$name/Hexalith.Tenants.$name.csproj" --configuration Release -m:1 -p:Version=0.0.0-ci.13`. Aspire emitted its existing CS0618 warning. Ran `python3 scripts/pack-release-packages.py "$TMPDIR/packages" 0.0.0-ci.13` then `python3 scripts/validate-nuget-packages.py "$TMPDIR/packages"`. Exit 0 for five. Removed only the declared README in a copy of Contracts. Exit 1 identified `README.md` and the archive, with empty stdout.
-
-Final Contracts check passed 21 tests, zero skips. The earlier run at `38dc3c0e` also ran `ReleaseArtifactVerificationTests.NormalPublicationPassesOfflineArtifactControls` and passed all 22. Suite D ran directly after the review fixes. Full CI and publication are NOT VERIFIED.
+Used a disposable `run-with-temp` checkout with SDK 11.0.101, the committed direct dependencies and a hash-checked copy of the seven edited files. The serialized build finished with zero errors and six existing Aspire CS0618 warnings.
 
 ```sh
-dotnet test tests/Hexalith.Tenants.Contracts.Tests/Hexalith.Tenants.Contracts.Tests.csproj --configuration Release --filter-method 'Hexalith.Tenants.Contracts.Tests.CiQualityGateScriptTests.PackageValidator*' --filter-method 'Hexalith.Tenants.Contracts.Tests.PackageGovernanceTests.NuGet_package_validator_derives_boundaries_from_manifest_and_restore_evidence' --fail-skips on
+dotnet build Hexalith.Tenants.Standalone.slnx -m:1 --configuration Release -p:UseHexalithProjectReferences=false -p:UseNuGetDeps=true -p:Version=0.0.0-ci.27010114
+python3 scripts/pack-release-packages.py "$TMPDIR/packages" 0.0.0-ci.27010114
+python3 scripts/validate-nuget-packages.py "$TMPDIR/packages"
+python3 scripts/validate-nuget-packages.py "$TMPDIR/missing"
+dotnet test tests/Hexalith.Tenants.Contracts.Tests/Hexalith.Tenants.Contracts.Tests.csproj --configuration Release --no-build --no-restore --fail-skips on
+bash scripts/run-product-unit-checks.sh
 ```
 
-The first isolated AppHost run lacked the EventStore project. Repeated `aspire run --isolated --detach --non-interactive` with the direct source dependencies. `aspire describe --format Json` showed resources starting and waiting. Stopped the isolated AppHost. This was a startup check only.
+All five packages passed at `0.0.0-ci.27010114`. Removed only the declared README in a copy of Contracts. Exit 1, empty stdout and stderr naming `Hexalith.Tenants.Contracts.0.0.0-ci.27010114.nupkg` and `README.md`.
+
+Contracts passed 878/878 with zero skips. The product hook exited 0 after 178 Python tests, 148 Node tests and Chromium checks. These totals overlap the four direct suites. The hook used `GITHUB_RUN_ID=27010114`, `GITHUB_SHA` set to the full base commit and `RUNNER_TEMP=$TMPDIR`. All seven edited inputs matched their pre-build hashes after the run.
+
+Both validators and the catalog consumer passed against the hook’s second fresh five-package feed. Catalog discovery verified EventStore 8.2.0, 27 routes, 27 operations and 16 adapters. Contracts + Client and Testing built without warnings. The infrastructure-free Testing test passed 1/1. xUnit reported the existing `-parallel` switch deprecation.
+
+The isolated startup check used `aspire start --isolated --non-interactive` and `aspire describe --format Json`. Five resources were running, three starting and eighteen waiting. Stopped the temporary AppHost. This proves startup only.
 
 ## Scan evidence
 
@@ -66,14 +77,21 @@ Verified [run 52972359284](https://github.com/Hexalith/Hexalith.CiCd/actions/run
 | 5 | 125–135 | Conversations `scripts/release_contract.py` 55–65 | Zero matches. Checked duplicate diagnostics and digest-bound restore bytes. |
 | 1 | 360–387 | FrontComposer `scripts/validate-nuget-packages.py` 81–110 | Zero matches. Checked XML structure, README and boundaries. |
 
-Replayed all 218 Python sources by report digest in separate module roots. Ran `npm ci --ignore-scripts --no-fund`, `npm audit signatures` and `jscpd "$PWD"/corpus/* --config "$PWD/.jscpd.json" --output "$PWD/$phase"` before and after overlaying the six files. Used signed jscpd 5.4.3, unchanged weak 10-line/50-token policy. It warned about the unknown workers field in both runs. Checked both endpoints. Seven original Tenants matches became five, all in the unchanged historical consumer validator. No new NuGet matches. This replay holds Backlog 12 constant.
+Replayed the controller’s `Discovery.discover()`, `Detector.detect()` and `findings()` in `run-with-temp` with local Git blobs, locked npm install and signature verification. Kept jscpd 5.4.3 weak mode at 10 lines / 50 tokens. Verified the 410 original file digests and reproduced all eight original endpoint pairs, seven involving Tenants. Held the other 378 sources fixed. On the combined local repair, discovery selected 33 Tenants files, 411 total. **Zero Tenants matches at either endpoint.** Only an EventStore/Works pair remained.
 
-Local discovery with the recorded controller's `Discovery.discover()` selected the validator at both revisions. The baseline selected 32 files with 209 diagnostics. The repaired branch selected 33 files with 208 diagnostics, including the unresolved Builds probe. Validator SHA-256 changed from `a350e74f411dc7875127ef8462150373fa48c90f8d9c96666f9090e672d1ec1b` to `bd2dec6f2f9a1e1cce81eb1c585288b1e5855408dbcf1fcbda9f045fe8a01e58`. The two replacement checks remain in this file. Local discovery did not select the handoff script, so the replay explicitly included it and all four suites. No central run covers the local repair. Remote main was still `04835cd3` at the last check.
+Both repaired checks remain in the selected validator, SHA-256 `b9d0921dfda01530d73cc9765565ec50a5beaa96a30a517636889a4748675db8` (original `a350e74f411dc7875127ef8462150373fa48c90f8d9c96666f9090e672d1ec1b`). A separate comparison added the handoff, packer, destination script and four suites to both runs (417 and 418 files). Neither repair introduced a match. An existing `scripts/pack-release-packages.py` match with Commons lines 66–81 persisted at Tenants lines 113–128 before and 109–124 after. This unchanged pack command and exit handler lie outside the central selection.
+
+## Central blockers
+
+- `python3 references/Hexalith.CiCd/tools/nightly_acceptance.py --run 52972294344 --module Hexalith.Tenants --receipt "$LOG/nightly-52972294344.json"` returned 1 for the [December 31 nightly](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/52972294344). The receipt confirms publication and rejects the Builds identity and seven Tenants pairs. No central scan covers the uncommitted repair.
+- CiCd merged [PR #55](https://github.com/Hexalith/Hexalith.CiCd/pull/55) at `76a80b9adeaa8e2e7b25baf9e27c38ccb1d38c92`. The [owner disposition and pin tests](https://github.com/Hexalith/Hexalith.CiCd/blob/76a80b9adeaa8e2e7b25baf9e27c38ccb1d38c92/_bmad-output/initiative-cicd/issue-54-builds-pin-result.md) cover the valid declaration, wrong origins and revisions, ambiguous declarations, traversal and registration refusals. Local replay with that controller resolved Builds 6.27.1 at `2d3665a65ca6647b57537dffa4351f0e4e8e659d`. Only the identity error disappeared. Selected paths, file digests and duplicate findings stayed identical on each input.
+- The old controller reported 209 diagnostics on the release and 208 on the repair. The merged controller reported 208 and **207** respectively. The 207 consist of 54 under scripts, 146 browser checks and seven integration checks. They include the analyzer wrapper call at line 250 and three consumer process diagnostics. Neither controller has accepted Tenants gaps. Require reconciliation and the first qualifying central scan for the exact dispatch SHA, including [Backlog 12](story-remove-duplicate-consumer-package-checks-result.md). Keep REQ-09 in force pending exact-source CI, successful nightly acceptance and independent successor publication evidence.
 
 ## Review
 
-Independent medium two-pass review covered metadata, restore, handoff, catalog, destination, product and Contracts callers. Reproduced misplaced dependency acceptance and a compressed README traceback. Fixed both. Required specific diagnostics, varied IDs across frameworks and isolated the extra-package mutation. No rejected findings.
+Independent medium two-pass review covered metadata, restore, handoff, catalog, destination, product and Contracts callers. Preserved the earlier misplaced dependency and compressed README fixes. Reproduced acceptance of damaged Aspire payload bytes, an extra mixed-case archive and duplicate manifest keys with an explicit destination version. These now fail. Added independent index mutations for manifest digest and asset project identity. No rejected findings. The older Server-only wording in `CONTRIBUTING.md` omits the existing Aspire exception specified by REQ-06.
 
 ## Git evidence
 
-A concurrent `/pushall` commit `38dc3c0e` included the initial edits, Backlog 12 and ten submodule changes. Another process merged it locally at `55858e8f`. Kept that history intact. `python3 scripts/validate-story-gitlinks.py _bmad-output/backlog/story-remove-duplicate-nuget-evidence-checks.md` exited 1 on those ten pointers, including Builds. Applying only the six-file patch to `04835cd3` in a disposable checkout passed the same check. No pin changes belong to this repair. The isolated patch SHA-256 is `da661d0450421e665f341fd70a7e0c6a0b954ea93296fd553d8ac1e59a0997c5`. Builds commitlint 21.3.0 accepted both local messages with zero problems or warnings.
+- `python3 scripts/validate-story-gitlinks.py _bmad-output/backlog/story-remove-duplicate-nuget-evidence-checks.md --ref da78fa9a` passed at the product commit. The same command without `--ref` exited 1 at `9ae88df0` for nine undeclared gitlinks from the separate dependency commit `079aeba1`. The earlier ten-pointer report on `38dc3c0e` included Builds. The current range leaves Builds unchanged. This work changed no gitlinks.
+- `run-with-temp python3 references/Hexalith.Builds/check.py` exited 1 at the clean-checkout precondition for the uncommitted result and seven code/test files. The full shared gate and central acceptance of these edits remain **NOT VERIFIED**.

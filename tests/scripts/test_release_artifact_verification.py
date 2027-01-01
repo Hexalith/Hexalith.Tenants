@@ -45,8 +45,11 @@ class ReleaseArtifactVerificationTests(unittest.TestCase):
                                 cwd=fixture.root, env=fixture.environment, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def run_verifier(self, accepted=True):
-        result = subprocess.run(["bash", str(recovery.ROOT / "scripts/verify-release-artifacts.sh")],
+    def run_verifier(self, accepted=True, *, version=None):
+        command = ["bash", str(recovery.ROOT / "scripts/verify-release-artifacts.sh")]
+        if version is not None:
+            command.append(version)
+        result = subprocess.run(command,
                                 cwd=self.fixture.root, env=self.fixture.environment, capture_output=True, text=True)
         self.assertEqual(result.returncode == 0, accepted, result.stdout + result.stderr)
         self.fixture.assert_no_publication()
@@ -96,6 +99,20 @@ class ReleaseArtifactVerificationTests(unittest.TestCase):
                                      "</metadata></package>")
                     archive.writestr("README.md", package_id)
                 self.assertIn(diagnostic, self.run_verifier(False).stderr)
+
+    def test_explicit_version_still_rejects_duplicate_manifest_properties(self):
+        manifest = self.fixture.manifest_path
+        original = manifest.read_text()
+        manifest.write_text('{"packages":' + json.dumps(self.fixture.manifest["packages"]) + ',' + original[1:])
+        result = self.run_verifier(False, version="1.2.3")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("duplicate JSON properties: ['packages']", result.stderr)
+
+    def test_both_version_modes_count_mixed_case_extra_archive(self):
+        directory = self.fixture.root / "nupkgs"
+        (directory / "Extra.NUPKG").write_bytes(next(directory.glob("*.nupkg")).read_bytes())
+        self.assertIn("inventory does not match", self.run_verifier(False).stderr)
+        self.assertIn("file inventory differs", self.run_verifier(False, version="1.2.3").stderr)
 
     def test_changed_nuget_bytes_reject_and_revoke_old_success(self):
         self.run_verifier()

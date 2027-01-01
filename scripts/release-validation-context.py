@@ -61,7 +61,7 @@ def identity(root: Path) -> tuple[str, str]:
 
 def packages(root: Path, projects: list[tuple[str, Path]], version: str) -> list[dict[str, str]]:
     directory = safe_path(root / "nupkgs", root)
-    files = sorted(directory.glob("*.nupkg"))
+    files = VALIDATOR.package_archives(directory)
     expected_ids = {package_id.casefold() for package_id, _ in projects}
     if len(files) != len(expected_ids):
         raise ValueError("Prepared package inventory differs from the release manifest")

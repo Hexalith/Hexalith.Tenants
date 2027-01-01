@@ -445,8 +445,13 @@ def read_nuspec(content: bytes) -> PackageMetadata:
     return PackageMetadata(fields["id"], fields["version"], fields["readme"], True, nuspec_dependencies(metadata))
 
 
+def package_archives(directory: Path) -> list[Path]:
+    """Use the same case-insensitive package extension as the consumer on every OS."""
+    return sorted(path for path in directory.iterdir() if path.suffix.casefold() == ".nupkg")
+
+
 def get_metadata(package_path: Path) -> PackageMetadata:
-    """Bind the specification to exactly one embedded README with the declared path."""
+    """Verify the archive payload and bind the specification to its embedded README."""
     try:
         with zipfile.ZipFile(package_path) as archive:
             members = [item for item in archive.infolist() if not item.is_dir()]
@@ -459,7 +464,12 @@ def get_metadata(package_path: Path) -> PackageMetadata:
                 raise ValueError(f"readme file '{metadata.readme}' is not in the package")
             if len(readmes) > 1:
                 raise ValueError(f"duplicate readme file '{metadata.readme}'")
-            archive.read(readmes[0])
+            if len(set(archive.namelist())) != len(archive.infolist()):
+                raise ValueError("duplicate archive member name")
+            # Verify CRCs for binaries too, including packages the smoke test never loads.
+            damaged = archive.testzip()
+            if damaged is not None:
+                raise ValueError(f"corrupt archive member '{damaged}'")
             return metadata
     except (ValueError, OSError, RuntimeError, EOFError, zipfile.BadZipFile, zlib.error) as error:
         raise ValueError(f"{package_path.name}: {error}") from error
@@ -564,12 +574,11 @@ def main() -> int:
 
     dependency_boundaries = normalize_dependency_boundaries(load_dependency_boundaries(args.manifest))
     expected_package_ids = frozenset(dependency_boundaries)
-    package_directory = args.package_directory
-    packages = sorted(
+    packages = [
         path
-        for path in package_directory.glob("*.nupkg")
+        for path in package_archives(args.package_directory)
         if not path.name.casefold().endswith(".symbols.nupkg")
-    )
+    ]
 
     if len(packages) != len(expected_package_ids):
         package_list = ", ".join(path.name for path in packages) or "<none>"

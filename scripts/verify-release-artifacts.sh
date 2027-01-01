@@ -47,7 +47,7 @@ sys.modules[spec.name] = module
 spec.loader.exec_module(module)
 inventory = module.load_json_object(Path(sys.argv[1]), "Release package manifest")
 expected = {package["id"].casefold() for package in inventory["packages"]}
-metadata = [module.get_metadata(path) for path in Path("nupkgs").glob("*.nupkg")]
+metadata = [module.get_metadata(path) for path in module.package_archives(Path("nupkgs"))]
 if len(metadata) != 5 or {item.package_id.casefold() for item in metadata} != expected:
     raise ValueError("Reviewed package inventory does not match the five-package manifest")
 versions = {item.version for item in metadata}
@@ -72,7 +72,7 @@ expected_names="$(jq --arg version "$version" '[.packages[].id + "." + $version 
 actual_names="$(python3 - <<'PY'
 import json
 from pathlib import Path
-print(json.dumps(sorted(path.name for path in Path("nupkgs").glob("*.nupkg"))))
+print(json.dumps(sorted(path.name for path in Path("nupkgs").iterdir() if path.suffix.casefold() == ".nupkg")))
 PY
 )"
 [ "$(printf '%s' "$actual_names" | jq -c .)" = "$(printf '%s' "$expected_names" | jq -c .)" ] || recovery_fail 'Reviewed package file inventory differs from the release manifest.'
