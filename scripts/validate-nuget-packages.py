@@ -8,6 +8,8 @@ import json
 import re
 import sys
 import zipfile
+import zlib
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree
@@ -18,7 +20,9 @@ DEFAULT_MANIFEST = ROOT / "tools" / "release-packages.json"
 
 FORBIDDEN_DEPENDENCY_IDS = frozenset({
     "Hexalith.Tenants",
+    "Hexalith.Tenants.Api",
     "Hexalith.Tenants.AppHost",
+    "Hexalith.Tenants.UI",
     "Hexalith.Tenants.ServiceDefaults",
     "Hexalith.Tenants.Sample",
     "Hexalith.Tenants.Sample.Tests",
@@ -112,37 +116,49 @@ def normalize_framework(value: object) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Dependency group must identify a target framework")
     text = value.strip().casefold()
-    match = re.fullmatch(r"\.net(coreapp|standard)(?:,version=)?v?(\d+\.\d+)", text)
+    match = re.fullmatch(r"\.net(coreapp|standard)?(?:,version=)?v?([0-9]+\.[0-9]+)", text)
     if match:
         family, version = match.groups()
-        prefix = "netstandard" if family == "standard" else "net" if int(version.split(".")[0]) >= 5 else "netcoreapp"
+        prefix = "net"
+        if family == "standard":
+            prefix = "netstandard"
+        elif family == "coreapp" and int(version.split(".")[0]) < 5:
+            prefix = "netcoreapp"
         text = prefix + version
     if not re.fullmatch(r"net(?:standard|coreapp)?\d+\.\d+(?:-[a-z0-9.]+)?", text):
         raise ValueError(f"Unsupported or malformed target framework '{value}'")
     return text
 
 
-def reject_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    """Build a JSON object while rejecting duplicate properties."""
-    result: dict[str, object] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"duplicate JSON property '{key}'")
-        result[key] = value
-    return result
+def decode_json_object(content: bytes, path: Path, description: str) -> dict[str, object]:
+    """Parse the same UTF-8 bytes that the release handoff binds by digest."""
+    def unique_fields(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            counts = Counter(key for key, _ in pairs)
+            duplicates = sorted(key for key, count in counts.items() if count > 1)
+            raise ValueError(f"duplicate JSON properties: {duplicates}")
+        return fields
 
+    def invalid_constant(token):
+        raise ValueError(f"non-JSON constant {token}")
 
-def load_json_object(path: Path, description: str) -> dict[str, object]:
-    """Load a JSON object with fail-closed structural validation."""
     try:
-        with path.open("r", encoding="utf-8") as handle:
-            data = json.load(handle, object_pairs_hook=reject_duplicate_json_keys)
-    except (OSError, UnicodeError, ValueError) as exc:
+        data = json.loads(content.decode("utf-8"), object_pairs_hook=unique_fields, parse_constant=invalid_constant)
+    except (ValueError, RecursionError) as exc:
         raise ValueError(f"{description} '{path}' is unusable: {exc}") from exc
-
     if not isinstance(data, dict):
         raise ValueError(f"{description} '{path}' must contain a JSON object")
     return data
+
+
+def load_json_object(path: Path, description: str) -> dict[str, object]:
+    """Identify missing or unreadable evidence before inspecting packages."""
+    try:
+        content = path.read_bytes()
+    except OSError as exc:
+        raise ValueError(f"{description} '{path}' is unusable: {exc}") from exc
+    return decode_json_object(content, path, description)
 
 
 def require_object(value: object, path: str, assets_path: Path) -> dict[str, object]:
@@ -164,6 +180,12 @@ def load_restore_dependencies(
         raise ValueError(f"Restore assets are missing for {package_id}: {assets_path}")
 
     assets = load_json_object(resolved_assets_path, "Restore assets")
+    return restore_dependencies(assets, package_id, project_path, project_root, resolved_assets_path)
+
+
+def restore_dependencies(assets: dict, package_id: str, project_path: Path, project_root: Path,
+                         resolved_assets_path: Path) -> dict:
+    """Check project attribution and derive boundaries from the supplied snapshot."""
     dependency_groups = require_object(
         assets.get("projectFileDependencyGroups"),
         "projectFileDependencyGroups",
@@ -227,6 +249,7 @@ def load_restore_dependencies(
         canonical_ids[normalized] = dependency_id
 
     for framework in sorted(framework_names):
+        require_object(project_frameworks[framework], f"project.frameworks.{framework}", resolved_assets_path)
         normalized_framework = normalize_framework(framework)
         if normalized_framework in boundaries:
             raise ValueError("Restore assets contain duplicate normalized target frameworks")
@@ -268,7 +291,7 @@ def load_restore_dependencies(
             )
         transitive_ids: set[str] = set()
         for dependency_id, details in transitive_dependencies.items():
-            if not dependency_id.strip() or not isinstance(details, dict):
+            if not dependency_id or any(c.isspace() for c in dependency_id) or not isinstance(details, dict):
                 raise ValueError(
                     f"Restore assets '{resolved_assets_path}' contain an unusable centrally transitive dependency "
                     f"for {framework}"
@@ -357,60 +380,89 @@ def load_dependency_boundaries(manifest_path: Path) -> dict[str, dict]:
     }
 
 
+def nuspec_dependencies(metadata: ElementTree.Element) -> dict[str, dict[str, tuple[str, str]]]:
+    """Read only explicitly grouped, unambiguous dependency records."""
+    containers = metadata.findall("dependencies")
+    if not containers:
+        return {}
+    if len(containers) != 1:
+        raise ValueError("Duplicate nuspec dependencies containers")
+    container = containers[0]
+    if not len(container) or any(text.strip() for text in container.itertext()):
+        raise ValueError("Malformed nuspec dependency groups")
+
+    groups = {}
+    for group in container:
+        if group.tag != "group":
+            raise ValueError("Nuspec dependencies require explicit target-framework groups")
+        framework = normalize_framework(group.get("targetFramework"))
+        if framework in groups:
+            raise ValueError(f"Duplicate nuspec dependency group '{framework}'")
+        records = {}
+        for dependency in group:
+            name = dependency.get("id", "")
+            if dependency.tag != "dependency" or len(dependency) or not name or any(c.isspace() for c in name):
+                raise ValueError("Malformed nuspec dependency")
+            key = name.casefold()
+            if key in records:
+                raise ValueError(f"Duplicate nuspec dependency '{name}'")
+            records[key] = (name, normalize_range(dependency.get("version")))
+        groups[framework] = records
+    return groups
+
+
+def read_nuspec(content: bytes) -> PackageMetadata:
+    """Require one metadata record in the package namespace and one value per field."""
+    try:
+        root = ElementTree.fromstring(content)
+    except (ElementTree.ParseError, LookupError) as error:
+        raise ValueError(f"Invalid nuspec XML: {error}") from error
+    namespace, _, _ = root.tag.rpartition("}")
+    for node in root.iter():
+        prefix, _, local = node.tag.rpartition("}")
+        if prefix != namespace:
+            raise ValueError("Inconsistent nuspec XML namespaces")
+        node.tag = local
+    sections = root.findall("metadata")
+    if root.tag != "package" or len(sections) != 1:
+        raise ValueError("Expected one nuspec package metadata section")
+    metadata = sections[0]
+    if root.findall(".//dependencies") != metadata.findall("dependencies"):
+        raise ValueError("Misplaced nuspec dependencies container")
+    if root.findall(".//dependency") != metadata.findall("dependencies/group/dependency"):
+        raise ValueError("Nuspec dependencies require explicit target-framework groups")
+    fields = {}
+    for node in metadata:
+        if node.tag in ("id", "version", "readme", "license", "licenseFile"):
+            if node.tag in fields or len(node):
+                raise ValueError(f"Ambiguous nuspec {node.tag}")
+            fields[node.tag] = (node.text or "").strip()
+    for field, label in (("id", "package id"), ("version", "version"), ("readme", "readme metadata")):
+        if not fields.get(field):
+            raise ValueError(f"missing nuspec {label}")
+    if not (fields.get("license") or fields.get("licenseFile")):
+        raise ValueError("missing license metadata")
+    return PackageMetadata(fields["id"], fields["version"], fields["readme"], True, nuspec_dependencies(metadata))
+
+
 def get_metadata(package_path: Path) -> PackageMetadata:
-    """Return package id, version, metadata flags, and dependency ids."""
-    with zipfile.ZipFile(package_path) as package:
-        nuspec_names = [name for name in package.namelist() if name.endswith(".nuspec")]
-        if len(nuspec_names) != 1:
-            raise ValueError(f"{package_path.name}: expected exactly one .nuspec file")
-
-        root = ElementTree.fromstring(package.read(nuspec_names[0]))
-        ns = {"n": root.tag.split("}")[0].strip("{")} if root.tag.startswith("{") else {}
-
-        def find_text(name: str) -> str | None:
-            element = root.find(f".//n:metadata/n:{name}", ns) if ns else root.find(f".//metadata/{name}")
-            return element.text.strip() if element is not None and element.text else None
-
-        def find_elements(path: str) -> list[ElementTree.Element]:
-            return root.findall(path, ns) if ns else root.findall(path.replace("n:", ""))
-
-        package_id = find_text("id")
-        version = find_text("version")
-        readme = find_text("readme")
-        license_value = find_text("license")
-        license_file = find_text("licenseFile")
-
-        if not package_id:
-            raise ValueError(f"{package_path.name}: missing nuspec package id")
-        if not version:
-            raise ValueError(f"{package_path.name}: missing nuspec version")
-        if not readme:
-            raise ValueError(f"{package_path.name}: missing nuspec readme metadata")
-        if readme not in package.namelist():
-            raise ValueError(f"{package_path.name}: readme file '{readme}' is not in the package")
-
-        dependencies: dict[str, dict[str, tuple[str, str]]] = {}
-        containers = find_elements(".//n:metadata/n:dependencies")
-        if len(containers) > 1:
-            raise ValueError("Duplicate nuspec dependencies containers")
-        if containers:
-            for group in containers[0]:
-                if group.tag.rsplit("}", 1)[-1] != "group":
-                    raise ValueError("Nuspec dependencies require explicit target-framework groups")
-                framework = normalize_framework(group.attrib.get("targetFramework"))
-                if framework in dependencies:
-                    raise ValueError(f"Duplicate nuspec dependency group '{framework}'")
-                dependencies[framework] = {}
-                for dependency in group:
-                    dependency_id = dependency.attrib.get("id", "").strip()
-                    if dependency.tag.rsplit("}", 1)[-1] != "dependency" or not dependency_id:
-                        raise ValueError("Malformed nuspec dependency")
-                    normalized = dependency_id.casefold()
-                    if normalized in dependencies[framework]:
-                        raise ValueError(f"Duplicate nuspec dependency '{dependency_id}'")
-                    dependencies[framework][normalized] = (dependency_id, normalize_range(dependency.attrib.get("version")))
-
-        return PackageMetadata(package_id, version, readme, bool(license_value or license_file), dependencies)
+    """Bind the specification to exactly one embedded README with the declared path."""
+    try:
+        with zipfile.ZipFile(package_path) as archive:
+            members = [item for item in archive.infolist() if not item.is_dir()]
+            specs = [item for item in members if item.filename.casefold().endswith(".nuspec")]
+            if len(specs) != 1:
+                raise ValueError("expected exactly one .nuspec file")
+            metadata = read_nuspec(archive.read(specs[0]))
+            readmes = [item for item in members if item.filename == metadata.readme]
+            if not readmes:
+                raise ValueError(f"readme file '{metadata.readme}' is not in the package")
+            if len(readmes) > 1:
+                raise ValueError(f"duplicate readme file '{metadata.readme}'")
+            archive.read(readmes[0])
+            return metadata
+    except (ValueError, OSError, RuntimeError, EOFError, zipfile.BadZipFile, zlib.error) as error:
+        raise ValueError(f"{package_path.name}: {error}") from error
 
 
 def validate_dependency_boundaries(
@@ -424,11 +476,7 @@ def validate_dependency_boundaries(
         dependency
         for group in metadata.dependencies.values()
         for dependency, _ in group.values()
-        if dependency.casefold() not in ALLOWED_DEPENDENCIES_BY_PACKAGE.get(metadata.package_id.casefold(), frozenset())
-        and (
-            dependency.casefold() in FORBIDDEN_DEPENDENCY_IDS_NORMALIZED
-            or any(fragment in dependency.casefold() for fragment in FORBIDDEN_DEPENDENCY_FRAGMENTS_NORMALIZED)
-        )
+        if dependency_is_forbidden(metadata.package_id, dependency)
     )
     if forbidden_dependencies:
         raise ValueError(
@@ -520,7 +568,7 @@ def main() -> int:
     packages = sorted(
         path
         for path in package_directory.glob("*.nupkg")
-        if ".symbols." not in path.name and not path.name.endswith(".snupkg")
+        if not path.name.casefold().endswith(".symbols.nupkg")
     )
 
     if len(packages) != len(expected_package_ids):
@@ -538,8 +586,6 @@ def main() -> int:
             raise ValueError(f"Duplicate package id in package output: {metadata.package_id}")
         package_ids[normalized_package_id] = metadata.package_id
         versions.add(metadata.version)
-        if not metadata.has_license:
-            raise ValueError(f"{package.name}: missing license metadata")
         expected_boundary = dependency_boundaries.get(normalized_package_id)
         if expected_boundary is None:
             raise ValueError(f"{package.name}: package id is not declared in the release manifest")

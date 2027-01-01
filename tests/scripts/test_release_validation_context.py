@@ -100,9 +100,11 @@ class ReleaseValidationContextTests(unittest.TestCase):
         for package in self.manifest['packages']:
             self.assertFalse(self.assets_path(self.publish, package).exists())
 
-    def assert_restore_refused(self):
+    def assert_restore_refused(self, cause=''):
         result = self.context(self.publish, 'restore')
         self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn('Release validation context failed:', result.stderr)
+        self.assertIn(cause, result.stderr)
         self.assert_no_restore_writes()
 
     def copy_wrapper_scripts(self):
@@ -127,6 +129,108 @@ os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
     def run_wrapper(self, environment):
         return subprocess.run(['bash', str(ROOT / 'scripts/require-prepared-release-packages.sh'), VERSION],
                               cwd=self.publish, env=environment, capture_output=True, text=True, timeout=20)
+
+    @staticmethod
+    def duplicates(content):
+        for value in (b'1', b'2'):
+            pair = b'"repeated":1,"repeated":' + value
+            yield b'{' + pair + b',' + content[1:]
+            yield b'{"nested":[{' + pair + b'}],' + content[1:]
+
+    def test_invalid_evidence_precedes_empty_inventory_in_cli_and_capture(self):
+        shutil.rmtree(self.prepare / '.hexalith/release-candidate/validation-context')
+        shutil.rmtree(self.prepare / 'nupkgs')
+        (self.prepare / 'nupkgs').mkdir()
+        for path, label in ((self.prepare / 'tools/release-packages.json', 'Release package manifest'),
+                            (self.assets_path(self.prepare, self.manifest['packages'][0]), 'Restore assets')):
+            original = path.read_bytes()
+            for content in (*self.duplicates(original), b'\xff', b'{', b'[]', b'{}', None,
+                            b'{"extra":NaN,' + original[1:]):
+                with self.subTest(path=path, content=content):
+                    if content is None:
+                        path.unlink()
+                    else:
+                        path.write_bytes(content)
+                    for result, prefix in ((self.validate(self.prepare), 'Package validation failed:'),
+                                           (self.context(self.prepare, 'capture'), 'Release validation context failed:')):
+                        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                        self.assertIn(prefix, result.stderr)
+                        self.assertIn(label, result.stderr)
+                        self.assertNotIn('inventory', result.stderr)
+                        self.assertEqual(result.stdout, '')
+                        if content and b'repeated' in content:
+                            self.assertIn('repeated', result.stderr)
+                path.write_bytes(original)
+
+    def test_duplicate_keys_in_index_and_digest_matched_assets(self):
+        index = self.bundle / 'index.json'
+        original = index.read_bytes()
+        for content in self.duplicates(original):
+            with self.subTest(document='index', prefix=content[:40]):
+                index.write_bytes(content)
+                self.assert_restore_refused('repeated')
+        asset = self.bundle / '0.json'
+        for content in self.duplicates(asset.read_bytes()):
+            with self.subTest(document='assets', prefix=content[:40]):
+                asset.write_bytes(content)
+                document = json.loads(original)
+                document['assets'][0]['sha256'] = hashlib.sha256(content).hexdigest()
+                index.write_text(json.dumps(document))
+                self.assert_restore_refused('repeated')
+
+    def test_restore_refuses_schema_and_portable_project_drift(self):
+        index = self.bundle / 'index.json'
+        original = json.loads(index.read_bytes())
+        index.write_text(json.dumps(dict(original, schema='unknown')))
+        self.assert_restore_refused('identity')
+        asset = self.bundle / '0.json'
+        content = json.loads(asset.read_bytes())
+        content['project']['restore']['projectPath'] = str(self.publish / self.manifest['packages'][0]['project'])
+        asset.write_text(json.dumps(content))
+        original['assets'][0]['sha256'] = hashlib.sha256(asset.read_bytes()).hexdigest()
+        index.write_text(json.dumps(original))
+        self.assert_restore_refused('manifest-relative')
+
+    def test_five_canonical_packages_and_inventory_failures(self):
+        packages = self.manifest['packages']
+        ids = sorted(row['id'] for row in packages)
+        directory = self.prepare / 'nupkgs'
+        package = directory / (packages[0]['id'] + '.' + VERSION + '.nupkg')
+        original = package.read_bytes()
+        with zipfile.ZipFile(package) as archive:
+            spec = packages[0]['id'] + '.nuspec'
+            xml = archive.read(spec).decode()
+        for identity, version, cause in (
+            (packages[0]['id'].lower(), VERSION, ''),
+            (packages[1]['id'].upper(), VERSION, 'Duplicate package id'),
+            ('Unlisted', VERSION, 'not declared'),
+            (packages[0]['id'], '5.11.1', 'share one version'),
+        ):
+            with self.subTest(identity=identity, version=version):
+                with zipfile.ZipFile(package, 'w') as archive:
+                    archive.writestr(spec, xml.replace(packages[0]['id'], identity).replace(VERSION, version))
+                    archive.writestr('README.md', 'fixture')
+                result = self.validate(self.prepare)
+                if cause:
+                    self.assert_package_failure(result, cause)
+                else:
+                    self.assert_success(result)
+                    self.assertEqual(result.stdout.splitlines(), [
+                        'Validated 5 NuGet packages at version 5.11.0:',
+                        *[f'- {name} dependencies: Fixture.Central, Fixture.Direct' for name in ids]])
+        package.write_bytes(original)
+        extra = directory / 'Extra.symbols.1.0.nupkg'
+        extra.touch()
+        self.assert_package_failure(self.validate(self.prepare), 'Expected 5 packages, found 6')
+        extra.unlink()
+        package.unlink()
+        self.assert_package_failure(self.validate(self.prepare), 'Expected 5 packages, found 4')
+
+    def assert_package_failure(self, result, cause):
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('Package validation failed:', result.stderr)
+        self.assertIn(cause, result.stderr)
+        self.assertNotIn('Validated ', result.stdout)
 
     def test_two_checkout_handoff_enables_unchanged_real_package_validator(self):
         self.assertNotEqual(self.validate(self.publish).returncode, 0)
@@ -156,7 +260,42 @@ os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
     def test_changed_package_bytes_are_rejected(self):
         path = next((self.publish / 'nupkgs').glob('*.nupkg'))
         path.write_bytes(path.read_bytes() + b'changed')
-        self.assert_restore_refused()
+        result = self.run_wrapper(self.copy_wrapper_scripts())
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Release validation context failed:', result.stderr)
+        self.assertIn('package bytes changed', result.stderr)
+        self.assertEqual((self.publish / 'wrapper-calls').read_text().splitlines(),
+                         ['scripts/release-validation-context.py restore'])
+        self.assertFalse((self.publish / 'consumer-called').exists())
+        self.assert_no_restore_writes()
+
+    def test_corrupt_compressed_readme_reports_context_failure(self):
+        shutil.rmtree(self.prepare / '.hexalith/release-candidate/validation-context')
+        package = next((self.prepare / 'nupkgs').glob('*.nupkg'))
+        with zipfile.ZipFile(package) as archive:
+            members = {name: archive.read(name) for name in archive.namelist()}
+        with zipfile.ZipFile(package, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            for name, content in members.items():
+                archive.writestr(name, content)
+            readme = archive.getinfo('README.md')
+        # The fixture has no extra fields. Set reserved DEFLATE block type 3.
+        offset = readme.header_offset + 30 + len(readme.filename)
+        raw = bytearray(package.read_bytes())
+        raw[offset] |= 6
+        package.write_bytes(raw)
+        result = self.context(self.prepare, 'capture')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Release validation context failed:', result.stderr)
+        self.assertIn(package.name, result.stderr)
+        self.assertNotIn('Traceback', result.stderr)
+
+    def test_capture_handles_unreadable_package(self):
+        shutil.rmtree(self.prepare / '.hexalith/release-candidate/validation-context')
+        next((self.prepare / 'nupkgs').glob('*.nupkg')).write_bytes(b'bad archive')
+        result = self.context(self.prepare, 'capture')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Release validation context failed:', result.stderr)
+        self.assertIn('zip', result.stderr)
 
     def test_missing_package_is_rejected(self):
         next((self.publish / 'nupkgs').glob('*.nupkg')).unlink()
@@ -247,6 +386,15 @@ os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
                 module.restore(self.publish / 'tools/release-packages.json')
         self.assert_no_restore_writes()
 
+    def test_failed_final_verification_rolls_back_new_assets(self):
+        spec = importlib.util.spec_from_file_location('context_verification_test', CONTEXT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with patch.object(module.VALIDATOR, 'load_dependency_boundaries', side_effect=ValueError('failed readback')):
+            with self.assertRaisesRegex(ValueError, 'failed readback'):
+                module.restore(self.publish / 'tools/release-packages.json')
+        self.assert_no_restore_writes()
+
     def test_existing_restore_evidence_is_preserved(self):
         target = self.assets_path(self.publish, self.manifest['packages'][0])
         target.parent.mkdir()
@@ -281,6 +429,23 @@ os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
             'scripts/validate-nuget-packages.py ./nupkgs',
             'scripts/validate-consumer-package-references.py ./nupkgs'])
         self.assertTrue((self.publish / 'consumer-called').exists())
+
+    def test_drift_before_capture_stops_consumer_after_successful_restore(self):
+        path = self.assets_path(self.prepare, self.manifest['packages'][0])
+        content = json.loads(path.read_text())
+        content['projectFileDependencyGroups']['net10.0'] = ['Fixture.Direct >= 9.0.0']
+        path.write_text(json.dumps(content))
+        context = self.prepare / '.hexalith/release-candidate/validation-context'
+        shutil.rmtree(context)
+        self.assert_success(self.context(self.prepare, 'capture'))
+        shutil.copytree(context, self.bundle, dirs_exist_ok=True)
+        result = self.run_wrapper(self.copy_wrapper_scripts())
+        self.assert_package_failure(result, 'version range mismatch')
+        self.assertEqual((self.publish / 'wrapper-calls').read_text().splitlines(), [
+            'scripts/release-validation-context.py restore', 'scripts/validate-nuget-packages.py ./nupkgs'])
+        self.assertFalse((self.publish / 'consumer-called').exists())
+        for package in self.manifest['packages']:
+            self.assertTrue(self.assets_path(self.publish, package).is_file())
 
     def test_real_publisher_wrapper_stops_before_validators_on_context_failure(self):
         environment = self.copy_wrapper_scripts()

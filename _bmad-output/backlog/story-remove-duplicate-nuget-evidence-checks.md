@@ -1,0 +1,94 @@
+---
+id: 13
+type: story
+title: Remove duplicate NuGet evidence checks
+baseline_commit: 04835cd3aacc9d70b25b793b7e88a8581430b07b
+context:
+  - _bmad-output/backlog/story-release-tenants-with-eventstore-8-2-0.md
+  - _bmad-output/backlog/story-release-tenants-with-eventstore-8-2-0-result.md
+  - tools/release-packages.json
+  - references/Hexalith.CiCd/docs/duplicate-scan.md
+after: []
+refined: true
+hitl: false
+risk: high
+---
+
+# Remove duplicate NuGet evidence checks
+
+## Description
+
+Remove the strict JSON and package metadata matches with Conversations and FrontComposer. Prove the release validator still rejects ambiguous evidence, incomplete archives and dependency drift across clean checkouts. Return separate regression and scan evidence to [Backlog/11, release review](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold).
+
+## Requirements
+
+- **REQ-01** IF a manifest, restore document or release context contains duplicate JSON keys at any depth, THEN the evidence reader shall reject it even when values agree.
+- **REQ-02** IF required manifest or restore evidence is missing, unreadable, malformed or structurally invalid, THEN the validator shall fail before counting archives.
+- **REQ-03** WHEN checking non-symbol packages, the validator shall require exactly one archive per selected manifest ID at a single common version.
+- **REQ-04** IF an archive lacks exactly one readable nuspec with nonblank ID, version, declared embedded README and license metadata, THEN the validator shall reject it.
+- **REQ-05** WHEN comparing each target framework, the validator shall require the exact permitted direct and centrally transitive dependency IDs and normalized ranges from restore.
+- **REQ-06** IF a packed dependency violates the owning package's boundary, THEN the validator shall reject it even when restore lists it.
+- **REQ-07** WHEN CiCd scans the repaired revision, the report shall show zero cross-module matches involving the NuGet validator or its replacement code.
+- **REQ-08** WHEN reading the selected manifest, the validator shall require a nonempty one-to-one mapping from package IDs to existing projects beneath its project root.
+- **REQ-09** IF restore assets escape that root or identify another project, package or project style, THEN the validator shall reject the evidence.
+- **REQ-10** IF framework groups or dependency records are inconsistent, malformed or ambiguous, THEN the validator shall reject the comparison.
+- **REQ-11** WHEN a dependency is a sibling in the selected inventory, the validator shall compare its range against the produced version's minimum instead of the restored catalog pin.
+- **REQ-12** WHEN every effective restore group is empty, the validator shall accept omission of the nuspec dependencies element.
+- **REQ-13** WHEN all checks pass, the CLI shall report the count, common version and sorted dependency summaries under canonical manifest IDs before exiting 0.
+- **REQ-14** IF package validation fails, THEN the CLI shall exit 1 with a specific stderr diagnostic and no success summary.
+- **REQ-15** WHEN a clean publisher checkout restores valid captured evidence, the publisher shall validate the packages against the same dependency evidence as preparation.
+- **REQ-16** IF context restoration fails, THEN the publisher shall stop before either package validator runs.
+- **REQ-17** IF the handoff fails while restoring assets, THEN the restorer shall leave the pre-existing restore evidence unchanged with no partial new assets.
+
+## Invariants & Boundaries
+
+Keep the package directory argument, default manifest, `--manifest` override, importable validator and existing release callers. Preserve package-only Release builds, dependency audits, warnings, tests and coverage. Keep the offline destination and catalog checks independent of publication.
+
+Apply the [release safeguards](story-release-tenants-with-eventstore-8-2-0.md#remediation-ownership). Keep Tenants policy here. Reuse delivered Builds capabilities and await CiCd delivery for any new shared capability. Preserve discovery. No cosmetic evasion, exclusions, waivers, suppressions, threshold changes or central file or pin edits.
+
+## Verification
+
+Extend the executable suites below. Use a passing fixture for each row and mutate one input per negative case. For metadata validator refusals assert exit 1, `Package validation failed:` on stderr with the relevant cause and no success summary. For rejected evidence during capture or restore check `Release validation context failed:` and nonzero status. Inspect the destination and publisher call log.
+
+| Case / ID | Input or condition | Expected observation and check |
+| --- | --- | --- |
+| REQ-01–02, 14 | Feed raw JSON with duplicate root or nested keys, identical or conflicting values, invalid UTF-8, truncation, array root or missing file. Repeat for manifest and assets with an empty package directory. | CLI and capture identify the failing document before package count. Duplicate diagnostics name the property. Repeat duplicates in the context index and copied assets at restore, updating the asset digest to isolate parsing. |
+| REQ-08–09 | Production manifest under `tools/` and a one-package root-level `--manifest`. Use matching absolute or root-relative project paths and `PackageReference` restore. | Both pass. Reject empty inventory, non-object entries, non-string or blank fields, case-duplicate IDs, duplicate resolved projects, option-like paths, missing or non-`.csproj` files, path or symlink escapes, wrong project, package name or style. |
+| REQ-03, 13–14 | Contracts, Client, Server, Testing and Aspire at one version. Repeat on the single fixture. Include symbols and vary package ID case. | Ignore `.symbols.nupkg` and `.snupkg`. Verify counts 5 and 1, version, sorted canonical IDs and sorted distinct restored dependency names. Reject missing, extra, undeclared, case-duplicate and mixed-version packages individually. Keep counts constant for identity failures. |
+| REQ-04 | Plain and namespaced nuspecs, exact README member path and either `license` or `licenseFile` metadata | Accept each valid form. Reject corrupt ZIP or XML, zero or two nuspecs, missing or blank identity fields, undeclared README, absent or case-mismatched member, or neither license form. |
+| REQ-05, 10 | Two frameworks with distinct direct and central dependencies. Compare direct, central, project and original restore frameworks, then normalized nuspec groups. | Require nonempty matching framework sets. Reject wrong array/object types, missing or extra groups, duplicate normalized groups, ambiguous casing across restore groups, duplicate direct, central or overlapping IDs, repeated dependency containers, ungrouped or malformed entries and duplicate packed IDs. |
+| REQ-05, 10–12 | Long and short .NET, CoreApp and Standard names, case-varied IDs, numeric aliases, prerelease case, intervals and sibling edges | Accept equivalent forms such as `1.0`, `>= 1.0.0` and `[1.0.0,)` for a minimum. Match `[1.0]` only to an equivalent exact pin. Reject exact/minimum swaps, changed bounds or inclusivity, missing, unsupported or reversed ranges, swapped frameworks, missing or unexpected IDs and stale sibling pins. Omit dependencies only for an empty effective set. |
+| REQ-06 | Include forbidden restored host, AppHost, sample, test and ServiceDefaults dependencies. Test mixed case and near matches. | Exclude forbidden edges from expected metadata and reject them if packed. Allow only Server → `Hexalith.EventStore.ServiceDefaults` or `Hexalith.Commons.ServiceDefaults` and Aspire → `Hexalith.EventStore.ServiceDefaults` as exact case-insensitive exceptions. Reject each on the wrong layer, framework or range. |
+| REQ-15–17 | Capture then restore in a second clean checkout with all required imports. Change source, candidate version, manifest, schema, asset identity or bytes. Try symlinks, existing assets and a late write failure. | Success preserves all evidence except portable project paths. Observe restore → real metadata validator → consumer. Failed restoration leaves no new assets or overwrites. Separately introduce dependency drift before capture. Restoration succeeds and the assets remain, but metadata validation stops the consumer. |
+| REQ-01, 04–05, 15 | Run offline destination verification without a version argument and exercise the catalog consumer | Derive one prepared version from the five reviewed archives. Reject inconsistent inventory or versions. Preserve SDK and McpCli range acceptance and refusal before restore for incompatible ranges. |
+| REQ-07 | Compare the [two December 31 findings](#notes) with the central report for the repaired SHA | Verify selection of the validator and all extracted behavior. Check both endpoints for moved or new matches. Missing coverage cannot prove removal. |
+
+Verify: Inside a disposable `run-with-temp` checkout with fresh package-mode Release output and matching restore assets, run `python3 scripts/validate-nuget-packages.py "$TMPDIR/packages"`. Repeat on a copy with one declared README removed. Expect exit 0 then 1 with the missing member identified. Run all four suites and retain their existing product hook and Contracts test coverage.
+
+```sh
+run-with-temp python3 -B tests/scripts/test_nuget_dependency_ranges.py
+run-with-temp python3 -B tests/scripts/test_release_validation_context.py
+run-with-temp python3 -B tests/scripts/test_release_artifact_verification.py
+run-with-temp python3 -B tests/scripts/test_catalog_package_consumer.py
+```
+
+Record the tested SHA, commands, results and before/after evidence for each finding in this story's result. Link the scan run, attempt, controller and Tenants SHAs, artifact ID, name and SHA-256. A local pass alone leaves the scan criterion open.
+
+## References
+
+- Scan — [Backlog/11, remediation ownership](story-release-tenants-with-eventstore-8-2-0.md#remediation-ownership) and [December 31 receipt, release gate](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate)
+- Inventory — [Release packages](../../tools/release-packages.json), packages
+- Policy — [CiCd duplicate scan](../../references/Hexalith.CiCd/docs/duplicate-scan.md#detector-and-reports), detector and reports
+
+## Notes
+
+Decision: 2026-12-31 — Implement in parallel with [Backlog/12, consumer validation](story-remove-duplicate-consumer-package-checks.md). Use private fixtures and the NuGet and handoff suites. Neither repair needs the other's output. Keep shared callers compatible. Backlog/11 requires both on one fresh pack and the separate CiCd issue #54 Builds identity disposition. REQ-09 in Backlog/11 still blocks Backlog/10 and downstream execution. Keep both bootstrap flags false.
+
+Scan 52972359284, attempt 1, Tenants `d1bb6180`. Tenants ranges refer to `scripts/validate-nuget-packages.py`. Indexes are zero-based in the original `report.json`.
+
+| Index | Hexalith.Tenants | Other endpoint | Regression coverage |
+| --- | --- | --- | --- |
+| 5 | 125–135 | Hexalith.Conversations `scripts/release_contract.py` 55–65 | Strict JSON and restore evidence (REQ-01–02, 08–10, 14–17) |
+| 1 | 360–387 | Hexalith.FrontComposer `scripts/validate-nuget-packages.py` 81–110 | Nuspec metadata and dependency boundaries (REQ-03–06, 10–15) |
+
+High risk because ambiguous evidence can permit publication of the wrong packages. Independently change package bytes after capture and confirm the publisher refuses the handoff before either validator runs.

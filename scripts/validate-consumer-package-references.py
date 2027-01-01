@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
@@ -27,101 +28,84 @@ REPO_ROOT = SCRIPT_PATH.parents[1]
 
 
 def central_package_versions() -> dict[str, str]:
-    package_props_files = [
-        REPO_ROOT / "Directory.Packages.props",
-        REPO_ROOT / "references" / "Hexalith.Builds" / "Props" / "Directory.Packages.props",
-        REPO_ROOT.parent / "Hexalith.Builds" / "Props" / "Directory.Packages.props",
-        REPO_ROOT.parent.parent / "Hexalith.Builds" / "Props" / "Directory.Packages.props",
-    ]
-    versions: dict[str, str] = {}
-    for props_file in package_props_files:
-        if not props_file.exists():
-            continue
-
-        document = ElementTree.parse(props_file)
-        versions.update(
-            {
-                element.attrib["Include"]: element.attrib["Version"]
-                for element in document.getroot().iter()
-                if element.tag.endswith("PackageVersion") and "Include" in element.attrib and "Version" in element.attrib
+    # Match the first available Builds import in Directory.Packages.props.
+    for parent in (REPO_ROOT / "references", REPO_ROOT.parent, REPO_ROOT.parent.parent):
+        catalog = parent / "Hexalith.Builds/Props/Directory.Packages.props"
+        if catalog.is_file():
+            return {
+                entry.attrib["Include"]: entry.attrib["Version"]
+                for entry in ElementTree.parse(catalog).iter("PackageVersion")
+                if "Include" in entry.attrib and "Version" in entry.attrib
             }
-        )
-
-    return versions
+    raise ValueError("Missing Builds package catalog for the Testing consumer")
 
 
-def package_versions(package_directory: Path) -> dict[str, str]:
-    versions: dict[str, str] = {}
-    for package_path in package_directory.glob("*.nupkg"):
-        if ".symbols." in package_path.name or package_path.name.endswith(".snupkg"):
+def read_identity(path: Path) -> tuple[str, str]:
+    try:
+        with zipfile.ZipFile(path) as archive:
+            specs = [entry for entry in archive.infolist() if entry.filename.lower().endswith(".nuspec")]
+            if len(specs) != 1:
+                raise ValueError(f"{path.name}: expected one nuspec, found {len(specs)}")
+            with archive.open(specs[0]) as stream:
+                metadata = ElementTree.parse(stream).find("{*}metadata")
+    except zipfile.BadZipFile as error:
+        raise ValueError(f"{path.name}: invalid zip archive: {error}") from error
+    except ElementTree.ParseError as error:
+        raise ValueError(f"{path.name}: invalid nuspec XML: {error}") from error
+
+    if metadata is None:
+        raise ValueError(f"{path.name}: missing nuspec metadata")
+    package_id = metadata.findtext("{*}id", "").strip()
+    version = metadata.findtext("{*}version", "").strip()
+    if not package_id:
+        raise ValueError(f"{path.name}: missing id in nuspec")
+    if not version:
+        raise ValueError(f"{path.name}: missing version in nuspec")
+    return package_id, version
+
+
+def consumer_version(feed: Path) -> str:
+    missing = set(PACKAGE_IDS)
+    versions = set()
+    for path in feed.iterdir():
+        if path.suffix.lower() != ".nupkg" or path.name.lower().endswith(".symbols.nupkg"):
             continue
-
-        with zipfile.ZipFile(package_path) as package:
-            nuspec_names = [name for name in package.namelist() if name.endswith(".nuspec")]
-            if len(nuspec_names) != 1:
-                raise ValueError(f"{package_path.name}: expected exactly one .nuspec file")
-
-            root = ElementTree.fromstring(package.read(nuspec_names[0]))
-            ns = {"n": root.tag.split("}")[0].strip("{")} if root.tag.startswith("{") else {}
-            id_element = root.find(".//n:metadata/n:id", ns) if ns else root.find(".//metadata/id")
-            version_element = root.find(".//n:metadata/n:version", ns) if ns else root.find(".//metadata/version")
-            if id_element is None or version_element is None or not id_element.text or not version_element.text:
-                raise ValueError(f"{package_path.name}: missing id or version metadata")
-            versions[id_element.text.strip()] = version_element.text.strip()
-
-    missing = sorted(set(PACKAGE_IDS) - set(versions))
+        package_id, version = read_identity(path)
+        if package_id in PACKAGE_IDS:
+            missing.discard(package_id)
+            versions.add(version)
     if missing:
-        raise ValueError(f"Missing local packages required for consumer smoke tests: {missing}")
-
-    distinct_versions = set(versions[package_id] for package_id in PACKAGE_IDS)
-    if len(distinct_versions) != 1:
-        raise ValueError(f"Expected Tenants packages to share one version, found {sorted(distinct_versions)}")
-
-    return versions
+        raise ValueError(f"Missing local consumer packages: {sorted(missing)}")
+    if len(versions) != 1:
+        raise ValueError(f"Tenants consumer package versions disagree: {sorted(versions)}")
+    return versions.pop()
 
 
-def run_dotnet(args: list[str], working_directory: Path) -> None:
-    env = os.environ.copy()
-    env.setdefault("DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER", "1")
-    env.setdefault("MSBUILDDISABLENODEREUSE", "1")
-    env["NUGET_PACKAGES"] = str(working_directory.parent / ".nuget" / "packages")
-    full_args = ["dotnet", *args[:1], *args[1:]]
-    subprocess.run(full_args, cwd=working_directory, check=True, env=env)
+def assert_package_only(project: Path, version: str, *required: str) -> None:
+    document = ElementTree.parse(project)
+    if document.find(".//{*}ProjectReference") is not None:
+        raise ValueError(f"{project}: ProjectReference is forbidden in a package consumer")
+    references = {
+        node.get("Include"): node.get("Version")
+        for node in document.findall("./{*}ItemGroup/{*}PackageReference")
+    }
+    for package_id in required:
+        if references.get(package_id) != version:
+            raise ValueError(f"{project}: expected PackageReference for {package_id} at {version}")
 
 
-def run_xunit_assembly(test_assembly: Path, working_directory: Path) -> None:
-    env = os.environ.copy()
-    env.setdefault("DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER", "1")
-    env.setdefault("MSBUILDDISABLENODEREUSE", "1")
-    env["NUGET_PACKAGES"] = str(working_directory.parent / ".nuget" / "packages")
-    subprocess.run(["dotnet", str(test_assembly), "-parallel", "none", "-noLogo"], cwd=working_directory, check=True, env=env)
-
-
-def assert_package_only(project_file: Path, required_package_ids: list[str]) -> None:
-    project_text = project_file.read_text(encoding="utf-8")
-    if "ProjectReference" in project_text:
-        raise ValueError(f"{project_file}: consumer projects must not use ProjectReference")
-
-    for package_id in required_package_ids:
-        if f'PackageReference Include="{package_id}"' not in project_text:
-            raise ValueError(f"{project_file}: missing PackageReference for {package_id}")
-
-
-def write_nuget_config(root: Path, package_directory: Path, additional_sources: list[str]) -> Path:
-    """Add the local package directory while preserving inherited NuGet.Config sources."""
-    config_file = root / "NuGet.Config"
-    configuration = ElementTree.Element("configuration")
-    package_sources = ElementTree.SubElement(configuration, "packageSources")
-    ElementTree.SubElement(
-        package_sources,
-        "add",
-        {"key": "local-tenants-packages", "value": str(package_directory.resolve())},
-    )
-    for index, source in enumerate(additional_sources, start=1):
-        ElementTree.SubElement(package_sources, "add", {"key": f"additional-source-{index}", "value": source})
-
-    ElementTree.ElementTree(configuration).write(config_file, encoding="utf-8", xml_declaration=True)
-    return config_file
+def prepare_workspace(root: Path, feed: Path, additional_sources: list[str]) -> None:
+    if feed.is_relative_to(root) or Path.cwd().is_relative_to(root):
+        raise ValueError(f"Consumer workspace would remove the package feed or working directory: {root}")
+    if root.exists():
+        shutil.rmtree(root)
+    root.mkdir(parents=True)
+    config = ElementTree.Element("configuration")
+    sources = ElementTree.SubElement(config, "packageSources")
+    for index, value in enumerate([str(feed), *additional_sources]):
+        key = f"additional-source-{index}" if index else "local-tenants-packages"
+        ElementTree.SubElement(sources, "add", key=key, value=value)
+    ElementTree.ElementTree(config).write(root / "NuGet.Config", encoding="utf-8", xml_declaration=True)
 
 
 def write_contracts_client_consumer(root: Path, version: str) -> Path:
@@ -166,7 +150,6 @@ if (created.TenantId != command.TenantId || queryType.Length == 0 || services.Co
 """,
         encoding="utf-8",
     )
-    assert_package_only(project_file, ["Hexalith.Tenants.Contracts", "Hexalith.Tenants.Client"])
     return project_file
 
 
@@ -203,15 +186,19 @@ using Shouldly;
 
 using Xunit;
 
-public sealed class TenantPackageSmokeTests {
+public sealed class TenantPackageSmokeTests
+{
     [Fact]
-    public void InMemoryTenantService_creates_tenant_without_infrastructure() {
+    public void InMemoryTenantServiceCreatesTenantWithoutInfrastructure()
+    {
         var service = new InMemoryTenantService();
 
         var result = TenantTestHelpers.CreateTenant(service, "acme", "Acme Corp");
 
         result.IsSuccess.ShouldBeTrue();
         TenantCreated created = result.Events.ShouldHaveSingleItem().ShouldBeOfType<TenantCreated>();
+        created.TenantId.ShouldBe("acme");
+        service.EventHistory.ShouldHaveSingleItem().ShouldBe(created);
         var projection = new InMemoryTenantProjection();
         projection.ApplyEvents(service.EventHistory);
         projection.GetTenant(created.TenantId)!.Name.ShouldBe("Acme Corp");
@@ -220,42 +207,39 @@ public sealed class TenantPackageSmokeTests {
 """,
         encoding="utf-8",
     )
-    assert_package_only(project_file, ["Hexalith.Tenants.Testing"])
     return project_file
 
 
-def validate_consumer(project_file: Path, test: bool = False) -> None:
-    run_dotnet(["restore", str(project_file)], project_file.parent)
-    if test:
-        run_dotnet(
-            [
-                "build",
-                str(project_file),
-                "--no-restore",
-                "--configuration",
-                "Release",
-                "-warnaserror",
-                "-p:WarningsNotAsErrors=NU1603",
-            ],
-            project_file.parent,
+def run_xunit_assembly(project: Path, env: dict[str, str]) -> None:
+    assembly = project.parent / "bin/Release/net11.0/TestingConsumer.dll"
+    subprocess.run(["dotnet", str(assembly), "-parallel", "none", "-noLogo"],
+                   cwd=project.parent, check=True, env=env)
+
+
+def validate_consumers(root: Path, version: str) -> None:
+    client = write_contracts_client_consumer(root, version)
+    testing = write_testing_consumer(root, version, central_package_versions())
+    assert_package_only(client, version, "Hexalith.Tenants.Contracts", "Hexalith.Tenants.Client")
+    assert_package_only(testing, version, "Hexalith.Tenants.Testing")
+
+    env = dict(os.environ, NUGET_PACKAGES=str(root / ".nuget/packages"))
+    for switch in ("DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER", "MSBUILDDISABLENODEREUSE"):
+        env.setdefault(switch, "1")
+    for project in (client, testing):
+        subprocess.run(["dotnet", "restore", str(project)], cwd=project.parent, check=True, env=env)
+        # A local CI stamp can resolve to a higher published transitive version (NU1603).
+        subprocess.run(
+            ["dotnet", "build", str(project), "--no-restore", "--configuration", "Release",
+             "-warnaserror", "-p:WarningsNotAsErrors=NU1603"],
+            cwd=project.parent, check=True, env=env,
         )
-        test_assembly = project_file.parent / "bin" / "Release" / "net11.0" / f"{project_file.stem}.dll"
-        run_xunit_assembly(test_assembly, project_file.parent)
-    else:
-        # Keep -warnaserror for genuine compiler warnings against the public package surface, but do not fail on
-        # NU1603: the local/CI smoke version (e.g. 0.0.0-ci-test) is stamped onto submodule project references, so
-        # transitive dependencies such as Hexalith.EventStore.Contracts legitimately resolve to a higher published
-        # version. That version substitution is the expected consumer experience, not a package-reference defect.
-        run_dotnet(
-            ["build", str(project_file), "--no-restore", "--configuration", "Release", "-warnaserror", "-p:WarningsNotAsErrors=NU1603"],
-            project_file.parent,
-        )
+    run_xunit_assembly(testing, env)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate package-only consumer restore/build experience.")
     parser.add_argument("package_directory", type=Path, help="Directory containing local Hexalith.Tenants .nupkg files.")
-    parser.add_argument("--work-directory", type=Path, default=Path("/tmp/hexalith-tenants-consumer-package-smoke"))
+    parser.add_argument("--work-directory", type=Path)
     parser.add_argument(
         "--nuget-source",
         action="append",
@@ -264,35 +248,27 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    package_directory = args.package_directory.resolve()
-    versions = package_versions(package_directory)
-    package_version = versions["Hexalith.Tenants.Contracts"]
-    central_versions = central_package_versions()
+    try:
+        feed = args.package_directory.resolve()
+        version = consumer_version(feed)
+        workspace = args.work_directory or Path(tempfile.gettempdir()) / "hexalith-tenants-consumer-package-smoke"
+        if workspace.is_symlink():
+            raise ValueError(f"Consumer workspace must not be a symlink: {workspace}")
+        root = workspace.resolve()
+        prepare_workspace(root, feed, args.nuget_source)
+        validate_consumers(root, version)
+    except subprocess.CalledProcessError as error:
+        print(f"Consumer package-reference validation failed with exit code {error.returncode}.", file=sys.stderr)
+        return error.returncode
+    except Exception as error:
+        print(f"Consumer package-reference validation failed: {error}", file=sys.stderr)
+        return 1
 
-    work_directory = args.work_directory.resolve()
-    if work_directory.exists():
-        shutil.rmtree(work_directory)
-    work_directory.mkdir(parents=True)
-    write_nuget_config(work_directory, package_directory, args.nuget_source)
-
-    contracts_client_project = write_contracts_client_consumer(work_directory, package_version)
-    testing_project = write_testing_consumer(work_directory, package_version, central_versions)
-
-    validate_consumer(contracts_client_project)
-    validate_consumer(testing_project, test=True)
-
-    print(f"Validated package-only consumer restore/build experience at {package_version}:")
+    print(f"Validated package-only consumer restore/build experience at {version}:")
     print("- Contracts + Client consumer build")
     print("- Testing consumer infrastructure-free unit test")
     return 0
 
 
 if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except subprocess.CalledProcessError as exc:
-        print(f"Consumer package-reference validation failed with exit code {exc.returncode}.", file=sys.stderr)
-        raise SystemExit(exc.returncode)
-    except Exception as exc:  # noqa: BLE001 - command-line validator should print concise failures.
-        print(f"Consumer package-reference validation failed: {exc}", file=sys.stderr)
-        raise SystemExit(1)
+    sys.exit(main())
