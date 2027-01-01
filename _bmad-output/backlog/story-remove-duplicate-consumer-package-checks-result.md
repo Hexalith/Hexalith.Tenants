@@ -6,14 +6,14 @@ review: medium
 status: blocked
 baseline_revision: "04835cd3aacc9d70b25b793b7e88a8581430b07b"
 blocked_at: "2027-01-01"
-blocked_reason: "REQ-08 awaits the deciding CiCd scan. Verify five consumer pairs stay absent with complete coverage, including three unresolved process diagnostics. Backlog/11 tracks the separate nine-gitlink range."
+blocked_reason: "REQ-08 awaits complete discovery. Scan 53128357745 confirms five consumer pairs absent but retains three process diagnostics. Backlog/11 tracks the independent sync."
 ---
 
 # Consumer package checks
 
 ## January 1 REPLAN follow-up
 
-The [dependency review](eventstore-alignment-2027-01-01.md) and [discovery reconciliation](discovery-2027-01-01.md) cover the unstaged changes over `3c158299`. The 48 script tests passed, including all 11 consumer tests. All five consumer pairs stayed absent through each local replay. REQ-08 remains blocked. The scanner still cannot prove the two private restore/build environments and the TestingConsumer working directory. Retain all three occurrences in the deciding scan comparison.
+The [dependency review](eventstore-alignment-2027-01-01.md) and [discovery reconciliation](discovery-2027-01-01.md) cover changes reviewed over `3c158299` and recorded by a concurrent push at [7a1900e0](https://github.com/Hexalith/Hexalith.Tenants/commit/7a1900e06e1413fe8412330060209e69bb4cd543). The [central scan](discovery-2027-01-01.md#january-1-central-result) confirmed zero Tenants pairs but failed the row on 318 diagnostics. It matched the committed replay exactly. The 48 script tests passed, including all 11 consumer tests. All five consumer pairs stayed absent through each local replay. REQ-08 remains blocked. The scanner still cannot prove the two private restore/build environments and the TestingConsumer working directory. Retain all three occurrences in the deciding scan comparison.
 
 **Blocked for central verification.** Keep [Backlog 11](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold) on hold. Neither bootstrap flag changed. No release, hosted check or deployment ran.
 

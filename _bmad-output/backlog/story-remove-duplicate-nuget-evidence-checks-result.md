@@ -6,14 +6,14 @@ interactive: true
 review: medium
 baseline_revision: "04835cd3aacc9d70b25b793b7e88a8581430b07b"
 blocked_at: "2027-01-01"
-blocked_reason: "REQ-07 requires the deciding central scan. Local replay finds no Tenants pairs but reports 318 diagnostics across the expanded selection."
+blocked_reason: "REQ-07 awaits complete discovery. Scan 53128357745 confirms both NuGet pairs absent but fails the Tenants row on 318 diagnostics."
 ---
 
 # NuGet evidence checks
 
 ## January 1 REPLAN follow-up
 
-The [dependency review](eventstore-alignment-2027-01-01.md) and [discovery reconciliation](discovery-2027-01-01.md) cover the unstaged changes over `3c158299`. All 117 direct tests passed again. Both NuGet pairs stayed absent in each local replay. Selection grew from 33 to 55 Tenants files and diagnostics from 207 to 318. REQ-07 remains blocked until the deciding central scan proves complete coverage. Preserve the earlier run identities below.
+The [dependency review](eventstore-alignment-2027-01-01.md) and [discovery reconciliation](discovery-2027-01-01.md) cover changes reviewed over `3c158299` and recorded by a concurrent push at [7a1900e0](https://github.com/Hexalith/Hexalith.Tenants/commit/7a1900e06e1413fe8412330060209e69bb4cd543). The [central scan](discovery-2027-01-01.md#january-1-central-result) confirmed zero Tenants pairs but failed the row on 318 diagnostics. It matched the committed replay exactly. All 117 direct tests passed again. Both NuGet pairs stayed absent in each local replay. Selection grew from 33 to 55 Tenants files and diagnostics from 207 to 318. REQ-07 remains blocked until the deciding central scan proves complete coverage. Preserve the earlier run identities below.
 
 **1 January 2027 · Blocked on REQ-07.** [Backlog 11](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold) still requires central verification of both repairs and a fresh release candidate. CiCd closed [issue #54](https://github.com/Hexalith/Hexalith.CiCd/issues/54). Both bootstrap flags stayed false. No publication or deployment.
 
