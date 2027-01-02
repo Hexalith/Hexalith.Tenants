@@ -1,11 +1,13 @@
 ---
 title: "Supply the matching Tenants REST reader"
 ticket: 5
-status: built
+status: done
 interactive: true
 review: "medium"
 fixture_verification: passed
-operations_acceptance: pending
+operations_acceptance: approved
+operations_acceptance_reference: B5-OPS-01
+operations_independent_review: waived_by_owner
 historical_fixture_verification: failed
 baseline_revision: "5a4ab8dbf3eb71f5f2d06cb523b9324a3918a7b6"
 artifact_clearance: approved
@@ -13,12 +15,24 @@ artifact_clearance_scope: "Backlog/5 fixture verification only, Tenants 8.4.1 + 
 owner_reference: B5-H02
 historical_owner_reference: B5-H01
 independent_review: waived_by_owner
-reader_handoff: withheld
+reader_handoff: approved
+reader_handoff_scope: "Backlog/6 isolated deployment preflight only, Tenants 8.4.1 + EventStore 8.2.2, tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687"
 ---
+
+## Operations acceptance — v8.4.1 (B5-OPS-01)
+
+**APPROVED · `B5-OPS-01` (sole-contributor exception) · Recorded `2027-01-02T18:02:27Z` · [Run `53328115591`, attempt `1`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/attempts/1) · [Receipt `18478136051`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/artifacts/18478136051)**
+
+Acting as Operations acceptor under a sole-contributor exception, the Release Owner verified both Backlog/5 Operations comparison gates for `registry.hexalith.com/tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687` (`Hexalith.Tenants v8.4.1`, `da58cfe0d6744ffbba12db8b6ef4648bb66fde37`, EventStore SDK `8.2.2`, `/app/Hexalith.EventStore.ServiceDefaults.dll` SHA-256 `ed4fa88d83744445c898d8e22d7b0191b187813e6645fa234718aeb3ff8a3972`), paired with `Hexalith.EventStore v8.2.2` (`8661a6bb00d325b47e5790bdee3bf254c1a3d1ea`):
+
+1. **Tested digest match:** Confirmed that [Backlog/10 receipt artifact `18478136051`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/artifacts/18478136051) (`tenants-gateway.json` SHA-256 `c36ce7cb2ca280ebcab8813135a85c66f35e43da92e96b768420251effb88583`) binds parent OCI index `sha256:8055b3adfcc2d55de0e2d13dcd8b17802b6eecc1273e0347cfa9321608f56a97` to the tested unmodified `linux/amd64` reader `registry.hexalith.com/tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687` and its EventStore `8.2.2` `ServiceDefaults.dll`.
+2. **Two-page current vs. changed-version traversal comparison:** Confirmed from both independent redacted fixture logs (`f8a736b9c5aa85239ac4fd3fb455954c3a43dc5151ad6701129db7f685bf2a3f` and corroborating `b58a41b818f477bab4918a76ba1b64bba38600bc0add02605ca71742d05f5bdd`) and the independent medium two-pass review that the two-page current traversal (`ProjectionBacked`, single nonempty `X-Hexalith-Projection-Version`, `Current`, `X-Hexalith-Is-Stale=false`) confirmed exact membership (`exit 0`, 2 dispatches), whereas the identical two-page traversal whose final page changed projection version left membership unconfirmed (`exit 1`, 2 dispatches) for both page-1 and page-2 matches.
+
+As sole contributor, the owner explicitly waived separate human Operations review for this exact reader artifact alone and accepted the risk of self-acceptance. This decision lifts `reader_handoff` to `approved` strictly for [Backlog/6 isolated deployment preflight](story-prepare-the-isolated-delegated-bootstrap-deployment.md) on `tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687` and closes Backlog/5 as `done`. It does not transfer to any other digest, attempt, or release combination; preserves the historical `8.3.0 / B5-H01` failure record verbatim; keeps `Tenants:BootstrapGlobalAdminEnabled=false` and `Tenants:BootstrapBoundWorkloadEnabled=false`; and grants no authorization for [Backlog/7](story-prove-hosted-delegated-authority-and-record-the-receipt.md) bootstrap execution, [EventStore #455](https://github.com/Hexalith/Hexalith.EventStore/issues/455) posting, Folders 5.13/5.14, or McpCli 6.1.
 
 ## Owner decision for v8.4.1 fixture verification (run 53328115591)
 
-**[Fixture checks passed; reader handoff remains withheld pending Operations acceptance](#fixture-verification-receipt--v841-b5-h02).**
+**[Fixture checks passed and Operations acceptance `B5-OPS-01` recorded; reader handoff APPROVED for Backlog/6 preflight only](#operations-acceptance--v841-b5-ops-01).**
 
 **APPROVED FOR FIXTURE USE ONLY · `B5-H02` · Recorded `2027-01-02T17:14:43Z` · [Attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/attempts/1) · [Receipt 18478136051](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/artifacts/18478136051)**
 
@@ -61,12 +75,12 @@ The exact unmodified `tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641
 | REQ-04 | [SDK filter (`8.2.2`)](https://github.com/Hexalith/Hexalith.EventStore/blob/8661a6bb00d325b47e5790bdee3bf254c1a3d1ea/src/Hexalith.EventStore.ServiceDefaults/Routing/GeneratedRouteCatalogFilter.cs#L173-L178) & [`ValidateTenant`](https://github.com/Hexalith/Hexalith.EventStore/blob/8661a6bb00d325b47e5790bdee3bf254c1a3d1ea/src/Hexalith.EventStore.ServiceDefaults/Routing/GeneratedRouteCatalogFilter.cs#L319-L335) | Two complete interleaved single-factor denial passes sandwiched between passing `REQ-02` 2-page reads | **PASS.** Both passes produced identical results with zero roster disclosure: no bearer -> `401` (`0` dispatches); missing `global-administrators:read` -> `403` (`0` dispatches); wrong scope `platform:tenants` -> `403` (`0` dispatches); hinted nonmember -> `403` after authoritative native verification (`1` dispatch, `1` authority replay); 4 malformed-scope controls (missing, invalid syntax, reserved `system`, mixed tenant+scope) -> `400` (`0` dispatches); unavailable catalog authority -> `503` (`0` dispatches); declaration drift -> `503` (`0` dispatches); missing route -> `404` (`0` dispatches, distinct from authorization refusal). |
 | REQ-05 | [Membership helper](../../docs/quickstart.md#L253-L320) & [`test_bootstrap_handoff.py`](../../tests/scripts/test_bootstrap_handoff.py) | Executed documented `has_admin_membership` directly against unmodified `tenants-api` (10 controls) and through a loopback fault relay over live 2-page reader responses (16 controls); ran `python3 -B tests/scripts/test_bootstrap_handoff.py` | **PASS.** All 26 live fixture controls (and 26/26 supporting script unit tests) matched fail-closed expectations: exact page-2 subject confirmed across 2 current pages (`ProjectionBacked`, one nonempty `X-Hexalith-Projection-Version`, `Current`, `X-Hexalith-Is-Stale=false`), plus compatibility passes for explicit `X-Hexalith-Is-Degraded=false` and absent lifecycle with `X-Hexalith-Is-Stale=false`. Missing subject, case variants, stale page 1 (stopped after 1 dispatch), stale page 2 after page-1 match, final-page projection version change after page-1 or page-2 match, degraded page 2, missing/blank/stray cursors, missing/blank/duplicate version, missing/wrong/duplicate provenance, duplicate lifecycle/stale, absent lifecycle+stale, and contradictory `Current`+`Is-Stale=true` all left membership unconfirmed. Full current vs. stale traversals returned identical 101 entries, with only current confirming membership. |
 | REQ-06 | Running `ReceiverSurface` & reflected `/app/Hexalith.Tenants.Api.dll` | Inspected running reader `tenants-api.observation.json` endpoints/operations and reflected `TenantsRestController` actions from `/app/Hexalith.Tenants.Api.dll` without sending any command | **PASS.** Running inventory exposed 30 endpoints (7 generated GET reads, 14 generated command actions, 3 anonymous health probes, 6 internal route-catalog control endpoints) matching the 21 reflected controller actions. `global-administrators-bootstrap-global-admin` remained `ingress: "internal"` with `0` public bootstrap routes and `0` commands sent. |
-| REQ-03 & REQ-07 | [Handoff gate](story-supply-the-matching-tenants-rest-reader.md#verification) | Recorded redacted receipt, validated gitlinks (`python3 scripts/validate-story-gitlinks.py` on Backlog/5 story and result), kept `reader_handoff: withheld` | **WITHHELD PENDING OPERATIONS ACCEPTANCE.** All technical fixture checks passed; handoff remains withheld until Operations compares the tested digest and the current two-page vs. final-page changed-version traversals and records acceptance. |
+| REQ-03 & REQ-07 | [Handoff gate](story-supply-the-matching-tenants-rest-reader.md#verification) | Recorded redacted receipt, validated gitlinks (`python3 scripts/validate-story-gitlinks.py` on Backlog/5 story and result), and recorded Operations acceptance [`B5-OPS-01`](#operations-acceptance--v841-b5-ops-01) (`2027-01-02T18:02:27Z`, sole-contributor exception) | **PASS (`reader_handoff: approved`).** Operations verified the tested digest match and the current two-page vs. final-page changed-version traversal comparison under `B5-OPS-01`, lifting reader handoff strictly for Backlog/6 preflight on `tenants-api@sha256:2dcc86bd...` and closing Backlog/5 `done`. |
 | Invariants & Boundaries | [Fixture boundaries](story-supply-the-matching-tenants-rest-reader.md#invariants--boundaries) | Verified container image ID, bootstrap flags, zero command count, zero CI/CD or submodule edits, historical `8.3.0 / B5-H01` preserved verbatim, fixture torn down | **PASS.** Isolated Backlog/5 fixture verification only; no Backlog/6 deployment, Backlog/7 bootstrap execution, Folders, or McpCli authorization. |
 
-### Operations acceptance handoff comparison (pending)
+### Operations acceptance handoff comparison (accepted — B5-OPS-01)
 
-Before lifting `reader_handoff: withheld`, Operations must independently confirm both items below and record acceptance:
+Operations independently confirmed both comparison items below under [`B5-OPS-01`](#operations-acceptance--v841-b5-ops-01) (`2027-01-02T18:02:27Z`, sole-contributor exception), lifting `reader_handoff` to `approved` strictly for Backlog/6 preflight on `tenants-api@sha256:2dcc86bd...`:
 
 1. **Tested digest match:** Receipt artifact [`18478136051`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/artifacts/18478136051) (`tenants-gateway.json` SHA-256 `c36ce7cb2ca280ebcab8813135a85c66f35e43da92e96b768420251effb88583`) binds parent OCI index `sha256:8055b3adfcc2d55de0e2d13dcd8b17802b6eecc1273e0347cfa9321608f56a97` to the tested `linux/amd64` reader `registry.hexalith.com/tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687` carrying EventStore `8.2.2` `ServiceDefaults.dll` SHA-256 `ed4fa88d83744445c898d8e22d7b0191b187813e6645fa234718aeb3ff8a3972`.
 2. **Two-page current vs. changed-version traversal comparison:** Against the unmodified tested reader, the two-page current traversal (`100` + `1` entries, single nonempty projection version, `ProjectionBacked`, `Current`, `X-Hexalith-Is-Stale=false`, redacted log `f8a736b9c5aa85239ac4fd3fb455954c3a43dc5151ad6701129db7f685bf2a3f`; independently reproduced in corroborating log `b58a41b818f477bab4918a76ba1b64bba38600bc0add02605ca71742d05f5bdd`) confirmed exact membership (`exit 0`, 2 dispatches), whereas the identical two-page traversal whose final page changed projection version left membership unconfirmed (`exit 1`, 2 dispatches) for both page-1 and page-2 matches. Only the first confirms fixture membership.
