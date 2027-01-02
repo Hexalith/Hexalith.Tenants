@@ -19,11 +19,15 @@ risk: high
 
 ## Description
 
-**Blocked on the [Backlog/11 handoff](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold).** Tenants 8.3.1 has [publication evidence and a failed scan](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate). Registry and Release Operations must independently verify the exact Tenants release the owner selects after the hold lifts, paired with EventStore 8.2.0.
+**Blocked on the [Backlog/11 handoff](story-release-tenants-with-eventstore-8-2-0.md#lifting-the-req-09-hold).** Tenants 8.3.1 has [publication evidence and a failed scan](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate). Registry and Release Operations must independently verify the exact Tenants release the owner selects after the hold lifts, paired with EventStore 8.2.2.
 
 ## Publication prerequisite
 
-**Verified 31 December 2026 for planning only.** [EventStore 8.2.0](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v8.2.0) is the candidate. [Tenants 8.3.0](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.3.0) still uses SDK 8.1.0 and [failed two reader controls](story-supply-the-matching-tenants-rest-reader-result.md#fixture-verdict). Replacing the Gateway alone leaves that reader unchanged.
+**2 January 2027.** The owner retargeted the successor and hosted verification to [EventStore 8.2.2](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v8.2.2). Use the [new producer evidence](tenants-release-review-2027-01-02.md#eventstore-822) for the verifier. Neither the December comparison nor the v8.4.0 draft qualifies this pair.
+
+### Historical 8.2.0 comparison
+
+**Verified 31 December 2026 for planning only. Superseded on 2 January 2027.** [EventStore 8.2.0](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v8.2.0) was the candidate. [Tenants 8.3.0](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.3.0) still uses SDK 8.1.0 and [failed two reader controls](story-supply-the-matching-tenants-rest-reader-result.md#fixture-verdict). Replacing the Gateway alone leaves that reader unchanged.
 
 | Evidence | Comparison |
 | --- | --- |
@@ -35,14 +39,14 @@ risk: high
 ## Before hosted dispatch
 
 1. Resolve the Backlog/11 handoff hold and review the release evidence, including generator selection and the API runtime dependencies. Record the release owner's explicit selection of both immutable releases and exact digests.
-2. Require Hexalith.CiCd to supply a verifier pinned to that pair and record its revision. The [current verifier](https://github.com/Hexalith/Hexalith.CiCd/blob/028108d4b5b24325815420162b3bc9be4aa81ee4/tools/verify_tenants_gateway.py) still pins Tenants 8.3.0 and EventStore 8.1.0.
+2. Require Hexalith.CiCd to supply a verifier pinned to that pair and record its revision. The [current verifier](https://github.com/Hexalith/Hexalith.CiCd/blob/6d3930ce8450a6e301f816dfc86343beada59efa/tools/verify_tenants_gateway.py) still pins Tenants 8.3.0 and EventStore 8.1.0.
 3. Record fresh Registry Operations confirmation for this attempt under REQ-01. Withhold dispatch if any prerequisite is missing or changes.
 
 ## Requirements
 
 - **REQ-01** BEFORE dispatch, Registry Operations shall attest pull-only access to all three repositories for this hosted attempt.
 - **REQ-02** WHEN checking the two releases, Release Operations shall verify the provenance of each audited payload against its immutable source.
-- **REQ-03** WHEN restoring the published Tenants packages, the runner shall resolve all five EventStore dependencies to the selected EventStore 8.2.0 SDK.
+- **REQ-03** WHEN restoring the published Tenants packages, the runner shall resolve all five EventStore dependencies to the selected EventStore 8.2.2 SDK.
 - **REQ-04** WHEN pulling each image, the runner shall verify the Linux amd64 child against its audited archive.
 - **REQ-05** IF a check or approval is missing, fails or changes, THEN Release Operations shall withhold clearance.
 - **REQ-06** WHEN verification ends, Release Operations shall record a redacted verdict for that attempt alone.
@@ -78,13 +82,13 @@ Decision: 2026-12-28 — Keep Backlog/9 done for its original releases. This fol
 
 Decision: 2026-12-31 — The verified 8.2.0 publication satisfies the condition for opening Backlog/11. The [failed 8.1.1 release attempt](https://github.com/Hexalith/Hexalith.EventStore/actions/runs/52319441143/attempts/1) targeted a [pre-fix revision](https://github.com/Hexalith/Hexalith.EventStore/compare/a2cc7830bd9d850006f9a18f0fae25cb36e6e5b4...d922549b93bdb2e518068e68858523228886f1dd) and remains excluded. No pair selection, clearance or execution approval is recorded here.
 
-Unknown: Which immutable Tenants release will the owner select with EventStore 8.2.0, and which CiCd verifier revision will pin that exact pair?
+Unknown: Which immutable Tenants release will the owner select with EventStore 8.2.2, and which CiCd verifier revision will pin that exact pair?
 
 High risk because image labels alone cannot prove SDK selection. Independently inspect the API child offline and compare its dependency manifest with the SDK recorded in the Tenants release.
 
 ## File List
 
-Prior repository maintenance from `ecd9ccd5` to `25ce2e27` accounts for the following gitlinks. This replan changes no dependencies.
+The [Backlog/11 file list](story-release-tenants-with-eventstore-8-2-0.md#file-list) accounts for maintenance after `25ce2e27`. Only Backlog/11 changes the EventStore gitlink in this review. Backlog/10 changes the target pair and leaves the verifier to CiCd.
 
 - `references/Hexalith.AI.Tools`
 - `references/Hexalith.Builds`
@@ -97,20 +101,15 @@ Prior repository maintenance from `ecd9ccd5` to `25ce2e27` accounts for the foll
 - `references/Hexalith.Platform`
 - `references/Hexalith.PolymorphicSerializations`
 
-| Gitlink | At `ecd9ccd5` | At `25ce2e27` |
+| Gitlink | At `ecd9ccd5` | Release candidate checkout |
 | --- | --- | --- |
-| `references/Hexalith.AI.Tools` | `709344a401a184f6c8b7c22073cf72ec957b4886` | `c405d17cc717c9633e54697952d82ebb6586fb74` |
-| `references/Hexalith.CiCd` | `46bd00d6f63725e1a44f13649f7eb2baa4cff30e` | `028108d4b5b24325815420162b3bc9be4aa81ee4` |
-| `references/Hexalith.Commons` | `80bf9cabb3cdbfef407980dd8daa0a1184e0e135` | `3890587da30ff441c5e7110f227e447a06186fdd` |
-| `references/Hexalith.EventStore` | `bc45a64fec0dfa7cf2330331adc5b58e789517df` | `73f7c664e8323be142acf45e5019de3c5e33e31b` |
-| `references/Hexalith.FrontComposer` | `97f09a0f2969d4a59719fcf261ea8ee3bf4c1243` | `e2b038c8441cd9bb05641129e6ed50c62884ef17` |
-| `references/Hexalith.McpCli` | `ec3c91586d5095e35a9cc12a84879f036ebc9d84` | `7409a8b5b95130b6cad9e9f80235da65495c8be8` |
-| `references/Hexalith.Memories` | `308dc8ab0a88e68e186660bd35fc0051d97fab59` | `29f3715e0b50226860aee9042cc6d94f31338575` |
-| `references/Hexalith.Platform` | `699e58078831535134ff8c99ce4693928df799fd` | `e8bc84d5d911145fe6a9a0ffd00d24b7906d6835` |
-| `references/Hexalith.PolymorphicSerializations` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` | `b7b163f776512fe9fcb21869839f6fe239a51340` |
-
-CiCd delivered Builds 6.27.1 separately in `fcf4c3ab`. The current checkout uses its EventStore 8.2.0 catalog.
-
-| Gitlink | At `25ce2e27` | At `fcf4c3ab` |
-| --- | --- | --- |
-| `references/Hexalith.Builds` | `1d72b6423af72badf922eec5fa673f1051e550dd` | `2d3665a65ca6647b57537dffa4351f0e4e8e659d` |
+| `references/Hexalith.AI.Tools` | `709344a401a184f6c8b7c22073cf72ec957b4886` | `eca0d6a1e07af970a088993c08e509e3ab15fff0` |
+| `references/Hexalith.Builds` | `1d72b6423af72badf922eec5fa673f1051e550dd` | `50bc1e26ce3771775bb7be1ad49bb38692de382a` |
+| `references/Hexalith.CiCd` | `46bd00d6f63725e1a44f13649f7eb2baa4cff30e` | `f64f13f4e76b166fb82c92cc1c6f68651be5259e` |
+| `references/Hexalith.Commons` | `80bf9cabb3cdbfef407980dd8daa0a1184e0e135` | `ea12d7d4710112ba518745ed1f45cd1a457b9c6e` |
+| `references/Hexalith.EventStore` | `bc45a64fec0dfa7cf2330331adc5b58e789517df` | `8661a6bb00d325b47e5790bdee3bf254c1a3d1ea` |
+| `references/Hexalith.FrontComposer` | `97f09a0f2969d4a59719fcf261ea8ee3bf4c1243` | `d609d3da622fbf381807e7a2b1ae20fe873512d5` |
+| `references/Hexalith.McpCli` | `ec3c91586d5095e35a9cc12a84879f036ebc9d84` | `f228a9d7e271a094ad12ecdbb8ba9dcbcebb2fee` |
+| `references/Hexalith.Memories` | `308dc8ab0a88e68e186660bd35fc0051d97fab59` | `fb01f93cc2bf01ab5e0f816dc024b74a94d3bf36` |
+| `references/Hexalith.Platform` | `699e58078831535134ff8c99ce4693928df799fd` | `3bfe61806006ffb907b5b9c7d316111f5bdb865a` |
+| `references/Hexalith.PolymorphicSerializations` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` | `38f5045e3645000190614cbb6fa73792e08559cd` |

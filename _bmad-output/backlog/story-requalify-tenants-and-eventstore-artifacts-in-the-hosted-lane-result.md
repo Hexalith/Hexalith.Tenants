@@ -4,10 +4,12 @@ ticket: 10
 status: draft
 baseline_revision: "ecd9ccd5bece180e858c4b98e35230fd00cfd8ae"
 blocked_at: "2026-12-31"
-blocked_reason: "Tenants 8.3.1 and EventStore 8.2.0 published. Await resolution of the Backlog/11 scan hold, recorded owner selection, a matching CiCd verifier and fresh pull-only attestation before dispatch. Bootstrap remains disabled."
+blocked_reason: "Await Backlog/11 release clearance and selection of the published Tenants successor with EventStore 8.2.2, a matching CiCd verifier and fresh pull-only attestation. Both bootstrap flags stay disabled."
 ---
 
-## File List
+The [target pair and file list](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#publication-prerequisite) changed on 2 January 2027. No hosted dispatch or approval.
+
+## Historical file list
 
 Prior repository maintenance from `ecd9ccd5` to `25ce2e27` accounts for the following gitlinks. This replan changes no dependencies.
 
@@ -22,7 +24,7 @@ Prior repository maintenance from `ecd9ccd5` to `25ce2e27` accounts for the foll
 - `references/Hexalith.Platform`
 - `references/Hexalith.PolymorphicSerializations`
 
-CiCd delivered Builds 6.27.1 separately in `fcf4c3ab`. The current checkout uses its EventStore 8.2.0 catalog.
+CiCd delivered Builds 6.27.1 separately in `fcf4c3ab`. The December checkout used its EventStore 8.2.0 catalog.
 
 | Gitlink | At `25ce2e27` | At `fcf4c3ab` |
 | --- | --- | --- |

@@ -3,13 +3,18 @@ title: "Remove duplicate consumer package checks"
 ticket: 12
 interactive: true
 review: medium
-status: blocked
+status: done
 baseline_revision: "04835cd3aacc9d70b25b793b7e88a8581430b07b"
-blocked_at: "2027-01-01"
-blocked_reason: "REQ-08 awaits complete discovery. Scan 53128357745 confirms five consumer pairs absent but retains three process diagnostics. Backlog/11 tracks the independent sync."
+completed_at: "2027-01-02"
+verified_revision: "71392ac433ccd6ea2ad4c11a6433eea36aca366d"
 ---
 
 # Consumer package checks
+
+**REQ-08 passed on 2 January 2027.** The [January 2 release review](tenants-release-review-2027-01-02.md#deciding-scan) confirms all five consumer pairs are absent at both endpoints. CiCd accepted all 104 occurrences under its existing reviewed gaps. Backlog/11 still requires fresh evidence for the release source.
+
+- **Deciding central scan:** [scan 53292825433, attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292825433/attempts/1), controller `6d3930ce8450a6e301f816dfc86343beada59efa`, Tenants `71392ac433ccd6ea2ad4c11a6433eea36aca366d` (descendant of `6d6aeadfce6cf9e5e745ab80932ef22ce77bdf93`), artifact `hexalith-nightly-scan-1` ([18464012248](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292825433/artifacts/18464012248)) SHA-256 `de9a8e66725308c2837034a8f6406e748f6c0810f132ba90c2b6575dd6bd1c8e`, reviewed-gap record `tools/scan-coverage-gaps.json` blob `42b59bb18591f46fad6bcff7014b170f61a57df7` (`55` selected files, `0` run-level errors, `0` Tenants cross-module findings, `104/104` reviewed gaps accepted, `0` unused, unchanged `jscpd 5.4.3` weak 10/50 policy).
+- **Nightly acceptance (`v8.4.0` / EventStore `8.2.0`):** [Nightly 53292272510](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292272510), attempt 1 — `python3 references/Hexalith.CiCd/tools/nightly_acceptance.py --run 53292272510 --module Hexalith.Tenants --receipt <path>` exited `0` (`verdict: "pass"`, `reasons: []`, receipt SHA-256 `f73475e4f7b4d48ba00b6b0917e51398454672b90fe0e35e1fe8e8fb74db4a22`). Both bootstrap flags remained `false`.
 
 ## January 1 REPLAN follow-up
 
@@ -32,7 +37,7 @@ Line numbers refer to the validator. Test names omit the `test_` prefix. All 48 
 | REQ-05 | Validator:103–108 | clean_workspace_sources_and_checked_commands and dotnet nuget list source --format Short | Both consumers retained the parent feed, resolved the relative local feed and listed both extra feeds in order. Both assets files contained all four. |
 | REQ-06 | Validator:267–270 | Release CLI with and without --work-directory | Exit 0. Printed 0.0.0-ci.123112, Contracts + Client consumer build and Testing consumer infrastructure-free unit test. |
 | REQ-07 | Validator:260–262 | stops_with_each_child_exit_code | Returned 21–25 at steps 1–5 respectively with no subsequent call. |
-| REQ-08 | Validator and tests | Local replay below | **NOT VERIFIED centrally.** No scan receipt for the repaired revision. |
+| REQ-08 | Validator and tests | [January 2 release review](tenants-release-review-2027-01-02.md#deciding-scan) | Passed on `71392ac4`. No Tenants findings or unresolved discovery errors. |
 | REQ-09 | Validator:97–102,254–258 | clean_workspace_sources_and_checked_commands, workspace_cannot_replace_the_feed, workspace_cannot_follow_a_symlink_and_delete_the_target | Removed stale project and cache files. Protected the source feed and symlink target. |
 | REQ-10 | Validator:215–216,229–235 | clean_workspace_sources_and_checked_commands | All commands ran in the owning project directory. |
 | REQ-11 | Validator:225–227 | clean_workspace_sources_and_checked_commands | Both switches defaulted to 1. Explicit 0 and false survived. |

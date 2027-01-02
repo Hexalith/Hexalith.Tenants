@@ -1,15 +1,20 @@
 ---
 title: "Remove duplicate NuGet evidence checks"
 ticket: 13
-status: blocked
+status: done
 interactive: true
 review: medium
 baseline_revision: "04835cd3aacc9d70b25b793b7e88a8581430b07b"
-blocked_at: "2027-01-01"
-blocked_reason: "REQ-07 awaits complete discovery. Scan 53128357745 confirms both NuGet pairs absent but fails the Tenants row on 318 diagnostics."
+completed_at: "2027-01-02"
+verified_revision: "71392ac433ccd6ea2ad4c11a6433eea36aca366d"
 ---
 
 # NuGet evidence checks
+
+**REQ-07 passed on 2 January 2027.** The [January 2 release review](tenants-release-review-2027-01-02.md#deciding-scan) confirms all two NuGet pairs are absent at both endpoints. CiCd accepted all 104 occurrences under its existing reviewed gaps. Backlog/11 still requires fresh evidence for the release source.
+
+- **Deciding central scan:** [scan 53292825433, attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292825433/attempts/1), controller `6d3930ce8450a6e301f816dfc86343beada59efa`, Tenants `71392ac433ccd6ea2ad4c11a6433eea36aca366d` (descendant of `6d6aeadfce6cf9e5e745ab80932ef22ce77bdf93`), artifact `hexalith-nightly-scan-1` ([18464012248](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292825433/artifacts/18464012248)) SHA-256 `de9a8e66725308c2837034a8f6406e748f6c0810f132ba90c2b6575dd6bd1c8e`, reviewed-gap record `tools/scan-coverage-gaps.json` blob `42b59bb18591f46fad6bcff7014b170f61a57df7` (`55` selected files, `0` run-level errors, `0` Tenants cross-module findings, `104/104` reviewed gaps accepted, `0` unused, unchanged `jscpd 5.4.3` weak 10/50 policy).
+- **Nightly acceptance (`v8.4.0` / EventStore `8.2.0`):** [Nightly 53292272510](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292272510), attempt 1 — `python3 references/Hexalith.CiCd/tools/nightly_acceptance.py --run 53292272510 --module Hexalith.Tenants --receipt <path>` exited `0` (`verdict: "pass"`, `reasons: []`, receipt SHA-256 `f73475e4f7b4d48ba00b6b0917e51398454672b90fe0e35e1fe8e8fb74db4a22`). Both bootstrap flags remained `false`.
 
 ## January 1 REPLAN follow-up
 
@@ -38,7 +43,7 @@ All 117 tests below passed. V denotes [the NuGet validator](../../scripts/valida
 | REQ-04 | V:414,453 | N metadata and duplicate payload, H damaged DLL and compressed README, D | Plain and namespaced packages passed. CRC failures, duplicate ZIP names, malformed XML, ambiguous fields, missing license and missing or wrong-case README failed. |
 | REQ-05 | V:186,532 | N framework swaps, C SDK and McpCli | Matched direct and central IDs and ranges. Rejected ID and version swaps. Incompatible catalog ranges stopped before restore. |
 | REQ-06 | V:478,522 | N forbidden edges and technical exceptions | Rejected restored host, sample, test and unapproved ServiceDefaults edges. Checked framework and range on all three exceptions. |
-| REQ-07 | V:133,414 | Local replay below | NOT VERIFIED centrally. Both local pairs cleared. |
+| REQ-07 | V:133,414 | [January 2 release review](tenants-release-review-2027-01-02.md#deciding-scan) | Passed on `71392ac4`. No Tenants findings or unresolved discovery errors. |
 | REQ-08 | V:314 | N manifest, H production inventory | Root override and tools manifest passed. Rejected aliases, missing projects and escapes. |
 | REQ-09 | V:171,186 | N attribution, H paths | Absolute and relative paths passed. Wrong project, style, ID and escaped assets failed. |
 | REQ-10 | V:241,383,429 | N ambiguous and misplaced records | Rejected conflicting framework sets, malformed arrays and objects, repeated IDs and ungrouped records. |

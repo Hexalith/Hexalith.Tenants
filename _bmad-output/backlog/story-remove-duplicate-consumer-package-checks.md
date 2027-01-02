@@ -72,6 +72,8 @@ Record the tested SHA, commands, results and before/after evidence for each find
 
 ## Notes
 
+**REQ-08 passed on 2 January 2027.** The [January 2 release review](tenants-release-review-2027-01-02.md#deciding-scan) confirms all five consumer pairs are absent at both endpoints. CiCd accepted all 104 occurrences under its existing reviewed gaps. Backlog/11 still requires fresh evidence for the release source.
+
 Decision: 2027-01-01 — Keep REQ-08 blocked. The [consumer regressions and five local comparisons](story-remove-duplicate-consumer-package-checks-result.md#duplicate-evidence) stand. Both recorded file hashes match `3c158299`. The [combined replay](story-remove-duplicate-nuget-evidence-checks-result.md#scan-evidence) found no Tenants pair. The [release review](story-release-tenants-with-eventstore-8-2-0.md#discovery-owners) owns the common scan and dependency evidence.
 
 Tenants package maintainers should trace the four former working-directory errors (89 via 228, 230, 249 and 97 via 243) to the current restore and build environments (229, 231) and Testing assembly working directory (215 via 236). Prove the fixed commands, per-project directories, private cache and isolation switches to CiCd. If discovery cannot resolve a bounded call, return the caller and refusal cases for a scanner fix. Repeat the process failures and real consumer check above after any source change. Return selection evidence and both endpoints for indexes 6, 7, 0, 2 and 4 on the deciding central scan.
@@ -89,3 +91,18 @@ Scan 52972359284, attempt 1, Tenants `d1bb6180`. Both endpoints use `scripts/val
 | 4 | 286–298 | 285–297 | Success and failure reporting (REQ-06–07, 15–16) |
 
 High risk because a warm cache can hide an unusable pack. Independently seed a conflicting ambient package. Compare the resolved Tenants archive hashes in the private cache with the fresh local feed and check that the ambient cache remains unchanged.
+
+## File List
+
+The [January 2 review](tenants-release-review-2027-01-02.md) accounts for all gitlinks since the recorded baseline. CiCd delivered Builds in `dd1b129a` and separate maintenance in `079aeba1` and `90c70465` accounts for eight other changes. Only Backlog/11 moves EventStore from `73f7c664` to the approved 8.2.2 producer at `8661a6bb` after `71392ac4`.
+
+- `references/Hexalith.AI.Tools`
+- `references/Hexalith.Builds`
+- `references/Hexalith.CiCd`
+- `references/Hexalith.Commons`
+- `references/Hexalith.EventStore`
+- `references/Hexalith.FrontComposer`
+- `references/Hexalith.McpCli`
+- `references/Hexalith.Memories`
+- `references/Hexalith.Platform`
+- `references/Hexalith.PolymorphicSerializations`

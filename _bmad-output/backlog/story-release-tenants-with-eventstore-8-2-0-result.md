@@ -90,3 +90,64 @@ The Builds gitlink changed only through CiCd delivery, as recorded in the [story
 - `tests/Hexalith.Tenants.IntegrationTests/TenantsApiGeneratedControllerTests.cs`, `TenantsApiGatewayResilienceTests.cs`, `TenantsApiReadinessTests.cs`
 - `tests/scripts/test_bootstrap_handoff.py`
 - `tests/Hexalith.Tenants.IntegrationTests/Fixtures/AspireTopologyFixture.cs`, `tests/Hexalith.Tenants.IntegrationTests/SourceCatalogOwnerProfileTests.cs`
+
+---
+
+## Successor release v8.4.0 evidence (2 January 2027 UTC)
+
+**Independent REQ-01–08 verification and nightly acceptance PASS · Pending release owner explicit handoff verdict to lift REQ-09 for Backlog/10 · 2027-01-02 12:54:40 UTC.** The December 31 `v8.3.1` receipt above is preserved verbatim as historical evidence and is not reused. Keep `Tenants:BootstrapGlobalAdminEnabled=false` and `Tenants:BootstrapBoundWorkloadEnabled=false`. Preserve the order `11 → 10 → 5 → 6 → 7`. This automated review confers no human release-owner handoff approval or hosted verification clearance.
+
+### Verification & AC Proof (`6d6aeadf` / `v8.4.0`)
+
+Verified candidate SHA `6d6aeadfce6cf9e5e745ab80932ef22ce77bdf93` on `main` (EventStore submodule aligned to `73f7c664e8323be142acf45e5019de3c5e33e31b` and Builds `v6.27.2` catalog selecting EventStore `8.2.0`), with both bootstrap flags explicitly `false`.
+
+| ID | Implementation / Gate | Executed Test / Command | Observed Result |
+| --- | --- | --- | --- |
+| REQ-01 | `scripts/prepare-source-catalog-profile.py` | Clean package-mode Release build + `--shipping-runtime-evidence`, CI `53268992342` `package-provenance.json`, and NuGet.org EventStore `8.2.0` cross-check | PASS. `Hexalith.EventStore.RestApi.Generators` `8.2.0` (`73f7c664`, archive `776ae5a4...`, assembly `95f8c5f62cdb5c01a815f457d447a6ebad4f8bbfd710ddabbb7f75d7d64d86de`) and runtime `Client`, `Contracts`, `ServiceDefaults` `8.2.0` match across local build, CI, and published `tenants-api` child. |
+| REQ-02–06 | `TenantsApiGeneratedControllerTests.cs` | `dotnet test tests/Hexalith.Tenants.IntegrationTests/Hexalith.Tenants.IntegrationTests.csproj --configuration Release --no-build --no-restore --filter-class 'Hexalith.Tenants.IntegrationTests.TenantsApi*' --fail-skips on` | PASS. **163/163 passed, 0 failed, 0 skipped** (403/401/400/503 refusal controls with zero dispatch, single dispatch for authorized 200/202). |
+| REQ-07 | `docs/quickstart.md` & `tests/scripts/test_bootstrap_handoff.py` | `python3 -B tests/scripts/test_bootstrap_handoff.py` + `TenantsApi*` endpoint inventory | PASS. **26/26 passed**. Exact second-page match verified; case-only, incomplete, stale, degraded, and mixed-version refusals confirmed; public route inventory excludes bootstrap. |
+| Pre-push & validators | `references/Hexalith.Builds/check.py`, Backlog/12 & Backlog/13 | `python3 references/Hexalith.Builds/check.py`; fresh pack (`0.0.0-ci.27010201`) with `validate-nuget-packages.py`, `verify-catalog-package-consumer.py`, `validate-consumer-package-references.py`; `scripts/tests` (48/48) and 4 NuGet suites (117/117) | PASS. `check.py` exited 0 (9,421/9,421 unit tests, 0 skips). Fresh pack passed all three validators (`27` routes, `27` operations, `16` adapters, `TestingConsumer` `1/1`). |
+| Exact-source CI | [CI 53268992342](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53268992342) on `6d6aeadf` | `ci / Build and tests` (`164964967715`) + all five isolated profiles (`rest`, `persisted`, `anonymous-ui`, `authenticated-ui`, `catalog-owner`) | PASS. 9,421 unit (`18455486334`, `6740fcc1...`), 2,157 Stage 4, 856 ordinary (`18454424255`, `d542508d...`), 26 isolated (`rest` 9 `18454614190`, `persisted` 7 `18455202721`, `anonymous-ui` 6 `18455422565`, `authenticated-ui` 3 `18454709621`, `catalog-owner` 1 `18455083467`), coverage `1,970/2,000` lines (`98.50%`) and `266/266` named branches (`100.00%`), 0 skips. |
+| Deciding central scan | [Scan 53292825433](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292825433), attempt 1, controller `6d3930ce` | Artifact [18464012248](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292825433/artifacts/18464012248) (`hexalith-nightly-scan-1`) SHA-256 `de9a8e66725308c2837034a8f6406e748f6c0810f132ba90c2b6575dd6bd1c8e` + `tools/scan-coverage-gaps.json` blob `42b59bb18591f46fad6bcff7014b170f61a57df7` | PASS (with Story 23 `2027-01-02` human-approved reviewed gaps). Tenants `71392ac4` (descendant of `6d6aeadf`), 55 selected files, unchanged `jscpd 5.4.3` weak 10/50 policy, **0 run-level errors, 0 Tenants cross-module findings**, **104/104 reviewed gaps accepted, 0 unused**. Clears [Backlog/12](story-remove-duplicate-consumer-package-checks-result.md) and [Backlog/13](story-remove-duplicate-nuget-evidence-checks-result.md). |
+| Nightly acceptance | [Nightly 53292272510](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292272510), attempt 1, controller `6d3930ce` | `python3 references/Hexalith.CiCd/tools/nightly_acceptance.py --run 53292272510 --module Hexalith.Tenants --receipt <path>` | PASS (`exit 0`, `verdict: "pass"`, `reasons: []`). Verified `hexalith-nightly-nightly-1` (`18465574575`, `cb9c5090...`), complete-mode [Release 53294560750](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53294560750) (all 3 CodeQL jobs, nightly hook, `publish` `165050688538`, `hexalith-release-outcome` `18465770936` `4379913e...`), producer [Release 53274330894](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53274330894) (artifact `18456852417`), and deciding scan `53292825433`. Receipt SHA-256 `f73475e4f7b4d48ba00b6b0917e51398454672b90fe0e35e1fe8e8fb74db4a22`. |
+| REQ-08 | Independent `v8.4.0` artifact comparison | Downloaded all 5 NuGet.org `8.4.0` packages, `hexalith-package-publication.v1.json`, audited ZIP `18456852417`, and EventStore `8.2.0` NuGet.org packages | PASS. All 5 packages (30/30 content files byte-for-byte + `.signature.p7s`), both distinct Linux amd64 children, and all 3 EventStore `8.2.0` runtime DLLs + `RestApi.Generators 8.2.0` match. See inventory below. |
+| REQ-09 | Release owner handoff boundary | Verified all gates green; withheld owner sign-off | **PENDING RELEASE OWNER VERDICT.** All technical gates passed; release owner must record explicit selection/handoff of `v8.4.0` + EventStore `8.2.0` before [Backlog/10](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#before-hosted-dispatch). |
+
+### Successor release inventory (`v8.4.0`)
+
+[Immutable v8.4.0](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.4.0) (release ID `507423302`) published at `2027-01-02T12:52:20Z` by `Nightly 53292272510` (`publish-ready` job `165063181321`) from complete-mode [Release 53294560750](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53294560750) (`publish` job `165050688538`, `dispatchHead` `71392ac433ccd6ea2ad4c11a6433eea36aca366d`) authenticating original producer [Release 53274330894](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53274330894) on `6d6aeadfce6cf9e5e745ab80932ef22ce77bdf93`. The peeled tag, immutable release, CI `53268992342`, producer run, publication manifest, and all five nuspecs identify `6d6aeadfce6cf9e5e745ab80932ef22ce77bdf93`.
+
+- **Audited ZIP:** [artifact 18456852417](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53274330894/artifacts/18456852417) (`132,074,674` bytes), SHA-256 `9bdfbb6fdfa2adfeffbedbe3678d48da9b2ff6a5a6ada9b95418b3bdda352216`.
+- **Publication manifest:** [hexalith-package-publication.v1.json](https://github.com/Hexalith/Hexalith.Tenants/releases/download/v8.4.0/hexalith-package-publication.v1.json) (asset `989533702`), SHA-256 `afc95ef1d73a7a867fbe4007e4dffe77b1497908c420219a8debf790457daea9`.
+
+Each row names a `Hexalith.Tenants.*` package at `8.4.0` (embedded commit `6d6aeadfce6cf9e5e745ab80932ef22ce77bdf93`). Every direct `Hexalith.EventStore.*` dependency shown is `8.2.0`. All 30 non-signature content files match the audited ZIP and publication manifest byte-for-byte; NuGet.org adds `.signature.p7s`.
+
+| Package | NuGet.org / Manifest SHA-256 | Audited nupkg SHA-256 | Direct EventStore `8.2.0` SDK dependencies |
+| --- | --- | --- | --- |
+| Aspire | `4a679dc3b27a24f3f33226f2d8167457644bc92537d7c7ae62945f470b36a783` | `de537cd94cb975aa0bd32f0776ba6841aa1a35811b799cf782ccf30aa94f2776` | Aspire, Client, Contracts, ServiceDefaults |
+| Client | `7435b0f96d238fcba1ddeb7c4b7d26a9f1a203e791355785dc2ef56530584cf7` | `950d85352c96806be84753523d95b1d9dadc42568880792ac448996e8781330f` | Client, Contracts |
+| Contracts | `294a660af0afeb30bd3e2e76b03de6e7132e0974e20e76fa4ccdf90842e0e8e2` | `0f371f3f9510e3f4f556d110be673066ae7c17c61a83c5a897faba5717c3a7c8` | Contracts |
+| Server | `2dfd7fbd76129d59ac3f4edd84ed9df090267ac078c52bd381cae4970aa8c0c6` | `c667a24438031dc2d46a27a8328f6e29f2349711e27be53c132a90407ca9e172` | Client, Contracts, DomainService, Server, ServiceDefaults |
+| Testing | `d989785c432c3d10f4f422decdd078d3360f20950b1a41ede9ad8c49dfd4646b` | `b960a763b94d8e3951b0eb4df18b85f7712c7d7f43d90d93e73aaf7e1af06c41` | Client, Contracts, DomainService, Server |
+
+Verified both OCI graphs offline from audited ZIP `18456852417`. Both carry `org.opencontainers.image.source=https://github.com/Hexalith/Hexalith.Tenants`, `revision=6d6aeadfce6cf9e5e745ab80932ef22ce77bdf93`, and `version=8.4.0`. Each Linux `amd64` child has seven verified layers. Fresh pull-only registry verification remains reserved for Backlog/10.
+
+| Image and archive | Index | Linux amd64 child | Config and entrypoint |
+| --- | --- | --- | --- |
+| `tenants` · `containers/container-10.tar` | `sha256:6d7f5daa22ba529703087fbf6ee3fe17e48ffac24fb68f7afd3768e05a2d77c5` | `sha256:688103329dcd84b62db4c5ef6b1c79242e41291996fc1700d38dd55cbe73a336` | `sha256:e078024b48839468798b30137b151d51ba998a5f51f973f9f9ce707fb27731cf` · `dotnet /app/Hexalith.Tenants.dll` |
+| `tenants-api` · `containers/container-2.tar` | `sha256:11314e22ed0e6ac7461757a43fb2318e4341de35112cd292e8991459c55341dc` | `sha256:98bc195b83deca3dc76f463baa65c72dd50dd58a141f5527e526e375604e4ce1` | `sha256:8e23c7585b1ce46556cef2902282e3866ca7796a67050e62cb2e98c5f8f7685c` · `dotnet /app/Hexalith.Tenants.Api.dll` |
+
+The `tenants-api` child's `app/Hexalith.Tenants.Api.deps.json` has SHA-256 `c58c18d096f4b6355a92654417dc0be2fef86ff7b3a8527c470a1b2084c5a4b4` (`.NETCoreApp,Version=v11.0/linux-x64`) and selects `Hexalith.EventStore.Client/8.2.0`, `Hexalith.EventStore.Contracts/8.2.0`, and `Hexalith.EventStore.ServiceDefaults/8.2.0` as `package`. All three shipped DLLs match the independently downloaded NuGet.org EventStore `8.2.0` (`73f7c664`) producer assemblies byte-for-byte (`b0fa6e07...`, `52eeec47...`, `8d77db91...`). `Hexalith.EventStore.RestApi.Generators` `8.2.0` (`95f8c5f62cdb5c01...`) is compiler-only and absent from the runtime image.
+
+### Automated verification sign-off
+
+- **Reviewer:** Antigravity (automated independent artifact & acceptance verifier)
+- **UTC timestamp:** `2027-01-02 12:54:40 UTC`
+- **Automated verdict:** **PASS (REQ-01–08 & nightly acceptance)** — does not substitute for the human release owner's explicit handoff verdict lifting REQ-09 for Backlog/10.
+
+### Concurrent EventStore 8.2.2 retarget & Backlog/10 handoff note
+
+`Nightly 53292272510` completed at `2027-01-02T12:52:20Z` (after the `12:30 UTC` in-progress snapshot recorded in [tenants-release-review-2027-01-02.md](tenants-release-review-2027-01-02.md#nightly-status)), publishing immutable `v8.4.0` (`6d6aeadf` / EventStore `8.2.0`) and passing `nightly_acceptance.py` (`exit 0`, receipt `f73475e4...`). Concurrently, `Builds v6.28.0` (`dd1b129a`) advanced the default catalog to EventStore `8.2.2` (`8661a6bb`), and [Backlog/11](story-release-tenants-with-eventstore-8-2-0.md) and [Backlog/10](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md) specs were retargeted to `8.2.2`. Before unblocking Backlog/10, the release owner must explicitly decide whether to:
+
+1. **Select immutable `Tenants v8.4.0` + `EventStore v8.2.0` now** (all technical gates passed; requires updating `Hexalith.CiCd/tools/verify_tenants_gateway.py` with `v8.4.0` + `8.2.0` pins plus `workflow_dispatch` CI `53268992342` and complete-mode producer `53274330894` / completion `53294560750` support, followed by fresh Registry Operations pull-only attestation), OR
+2. **Wait for a new `8.2.2` successor release** (keeping `v8.4.0` separate, aligning `references/Hexalith.EventStore` to `8661a6bb` on `main`, and repeating exact-source CI, deciding scan, normal nightly publication, `nightly_acceptance.py`, and independent REQ-01–08 verification before updating `tools/verify_tenants_gateway.py`).
