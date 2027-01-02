@@ -4,10 +4,10 @@ ticket: 10
 status: draft
 baseline_revision: "ecd9ccd5bece180e858c4b98e35230fd00cfd8ae"
 blocked_at: "2027-01-02"
-blocked_reason: "Await Backlog/11 release clearance and release-owner handoff of the forthcoming EventStore 8.2.2-based Tenants successor (latest Hexalith packages) paired with EventStore 8.2.2 (8661a6bb), a matching CiCd verifier revision and fresh pull-only attestation. Both bootstrap flags stay disabled."
+blocked_reason: "Backlog/11 closed done (v8.4.1 + EventStore 8.2.2) and Hexalith.CiCd verifier d26a1bd3 verified on main (071301b0). Await fresh Registry Operations pull-only confirmation (REQ-01) before hosted dispatch. Both bootstrap flags stay disabled."
 ---
 
-The [target pair](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#publication-prerequisite) is the forthcoming `EventStore 8.2.2`-based immutable Tenants successor paired with `EventStore 8.2.2` (`8661a6bb`) under the owner's 2 January 2027 latest-packages policy (all consumed Hexalith packages at latest published versions; `v8.3.1` and `v8.4.0` excluded). No hosted dispatch or approval.
+The [selected pair](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#publication-prerequisite) is immutable `Hexalith.Tenants v8.4.1` (`da58cfe0`) paired with `Hexalith.EventStore v8.2.2` (`8661a6bb`), handed off via Backlog/11 (`076669e0`, closed `done`) and pinned in `Hexalith.CiCd` verifier revision [`d26a1bd382b6a8f13597a893dcee763d06e6ef14`](https://github.com/Hexalith/Hexalith.CiCd/commit/d26a1bd382b6a8f13597a893dcee763d06e6ef14) (live on `main` at `071301b0`; `v8.3.1` and `v8.4.0` remain excluded). Awaiting only fresh Registry Operations pull-only attestation (`REQ-01`) before hosted dispatch; no hosted dispatch or approval yet.
 
 ## Historical file list
 

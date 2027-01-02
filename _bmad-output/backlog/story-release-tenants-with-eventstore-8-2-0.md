@@ -19,9 +19,9 @@ risk: high
 
 ## Description
 
-**Handoff withheld under REQ-09 pending the EventStore 8.2.2 successor release and release-owner handoff verdict.** [Backlog/12](story-remove-duplicate-consumer-package-checks.md) and [Backlog/13](story-remove-duplicate-nuget-evidence-checks.md) are closed `done` on `71392ac4` ([scan 53292825433](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292825433/attempts/1), `0` Tenants duplicate pairs, `104/104` reviewed gaps accepted on controller `6d3930ce`). Under the owner's latest-packages policy, this release targets the latest published versions for all consumed Hexalith packages via `Builds v6.28.0` (`EventStore 8.2.2` at `8661a6bb`, `Commons 3.0.10`, `PolymorphicSerializations 2.0.7`, `FrontComposer 6.6.2`, `Memories 4.7.0`, `McpCli 6.0.6`), with `references/Hexalith.EventStore` aligned in `c1c59ce4` and exact-source [CI 53304022873](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53304022873) green on `da58cfe0`. The original filename preserves links to the December receipt.
+**Closed `done` — REQ-09 hold lifted and handed off to Backlog/10 on 2 January 2027 (`076669e0`).** [Backlog/12](story-remove-duplicate-consumer-package-checks.md) and [Backlog/13](story-remove-duplicate-nuget-evidence-checks.md) are closed `done` on `71392ac4` ([scan 53292825433](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292825433/attempts/1), `0` Tenants duplicate pairs, `104/104` reviewed gaps accepted on controller `6d3930ce`). Immutable [Tenants v8.4.1](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.4.1) (`da58cfe0`, built against `Builds v6.28.0` latest Hexalith packages with `references/Hexalith.EventStore` aligned in `c1c59ce4` to `EventStore 8.2.2` at `8661a6bb`) passed exact-source [CI 53304022873](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53304022873), deciding [Scan 53311925473](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53311925473/attempts/1), [Nightly 53311390918](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53311390918) acceptance (exit `0`), independent REQ-08 verification, and release-owner handoff to [Backlog/10](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md). The original filename preserves links to the December receipt.
 
-Both historical EventStore `8.2.0`-based receipts — December 31 [Tenants v8.3.1](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.3.1) (`d1bb6180`, [preserved verbatim](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate)) and January 2 immutable [Tenants v8.4.0](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.4.0) (`6d6aeadf`, [appended separately](story-release-tenants-with-eventstore-8-2-0-result.md#successor-release-v840-evidence-2-january-2027-utc)) — remain untouched and unused for this handoff. Before [Backlog/10, hosted verification](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md), publish the new `EventStore 8.2.2`-based Tenants successor through a passing deciding scan and nightly acceptance, complete the independent REQ-08 comparison prerequisites, and record the release owner's explicit handoff verdict lifting REQ-09.
+Both historical EventStore `8.2.0`-based receipts — December 31 [Tenants v8.3.1](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.3.1) (`d1bb6180`, [preserved verbatim](story-release-tenants-with-eventstore-8-2-0-result.md#release-gate)) and January 2 immutable [Tenants v8.4.0](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.4.0) (`6d6aeadf`, [appended separately](story-release-tenants-with-eventstore-8-2-0-result.md#successor-release-v840-evidence-2-january-2027-utc)) — remain untouched and unused for this handoff. Publication, deciding scan, nightly acceptance, independent REQ-08 corroboration, and the release-owner handoff verdict selecting immutable `Tenants v8.4.1` (`da58cfe0`) + `EventStore 8.2.2` (`8661a6bb`) are recorded in [story-release-tenants-with-eventstore-8-2-0-result.md](story-release-tenants-with-eventstore-8-2-0-result.md#independent-req-08-corroboration--release-owner-handoff-verdict-v841--eventstore-822) (`076669e0`), lifting REQ-09 for [Backlog/10, hosted verification](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md).
 
 ## Requirements
 
@@ -122,9 +122,9 @@ Tenants Release may lift the hold only when **all** checks below agree on one im
 
 ### Independent REQ-08 comparison prerequisites and release-owner handoff (EventStore 8.2.2 successor)
 
-**Current status (2 January 2027 UTC):**
+**Completed status (2 January 2027 UTC):**
 
-- **Latest consumed Hexalith packages aligned:** `Builds v6.28.0` (`dd1b129a`) and `references/Hexalith.EventStore` (`c1c59ce4` → `8661a6bb`) resolve every consumed Hexalith dependency to its latest published NuGet.org release (`EventStore 8.2.2`, `Commons 3.0.10`, `PolymorphicSerializations 2.0.7`, `FrontComposer 6.6.2`, `Memories 4.7.0`, `McpCli 6.0.6`). Exact-source [CI 53304022873](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53304022873) passed on `da58cfe0`; [Nightly 53311390918](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53311390918) is in progress.
+- **Latest consumed Hexalith packages aligned & published as immutable `v8.4.1`:** `Builds v6.28.0` (`dd1b129a`) and `references/Hexalith.EventStore` (`c1c59ce4` → `8661a6bb`) resolve every consumed Hexalith dependency to its latest published NuGet.org release (`EventStore 8.2.2`, `Commons 3.0.10`, `PolymorphicSerializations 2.0.7`, `FrontComposer 6.6.2`, `Memories 4.7.0`, `McpCli 6.0.6`). Exact-source [CI 53304022873](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53304022873), deciding [Scan 53311925473](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53311925473/attempts/1), [Nightly 53311390918](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53311390918) acceptance (exit `0`), independent REQ-08 verification, and release-owner handoff verdict (`076669e0`) all passed for immutable `v8.4.1` (`da58cfe0`).
 - **Validator stories closed & earlier receipts preserved:** [Backlog/12](story-remove-duplicate-consumer-package-checks-result.md) and [Backlog/13](story-remove-duplicate-nuget-evidence-checks-result.md) are `done` on `71392ac4` ([scan 53292825433](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53292825433/attempts/1) / `18464012248`, `0` Tenants duplicate pairs, `104/104` reviewed gaps accepted on `6d3930ce`, Nightly `53292272510` receipt `artifacts/nightly-53292272510/receipt.json` SHA-256 `f73475e4...`). Both `v8.3.1` (`d1bb6180`) and `v8.4.0` (`6d6aeadf`) remain preserved verbatim as historical `EventStore 8.2.0` evidence and are excluded from this handoff.
 
 **Independent REQ-08 comparison prerequisites (required on the new `EventStore 8.2.2`-based Tenants successor before human handoff sign-off):**
@@ -152,6 +152,8 @@ Keep `Tenants:BootstrapGlobalAdminEnabled=false` and `Tenants:BootstrapBoundWork
 
 ## Notes
 
+Decision: 2027-01-02 — Backlog/11 closed `done` after immutable [Tenants v8.4.1](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.4.1) (`da58cfe0`) passed exact-source push [CI 53304022873](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53304022873), deciding [Scan 53311925473](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53311925473/attempts/1), [Nightly 53311390918](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53311390918) acceptance (exit `0`, receipt SHA-256 `c41f0ba5...`), independent REQ-08 verification and corroboration, and release-owner handoff verdict (`076669e0`) selecting `Tenants v8.4.1` + `EventStore v8.2.2` (`8661a6bb`) for [Backlog/10](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md). Historical `v8.3.1` and `v8.4.0` receipts remain preserved verbatim and unused. Both bootstrap flags remain `false`; sequence `11 → 10 → 5 → 6 → 7` stands.
+
 Decision: 2027-01-02 — Use the latest published versions for all Hexalith packages: target **`EventStore 8.2.2` (`8661a6bb`)** alongside `Commons 3.0.10`, `PolymorphicSerializations 2.0.7`, `FrontComposer 6.6.2`, `Memories 4.7.0` and `McpCli 6.0.6` (all resolved by `Builds v6.28.0` with `references/Hexalith.EventStore` aligned in `c1c59ce4` and exact-source [CI 53304022873](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53304022873) green on `da58cfe0`), paired with the forthcoming `EventStore 8.2.2`-based immutable Tenants successor. Reconciled Backlog/12 and Backlog/13 `done` on deciding scan `53292825433` (`18464012248`, `0` Tenants duplicate pairs, `104/104` reviewed gaps accepted on `6d3930ce`). Keep `v8.3.1` (`d1bb6180`) and `v8.4.0` (`6d6aeadf` / `EventStore 8.2.0`) preserved verbatim as historical evidence and excluded from handoff. Keep Backlog/11 in `review` (`built`) under REQ-09 until the new `8.2.2`-based successor passes deciding scan, normal nightly acceptance, independent REQ-08 comparison and explicit human release-owner handoff; keep both bootstrap flags `false` and preserve `11 → 10 → 5 → 6 → 7`.
 
 Decision: 2027-01-01 — Keep the release in review under REQ-09. Run the [dependency correction and discovery work](#next-actions) in parallel. Both validator stories still gate the same successor. No change to completed work, approval boundaries or hosted prerequisites.
@@ -174,7 +176,7 @@ CiCd moved the following gitlink after the story baseline. The table records the
 
 ## File List
 
-The [January 2 review](tenants-release-review-2027-01-02.md) accounts for all gitlinks since the recorded baseline. CiCd delivered Builds in `dd1b129a` and separate maintenance in `079aeba1` and `90c70465` accounts for eight other changes. Only Backlog/11 moves EventStore from `73f7c664` to the approved 8.2.2 producer at `8661a6bb` after `71392ac4`.
+The [January 2 review](tenants-release-review-2027-01-02.md) accounts for all gitlinks since the recorded baseline through `c1c59ce4` (`v8.4.1` at `da58cfe0`). CiCd delivered Builds in `dd1b129a` and separate maintenance in `079aeba1` and `90c70465` accounts for eight other changes; only Backlog/11 moves EventStore from `73f7c664` to the approved 8.2.2 producer at `8661a6bb` after `71392ac4`. Subsequent post-release maintenance synced the eight non-Builds/non-EventStore submodules in `87d0c52f`/`fd693db2`, and CiCd delivered Builds `53d21932` in `d367f6dd`.
 
 - `references/Hexalith.AI.Tools`
 - `references/Hexalith.Builds`
@@ -187,7 +189,7 @@ The [January 2 review](tenants-release-review-2027-01-02.md) accounts for all gi
 - `references/Hexalith.Platform`
 - `references/Hexalith.PolymorphicSerializations`
 
-| Gitlink | Baseline (`25ce2e27`) | At `c1c59ce4` (latest submodule sync) |
+| Gitlink | Baseline (`25ce2e27`) | At `c1c59ce4` (`v8.4.1` / `da58cfe0`) |
 | --- | --- | --- |
 | `references/Hexalith.AI.Tools` | `c405d17cc717c9633e54697952d82ebb6586fb74` | `eca0d6a1e07af970a088993c08e509e3ab15fff0` |
 | `references/Hexalith.Builds` | `1d72b6423af72badf922eec5fa673f1051e550dd` | `50bc1e26ce3771775bb7be1ad49bb38692de382a` |
@@ -199,3 +201,16 @@ The [January 2 review](tenants-release-review-2027-01-02.md) accounts for all gi
 | `references/Hexalith.Platform` | `e8bc84d5d911145fe6a9a0ffd00d24b7906d6835` | `3bfe61806006ffb907b5b9c7d316111f5bdb865a` |
 | `references/Hexalith.PolymorphicSerializations` | `b7b163f776512fe9fcb21869839f6fe239a51340` | `38f5045e3645000190614cbb6fa73792e08559cd` |
 | `references/Hexalith.EventStore` | `73f7c664e8323be142acf45e5019de3c5e33e31b` | `8661a6bb00d325b47e5790bdee3bf254c1a3d1ea` |
+
+| Gitlink | Baseline (`25ce2e27`) | At `d367f6dd` (post-release sync & CiCd delivery) |
+| --- | --- | --- |
+| `references/Hexalith.AI.Tools` | `c405d17cc717c9633e54697952d82ebb6586fb74` | `388bb17388637d8740d273c1f708bfc170d9fd86` |
+| `references/Hexalith.Builds` | `1d72b6423af72badf922eec5fa673f1051e550dd` | `53d21932f6253cf6ce6c85e779bed23add91091d` |
+| `references/Hexalith.CiCd` | `028108d4b5b24325815420162b3bc9be4aa81ee4` | `e67bfdf34e90f20f702e5f0641d43180dfaa5c2d` |
+| `references/Hexalith.Commons` | `3890587da30ff441c5e7110f227e447a06186fdd` | `4a7d005b0ec9a21b1f4b7a737fde46d7c57deedf` |
+| `references/Hexalith.EventStore` | `73f7c664e8323be142acf45e5019de3c5e33e31b` | `8661a6bb00d325b47e5790bdee3bf254c1a3d1ea` |
+| `references/Hexalith.FrontComposer` | `e2b038c8441cd9bb05641129e6ed50c62884ef17` | `0d8a7a6fd2240fbd8be8944a993156a15d1ec95a` |
+| `references/Hexalith.McpCli` | `7409a8b5b95130b6cad9e9f80235da65495c8be8` | `ff7d5653111fdcbc5ace093bdc016d67b59cecf2` |
+| `references/Hexalith.Memories` | `29f3715e0b50226860aee9042cc6d94f31338575` | `dba929ee665f6c26bbd843af99e0d90ae059ecbf` |
+| `references/Hexalith.Platform` | `e8bc84d5d911145fe6a9a0ffd00d24b7906d6835` | `36eddf4c7f756239fc506956f00f7541c3a3b3a7` |
+| `references/Hexalith.PolymorphicSerializations` | `b7b163f776512fe9fcb21869839f6fe239a51340` | `94b8487d7de4472d11fc7d0f8b6627422e11d2bc` |

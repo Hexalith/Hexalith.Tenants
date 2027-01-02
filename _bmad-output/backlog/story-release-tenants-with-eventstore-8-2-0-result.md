@@ -1,7 +1,7 @@
 ---
 title: "Release Tenants with EventStore 8.2.0"
 ticket: 11
-status: built
+status: done
 interactive: true
 review: medium
 baseline_revision: "25ce2e279a43bf75eb91c96e2839f6a76c1689f1"
