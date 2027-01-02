@@ -5,6 +5,7 @@ title: Supply the matching Tenants REST reader
 baseline_commit: c739087e214a8d58a4dbdfcf5df2241485eb7127
 context:
   - _bmad-output/backlog/story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md
+  - _bmad-output/backlog/story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane-result.md
   - _bmad-output/backlog/story-verify-tenants-8-3-0-and-eventstore-8-1-0-artifacts-in-the-hosted-lane.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md
   - _bmad-output/backlog/story-qualify-tenants-delegated-bootstrap-for-hosted-folders-plan.md
@@ -22,7 +23,7 @@ risk: high
 
 ## Description
 
-**Reader handoff withheld.** The [8.3.0 fixture](story-supply-the-matching-tenants-rest-reader-result.md#fixture-verdict) returned HTTP 503 for two required REQ-04 denials. Resume only after [Backlog/10, fresh hosted verification](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md) clears the exact replacement and the owner separately approves that attempt for fixture use. Tenants Release must repeat every check on the approved reader before [Operations preflight](story-prepare-the-isolated-delegated-bootstrap-deployment.md).
+**Ready for `v8.4.1` fixture verification (reader handoff remains withheld pending full rerun and Operations acceptance).** [Backlog/10](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane-result.md#owner-clearance-for-run-53328115591) cleared immutable **`Hexalith.Tenants v8.4.1`** (`da58cfe0d6744ffbba12db8b6ef4648bb66fde37`) paired with **`Hexalith.EventStore v8.2.2`** (`8661a6bb00d325b47e5790bdee3bf254c1a3d1ea`) via owner clearance `B10-H01` ([run `53328115591`, attempt `1`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/attempts/1), [artifact `18478136051`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/artifacts/18478136051)), and the Release Owner separately approved fixture verification (`B5-H02`) for `registry.hexalith.com/tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687` in [the Backlog/5 decision record](story-supply-the-matching-tenants-rest-reader-result.md#owner-decision-for-v841-fixture-verification-run-53328115591). The earlier [8.3.0 fixture](story-supply-the-matching-tenants-rest-reader-result.md#fixture-verdict) returned HTTP 503 for two required REQ-04 denials and remains preserved verbatim as historical evidence. Tenants Release must repeat every check (`REQ-01`–`REQ-07`) on the approved `tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687` child with both bootstrap flags disabled before [Operations preflight](story-prepare-the-isolated-delegated-bootstrap-deployment.md).
 
 ## Requirements
 
@@ -59,7 +60,7 @@ Verify: Have Operations match the receipt hash to the tested reader and compare 
 
 ## References
 
-- Artifacts — [Backlog/10, hosted replacement checks](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#verification)
+- Artifacts — [Backlog/10, hosted replacement checks](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#verification) and [Backlog/10, owner clearance `B10-H01`](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane-result.md#owner-clearance-for-run-53328115591)
 - Expected behavior — [EventStore generated platform admission checks](https://github.com/Hexalith/Hexalith.EventStore/blob/a01cfffea9ff43770e1f4caf9fb63b2d77b8309c/_bmad-output/initiative-eventstore/generated-rest-platform-authorization-result.md#verification--ac-proof)
 - Gap — [Local REST reader finding](story-qualify-tenants-delegated-bootstrap-for-hosted-folders-plan.md#implementation-notes)
 - Release — [backlog/1, published artifacts](story-qualify-tenants-delegated-bootstrap-for-hosted-folders.md#release-decision)
@@ -80,6 +81,8 @@ Decision: 2026-12-27 — [Owner exception B5-H01](story-supply-the-matching-tena
 High risk because an incorrect reader can falsely confirm administrator membership. As an additional check, compare a stale fixture with a current one containing the same roster.
 
 Decision: 2026-12-28 — The failed fixture supersedes the pending checks above. Backlog/9 and B5-H01 cover only the historical attempts. No approval or review waiver transfers. Require fresh Operations comparison of the tested digest and both traversals before lifting the hold.
+
+Decision: 2027-01-02 — [Backlog/10](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane-result.md#owner-clearance-for-run-53328115591) closed `done` (`B10-H01`, [run `53328115591`, attempt `1`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/attempts/1), [artifact `18478136051`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/artifacts/18478136051), ZIP `b7137f15ab5bb836364678bffaf7862cb5832fdcf42d89959c85740e107599aa`, JSON `c36ce7cb2ca280ebcab8813135a85c66f35e43da92e96b768420251effb88583`), and the Release Owner separately confirmed fixture-use approval (**`B5-H02`**, `2027-01-02T17:14:43Z`) strictly for `registry.hexalith.com/tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687` (`Hexalith.Tenants v8.4.1`, `da58cfe0d6744ffbba12db8b6ef4648bb66fde37`, EventStore SDK `8.2.2`, `ServiceDefaults` SHA-256 `ed4fa88d83744445c898d8e22d7b0191b187813e6645fa234718aeb3ff8a3972`) paired with `Hexalith.EventStore v8.2.2` (`8661a6bb00d325b47e5790bdee3bf254c1a3d1ea`) in [the Backlog/5 decision record](story-supply-the-matching-tenants-rest-reader-result.md#owner-decision-for-v841-fixture-verification-run-53328115591). Backlog/5 is unblocked into ready-to-start for a complete disposable-fixture rerun (`REQ-01`–`REQ-07`) with `Tenants:BootstrapGlobalAdminEnabled=false`, `Tenants:BootstrapBoundWorkloadEnabled=false`, and zero commands sent. Preserve the failed `8.3.0` receipt (`B5-H01`, run `52170565948`) verbatim; keep reader handoff withheld until every check and Operations acceptance pass on `tenants-api@sha256:2dcc86bd...`, and keep Backlog/6 and Backlog/7 holds intact.
 
 ## File List
 
@@ -125,3 +128,20 @@ The replan changes no dependencies. These separate deliveries extend the invento
 | `references/Hexalith.FrontComposer` | `c5452b1d325d2df32677649a430eb75595533c2b` | `97f09a0f2969d4a59719fcf261ea8ee3bf4c1243` |
 | `references/Hexalith.Memories` | `a276183a4dcd3d92202ba6265d991620ff904448` | `308dc8ab0a88e68e186660bd35fc0051d97fab59` |
 | `references/Hexalith.Platform` | `576d6c5b7fe237a3176a74459b602c9fd758045d` | `699e58078831535134ff8c99ce4693928df799fd` |
+
+### Subsequent repository maintenance through `425f6d1a`
+
+This update changes no dependencies. Separate repository maintenance, CiCd deliveries, and the `425f6d1a` non-pinned submodule sync extend the inventory from `ecd9ccd5` to current `main` (`425f6d1a`), keeping `references/Hexalith.Builds` at `v6.28.1` (`53d21932`) and `references/Hexalith.EventStore` at `v8.2.2` (`8661a6bb`).
+
+| Gitlink | At `ecd9ccd5` | At `425f6d1a` |
+| --- | --- | --- |
+| `references/Hexalith.AI.Tools` | `709344a401a184f6c8b7c22073cf72ec957b4886` | `f133fbbb8c3b1467ec6addb23c977284c4e47fea` |
+| `references/Hexalith.Builds` | `1d72b6423af72badf922eec5fa673f1051e550dd` | `53d21932f6253cf6ce6c85e779bed23add91091d` |
+| `references/Hexalith.CiCd` | `46bd00d6f63725e1a44f13649f7eb2baa4cff30e` | `dfc3c571962978d931941543751da7069167bb5e` |
+| `references/Hexalith.Commons` | `80bf9cabb3cdbfef407980dd8daa0a1184e0e135` | `5b85e3d7f7058a20a8ecb1ab5cdd79ae066faa4b` |
+| `references/Hexalith.EventStore` | `bc45a64fec0dfa7cf2330331adc5b58e789517df` | `8661a6bb00d325b47e5790bdee3bf254c1a3d1ea` |
+| `references/Hexalith.FrontComposer` | `97f09a0f2969d4a59719fcf261ea8ee3bf4c1243` | `dec50e3b3a7e38a3855bfa5e65584552f5c7aa90` |
+| `references/Hexalith.McpCli` | `ec3c91586d5095e35a9cc12a84879f036ebc9d84` | `f031186f5d0d8ebbb24d4b50b81fcb99c3f2701b` |
+| `references/Hexalith.Memories` | `308dc8ab0a88e68e186660bd35fc0051d97fab59` | `b5a8548e486399bd58efdb18177dcf0a8f97443c` |
+| `references/Hexalith.Platform` | `699e58078831535134ff8c99ce4693928df799fd` | `4f54bc9b4f61267154c8bcd17875194ef3d3cdd9` |
+| `references/Hexalith.PolymorphicSerializations` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` | `2d74cc1a934e916cc8a86fa8e60602d37d7bae06` |

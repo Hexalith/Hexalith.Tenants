@@ -1,18 +1,29 @@
 ---
 title: "Supply the matching Tenants REST reader"
 ticket: 5
-status: blocked
+status: ready-for-dev
 interactive: true
 review: "medium"
-fixture_verification: failed
+fixture_verification: pending
+historical_fixture_verification: failed
 baseline_revision: "5a4ab8dbf3eb71f5f2d06cb523b9324a3918a7b6"
 artifact_clearance: approved
-artifact_clearance_scope: "Backlog/5 fixture verification only, run 52170565948, attempt 1, artifact 18000476217"
+artifact_clearance_scope: "Backlog/5 fixture verification only, Tenants 8.4.1 + EventStore 8.2.2, run 53328115591, attempt 1, artifact 18478136051, tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687"
+owner_reference: B5-H02
+historical_owner_reference: B5-H01
 independent_review: waived_by_owner
 reader_handoff: withheld
-blocked_at: "2026-12-27"
-blocked_reason: "REQ-04 failed on the approved 8.3.0 reader. Missing read permission and wrong canonical platform scope each return HTTP 503. Handoff withheld pending owner resolution and repeat verification."
 ---
+
+## Owner decision for v8.4.1 fixture verification (run 53328115591)
+
+**APPROVED FOR FIXTURE USE ONLY · `B5-H02` · Recorded `2027-01-02T17:14:43Z` · [Attempt 1](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/attempts/1) · [Receipt 18478136051](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/artifacts/18478136051)**
+
+Building on [Backlog/10 artifact-only clearance `B10-H01`](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane-result.md#owner-clearance-for-run-53328115591), the Release Owner separately confirmed fixture-use approval (`B5-H02`) strictly for `registry.hexalith.com/tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687` (`Hexalith.Tenants v8.4.1`, `da58cfe0d6744ffbba12db8b6ef4648bb66fde37`, EventStore SDK `8.2.2`, `ServiceDefaults` SHA-256 `ed4fa88d83744445c898d8e22d7b0191b187813e6645fa234718aeb3ff8a3972`) paired with `Hexalith.EventStore v8.2.2` (`8661a6bb00d325b47e5790bdee3bf254c1a3d1ea`) from [Hexalith.CiCd run `53328115591`, attempt `1`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/attempts/1), [artifact `18478136051`](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53328115591/artifacts/18478136051) (ZIP SHA-256 `b7137f15ab5bb836364678bffaf7862cb5832fdcf42d89959c85740e107599aa`, extracted `tenants-gateway.json` SHA-256 `c36ce7cb2ca280ebcab8813135a85c66f35e43da92e96b768420251effb88583`).
+
+- **Scope & invariants:** Separate disposable fixture verification only; `Tenants:BootstrapGlobalAdminEnabled=false`, `Tenants:BootstrapBoundWorkloadEnabled=false`, zero commands sent, no rebuilding or patching of the reviewed `tenants-api` child.
+- **Pending verification & downstream holds:** All Backlog/5 reader checks (`REQ-01`–`REQ-07`) remain pending on `tenants-api@sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687`, and `reader_handoff` remains `withheld` until every check and Operations acceptance pass on that exact digest. [Backlog/6](story-prepare-the-isolated-delegated-bootstrap-deployment.md), [Backlog/7](story-prove-hosted-delegated-authority-and-record-the-receipt.md), Folders, and McpCli retain their own separate gates.
+- **Preserved historical 8.3.0 receipt:** The failed `8.3.0` fixture attempt (`B5-H01`, run `52170565948`, artifact `18000476217`) is preserved verbatim below without modification.
 
 ## Owner decision for fixture verification
 
@@ -120,3 +131,31 @@ The medium two-pass technical reviewer of the Kestrel probe also confirmed both 
 EventStore owns the generated response mapping. The release owner and EventStore maintainer must resolve the two refusal responses, require explicit access refusals for both failing controls, and repeat all reader checks before Operations handoff. Any replacement cohort needs an explicit owner decision and repeat provenance and fixture verification. Keep the reader handoff withheld until every check passes and Operations compares the tested digest and the current and changed-version runs.
 
 [Isolated deployment](story-prepare-the-isolated-delegated-bootstrap-deployment.md#verification) and [bootstrap and independent hosted proof](story-prove-hosted-delegated-authority-and-record-the-receipt.md#verification) retain their own gates. [EventStore #455](https://github.com/Hexalith/Hexalith.EventStore/issues/455) stays open. Folders 5.13/5.14 and McpCli 6.1 remain held for the hosted proof, a separately verified Folders release built on EventStore 8.1.0 and their own approvals.
+
+## File List
+
+Backlog/5 changes no submodule pointers. Separate repository maintenance, CiCd deliveries, and the `425f6d1a` non-pinned submodule sync moved all ten pointers from `5a4ab8db` to current `main` (`425f6d1a`), keeping `references/Hexalith.Builds` at `v6.28.1` (`53d21932`) and `references/Hexalith.EventStore` at `v8.2.2` (`8661a6bb`).
+
+- `references/Hexalith.AI.Tools`
+- `references/Hexalith.Builds`
+- `references/Hexalith.CiCd`
+- `references/Hexalith.Commons`
+- `references/Hexalith.EventStore`
+- `references/Hexalith.FrontComposer`
+- `references/Hexalith.McpCli`
+- `references/Hexalith.Memories`
+- `references/Hexalith.Platform`
+- `references/Hexalith.PolymorphicSerializations`
+
+| Gitlink | At `5a4ab8db` | At `425f6d1a` |
+| --- | --- | --- |
+| `references/Hexalith.AI.Tools` | `709344a401a184f6c8b7c22073cf72ec957b4886` | `f133fbbb8c3b1467ec6addb23c977284c4e47fea` |
+| `references/Hexalith.Builds` | `4abb324547789db4f304f0a56fda67b3f90f1866` | `53d21932f6253cf6ce6c85e779bed23add91091d` |
+| `references/Hexalith.CiCd` | `e35be0d4a455a0e338b759aa7295623d631954ce` | `dfc3c571962978d931941543751da7069167bb5e` |
+| `references/Hexalith.Commons` | `80bf9cabb3cdbfef407980dd8daa0a1184e0e135` | `5b85e3d7f7058a20a8ecb1ab5cdd79ae066faa4b` |
+| `references/Hexalith.EventStore` | `9a7bdde3d0a35aca1f08101754628cdf54eaeacf` | `8661a6bb00d325b47e5790bdee3bf254c1a3d1ea` |
+| `references/Hexalith.FrontComposer` | `c5452b1d325d2df32677649a430eb75595533c2b` | `dec50e3b3a7e38a3855bfa5e65584552f5c7aa90` |
+| `references/Hexalith.McpCli` | `ec3c91586d5095e35a9cc12a84879f036ebc9d84` | `f031186f5d0d8ebbb24d4b50b81fcb99c3f2701b` |
+| `references/Hexalith.Memories` | `a276183a4dcd3d92202ba6265d991620ff904448` | `b5a8548e486399bd58efdb18177dcf0a8f97443c` |
+| `references/Hexalith.Platform` | `576d6c5b7fe237a3176a74459b602c9fd758045d` | `4f54bc9b4f61267154c8bcd17875194ef3d3cdd9` |
+| `references/Hexalith.PolymorphicSerializations` | `16f3f35283bddfb225d780d2a375dfdfc30e562d` | `2d74cc1a934e916cc8a86fa8e60602d37d7bae06` |
