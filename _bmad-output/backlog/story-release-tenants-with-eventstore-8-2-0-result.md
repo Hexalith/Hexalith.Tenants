@@ -205,3 +205,48 @@ The `tenants-api` child's `app/Hexalith.Tenants.Api.deps.json` has SHA-256 `51fc
 - **Reviewer:** Antigravity (automated independent artifact & acceptance verifier)
 - **UTC timestamp:** `2027-01-02 15:08:21 UTC`
 - **Automated verdict:** **PASS (REQ-01–08 & nightly acceptance for `v8.4.1` + EventStore `8.2.2`)** — does not substitute for the human release owner's explicit handoff verdict lifting REQ-09 for Backlog/10.
+
+### Independent REQ-08 corroboration & release-owner handoff verdict (`v8.4.1` + EventStore `8.2.2`)
+
+**REQ-09 HOLD LIFTED · HANDOFF TO BACKLOG/10 ONLY · 2027-01-02 15:15:20 UTC.** Both earlier `EventStore 8.2.0` receipts (`v8.3.1` at `d1bb6180` and `v8.4.0` at `6d6aeadf`) and the automated `v8.4.1` evidence above remain preserved verbatim.
+
+#### Independent verification corroboration
+
+Re-executed Steps 1 and 2 independently after completion of [Release 53311668236](https://github.com/Hexalith/Hexalith.Tenants/actions/runs/53311668236) and [Nightly 53311390918](https://github.com/Hexalith/Hexalith.CiCd/actions/runs/53311390918) with **zero discrepancies**:
+
+- **Nightly acceptance:** `python3 references/Hexalith.CiCd/tools/nightly_acceptance.py --run 53311390918 --module Hexalith.Tenants --receipt artifacts/nightly-53311390918/receipt.json` exited `0` (`verdict: "pass"`, `reasons: []`), producing `artifacts/nightly-53311390918/receipt.json` (SHA-256 `c41f0ba59776fa77d5e7bf98a5c584b9998196eddf17c3dfd2299257bc89ed4e`) bound to Scan `53311925473` (artifact `18470829448`, SHA-256 `59fd19cc4c80adeadb4e22aac8dfe36b3e9da2253d1f1a06d17c3c0b10c060d7`, `0` Tenants duplicate pairs, `0` run-level errors, `104/104` reviewed gaps accepted and `0` unused at controller `d6533e57` / blob `42b59bb18591f46fad6bcff7014b170f61a57df7`, `jscpd 5.4.3` weak 10/50), Release `53311668236` (`publish` job `165104110935`), and all three Release CodeQL jobs (`python` `165100089487`, `javascript-typescript` `165100089494`, `csharp` `165100089496`).
+- **Release declarations & provenance:** Verified peeled tag `v8.4.1`, immutable release `507722652` (`published_at` `2027-01-02T15:04:26Z`), exact five release-body trailers (`hexalith-release`, `hexalith-release-run`, `hexalith-release-artifact`, `hexalith-release-packages`, `hexalith-release-containers`), `hexalith-release` deployment `9025731329` approval by `jpiquot`, push CI `53304022873`, audited ZIP `18472625640` (`132,074,700` bytes, SHA-256 `21d8c914e6bbd0c848f6aeb1ec26d79faf6e27345d3e8794e9da4151ff1f9343`), and publication manifest asset `990285732` (SHA-256 `b711d1fbf4a2d66cf613f16bec48d724c8161929a34a1e44d9c26a91655c5fd0`).
+- **Packages & clean restore:** Independently matched all five NuGet.org `8.4.1` packages (`30/30` non-signature content files + `.signature.p7s`), embedded commit `da58cfe0d6744ffbba12db8b6ef4648bb66fde37`, direct `Hexalith.EventStore.*` `8.2.2` pins, and `Builds v6.28.0` latest direct Hexalith dependencies (`Hexalith.Commons.UniqueIds/3.0.10`, `Hexalith.McpCli.Abstractions/6.0.6`). A clean isolated `net11.0` NuGet.org restore (`Hexalith.Tenants.Contracts/8.4.1` + `Hexalith.Tenants.Server/8.4.1`, empty caches, `https://api.nuget.org/v3/index.json` only) resolved all five `Hexalith.EventStore.{Client,Contracts,DomainService,Server,ServiceDefaults}/8.2.2` packages and matched the pinned NuGet.org `.nupkg` SHA-256 hashes.
+- **Containers, runtime manifests & EventStore `8.2.2` partner:** Verified both distinct Linux `amd64` children offline from audited ZIP `18472625640` (seven verified layers each). In `tenants` (`containers/container-10.tar`), `app/Hexalith.Tenants.deps.json` resolves all seven `Hexalith.EventStore.*/8.2.2` packages (`Admin.Abstractions`, `Client`, `Contracts`, `DomainService`, `Gateway`, `Server`, `ServiceDefaults`). In `tenants-api` (`containers/container-2.tar`), `app/Hexalith.Tenants.Api.deps.json` (`.NETCoreApp,Version=v11.0/linux-x64`, SHA-256 `51fc082a7484a93a6a4865f7a39c8949c945ebb2db5462099fec69980156b7dd`) selects `Client`, `Contracts`, and `ServiceDefaults` `8.2.2` as `package` with byte-identical DLLs (`0d8067cf...`, `c708185c...`, `ed4fa88d...`); `RestApi.Generators` `8.2.2` (`fb90bdd24df862cc076a5ec27d1bbcc1e67756a939ca9c7d5a4224469a70547f`) is absent from runtime and confirmed in CI `53304022873` artifact `18469176040` (`_temp/tenants-product-profiles/package-provenance.json`, portable `Hexalith.Tenants.Api` manifest SHA-256 `6d2bdf4b7801574f813b8f92cd1cd5f3425e1b5a969d5a914535210b74057a70`). Re-verified partner immutable [EventStore v8.2.2](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v8.2.2) (`8661a6bb00d325b47e5790bdee3bf254c1a3d1ea`, release ID `506358480`, CI `53118521299`, Release `53121516237`, publish `164510584313`, audited ZIP `18395430881` SHA-256 `3cb19c561900d60d4095858545027236d6601d0746175e4d6c44e047b96cb7b0`, exact release trailers, and Gateway `containers/container-28.tar` index `sha256:2a04dc07ef04b68505c736817c19751c64c3c84650359cfd1d7351361c32f38c` / Linux `amd64` child `sha256:2e189dfc3d9945dec5df35877429e8450471a21869c2ba0b599b33fba4827bca`).
+
+#### Release-owner handoff verdict (REQ-09 lifted)
+
+- **Release owner:** `jpiquot`
+- **Independent verifier:** Amelia (`bmad-agent-dev`, corroborating prior automated verifier record)
+- **UTC timestamp:** `2027-01-02 15:15:20 UTC`
+- **Selected immutable release pair:** [Hexalith.Tenants v8.4.1](https://github.com/Hexalith/Hexalith.Tenants/releases/tag/v8.4.1) (`da58cfe0d6744ffbba12db8b6ef4648bb66fde37`) paired with [Hexalith.EventStore v8.2.2](https://github.com/Hexalith/Hexalith.EventStore/releases/tag/v8.2.2) (`8661a6bb00d325b47e5790bdee3bf254c1a3d1ea`)
+- **Verdict:** **REQ-09 HOLD LIFTED — HANDOFF TO BACKLOG/10 ONLY.**
+- **Scope & preserved boundaries:**
+  - Grants release handoff from Backlog/11 to [Backlog/10](story-requalify-tenants-and-eventstore-artifacts-in-the-hosted-lane.md#before-hosted-dispatch) only.
+  - Confers **no hosted verification clearance** (Backlog/10 still requires updating `Hexalith.CiCd/tools/verify_tenants_gateway.py` to the exact `Tenants v8.4.1` + `EventStore 8.2.2` pins, fresh Registry Operations pull-only attestation, and independent hosted-attempt review), **no REST reader fixture approval** (Backlog/5), **no isolated deployment preflight approval** (Backlog/6), and **no delegated bootstrap execution approval** (Backlog/7).
+  - Keeps `Tenants:BootstrapGlobalAdminEnabled=false` and `Tenants:BootstrapBoundWorkloadEnabled=false`.
+  - Preserves execution sequence `11 → 10 → 5 → 6 → 7`.
+  - Keeps historical `v8.3.1` (`d1bb6180` / EventStore `8.2.0`) and `v8.4.0` (`6d6aeadf` / EventStore `8.2.0`) receipts verbatim and excluded from this handoff.
+
+#### Exact Backlog/10 verifier pins (`Hexalith.CiCd/tools/verify_tenants_gateway.py`)
+
+| Constant / Key | Tenants `v8.4.1` value | EventStore `v8.2.2` value |
+| --- | --- | --- |
+| `TENANTS` / `GATEWAY` | `da58cfe0d6744ffbba12db8b6ef4648bb66fde37` | `8661a6bb00d325b47e5790bdee3bf254c1a3d1ea` |
+| `SDK` / EventStore restore pin | `11.0.101` (Tenants `8.4.1`) | `8.2.2` (`Client`, `Contracts`, `DomainService`, `Server`, `ServiceDefaults`) |
+| `RELEASES[*].version` | `8.4.1` | `8.2.2` |
+| `RELEASES[*].ci` | `53304022873` | `53118521299` |
+| `RELEASES[*].release` | `53311668236` | `53121516237` |
+| `RELEASES[*].publish` | `165104110935` | `164510584313` |
+| `RELEASES[*].artifact` | `18472625640` | `18395430881` |
+| `RELEASES[*].digest` | `sha256:21d8c914e6bbd0c848f6aeb1ec26d79faf6e27345d3e8794e9da4151ff1f9343` | `sha256:3cb19c561900d60d4095858545027236d6601d0746175e4d6c44e047b96cb7b0` |
+| `PACKAGES["Hexalith.Tenants.Contracts"]` SHA-256 | `41800f997946193f6f7a15c07231d096e94663bd6c2b558d4e1a05538934a9c9` | Direct dep: `Hexalith.EventStore.Contracts` `8.2.2` |
+| `PACKAGES["Hexalith.Tenants.Server"]` SHA-256 | `dbc63c420045cb1e66853212dc364591ebb216180d513567da795de3b0bc584e` | Direct deps: `Client`, `Contracts`, `DomainService`, `Server`, `ServiceDefaults` `8.2.2` |
+| `IMAGES["tenants"]` (`containers/container-10.tar`) | Index `sha256:42764ad58feb57b84827316a547eb2b5d323406f6db648c720d9bb22b56716f0` · Child `sha256:0326df0ff8b83ffa86b9b60df5ca5005a8436776498cca00f531ca8355261171` | Host `Hexalith.Tenants.dll` |
+| `IMAGES["tenants-api"]` (`containers/container-2.tar`) | Index `sha256:8055b3adfcc2d55de0e2d13dcd8b17802b6eecc1273e0347cfa9321608f56a97` · Child `sha256:2dcc86bd867ed511ed056f79bf0fc316e64d641a019ae1660cbd5a56f6341687` | Host `Hexalith.Tenants.Api.dll` |
+| `IMAGES["eventstore"]` (`containers/container-28.tar`) | — | Index `sha256:2a04dc07ef04b68505c736817c19751c64c3c84650359cfd1d7351361c32f38c` · Child `sha256:2e189dfc3d9945dec5df35877429e8450471a21869c2ba0b599b33fba4827bca` · Host `Hexalith.EventStore.dll` |
