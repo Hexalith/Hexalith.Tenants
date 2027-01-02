@@ -21,12 +21,9 @@ def commit(root):
     return subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
 
 
-@cache
-def _template():
-    """Only immutable Git inputs and relocatable provenance live in this process-private template."""
-    temporary = tempfile.TemporaryDirectory(prefix="tenants-recovery-template-")
-    atexit.register(temporary.cleanup)
-    root = Path(temporary.name)
+def _build_template(root):
+    root = Path(root).resolve()
+    root.mkdir(parents=True, exist_ok=True)
     builds = root / ".hexalith/builds-execution"
     for directory in ("Github/governed-provenance", "Github/publish-containers", "Github/initialize-build"):
         shutil.copytree(ROOT / "references/Hexalith.Builds" / directory, builds / directory,
@@ -57,11 +54,23 @@ def _template():
     return root, source_sha, builds_sha
 
 
-def create(root):
+@cache
+def _template():
+    """Only immutable Git inputs and relocatable provenance live in this process-private template."""
+    prebaked = os.environ.get("HEXALITH_RECOVERY_TEMPLATE_JSON")
+    if prebaked:
+        info = json.loads(Path(prebaked).read_text(encoding="utf-8"))
+        return Path(info["template"]), info["source_sha"], info["builds_sha"]
+    temporary = tempfile.TemporaryDirectory(prefix="tenants-recovery-template-")
+    atexit.register(temporary.cleanup)
+    return _build_template(temporary.name)
+
+
+def create(root, *, template=None):
     """Give each case independent working copies, Git objects and path-bound identity."""
-    template, source_sha, builds_sha = _template()
+    template_dir, source_sha, builds_sha = _template() if template is None else template
     root = Path(root).resolve()
-    shutil.copytree(template, root, dirs_exist_ok=True)
+    shutil.copytree(template_dir, root, dirs_exist_ok=True)
     builds = root / ".hexalith/builds-execution"
     provenance = root / ".hexalith/recovery-workflow-provenance.json"
     execution_state = root / ".hexalith/recovery-execution-identity.json"
@@ -76,4 +85,10 @@ def create(root):
 
 
 if __name__ == "__main__":
-    print(json.dumps(create(sys.argv[1])))
+    if len(sys.argv) == 3 and sys.argv[1] == "--create-template":
+        template_dir, source_sha, builds_sha = _build_template(sys.argv[2])
+        print(json.dumps({"template": str(template_dir), "source_sha": source_sha, "builds_sha": builds_sha}))
+    elif len(sys.argv) == 6 and sys.argv[1] == "--from-template":
+        print(json.dumps(create(sys.argv[5], template=(Path(sys.argv[2]), sys.argv[3], sys.argv[4]))))
+    else:
+        print(json.dumps(create(sys.argv[1])))

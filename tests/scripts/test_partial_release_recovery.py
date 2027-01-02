@@ -21,25 +21,34 @@ SOURCE_SHA = "a" * 40
 
 # Installed only in each temporary test directory. No live destination is reachable.
 CLIENT = r'''
-import base64, json, os, pathlib, re, sys
-kind = pathlib.Path(sys.argv[0]).name
+import json, os, sys
+kind = os.path.basename(sys.argv[0])
 args = sys.argv[1:]
-root = pathlib.Path(os.environ["RECOVERY_FIXTURE"])
-state_path = root / "destinations.json"
-state = json.loads(state_path.read_text())
-manifest = json.loads(pathlib.Path(os.environ["HEXALITH_RELEASE_PACKAGE_MANIFEST"]).read_text())
-with (root / "calls.jsonl").open("a") as log:
+root = os.environ["RECOVERY_FIXTURE"]
+state_path = os.path.join(root, "destinations.json")
+with open(state_path, encoding="utf-8") as _f:
+    state = json.load(_f)
+with open(os.environ["HEXALITH_RELEASE_PACKAGE_MANIFEST"], encoding="utf-8") as _f:
+    manifest = json.load(_f)
+with open(os.path.join(root, "calls.jsonl"), "a", encoding="utf-8") as log:
     log.write(json.dumps([kind, *args]) + "\n")
-def save(): state_path.write_text(json.dumps(state))
+def save():
+    with open(state_path, "w", encoding="utf-8") as _f:
+        json.dump(state, _f)
 def content(package_id): return "reviewed fixture package " + package_id + "\n"
 def binary_content(package_id, endpoint="v3"):
     if endpoint == "v2":
         if package_id in state.get("nuget_v2_content", {}): return state["nuget_v2_content"][package_id].encode()
         encoded = state.get("nuget_v2_package_content_base64", {}).get(package_id)
-        if encoded: return base64.b64decode(encoded)
+        if encoded:
+            import base64
+            return base64.b64decode(encoded)
     if package_id in state.get("nuget_content", {}): return state["nuget_content"][package_id].encode()
     encoded = state.get("package_content_base64", {}).get(package_id)
-    return base64.b64decode(encoded) if encoded else content(package_id).encode()
+    if encoded:
+        import base64
+        return base64.b64decode(encoded)
+    return content(package_id).encode()
 def fail(): sys.exit("Unexpected fixture request: " + kind + " " + repr(args))
 if kind == "curl":
     url = next((a for a in args if a.startswith("https://")), "")
@@ -66,13 +75,16 @@ if kind == "curl":
                 print("000")
                 sys.exit(28)
         if "--output" in args and args[args.index("--output") + 1] != "/dev/null":
-            output = pathlib.Path(args[args.index("--output") + 1])
-            output.write_bytes(binary_content(package_id, endpoint) if status == 200 else b"not ready")
+            output = args[args.index("--output") + 1]
+            with open(output, "wb") as _f:
+                _f.write(binary_content(package_id, endpoint) if status == 200 else b"not ready")
             if state.get("mutate_package_on_nuget"):
-                pathlib.Path("nupkgs/" + package_id + ".1.2.3.nupkg").write_bytes(binary_content(package_id))
+                with open("nupkgs/" + package_id + ".1.2.3.nupkg", "wb") as _f:
+                    _f.write(binary_content(package_id))
             if state.get("mutate_manifest_on_nuget"):
-                path = pathlib.Path(os.environ["HEXALITH_RELEASE_PACKAGE_MANIFEST"])
-                path.write_text(path.read_text() + "\n")
+                path = os.environ["HEXALITH_RELEASE_PACKAGE_MANIFEST"]
+                with open(path, "a", encoding="utf-8") as _f:
+                    _f.write("\n")
             if "--write-out" in args: print(status)
             elif status != 200: sys.exit(22)
         else: print(status)
@@ -108,13 +120,18 @@ elif kind == "gh":
             asset = next((a for a in state["release"]["assets"] if str(a["id"]) == endpoint.rsplit("/", 1)[1]), None)
             if asset is None or asset.get("unavailable"): sys.exit(22)
             if state.get("mutate_manifest_on_download"):
-                path = pathlib.Path(os.environ["HEXALITH_RELEASE_PACKAGE_MANIFEST"])
-                path.write_text(path.read_text() + "\n")
+                path = os.environ["HEXALITH_RELEASE_PACKAGE_MANIFEST"]
+                with open(path, "a", encoding="utf-8") as _f:
+                    _f.write("\n")
             if state.get("mutate_package_on_download"):
-                pathlib.Path("nupkgs/" + manifest["packages"][-1]["id"] + ".1.2.3.nupkg").write_text("changed after first proof")
+                with open("nupkgs/" + manifest["packages"][-1]["id"] + ".1.2.3.nupkg", "w", encoding="utf-8") as _f:
+                    _f.write("changed after first proof")
             if state.get("mutate_state_on_download"):
-                (root / "state/container-state").write_text("present\n")
-            if "base64" in asset: sys.stdout.buffer.write(base64.b64decode(asset["base64"]))
+                with open(os.path.join(root, "state/container-state"), "w", encoding="utf-8") as _f:
+                    _f.write("present\n")
+            if "base64" in asset:
+                import base64
+                sys.stdout.buffer.write(base64.b64decode(asset["base64"]))
             else: sys.stdout.write(asset["content"])
         else: fail()
     elif args[:2] in (["release", "upload"], ["release", "create"]):
@@ -124,9 +141,11 @@ elif kind == "gh":
             state["release"] = {"tag_name": args[2], "draft": False, "prerelease": "--prerelease" in args, "assets": []}
         for file in args[3:]:
             if not file.endswith(".nupkg"): continue
-            path = pathlib.Path(file)
-            if any(a["name"] == path.name for a in state["release"]["assets"]): fail()
-            state["release"]["assets"].append({"id": len(state["release"]["assets"]) + 1, "name": path.name, "content": path.read_text()})
+            name = os.path.basename(file)
+            if any(a["name"] == name for a in state["release"]["assets"]): fail()
+            with open(file, encoding="utf-8") as _f:
+                file_content = _f.read()
+            state["release"]["assets"].append({"id": len(state["release"]["assets"]) + 1, "name": name, "content": file_content})
         save()
     else: fail()
 elif kind == "dotnet":
@@ -134,46 +153,56 @@ elif kind == "dotnet":
     if args[0] == "build":
         if os.environ.get("NUGET_API_KEY"): fail()
         if state.get("mutate_missing_on_build"):
-            (root / "state/missing-packages").write_text("")
+            with open(os.path.join(root, "state/missing-packages"), "w", encoding="utf-8") as _f:
+                _f.write("")
     elif args[0] == "pack":
         if os.environ.get("NUGET_API_KEY"): fail()
         project = args[1]
         package = next((p for p in manifest["packages"] if p["project"] == project), None)
         if package is None: fail()
         version = next(a.split("=", 1)[1] for a in args if a.startswith("-p:Version="))
-        directory = pathlib.Path(args[args.index("--output") + 1])
+        directory = args[args.index("--output") + 1]
         encoded = state.get("prepared_package_base64", {}).get(package["id"])
-        raw = base64.b64decode(encoded) if encoded else content(package["id"]).encode()
-        (directory / (package["id"] + "." + version + ".nupkg")).write_bytes(raw)
+        if encoded:
+            import base64
+            raw = base64.b64decode(encoded)
+        else:
+            raw = content(package["id"]).encode()
+        with open(os.path.join(directory, package["id"] + "." + version + ".nupkg"), "wb") as _f:
+            _f.write(raw)
     elif args[:3] == ["nuget", "verify", "--all"]:
-        if len(args) != 4 or not pathlib.Path(args[3]).is_file(): fail()
-        package_id = re.sub(r"\.[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?\.nupkg$", "", pathlib.Path(args[3]).name)
+        if len(args) != 4 or not os.path.isfile(args[3]): fail()
+        import re
+        package_id = re.sub(r"\.[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?\.nupkg$", "", os.path.basename(args[3]))
         advances = state.get("signature_verifier_clock_advance_us", {})
         advance = advances.get(package_id, 0) if isinstance(advances, dict) else int(advances)
         if advance:
-            clock_path = root / "monotonic-clock.json"
-            if not clock_path.is_file(): fail()
-            clock = json.loads(clock_path.read_text())
+            clock_path = os.path.join(root, "monotonic-clock.json")
+            if not os.path.isfile(clock_path): fail()
+            with open(clock_path, encoding="utf-8") as _f:
+                clock = json.load(_f)
             if isinstance(clock, dict):
                 clock["now"] += advance
             else:
                 clock = [value + advance for value in clock]
-            clock_path.write_text(json.dumps(clock))
+            with open(clock_path, "w", encoding="utf-8") as _f:
+                json.dump(clock, _f)
         print("native signature verifier fixture")
         sys.exit(state.get("signature_verifier_exit", 0))
     elif args[:2] == ["nuget", "push"]:
         if args[-1] != "fixture-key": fail()
-        state["packages"].append(pathlib.Path(args[2]).name.removesuffix(".1.2.3.nupkg")); save()
+        state["packages"].append(os.path.basename(args[2]).removesuffix(".1.2.3.nupkg")); save()
     elif args[0] == "publish":
         for prefix in ("-p:ContainerProvenanceSourceSha=", "-p:ContainerProvenanceReleaseVersion=", "-p:ContainerProvenanceCreated="):
             if not any(a.startswith(prefix) and a != prefix for a in args): fail()
         if state.get("mutate_helper_on_publish"):
-            helper = pathlib.Path(".hexalith/builds-execution/Github/publish-containers/oci_registry_validator.py")
-            helper.write_text(helper.read_text() + "\n# publisher mutation\n")
+            helper = ".hexalith/builds-execution/Github/publish-containers/oci_registry_validator.py"
+            with open(helper, "a", encoding="utf-8") as _f:
+                _f.write("\n# publisher mutation\n")
         if state.get("hold_publish"):
-            (root / "publisher-held").touch()
+            open(os.path.join(root, "publisher-held"), "a").close()
             import time
-            while not (root / "publisher-resume").exists(): time.sleep(0.02)
+            while not os.path.exists(os.path.join(root, "publisher-resume")): time.sleep(0.02)
         state["created"] = next(a.split("=", 1)[1] for a in args if a.startswith("-p:ContainerProvenanceCreated="))
         state["container"] = True; save()
     else: fail()
@@ -207,7 +236,7 @@ class PartialReleaseRecoveryTests(unittest.TestCase):
         self.save()
         for client in ("gh", "curl", "dotnet", "docker"):
             path = self.root / "bin" / client
-            path.write_text(f"#!{sys.executable}\n" + CLIENT)
+            path.write_text(f"#!{sys.executable} -S\n" + CLIENT)
             path.chmod(0o755)
         execution = create_execution_fixture(self.root)
         self.source_sha = execution["source_sha"]
@@ -226,7 +255,12 @@ class PartialReleaseRecoveryTests(unittest.TestCase):
         self.environment.pop("NUGET_API_KEY", None)
         self.environment["HEXALITH_RELEASE_NUGET_WAIT_SECONDS"] = "0"
         self.environment["HEXALITH_RELEASE_NUGET_WAIT_INTERVAL"] = "0"
-        (self.root / "sitecustomize.py").write_text("from release_registry_fixture import install\ninstall()\n")
+        (self.root / "sitecustomize.py").write_text(
+            "import sys\n"
+            "if sys.argv and sys.argv[0].endswith('oci_registry_validator.py'):\n"
+            "    from release_registry_fixture import install\n"
+            "    install()\n"
+        )
         self.environment["PYTHONPATH"] = str(self.root) + os.pathsep + str(ROOT / "tests/scripts")
 
     def save(self):

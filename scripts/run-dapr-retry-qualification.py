@@ -27,17 +27,32 @@ def main() -> int:
     no_retry_report = runner_temp / "tenants-dapr-no-retry.json"
     mutation_report = runner_temp / "tenants-dapr-retry-mutation.json"
 
-    subprocess.run(
+    # Both runs use isolated random ports, namespaces, certificates, and sidecars.
+    no_retry_proc = subprocess.Popen(
         [sys.executable, "tests/integration/qualify-dapr-read-retries.py", "--output", str(no_retry_report)],
         cwd=ROOT,
-        check=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
     )
-    mutated = subprocess.run(
+    mutated_proc = subprocess.Popen(
         [sys.executable, "tests/integration/qualify-dapr-read-retries.py", "--mutate-retries", "--output", str(mutation_report)],
         cwd=ROOT,
-        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
     )
-    if mutated.returncode == 0:
+    mutated_out, _ = mutated_proc.communicate()
+    no_retry_out, _ = no_retry_proc.communicate()
+
+    if no_retry_out:
+        print(no_retry_out, end="", flush=True)
+    if mutated_out:
+        print(mutated_out, end="", flush=True)
+
+    if no_retry_proc.returncode != 0:
+        return no_retry_proc.returncode
+    if mutated_proc.returncode == 0:
         print("The retries=3 mutation unexpectedly passed.", file=sys.stderr)
         return 1
     verify_mutation_report(mutation_report)

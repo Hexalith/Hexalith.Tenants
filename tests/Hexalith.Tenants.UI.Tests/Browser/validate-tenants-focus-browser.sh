@@ -86,7 +86,14 @@ fi
 
 validation_tmp="$(mktemp -d -t tenants-focus-browser.XXXXXX)"
 server_pid=""
+declare -a queued_browser_pids=()
 cleanup() {
+    local pid
+    for pid in "${queued_browser_pids[@]+"${queued_browser_pids[@]}"}"; do
+        if [[ -n "$pid" ]]; then
+            kill "$pid" >/dev/null 2>&1 || true
+        fi
+    done
     if [[ -n "$server_pid" ]]; then
         kill "$server_pid" >/dev/null 2>&1 || true
         wait "$server_pid" 2>/dev/null || true
@@ -296,17 +303,51 @@ validation_report_contains() {
     [[ "$report" == *"$2"* ]]
 }
 
-# Actual component badges qualify localized names and live-region properties in Chromium.
-run_status_badges() {
-    local test_executable="$project_root/tests/Hexalith.Tenants.UI.Tests/bin/${build_configuration}/${target_framework}/Hexalith.Tenants.UI.Tests"
-    if ! TENANTS_BADGE_FIXTURE_DIRECTORY="$validation_tmp" "$test_executable" \
-        -method '*StatusBadgeContractTests.StatusBadgesExposeOneLocalizedNameAndExportBrowserFixtures' \
-        -method '*TenantDetailSurfaceTests.DetailStatusUsesTheSharedBadgeAnatomy' \
-        >"$validation_tmp/badge-fixture-tests.log" 2>&1; then
-        echo "Status badge fixture export failed." >&2
-        cat "$validation_tmp/badge-fixture-tests.log" >&2
-        exit 1
+browser_jobs="${TENANTS_FOCUS_BROWSER_JOBS:-}"
+if [[ -z "$browser_jobs" ]]; then
+    browser_jobs="$(nproc 2>/dev/null || echo 4)"
+    if (( browser_jobs > 4 )); then
+        browser_jobs=4
     fi
+fi
+if [[ ! "$browser_jobs" =~ ^[1-9][0-9]*$ ]]; then
+    echo "TENANTS_FOCUS_BROWSER_JOBS must be a positive whole number." >&2
+    exit 1
+fi
+
+queue_browser_job() {
+    while (( ${#queued_browser_pids[@]} >= browser_jobs )); do
+        local next_pids=()
+        local pid
+        for pid in "${queued_browser_pids[@]+"${queued_browser_pids[@]}"}"; do
+            if kill -0 "$pid" 2>/dev/null; then
+                next_pids+=("$pid")
+            else
+                wait "$pid" || return 1
+            fi
+        done
+        queued_browser_pids=("${next_pids[@]+"${next_pids[@]}"}")
+        if (( ${#queued_browser_pids[@]} >= browser_jobs )); then
+            sleep 0.05
+        fi
+    done
+    "$@" &
+    queued_browser_pids+=("$!")
+}
+
+wait_browser_jobs() {
+    local status=0
+    local pid
+    for pid in "${queued_browser_pids[@]+"${queued_browser_pids[@]}"}"; do
+        if [[ -n "$pid" ]] && ! wait "$pid"; then
+            status=1
+        fi
+    done
+    queued_browser_pids=()
+    return "$status"
+}
+
+prepare_status_badges_assets() {
     # Load the compiled, scoped production rules, retaining each exported component's scope attributes.
     : >"$validation_tmp/badge-components.css"
     local component
@@ -316,7 +357,10 @@ run_status_badges() {
             >>"$validation_tmp/badge-components.css"
     done
     cp -- "$script_dir/status-badges-browser-validation.html" "$validation_tmp/badges.html"
-    local culture colors mutation badge_output expected_failure
+}
+
+queue_status_badge_jobs() {
+    local culture colors mutation badge_output
     local color_args=()
     for culture in en fr; do
         for colors in none active; do
@@ -324,9 +368,20 @@ run_status_badges() {
             if [[ "$colors" == active ]]; then color_args+=(--force-high-contrast); fi
             for mutation in none missing-name duplicate-descendant wrong-appearance invisible-icon; do
                 badge_output="$validation_tmp/badges-${culture}-${colors}-${mutation}.html"
-                dump_dom "status badges ${culture} ${colors} ${mutation}" "$badge_output" \
+                queue_browser_job dump_dom "status badges ${culture} ${colors} ${mutation}" "$badge_output" \
                     --user-data-dir="$validation_tmp/badge-profile-${culture}-${colors}-${mutation}" \
                     "${color_args[@]}" "${validation_url%/*}/badges.html?culture=${culture}&forcedColors=${colors}&mutation=${mutation}"
+            done
+        done
+    done
+}
+
+verify_status_badge_outputs() {
+    local culture colors mutation badge_output expected_failure
+    for culture in en fr; do
+        for colors in none active; do
+            for mutation in none missing-name duplicate-descendant wrong-appearance invisible-icon; do
+                badge_output="$validation_tmp/badges-${culture}-${colors}-${mutation}.html"
                 if [[ "$mutation" == none ]]; then
                     if ! grep -q 'data-validation-status="passed"' "$badge_output" \
                         || ! grep -q 'data-badge-accessibility="passed"' "$badge_output"; then
@@ -354,6 +409,23 @@ run_status_badges() {
     printf '%s\n' 'Status badges EN/FR, normal/forced colors: 34 explicit site/state fixtures, localized names, visible icons/text, production styles and computed accessibility/live-region properties passed; 16 targeted mutations rejected. Human spoken output is not qualified.'
 }
 
+# Actual component badges qualify localized names and live-region properties in Chromium.
+run_status_badges() {
+    local test_executable="$project_root/tests/Hexalith.Tenants.UI.Tests/bin/${build_configuration}/${target_framework}/Hexalith.Tenants.UI.Tests"
+    if ! TENANTS_BADGE_FIXTURE_DIRECTORY="$validation_tmp" "$test_executable" \
+        -method '*StatusBadgeContractTests.StatusBadgesExposeOneLocalizedNameAndExportBrowserFixtures' \
+        -method '*TenantDetailSurfaceTests.DetailStatusUsesTheSharedBadgeAnatomy' \
+        >"$validation_tmp/badge-fixture-tests.log" 2>&1; then
+        echo "Status badge fixture export failed." >&2
+        cat "$validation_tmp/badge-fixture-tests.log" >&2
+        exit 1
+    fi
+    prepare_status_badges_assets
+    queue_status_badge_jobs
+    wait_browser_jobs
+    verify_status_badge_outputs
+}
+
 if [[ "${1:-}" == --badges-only ]]; then
     run_status_badges
     exit 0
@@ -369,14 +441,32 @@ if ! grep -q 'data-validation-status="passed"' "$positive_output"; then
 fi
 
 # Export fixtures after the initial readiness/browser controls so their bounds exclude unrelated exports.
-# Export the real EN/FR component markup from the test executable built for $build_configuration
+# Export all real EN/FR component fixtures in one test-host invocation built for $build_configuration
 # (Debug/source-reference locally; Story Guards sets TENANTS_BROWSER_BUILD_CONFIGURATION=Release).
 start_test_executable="$project_root/tests/Hexalith.Tenants.UI.Tests/bin/${build_configuration}/${target_framework}/Hexalith.Tenants.UI.Tests"
-if ! TENANTS_IDENTITY_FIXTURE_DIRECTORY="$validation_tmp" "$start_test_executable" \
-    -class 'Hexalith.Tenants.UI.Tests.Components.TenantDomIdentityRenderingTests' \
-    >"$validation_tmp/identity-fixture-tests.log" 2>&1; then
-    echo "Tenant identity fixture export failed." >&2
-    cat "$validation_tmp/identity-fixture-tests.log" >&2
+if ! TENANTS_IDENTITY_FIXTURE_DIRECTORY="$validation_tmp" \
+    TENANTS_BADGE_FIXTURE_DIRECTORY="$validation_tmp" \
+    TENANTS_CORRECTION_FIXTURE_DIRECTORY="$validation_tmp" \
+    TENANTS_REMOVE_FOCUS_FIXTURE_DIRECTORY="$validation_tmp" \
+    TENANTS_GRANT_FOCUS_FIXTURE_DIRECTORY="$validation_tmp" \
+    TENANTS_LIVE_ADMISSION_FIXTURE_DIRECTORY="$validation_tmp" \
+    TENANTS_COMMAND_FORM_FIXTURE_DIRECTORY="$validation_tmp" \
+    "$start_test_executable" \
+    -method 'Hexalith.Tenants.UI.Tests.Components.TenantDomIdentityRenderingTests.*' \
+    -method '*StatusBadgeContractTests.StatusBadgesExposeOneLocalizedNameAndExportBrowserFixtures' \
+    -method '*TenantDetailSurfaceTests.DetailStatusUsesTheSharedBadgeAnatomy' \
+    -method '*TenantCorrectionStartPanelTests.StartAndHandoffPreserveSafeEvidenceWithoutCommandsOrStatusLookups' \
+    -method '*CorrectionStartPanelTests.Preview_exports_localized_rendered_markup_for_browser_validation' \
+    -method '*GlobalAdministratorCorrectionPanelTests.Global_preview_exports_localized_rendered_markup_for_browser_validation' \
+    -method '*AuditEvidenceReceiptTests.Paired_receipt_exports_localized_rendered_markup_for_browser_validation' \
+    -method '*GlobalAdministratorsPageTests.RemoveCancelExportsActualFluentControlForBrowserFocus' \
+    -method '*GlobalAdministratorsPageTests.GrantCancelExportsActualFluentControlForBrowserFocus' \
+    -method '*RemoveTenantMemberFlowTests.LiveRemovalExportsLocalizedMeasuredViewportFixtures' \
+    -method '*CommandFormExportsLocalizedBrowserMarkup' \
+    -method '*MemberDismissalFocusUsesCurrentInteractiveLauncherOrHeading' \
+    >"$validation_tmp/all-fixture-tests.log" 2>&1; then
+    echo "Browser validation fixture export failed." >&2
+    cat "$validation_tmp/all-fixture-tests.log" >&2
     exit 1
 fi
 for identity_surface in tenant tenants-my tenants-user; do
@@ -398,53 +488,25 @@ cp -- "$project_root/src/Hexalith.Tenants.UI/obj/${build_configuration}/${target
 cp -- "$project_root/src/Hexalith.Tenants.UI/obj/${build_configuration}/${target_framework}/scopedcss/Components/Users/MyTenantsDataGrid.razor.rz.scp.css" "$validation_tmp/membership-grid.css"
 start_css_path="$project_root/src/Hexalith.Tenants.UI/obj/${build_configuration}/${target_framework}/scopedcss/Components/Tenants/Audit/TenantCorrectionStartPanel.razor.rz.scp.css"
 preview_css_path="$project_root/src/Hexalith.Tenants.UI/obj/${build_configuration}/${target_framework}/scopedcss/Components/Tenants/Audit/CorrectionStartPanel.razor.rz.scp.css"
-if ! TENANTS_CORRECTION_FIXTURE_DIRECTORY="$validation_tmp" "$start_test_executable" \
-    -method '*TenantCorrectionStartPanelTests.StartAndHandoffPreserveSafeEvidenceWithoutCommandsOrStatusLookups' \
-    >"$validation_tmp/start-fixture-tests.log" 2>&1; then
-    echo "Correction start fixture export failed." >&2
-    cat "$validation_tmp/start-fixture-tests.log" >&2
-    exit 1
-fi
-run_status_badges
+prepare_status_badges_assets
 for fixture in tenant-correction-start-en.html tenant-correction-start-fr.html; do
     if [[ ! -f "$validation_tmp/$fixture" ]]; then
         echo "Correction start fixture export did not create $fixture." >&2
-        cat "$validation_tmp/start-fixture-tests.log" >&2
+        cat "$validation_tmp/all-fixture-tests.log" >&2
         exit 1
     fi
 done
 cp -- "$script_dir/tenant-correction-start-browser-validation.html" "$validation_tmp/start.html"
 cp -- "$start_css_path" "$validation_tmp/tenant-correction-start.css"
-if ! TENANTS_CORRECTION_FIXTURE_DIRECTORY="$validation_tmp" "$start_test_executable" \
-    -method '*CorrectionStartPanelTests.Preview_exports_localized_rendered_markup_for_browser_validation' \
-    >"$validation_tmp/preview-fixture-tests.log" 2>&1; then
-    echo "Correction preview fixture export failed." >&2
-    cat "$validation_tmp/preview-fixture-tests.log" >&2
-    exit 1
-fi
 for fixture in tenant-correction-preview-en.html tenant-correction-preview-fr.html tenant-correction-preview-recovery-en.html tenant-correction-preview-recovery-fr.html; do
     if [[ ! -f "$validation_tmp/$fixture" ]]; then
         echo "Correction preview fixture export did not create $fixture." >&2
-        cat "$validation_tmp/preview-fixture-tests.log" >&2
+        cat "$validation_tmp/all-fixture-tests.log" >&2
         exit 1
     fi
 done
 cp -- "$script_dir/tenant-correction-preview-browser-validation.html" "$validation_tmp/preview.html"
 cp -- "$preview_css_path" "$validation_tmp/tenant-correction-preview.css"
-if ! TENANTS_CORRECTION_FIXTURE_DIRECTORY="$validation_tmp" "$start_test_executable" \
-    -method '*GlobalAdministratorCorrectionPanelTests.Global_preview_exports_localized_rendered_markup_for_browser_validation' \
-    >"$validation_tmp/global-preview-fixture-tests.log" 2>&1; then
-    echo "Global correction preview fixture export failed." >&2
-    cat "$validation_tmp/global-preview-fixture-tests.log" >&2
-    exit 1
-fi
-if ! TENANTS_CORRECTION_FIXTURE_DIRECTORY="$validation_tmp" "$start_test_executable" \
-    -method '*AuditEvidenceReceiptTests.Paired_receipt_exports_localized_rendered_markup_for_browser_validation' \
-    >"$validation_tmp/global-receipt-fixture-tests.log" 2>&1; then
-    echo "Global paired receipt fixture export failed." >&2
-    cat "$validation_tmp/global-receipt-fixture-tests.log" >&2
-    exit 1
-fi
 for culture in en fr; do
     for viewport in desktop narrow; do
         if [[ ! -f "$validation_tmp/global-correction-preview-${viewport}-${culture}.html" ]]; then
@@ -460,13 +522,6 @@ done
 cp -- "$script_dir/global-correction-browser-validation.html" "$validation_tmp/global-correction.html"
 
 # Qualify Cancel using the actual GlobalAdministratorsPage FluentButton output.
-if ! TENANTS_REMOVE_FOCUS_FIXTURE_DIRECTORY="$validation_tmp" "$start_test_executable" \
-    -method '*GlobalAdministratorsPageTests.RemoveCancelExportsActualFluentControlForBrowserFocus' \
-    >"$validation_tmp/remove-focus-fixture-tests.log" 2>&1; then
-    echo "Actual remove Cancel fixture export failed." >&2
-    cat "$validation_tmp/remove-focus-fixture-tests.log" >&2
-    exit 1
-fi
 for culture in en fr; do
     if [[ ! -s "$validation_tmp/remove-cancel-${culture}.html" ]]; then
         echo "Actual remove Cancel fixture export is incomplete." >&2
@@ -492,12 +547,6 @@ sha256sum "$validation_tmp/remove-cancel-en.html" "$validation_tmp/remove-cancel
 
 
 # Export the migrated grant Cancel through the actual page and Fluent component.
-if ! TENANTS_GRANT_FOCUS_FIXTURE_DIRECTORY="$validation_tmp" "$start_test_executable" \
-    -method '*GlobalAdministratorsPageTests.GrantCancelExportsActualFluentControlForBrowserFocus' \
-    >"$validation_tmp/grant-focus-fixture-tests.log" 2>&1; then
-    cat "$validation_tmp/grant-focus-fixture-tests.log" >&2
-    exit 1
-fi
 for culture in en fr; do
     [[ -s "$validation_tmp/grant-cancel-${culture}.html" ]] || exit 1
 done
@@ -509,13 +558,6 @@ sha256sum "$validation_tmp/grant-cancel-en.html" "$validation_tmp/grant-cancel-f
 
 
 # B7 uses actual localized removal markup plus the shipped FrontComposer measurement module.
-if ! TENANTS_LIVE_ADMISSION_FIXTURE_DIRECTORY="$validation_tmp" "$start_test_executable" \
-    -method '*RemoveTenantMemberFlowTests.LiveRemovalExportsLocalizedMeasuredViewportFixtures' \
-    >"$validation_tmp/live-admission-fixture-tests.log" 2>&1; then
-    echo "Live admission fixture export failed." >&2
-    cat "$validation_tmp/live-admission-fixture-tests.log" >&2
-    exit 1
-fi
 for culture in en fr; do
     for state in unknown safe resized; do
         if [[ ! -f "$validation_tmp/tenant-live-removal-${state}-${culture}.html" ]]; then
@@ -527,12 +569,6 @@ done
 cp -- "$script_dir/tenant-live-admission-browser-validation.html" "$validation_tmp/tenant-live-admission-browser-validation.html"
 cp -- "$project_root/src/Hexalith.Tenants.UI/obj/${build_configuration}/${target_framework}/scopedcss/Components/Tenants/Members/RemoveTenantMemberFlow.razor.rz.scp.css" "$validation_tmp/tenant-remove-member.css"
 # Qualify the existing responsive forms with production-rendered localized markup.
-if ! TENANTS_COMMAND_FORM_FIXTURE_DIRECTORY="$validation_tmp" "$start_test_executable" \
-    -method '*CommandFormExportsLocalizedBrowserMarkup' -method '*MemberDismissalFocusUsesCurrentInteractiveLauncherOrHeading' \
-    >"$validation_tmp/command-form-fixture-tests.log" 2>&1; then
-    cat "$validation_tmp/command-form-fixture-tests.log" >&2
-    exit 1
-fi
 for culture in en fr; do
     for kind in set remove lifecycle; do
         [[ -s "$validation_tmp/command-form-${kind}-${culture}.html" ]] || exit 1
@@ -601,12 +637,164 @@ if source.count(callback) != 1:
 Path(sys.argv[2]).write_text(source.replace(callback, "// Mutation: suppress subsequent browser measurements."), encoding="utf-8")
 PY
 
+# Reject untrusted fixture query parameters before fetching any external or non-allowlisted local asset.
+printf '%s\n' 'export function focusElementById() { return true; }' >"$validation_tmp/untrusted-fixture.js"
+printf '%s\n' 'body { outline: 1px solid red; }' >"$validation_tmp/untrusted-fixture.css"
+printf '%s\n' 'body { outline: 1px solid red; }' >"$validation_tmp/untrusted-availability.css"
+
+# Queue every independent Chromium scenario across bounded parallel workers, then verify every output deterministically.
+queue_status_badge_jobs
+
 for culture in en fr; do
     for width in 500 1024; do
         remove_focus_output="$validation_tmp/remove-cancel-${culture}-${width}.output"
-        dump_dom "actual remove Cancel ${culture}/${width}" "$remove_focus_output" \
+        queue_browser_job dump_dom "actual remove Cancel ${culture}/${width}" "$remove_focus_output" \
             --window-size="${width},800" --user-data-dir="$validation_tmp/profile-remove-cancel-${culture}-${width}" \
             "http://127.0.0.1:${validation_port}/remove-cancel.html?culture=${culture}&width=${width}"
+    done
+done
+for culture in en fr; do
+    for width in 768 1024; do
+        grant_focus_output="$validation_tmp/grant-cancel-${culture}-${width}.output"
+        queue_browser_job dump_dom "actual grant Cancel ${culture}/${width}" "$grant_focus_output" \
+            --window-size="${width},800" --user-data-dir="$validation_tmp/profile-grant-cancel-${culture}-${width}" \
+            "http://127.0.0.1:${validation_port}/grant-cancel.html?culture=${culture}&width=${width}"
+    done
+done
+for grant_control in suppress-focus transparent; do
+    grant_control_output="$validation_tmp/grant-control-${grant_control}.output"
+    queue_browser_job dump_dom "grant Cancel ${grant_control} control" "$grant_control_output" \
+        --window-size=1024,800 --user-data-dir="$validation_tmp/profile-grant-control-${grant_control}" \
+        "http://127.0.0.1:${validation_port}/grant-cancel.html?mutation=${grant_control}"
+done
+for result in true false; do
+    remove_focus_mutation="$validation_tmp/remove-cancel-return-${result}.output"
+    queue_browser_job dump_dom "actual remove Cancel return-${result} control" "$remove_focus_mutation" \
+        --window-size=1024,800 --user-data-dir="$validation_tmp/profile-remove-cancel-return-${result}" \
+        "http://127.0.0.1:${validation_port}/remove-cancel.html?module=./tenantsFocus-return-${result}.js"
+done
+for control in sentinel-false no-fallback; do
+    control_module=tenantsFocus.js
+    control_page=remove-cancel.html
+    if [[ "$control" == sentinel-false ]]; then
+        control_module=tenantsFocus-sentinel-false.js
+    else
+        control_page=remove-cancel-no-fallback.html
+    fi
+    control_output="$validation_tmp/remove-cancel-${control}.output"
+    queue_browser_job dump_dom "actual remove Cancel ${control} control" "$control_output" \
+        --window-size=1024,800 --user-data-dir="$validation_tmp/profile-remove-cancel-${control}" \
+        "http://127.0.0.1:${validation_port}/${control_page}?module=./${control_module}"
+done
+
+identity_output="$validation_tmp/identity.html.output"
+queue_browser_job dump_dom "rendered tenant identity" "$identity_output" \
+    --window-size=1024,800 --user-data-dir="$validation_tmp/profile-identity" \
+    --virtual-time-budget=3000 --dump-dom "http://127.0.0.1:${validation_port}/identity.html"
+identity_mutation_output="$validation_tmp/identity-wrong-row.html"
+queue_browser_job dump_dom "tenant identity wrong row control" "$identity_mutation_output" \
+    --window-size=1024,800 --user-data-dir="$validation_tmp/profile-identity-wrong-row" \
+    --virtual-time-budget=3000 --dump-dom "http://127.0.0.1:${validation_port}/identity.html?mutation=wrong-row"
+
+desktop_output="$validation_tmp/shipped-desktop.html"
+queue_browser_job run_browser "tenantsFocus.js" "profile-shipped-desktop" "$desktop_output" "global-admins.css" 1024 desktop
+forced_colors_output="$validation_tmp/shipped-forced-colors.html"
+queue_browser_job run_browser "tenantsFocus.js" "profile-shipped-forced-colors" "$forced_colors_output" "global-admins.css" 390 narrow "availability.css" active
+mutation_output="$validation_tmp/return-true.html"
+queue_browser_job run_browser "tenantsFocus-return-true.js" "profile-mutation" "$mutation_output"
+for style_mutation in inflow hidden; do
+    style_output="$validation_tmp/style-${style_mutation}.html"
+    queue_browser_job run_browser "tenantsFocus.js" "profile-style-${style_mutation}" "$style_output" "global-admins-${style_mutation}.css"
+done
+availability_mutation_output="$validation_tmp/availability-unstacked.html"
+queue_browser_job run_browser "tenantsFocus.js" "profile-availability-unstacked" "$availability_mutation_output" "global-admins.css" 390 narrow "availability-unstacked.css"
+
+for culture in en fr; do
+    for scenario in desktop narrow forced-colors; do
+        start_width=1024
+        start_color_args=()
+        start_colors=none
+        if [[ "$scenario" != desktop ]]; then start_width=390; fi
+        if [[ "$scenario" == forced-colors ]]; then start_color_args+=(--force-high-contrast); start_colors=active; fi
+        start_output="$validation_tmp/start-${culture}-${scenario}.html"
+        queue_browser_job dump_dom "correction start ${culture}/${scenario}" "$start_output" \
+            "${start_color_args[@]}" --window-size="${start_width},800" --user-data-dir="$validation_tmp/profile-start-${culture}-${scenario}" \
+            --virtual-time-budget=3000 --dump-dom \
+            "http://127.0.0.1:${validation_port}/start.html?culture=${culture}&forcedColors=${start_colors}"
+        preview_output="$validation_tmp/preview-${culture}-${scenario}.html"
+        queue_browser_job dump_dom "correction preview ${culture}/${scenario}" "$preview_output" \
+            "${start_color_args[@]}" --window-size="${start_width},800" --user-data-dir="$validation_tmp/profile-preview-${culture}-${scenario}" \
+            --virtual-time-budget=3000 --dump-dom \
+            "http://127.0.0.1:${validation_port}/preview.html?culture=${culture}&forcedColors=${start_colors}"
+        global_output="$validation_tmp/global-${culture}-${scenario}.html"
+        queue_browser_job dump_dom "global correction ${culture}/${scenario}" "$global_output" \
+            "${start_color_args[@]}" --window-size="${start_width},800" --user-data-dir="$validation_tmp/profile-global-${culture}-${scenario}" \
+            --virtual-time-budget=3000 --dump-dom \
+            "http://127.0.0.1:${validation_port}/global-correction.html?culture=${culture}&viewport=$([[ "$scenario" == desktop ]] && echo desktop || echo narrow)&forcedColors=${start_colors}"
+    done
+done
+recovery_mutation_output="$validation_tmp/recovery-no-tabindex.html"
+queue_browser_job dump_dom "recovery missing tabindex mutation" "$recovery_mutation_output" \
+    --window-size=1024,800 --user-data-dir="$validation_tmp/profile-recovery-no-tabindex" \
+    --virtual-time-budget=3000 --dump-dom \
+    "http://127.0.0.1:${validation_port}/preview.html?culture=en&missingRecoveryTabindex=true"
+
+for culture in en fr; do
+    live_output="$validation_tmp/live-admission-${culture}.html"
+    queue_browser_job dump_dom "live admission ${culture}" "$live_output" \
+        --run-all-compositor-stages-before-draw --window-size=1366,1000 --user-data-dir="$validation_tmp/profile-live-admission-${culture}" \
+        --virtual-time-budget=3000 --dump-dom \
+        "http://127.0.0.1:${validation_port}/tenant-live-admission-browser-validation.html?culture=${culture}"
+done
+live_mutation_output="$validation_tmp/live-admission-stuck-measurement.html"
+queue_browser_job dump_dom "live admission stuck measurement control" "$live_mutation_output" \
+    --run-all-compositor-stages-before-draw --window-size=1366,1000 --user-data-dir="$validation_tmp/profile-live-admission-mutation" \
+    --virtual-time-budget=3000 --dump-dom \
+    "http://127.0.0.1:${validation_port}/tenant-live-admission-browser-validation.html?culture=en&mutation=true"
+
+for culture in en fr; do
+    form_output="$validation_tmp/command-forms-${culture}.html"
+    queue_browser_job dump_dom "responsive command forms ${culture}" "$form_output" \
+        --window-size=1366,1000 --user-data-dir="$validation_tmp/profile-command-forms-${culture}" \
+        "http://127.0.0.1:${validation_port}/command-form-browser-validation.html?culture=${culture}"
+done
+for mutation in unscoped no-modal; do
+    form_output="$validation_tmp/command-forms-${mutation}.html"
+    queue_browser_job dump_dom "responsive command forms ${mutation} control" "$form_output" \
+        --window-size=1366,1000 --user-data-dir="$validation_tmp/profile-command-forms-${mutation}" \
+        "http://127.0.0.1:${validation_port}/command-form-browser-validation.html?culture=en&mutation=${mutation}"
+done
+
+for invalid_spec in \
+    "module|https://evil.example/untrusted.js|Unsupported module fixture asset" \
+    "module|./untrusted-fixture.js|Unsupported module fixture asset" \
+    "css|./untrusted-fixture.css|Unsupported css fixture asset" \
+    "availabilityCss|./untrusted-availability.css|Unsupported availabilityCss fixture asset"; do
+    IFS='|' read -r invalid_param invalid_value expected_invalid_error <<<"$invalid_spec"
+    invalid_slug="${invalid_param}-$(printf '%s' "$invalid_value" | tr -c 'A-Za-z0-9' '_')"
+    invalid_output="$validation_tmp/invalid-asset-${invalid_slug}.html"
+    queue_browser_job dump_dom "untrusted ${invalid_param} fixture control" "$invalid_output" \
+        --window-size=390,800 --user-data-dir="$validation_tmp/profile-invalid-${invalid_slug}" \
+        --virtual-time-budget=3000 --dump-dom \
+        "${validation_url}?${invalid_param}=${invalid_value}"
+done
+
+status_filter_output="$validation_tmp/status-filter-label.out"
+run_status_filter_label() {
+    node tests/Hexalith.Tenants.UI.Tests/Browser/validate-status-filter-label-browser.mjs \
+        "$build_configuration" "$dump_browser_path" "$browser_timeout_seconds" \
+        >"$status_filter_output"
+}
+queue_browser_job run_status_filter_label
+queue_browser_job run_chromium "browser version" "$validation_tmp/browser-version.txt" "$browser_path" --version
+
+wait_browser_jobs
+
+verify_status_badge_outputs
+
+for culture in en fr; do
+    for width in 500 1024; do
+        remove_focus_output="$validation_tmp/remove-cancel-${culture}-${width}.output"
         if ! grep -q 'data-validation-status="passed"' "$remove_focus_output"; then
             echo "Actual remove Cancel focus ${culture}/${width} failed:" >&2
             grep -o '<output id="validation-report">[^<]*' "$remove_focus_output" >&2 || true
@@ -618,9 +806,6 @@ done
 for culture in en fr; do
     for width in 768 1024; do
         grant_focus_output="$validation_tmp/grant-cancel-${culture}-${width}.output"
-        dump_dom "actual grant Cancel ${culture}/${width}" "$grant_focus_output" \
-            --window-size="${width},800" --user-data-dir="$validation_tmp/profile-grant-cancel-${culture}-${width}" \
-            "http://127.0.0.1:${validation_port}/grant-cancel.html?culture=${culture}&width=${width}"
         if ! grep -q 'data-validation-status="passed"' "$grant_focus_output"; then
             grep -o '<output id="validation-report">[^<]*' "$grant_focus_output" >&2 || true
             exit 1
@@ -630,9 +815,6 @@ for culture in en fr; do
 done
 for grant_control in suppress-focus transparent; do
     grant_control_output="$validation_tmp/grant-control-${grant_control}.output"
-    dump_dom "grant Cancel ${grant_control} control" "$grant_control_output" \
-        --window-size=1024,800 --user-data-dir="$validation_tmp/profile-grant-control-${grant_control}" \
-        "http://127.0.0.1:${validation_port}/grant-cancel.html?mutation=${grant_control}"
     if ! grep -q 'data-validation-status="failed"' "$grant_control_output" \
         || ! validation_report_contains "$grant_control_output" 'Actual grant Cancel host did not receive visible focus'; then
         echo "Grant Cancel ${grant_control} control was not rejected by its focus assertion." >&2
@@ -642,9 +824,6 @@ done
 printf '%s\n' 'Actual grant Cancel: omitted focus forwarding and transparent-control mutations correctly rejected.'
 for result in true false; do
     remove_focus_mutation="$validation_tmp/remove-cancel-return-${result}.output"
-    dump_dom "actual remove Cancel return-${result} control" "$remove_focus_mutation" \
-        --window-size=1024,800 --user-data-dir="$validation_tmp/profile-remove-cancel-return-${result}" \
-        "http://127.0.0.1:${validation_port}/remove-cancel.html?module=./tenantsFocus-return-${result}.js"
     if ! grep -q 'data-validation-status="failed"' "$remove_focus_mutation"; then
         echo "Actual remove Cancel validator accepted the return-${result} control or did not complete." >&2
         exit 1
@@ -655,19 +834,11 @@ for result in true false; do
     }
 done
 for control in sentinel-false no-fallback; do
-    control_module=tenantsFocus.js
-    control_page=remove-cancel.html
     expected_failure='Successful Cancel focus incorrectly entered acknowledgement fallback'
-    if [[ "$control" == sentinel-false ]]; then
-        control_module=tenantsFocus-sentinel-false.js
-    else
-        control_page=remove-cancel-no-fallback.html
+    if [[ "$control" != sentinel-false ]]; then
         expected_failure='Unavailable Cancel disabled did not report failure and preserve fallback'
     fi
     control_output="$validation_tmp/remove-cancel-${control}.output"
-    dump_dom "actual remove Cancel ${control} control" "$control_output" \
-        --window-size=1024,800 --user-data-dir="$validation_tmp/profile-remove-cancel-${control}" \
-        "http://127.0.0.1:${validation_port}/${control_page}?module=./${control_module}"
     if ! grep -q 'data-validation-status="failed"' "$control_output" \
         || ! validation_report_contains "$control_output" "$expected_failure"; then
         echo "Actual remove Cancel ${control} control did not fail its specific assertion." >&2
@@ -676,20 +847,12 @@ for control in sentinel-false no-fallback; do
 done
 printf '%s\n' "Actual Blazor remove Cancel EN/FR: document/shadow focus and unavailable-target fallback passed at measured 500/1024px; direct-result, sentinel-result and missing-fallback controls rejected."
 
-identity_output="$validation_tmp/identity.html.output"
-dump_dom "rendered tenant identity" "$identity_output" \
-    --window-size=1024,800 --user-data-dir="$validation_tmp/profile-identity" \
-    --virtual-time-budget=3000 --dump-dom "http://127.0.0.1:${validation_port}/identity.html"
 if ! grep -q 'data-validation-status="passed"' "$identity_output"; then
     echo "Rendered tenant identity navigation/focus failed:" >&2
     grep -o '<output id="validation-report">[^<]*' "$identity_output" >&2 || true
     exit 1
 fi
 grep -o '<output id="validation-report">[^<]*' "$identity_output"
-identity_mutation_output="$validation_tmp/identity-wrong-row.html"
-dump_dom "tenant identity wrong row control" "$identity_mutation_output" \
-    --window-size=1024,800 --user-data-dir="$validation_tmp/profile-identity-wrong-row" \
-    --virtual-time-budget=3000 --dump-dom "http://127.0.0.1:${validation_port}/identity.html?mutation=wrong-row"
 if ! grep -q 'data-validation-status="failed"' "$identity_mutation_output" \
     || ! validation_report_contains "$identity_mutation_output" 'Focus did not return to the correct row launcher'; then
     echo "Tenant identity validator did not reject focus on another row." >&2
@@ -697,8 +860,6 @@ if ! grep -q 'data-validation-status="failed"' "$identity_mutation_output" \
 fi
 printf '%s\n' "Rendered tenant identity wrong-row focus control: correctly rejected."
 
-desktop_output="$validation_tmp/shipped-desktop.html"
-run_browser "tenantsFocus.js" "profile-shipped-desktop" "$desktop_output" "global-admins.css" 1024 desktop
 if ! grep -q 'data-validation-status="passed"' "$desktop_output"; then
     echo "Shipped desktop receipt header failed real-Chromium validation:" >&2
     grep -o '<output id="validation-report">[^<]*' "$desktop_output" >&2 || true
@@ -706,8 +867,6 @@ if ! grep -q 'data-validation-status="passed"' "$desktop_output"; then
     exit 1
 fi
 
-forced_colors_output="$validation_tmp/shipped-forced-colors.html"
-run_browser "tenantsFocus.js" "profile-shipped-forced-colors" "$forced_colors_output" "global-admins.css" 390 narrow "availability.css" active
 if ! grep -q 'data-validation-status="passed"' "$forced_colors_output" \
     || ! validation_report_contains "$forced_colors_output" 'availability-forced-colors-active-visible-text-icon-focus-outline'; then
     echo "Shipped audit availability failed real-Chromium forced-colors validation:" >&2
@@ -716,8 +875,6 @@ if ! grep -q 'data-validation-status="passed"' "$forced_colors_output" \
     exit 1
 fi
 
-mutation_output="$validation_tmp/return-true.html"
-run_browser "tenantsFocus-return-true.js" "profile-mutation" "$mutation_output"
 if grep -q 'data-validation-status="passed"' "$mutation_output"; then
     echo "Validator accepted a return-true focusElementById mutation without focus movement." >&2
     exit 1
@@ -729,7 +886,6 @@ fi
 
 for style_mutation in inflow hidden; do
     style_output="$validation_tmp/style-${style_mutation}.html"
-    run_browser "tenantsFocus.js" "profile-style-${style_mutation}" "$style_output" "global-admins-${style_mutation}.css"
     if grep -q 'data-validation-status="passed"' "$style_output"; then
         echo "Validator accepted an overriding ${style_mutation} removal-dialog rule." >&2
         exit 1
@@ -741,8 +897,6 @@ for style_mutation in inflow hidden; do
     fi
 done
 
-availability_mutation_output="$validation_tmp/availability-unstacked.html"
-run_browser "tenantsFocus.js" "profile-availability-unstacked" "$availability_mutation_output" "global-admins.css" 390 narrow "availability-unstacked.css"
 if grep -q 'data-validation-status="passed"' "$availability_mutation_output"; then
     echo "Validator accepted availability recoveries that no longer stack at 390px." >&2
     exit 1
@@ -755,36 +909,19 @@ fi
 
 for culture in en fr; do
     for scenario in desktop narrow forced-colors; do
-        start_width=1024
-        start_color_args=()
-        start_colors=none
-        if [[ "$scenario" != desktop ]]; then start_width=390; fi
-        if [[ "$scenario" == forced-colors ]]; then start_color_args+=(--force-high-contrast); start_colors=active; fi
         start_output="$validation_tmp/start-${culture}-${scenario}.html"
-        dump_dom "correction start ${culture}/${scenario}" "$start_output" \
-            "${start_color_args[@]}" --window-size="${start_width},800" --user-data-dir="$validation_tmp/profile-start-${culture}-${scenario}" \
-            --virtual-time-budget=3000 --dump-dom \
-            "http://127.0.0.1:${validation_port}/start.html?culture=${culture}&forcedColors=${start_colors}"
         if ! grep -q 'data-validation-status="passed"' "$start_output"; then
             echo "Rendered correction start ${culture}/${scenario} failed:" >&2
             grep -o '<output id="validation-report">[^<]*' "$start_output" >&2 || true
             exit 1
         fi
         preview_output="$validation_tmp/preview-${culture}-${scenario}.html"
-        dump_dom "correction preview ${culture}/${scenario}" "$preview_output" \
-            "${start_color_args[@]}" --window-size="${start_width},800" --user-data-dir="$validation_tmp/profile-preview-${culture}-${scenario}" \
-            --virtual-time-budget=3000 --dump-dom \
-            "http://127.0.0.1:${validation_port}/preview.html?culture=${culture}&forcedColors=${start_colors}"
         if ! grep -q 'data-validation-status="passed"' "$preview_output"; then
             echo "Rendered correction preview ${culture}/${scenario} failed:" >&2
             grep -o '<output id="validation-report">[^<]*' "$preview_output" >&2 || true
             exit 1
         fi
         global_output="$validation_tmp/global-${culture}-${scenario}.html"
-        dump_dom "global correction ${culture}/${scenario}" "$global_output" \
-            "${start_color_args[@]}" --window-size="${start_width},800" --user-data-dir="$validation_tmp/profile-global-${culture}-${scenario}" \
-            --virtual-time-budget=3000 --dump-dom \
-            "http://127.0.0.1:${validation_port}/global-correction.html?culture=${culture}&viewport=$([[ "$scenario" == desktop ]] && echo desktop || echo narrow)&forcedColors=${start_colors}"
         if ! grep -q 'data-validation-status="passed"' "$global_output"; then
             echo "Rendered global correction ${culture}/${scenario} failed:" >&2
             grep -o '<output id="validation-report">[^<]*' "$global_output" >&2 || true
@@ -792,11 +929,6 @@ for culture in en fr; do
         fi
     done
 done
-recovery_mutation_output="$validation_tmp/recovery-no-tabindex.html"
-dump_dom "recovery missing tabindex mutation" "$recovery_mutation_output" \
-    --window-size=1024,800 --user-data-dir="$validation_tmp/profile-recovery-no-tabindex" \
-    --virtual-time-budget=3000 --dump-dom \
-    "http://127.0.0.1:${validation_port}/preview.html?culture=en&missingRecoveryTabindex=true"
 if ! grep -q 'data-validation-status="failed"' "$recovery_mutation_output" \
     || ! validation_report_contains "$recovery_mutation_output" 'FAIL Recovery reason is not programmatically focusable'; then
     echo "The missing recovery tabindex mutation did not fail the DOM focus check." >&2
@@ -807,21 +939,12 @@ printf '%s\n' "Rendered global correction preview and paired receipt EN/FR: desk
 
 for culture in en fr; do
     live_output="$validation_tmp/live-admission-${culture}.html"
-    dump_dom "live admission ${culture}" "$live_output" \
-        --run-all-compositor-stages-before-draw --window-size=1366,1000 --user-data-dir="$validation_tmp/profile-live-admission-${culture}" \
-        --virtual-time-budget=3000 --dump-dom \
-        "http://127.0.0.1:${validation_port}/tenant-live-admission-browser-validation.html?culture=${culture}"
     if ! grep -q 'data-validation-status="passed"' "$live_output"; then
         echo "Rendered live removal admission ${culture} failed:" >&2
         grep -o '<output id="validation-report">[^<]*' "$live_output" >&2 || true
         exit 1
     fi
 done
-live_mutation_output="$validation_tmp/live-admission-stuck-measurement.html"
-dump_dom "live admission stuck measurement control" "$live_mutation_output" \
-    --run-all-compositor-stages-before-draw --window-size=1366,1000 --user-data-dir="$validation_tmp/profile-live-admission-mutation" \
-    --virtual-time-budget=3000 --dump-dom \
-    "http://127.0.0.1:${validation_port}/tenant-live-admission-browser-validation.html?culture=en&mutation=true"
 if ! grep -q 'data-validation-status="failed"' "$live_mutation_output" \
     || ! validation_report_contains "$live_mutation_output" 'Measured viewport did not emit tier 0'; then
     echo "The stuck viewport measurement mutation was not rejected." >&2
@@ -832,9 +955,6 @@ printf '%s\n' "Rendered live removal EN/FR: measured 1024/767/768 viewport trans
 
 for culture in en fr; do
     form_output="$validation_tmp/command-forms-${culture}.html"
-    dump_dom "responsive command forms ${culture}" "$form_output" \
-        --window-size=1366,1000 --user-data-dir="$validation_tmp/profile-command-forms-${culture}" \
-        "http://127.0.0.1:${validation_port}/command-form-browser-validation.html?culture=${culture}"
     if ! grep -q 'data-validation-status="passed"' "$form_output"; then
         grep -o '<output id="validation-report">[^<]*' "$form_output" >&2 || true
         exit 1
@@ -842,9 +962,6 @@ for culture in en fr; do
 done
 for mutation in unscoped no-modal; do
     form_output="$validation_tmp/command-forms-${mutation}.html"
-    dump_dom "responsive command forms ${mutation} control" "$form_output" \
-        --window-size=1366,1000 --user-data-dir="$validation_tmp/profile-command-forms-${mutation}" \
-        "http://127.0.0.1:${validation_port}/command-form-browser-validation.html?culture=en&mutation=${mutation}"
     if ! grep -q 'data-validation-status="failed"' "$form_output"; then
         echo "Responsive form ${mutation} control did not reject." >&2
         exit 1
@@ -857,10 +974,6 @@ for mutation in unscoped no-modal; do
 done
 printf '%s\n' "Rendered command forms EN/FR: compiled form/label layout at 390/767/768/1024/1366, configuration warning visibility, actual member Cancel/native modal, native Shift-Tab/Enter and launcher/heading focus passed; missing scope/native-modal controls rejected."
 
-# Reject untrusted fixture query parameters before fetching any external or non-allowlisted local asset.
-printf '%s\n' 'export function focusElementById() { return true; }' >"$validation_tmp/untrusted-fixture.js"
-printf '%s\n' 'body { outline: 1px solid red; }' >"$validation_tmp/untrusted-fixture.css"
-printf '%s\n' 'body { outline: 1px solid red; }' >"$validation_tmp/untrusted-availability.css"
 for invalid_spec in \
     "module|https://evil.example/untrusted.js|Unsupported module fixture asset" \
     "module|./untrusted-fixture.js|Unsupported module fixture asset" \
@@ -869,10 +982,6 @@ for invalid_spec in \
     IFS='|' read -r invalid_param invalid_value expected_invalid_error <<<"$invalid_spec"
     invalid_slug="${invalid_param}-$(printf '%s' "$invalid_value" | tr -c 'A-Za-z0-9' '_')"
     invalid_output="$validation_tmp/invalid-asset-${invalid_slug}.html"
-    dump_dom "untrusted ${invalid_param} fixture control" "$invalid_output" \
-        --window-size=390,800 --user-data-dir="$validation_tmp/profile-invalid-${invalid_slug}" \
-        --virtual-time-budget=3000 --dump-dom \
-        "${validation_url}?${invalid_param}=${invalid_value}"
     if ! grep -q 'data-validation-status="failed"' "$invalid_output" \
         || ! validation_report_contains "$invalid_output" "$expected_invalid_error"; then
         echo "Focus validator did not reject untrusted ${invalid_param}=${invalid_value}." >&2
@@ -887,7 +996,6 @@ if grep -qE '"GET /untrusted-(fixture\.(js|css)|availability\.css) ' "$validatio
 fi
 printf '%s\n' "Untrusted fixture asset query parameters (module, css, availabilityCss): correctly rejected without fetching untrusted assets"
 
-run_chromium "browser version" "$validation_tmp/browser-version.txt" "$browser_path" --version
 browser_version="$(head -n 1 "$validation_tmp/browser-version.txt")"
 positive_report="$(grep -o '<output id="validation-report">[^<]*' "$positive_output" | sed 's/.*>//')"
 desktop_report="$(grep -o '<output id="validation-report">[^<]*' "$desktop_output" | sed 's/.*>//')"
@@ -901,5 +1009,4 @@ printf '%s\n' "Return-true mutation: correctly rejected ($mutation_report)"
 printf '%s\n' "Removal-dialog in-flow and hidden CSS mutations: correctly rejected"
 printf '%s\n' "Unstacked availability recoveries at 390px: correctly rejected"
 
-# Check the real Fluent status selector names using Chromium's accessibility tree.
-node tests/Hexalith.Tenants.UI.Tests/Browser/validate-status-filter-label-browser.mjs "$build_configuration" "$dump_browser_path" "$browser_timeout_seconds"
+cat "$status_filter_output"

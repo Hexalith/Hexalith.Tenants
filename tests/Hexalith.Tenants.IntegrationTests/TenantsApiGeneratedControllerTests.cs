@@ -2022,6 +2022,7 @@ public sealed class TenantsApiGeneratedControllerTests
         await using var factory = new WebApplicationFactory<TenantsApi::Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment)
+                .UseUrls("http://127.0.0.1:0")
                 .UseSetting("EventStore:Authentication:SigningKey", string.Empty)
                 .UseSetting("EventStore:Authentication:Authority", authority)
                 .UseSetting("EventStore:Authentication:Issuer", authority)

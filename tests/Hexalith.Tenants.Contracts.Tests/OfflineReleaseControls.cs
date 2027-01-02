@@ -21,6 +21,7 @@ internal static class OfflineReleaseControls
                 UseShellExecute = false,
             },
         };
+        process.StartInfo.ArgumentList.Add(Path.Combine(repository, "tests", "scripts", "run_unittest_parallel.py"));
         process.StartInfo.ArgumentList.Add(Path.Combine(repository, "tests", "scripts", script));
         process.StartInfo.Environment.Remove("NUGET_USER");
         process.StartInfo.Environment.Remove("NUGET_API_KEY");

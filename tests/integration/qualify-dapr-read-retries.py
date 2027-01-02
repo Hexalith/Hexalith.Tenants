@@ -7,11 +7,13 @@ Normal qualification retains the original 13 controls plus 31-second success and
 finite deadline exhaustion. Mutation qualification retains exactly the original 13 controls.
 """
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 import os,subprocess,socket,time,ssl,threading,json,urllib.request,urllib.error,hashlib,signal,shutil,tempfile,argparse,re,uuid
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output',type=Path,required=True)
 parser.add_argument('--daprd',type=Path)
+parser.add_argument('--sentry-bin',type=Path)
 parser.add_argument('--mutate-retries',action='store_true')
 args=parser.parse_args()
 REPO=Path(__file__).resolve().parents[2]
@@ -22,13 +24,15 @@ ROOT=Path(workspace.name)
 namespace='tenants-retries-'+uuid.uuid4().hex[:12]
 receiver_alias='tenants-api-'+uuid.uuid4().hex[:12]
 backend=None
-processes=[]; files=[]; results=[]; counts={}
+processes=[]; files=[]; results=[]; counts={}; state_lock=threading.Lock()
 stop_backend=threading.Event()
 def port():
  with socket.socket() as s:s.bind(('127.0.0.1',0));return s.getsockname()[1]
 def start(name,args,env=None):
- f=(ROOT/(name+'.log')).open('w');files.append(f)
- p=subprocess.Popen(args,stdout=f,stderr=subprocess.STDOUT,env=env);processes.append(p);return p
+ f=(ROOT/(name+'.log')).open('w')
+ p=subprocess.Popen(args,stdout=f,stderr=subprocess.STDOUT,env=env)
+ with state_lock:files.append(f);processes.append(p)
+ return p
 def wait_for(predicate,timeout=35):
  until=time.monotonic()+timeout
  while time.monotonic()<until:
@@ -45,7 +49,8 @@ def healthy(p):
  except Exception:return False
 class Backend(BaseHTTPRequestHandler):
  def do_GET(self):
-  key=(self.command,self.path);counts[key]=counts.get(key,0)+1
+  key=(self.command,self.path)
+  with state_lock:counts[key]=counts.get(key,0)+1
   delay=31 if self.path=='/api/tenants/slow-success' else read_timeout_seconds+5 if self.path=='/api/tenants/deadline-exhaustion' else 0
   if delay and stop_backend.wait(delay):return
   if self.path=='/api/tenants/failure': self.send_response(503);self.end_headers();self.wfile.write(b'controlled failure');return
@@ -59,11 +64,14 @@ class Backend(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
 try:
  # Reuse the runtime/container setup already installed by the blocking CI lane.
- container=subprocess.check_output(['docker','create','daprio/sentry:'+version,'/sentry'],text=True).strip()
- try:
-  subprocess.run(['docker','cp',container+':/sentry',str(ROOT/'sentry')],check=True,stdout=subprocess.DEVNULL)
- finally:
-  subprocess.run(['docker','rm','-f',container],check=True,stdout=subprocess.DEVNULL)
+ if args.sentry_bin is not None:
+  shutil.copy2(args.sentry_bin, ROOT/'sentry')
+ else:
+  container=subprocess.check_output(['docker','create','daprio/sentry:'+version,'/sentry'],text=True).strip()
+  try:
+   subprocess.run(['docker','cp',container+':/sentry',str(ROOT/'sentry')],check=True,stdout=subprocess.DEVNULL)
+  finally:
+   subprocess.run(['docker','rm','-f',container],check=True,stdout=subprocess.DEVNULL)
  (ROOT/'sentry').chmod(0o700)
  certs=ROOT/'certs';certs.mkdir(exist_ok=True)
  cfg=ROOT/'mtls.yaml';cfg.write_text('apiVersion: dapr.io/v1alpha1\nkind: Configuration\nmetadata:\n  name: dw144\nspec:\n  mtls:\n    enabled: true\n  accessControl:\n    defaultAction: deny\n    trustDomain: hexalith.io\n')
@@ -91,8 +99,12 @@ try:
   # is meaningful only after both peers have loaded the exact retry policy.
   wait_for(lambda:'Loading Resiliency configuration: resiliency' in (ROOT/(app+'.log')).read_text(errors='replace'))
   return hp
- receiverport=sidecar(receiver_alias,receiver,backend.server_port)
- caller_cfg=ROOT/'caller.yaml';caller_cfg.write_text((REPO/'deploy/dapr/accesscontrol.tenants-ui.yaml').read_text().replace('{env:DAPR_TRUST_DOMAIN|hexalith.io}','public'));caller=sidecar('tenants-ui',caller_cfg);denied=sidecar('dw144-denied',caller_cfg)
+ caller_cfg=ROOT/'caller.yaml';caller_cfg.write_text((REPO/'deploy/dapr/accesscontrol.tenants-ui.yaml').read_text().replace('{env:DAPR_TRUST_DOMAIN|hexalith.io}','public'))
+ with ThreadPoolExecutor(max_workers=3) as boot_pool:
+  receiver_future=boot_pool.submit(sidecar,receiver_alias,receiver,backend.server_port)
+  caller_future=boot_pool.submit(sidecar,'tenants-ui',caller_cfg)
+  denied_future=boot_pool.submit(sidecar,'dw144-denied',caller_cfg)
+  receiverport=receiver_future.result();caller=caller_future.result();denied=denied_future.result()
  time.sleep(2)
  for reader,hp in [('tenants-ui',caller),('tenants-api',receiverport)]:
   code,_,body=request('http://127.0.0.1:'+str(hp)+'/v1.0/metadata')
@@ -111,33 +123,46 @@ try:
  original_results=len(results)
  assert original_results==13
  if not args.mutate_retries:
-  started=time.monotonic()
-  result={'case':'31-second HTTPS read survives former timeout','expected':200,'pass':False}
-  failure_category='long-success-invoke-failed'
-  try:
-   code,headers,body=invoke(caller,'/api/tenants/slow-success',timeout=45)
-   result['status']=code;failure_category='long-success-payload-invalid'
-   payload=json.loads(body)
-   elapsed=time.monotonic()-started;observed=counts.get(('GET','/api/tenants/slow-success'),0)
-   expected={'path':'/api/tenants/slow-success','authorizationForwarded':True,'encoding':None}
-   result['pass']=read_timeout_seconds==60 and code==200 and payload==expected and observed==1 and 30<=elapsed<45 and headers.get('etag')=='"dw144"' and headers.get('x-hexalith-projection-version')=='17' and headers.get('x-hexalith-is-stale')=='false' and headers.get('x-hexalith-served-at')=='2026-10-26T17:00:00Z'
-  except Exception:
-   result['failureCategory']=failure_category
-  result.update(elapsedSeconds=time.monotonic()-started,backendCalls=counts.get(('GET','/api/tenants/slow-success'),0));results.append(result)
-  started=time.monotonic()
-  result={'case':'configured Dapr deadline rejects one HTTPS read','expected':500,'configuredTimeoutSeconds':read_timeout_seconds,'pass':False}
-  failure_category='long-deadline-invoke-failed'
-  try:
-   code,_,body=invoke(caller,'/api/tenants/deadline-exhaustion',timeout=read_timeout_seconds+15)
-   result['status']=code;failure_category='long-deadline-payload-invalid'
-   failure=json.loads(body)
-   result['errorCode']=failure.get('errorCode')
-   elapsed=time.monotonic()-started;observed=counts.get(('GET','/api/tenants/deadline-exhaustion'),0)
-   # The error wording varies across Dapr hosts; status, code, one call and elapsed time prove the deadline.
-   result['pass']=code==500 and failure.get('errorCode')=='ERR_DIRECT_INVOKE' and observed==1 and read_timeout_seconds-1<=elapsed<read_timeout_seconds+15
-  except Exception:
-   result['failureCategory']=failure_category
-  result.update(elapsedSeconds=time.monotonic()-started,backendCalls=counts.get(('GET','/api/tenants/deadline-exhaustion'),0));results.append(result)
+  def run_slow_success():
+   started=time.monotonic()
+   result={'case':'31-second HTTPS read survives former timeout','expected':200,'pass':False}
+   failure_category='long-success-invoke-failed'
+   try:
+    code,headers,body=invoke(caller,'/api/tenants/slow-success',timeout=45)
+    result['status']=code;failure_category='long-success-payload-invalid'
+    payload=json.loads(body)
+    elapsed=time.monotonic()-started
+    with state_lock:observed=counts.get(('GET','/api/tenants/slow-success'),0)
+    expected={'path':'/api/tenants/slow-success','authorizationForwarded':True,'encoding':None}
+    result['pass']=read_timeout_seconds==60 and code==200 and payload==expected and observed==1 and 30<=elapsed<45 and headers.get('etag')=='"dw144"' and headers.get('x-hexalith-projection-version')=='17' and headers.get('x-hexalith-is-stale')=='false' and headers.get('x-hexalith-served-at')=='2026-10-26T17:00:00Z'
+   except Exception:
+    result['failureCategory']=failure_category
+   with state_lock:observed_calls=counts.get(('GET','/api/tenants/slow-success'),0)
+   result.update(elapsedSeconds=time.monotonic()-started,backendCalls=observed_calls)
+   return result
+  def run_deadline_exhaustion():
+   started=time.monotonic()
+   result={'case':'configured Dapr deadline rejects one HTTPS read','expected':500,'configuredTimeoutSeconds':read_timeout_seconds,'pass':False}
+   failure_category='long-deadline-invoke-failed'
+   try:
+    code,_,body=invoke(caller,'/api/tenants/deadline-exhaustion',timeout=read_timeout_seconds+15)
+    result['status']=code;failure_category='long-deadline-payload-invalid'
+    failure=json.loads(body)
+    result['errorCode']=failure.get('errorCode')
+    elapsed=time.monotonic()-started
+    with state_lock:observed=counts.get(('GET','/api/tenants/deadline-exhaustion'),0)
+    # The error wording varies across Dapr hosts; status, code, one call and elapsed time prove the deadline.
+    result['pass']=code==500 and failure.get('errorCode')=='ERR_DIRECT_INVOKE' and observed==1 and read_timeout_seconds-1<=elapsed<read_timeout_seconds+15
+   except Exception:
+    result['failureCategory']=failure_category
+   with state_lock:observed_calls=counts.get(('GET','/api/tenants/deadline-exhaustion'),0)
+   result.update(elapsedSeconds=time.monotonic()-started,backendCalls=observed_calls)
+   return result
+  with ThreadPoolExecutor(max_workers=2) as deadline_pool:
+   slow_future=deadline_pool.submit(run_slow_success)
+   deadline_future=deadline_pool.submit(run_deadline_exhaustion)
+   results.append(slow_future.result())
+   results.append(deadline_future.result())
  loaded_resiliency=(resources/'resiliency.yaml').read_bytes()
  report={'runtime':version,'mutation':args.mutate_retries,'deadlineControls':'normal-only: skipped in retry mutation' if args.mutate_retries else 'normal-only: 31-second success and configured finite exhaustion','originalControlCount':original_results,'namespace':namespace,'productionAclSha256':hashlib.sha256(original.encode()).hexdigest(),'productionResiliencySha256':hashlib.sha256(original_resiliency).hexdigest(),'loadedResiliencySha256':hashlib.sha256(loaded_resiliency).hexdigest(),'loadedResiliencyPolicy':loaded_resiliency.decode('utf-8'),'results':results,'backendCounts':{str(k):v for k,v in counts.items()}}
  args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2));assert len(results)==(13 if args.mutate_retries else 15) and all(r['pass'] for r in results), 'Read transport contract failed; see the required 503 backend-call count.'

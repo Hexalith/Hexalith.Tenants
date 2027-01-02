@@ -8,7 +8,7 @@ namespace Hexalith.Tenants.Contracts.Tests;
 /// <summary>
 /// Exercises recovery inventory admission through the production shell validator.
 /// </summary>
-public class PartialReleaseRecoveryTests
+public class PartialReleaseRecoveryTests(RecoveryExecutionTemplateFixture templateFixture) : IClassFixture<RecoveryExecutionTemplateFixture>
 {
     /// <summary>
     /// A release without its tag must fail before destination reads or recovery-state writes.
@@ -70,13 +70,13 @@ public class PartialReleaseRecoveryTests
         result.Error.ShouldContain(diagnostic);
     }
 
-    private static async Task<(int ExitCode, string Output, string Error)> RunRecoveryAsync(
+    private async Task<(int ExitCode, string Output, string Error)> RunRecoveryAsync(
         string scenario,
         bool expectInventory = false,
         bool existingState = false)
     {
         string sourceSha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        string repoRoot = FindRepoRoot();
+        string repoRoot = templateFixture.RepoRoot;
         string temporaryRoot = Path.Combine(Path.GetTempPath(), $"tenants-recovery-{Guid.NewGuid():N}");
         Directory.CreateDirectory(temporaryRoot);
         string stateDirectory = Path.Combine(temporaryRoot, "state");
@@ -85,23 +85,7 @@ public class PartialReleaseRecoveryTests
         string manifest = Path.Combine(repoRoot, "tools/release-packages.json");
         try
         {
-            using Process setup = new()
-            {
-                StartInfo = new ProcessStartInfo("python3")
-                {
-                    WorkingDirectory = temporaryRoot,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                },
-            };
-            setup.StartInfo.ArgumentList.Add(Path.Combine(repoRoot, "tests/scripts/recovery_execution_fixture.py"));
-            setup.StartInfo.ArgumentList.Add(temporaryRoot);
-            setup.Start();
-            string setupOutput = await setup.StandardOutput.ReadToEndAsync();
-            string setupError = await setup.StandardError.ReadToEndAsync();
-            await setup.WaitForExitAsync();
-            setup.ExitCode.ShouldBe(0, setupError);
+            string setupOutput = await templateFixture.CreateInstanceJsonAsync(temporaryRoot);
             using JsonDocument execution = JsonDocument.Parse(setupOutput);
             sourceSha = execution.RootElement.GetProperty("source_sha").GetString()!;
             string buildsSha = execution.RootElement.GetProperty("builds_sha").GetString()!;
@@ -346,21 +330,5 @@ public class PartialReleaseRecoveryTests
         {
             Directory.Delete(temporaryRoot, recursive: true);
         }
-    }
-
-    private static string FindRepoRoot()
-    {
-        DirectoryInfo? current = new(AppContext.BaseDirectory);
-        while (current is not null)
-        {
-            if (File.Exists(Path.Combine(current.FullName, "Hexalith.Tenants.slnx")))
-            {
-                return current.FullName;
-            }
-
-            current = current.Parent;
-        }
-
-        throw new InvalidOperationException("Could not locate Hexalith.Tenants repository root.");
     }
 }

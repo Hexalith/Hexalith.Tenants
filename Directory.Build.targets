@@ -109,7 +109,12 @@
   <!-- Foreign repositories can inherit this targets file while generating their own packages. -->
   <Target Name="ValidatePublishedCatalogArtifacts" BeforeTargets="GenerateNuspec" DependsOnTargets="ValidatePublishedCatalogSdk"
           Condition="'$(IsPackable)' == 'true' and ('$(MSBuildProjectName)' == 'Hexalith.Tenants.Contracts' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Server' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Client' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Testing' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Aspire')">
-    <Exec Condition="'$(MSBuildProjectName)' == 'Hexalith.Tenants.Contracts' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Server' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Client' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Testing' or '$(MSBuildProjectName)' == 'Hexalith.Tenants.Aspire'"
+    <PropertyGroup>
+      <_CatalogArtifactVerifierDll>$(MSBuildThisFileDirectory)tools/CatalogArtifactVerifier/bin/Release/net11.0/CatalogArtifactVerifier.dll</_CatalogArtifactVerifierDll>
+    </PropertyGroup>
+    <Exec Condition="'$(CatalogArtifactVerifierNoBuild)' == 'true' and Exists('$(_CatalogArtifactVerifierDll)')"
+          Command="dotnet exec &quot;$(_CatalogArtifactVerifierDll)&quot; &quot;$(TargetPath)&quot; &quot;$(MSBuildProjectName)&quot;" />
+    <Exec Condition="'$(CatalogArtifactVerifierNoBuild)' != 'true' or !Exists('$(_CatalogArtifactVerifierDll)')"
           Command="dotnet run --project &quot;$(MSBuildThisFileDirectory)tools/CatalogArtifactVerifier/CatalogArtifactVerifier.csproj&quot; --configuration Release --no-launch-profile -- &quot;$(TargetPath)&quot; &quot;$(MSBuildProjectName)&quot;" />
   </Target>
 

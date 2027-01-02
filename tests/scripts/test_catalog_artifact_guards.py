@@ -1,6 +1,7 @@
 """Exercise the ordinary pack lifecycle against real stale and qualified DLLs."""
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import json
 import os
@@ -85,7 +86,8 @@ def run_guards(test, fixture, environment, cases, *, timeout):
     # independent. ErrorAndContinue runs every case while still failing MSBuild.
     with tempfile.TemporaryDirectory(dir=fixture, prefix='guard-cases-') as temporary:
         root = Path(temporary)
-        for offset in range(0, len(cases), 32):
+        batches = []
+        for batch_index, offset in enumerate(range(0, len(cases), 32)):
             driver = ET.Element('Project')
             target = ET.SubElement(driver, 'Target', Name='EvaluateGuards')
             projects = {}
@@ -100,12 +102,29 @@ def run_guards(test, fixture, environment, cases, *, timeout):
                               ContinueOnError='ErrorAndContinue')
                 ET.SubElement(target, 'Message', Importance='High',
                               Text=f'GuardResult|{project}|$(MSBuildLastTaskResult)')
-            path = root / 'Batch.proj'
+            path = root / f'Batch-{batch_index}.proj'
             ET.ElementTree(driver).write(path, encoding='unicode')
             command = ['dotnet', 'msbuild', str(path), '-nologo', '-nr:false', '-m:1', '-tl:off',
                        '-verbosity:minimal', '-clp:NoSummary;ForceNoAlign']
-            asyncio.run(run_guard_batch(test, command, fixture, {**environment, 'DOTNET_CLI_UI_LANGUAGE': 'en-US'},
-                                        projects, timeout))
+            batches.append((command, projects))
+
+        async def run_all():
+            semaphore = asyncio.Semaphore(min(os.cpu_count() or 1, 4, max(1, len(batches))))
+
+            async def run_one(command, projects):
+                async with semaphore:
+                    await run_guard_batch(
+                        test,
+                        command,
+                        fixture,
+                        {**environment, 'DOTNET_CLI_UI_LANGUAGE': 'en-US'},
+                        projects,
+                        timeout,
+                    )
+
+            await asyncio.gather(*(run_one(command, projects) for command, projects in batches))
+
+        asyncio.run(run_all())
 
 
 class GuardResultTests(unittest.TestCase):
@@ -251,8 +270,8 @@ class CatalogArtifactPackTests(unittest.TestCase):
                 environment.pop(key, None)
             common = ['-c', 'Release', '-m:1', '-nr:false', '-p:UseHexalithProjectReferences=false', '-p:UseNuGetDeps=true']
 
-            def run(*arguments):
-                return subprocess.run(['dotnet', *arguments], cwd=fixture, env=environment,
+            def run(*arguments, cwd=fixture):
+                return subprocess.run(['dotnet', *arguments], cwd=cwd, env=environment,
                                       capture_output=True, text=True, timeout=120)
 
             def project(package):
@@ -261,10 +280,14 @@ class CatalogArtifactPackTests(unittest.TestCase):
             def binary(package, assembly=None):
                 return fixture / f'src/Hexalith.Tenants.{package}/bin/Release/net11.0/Hexalith.Tenants.{assembly or package}.dll'
 
+            workers = min(os.cpu_count() or 1, 4)
             built = run('build', 'PackFixtures.slnx', *common, '-warnaserror')
             self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+            verifier_built = run('build', 'tools/CatalogArtifactVerifier/CatalogArtifactVerifier.csproj',
+                                 '-c', 'Release', '-m:1', '-nr:false')
+            self.assertEqual(verifier_built.returncode, 0, verifier_built.stdout + verifier_built.stderr)
             stale = {package: binary(package).read_bytes() for package in ('Contracts', 'Server')}
-            for property_name, version, diagnostic in (
+            canonical_guard_cases = (
                     ('HexalithEventStoreVersion', '3.128.4', 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'),
                     ('HexalithEventStoreVersion', '3.133.0', 'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0'),
                     ('HexalithEventStoreVersion', '4.2.0-preview.1', "Catalog SDK selection '4.2.0-preview.1' is not qualified"),
@@ -277,17 +300,29 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     ('HexalithEventStoreVersion', '5.1.1-preview.1', "Catalog SDK selection '5.1.1-preview.1' is not qualified"),
                     ('HexalithEventStoreVersion', '5.1.0-preview.1', "Catalog SDK selection '5.1.0-preview.1' is not qualified"),
                     ('HexalithMcpCliVersion', '1.1.0', 'Canonical Tenants packages require McpCli.Abstractions from the Builds catalog'),
-                    ('HexalithMcpCliVersion', '2.0.1', 'Canonical Tenants packages require McpCli.Abstractions from the Builds catalog')):
+                    ('HexalithMcpCliVersion', '2.0.1', 'Canonical Tenants packages require McpCli.Abstractions from the Builds catalog'))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                rejected_builds = list(pool.map(
+                    lambda item: (item, run('build', project('Contracts'), '--no-restore', *common,
+                                            f'-p:{item[0]}={item[1]}')),
+                    canonical_guard_cases))
+            for (property_name, _, diagnostic), rejected in rejected_builds:
                 with self.subTest(canonical_guard=property_name):
-                    rejected = run('build', project('Contracts'), '--no-restore', *common,
-                                   f'-p:{property_name}={version}')
                     self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
                     self.assertIn(diagnostic, rejected.stdout + rejected.stderr)
             # Only snapshot-capable current production cohorts may build current packages.
-            for sdk in ('5.3.0', '5.3.1', '5.4.0', '5.5.1', '5.5.2', '5.6.0', '5.7.1', '5.8.0'):
+            canonical_sdks = ('5.3.0', '5.3.1', '5.4.0', '5.5.1', '5.5.2', '5.6.0', '5.7.1', '5.8.0')
+
+            def build_canonical_sdk(sdk):
+                clone = parent / f'Hexalith.Tenants-sdk-{sdk}'
+                shutil.copytree(fixture, clone)
+                return sdk, run('build', 'PackFixtures.slnx', *common, '-warnaserror',
+                                '-p:HexalithEventStoreVersion=' + sdk, cwd=clone)
+
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                sdk_builds = list(pool.map(build_canonical_sdk, canonical_sdks))
+            for sdk, compatible in sdk_builds:
                 with self.subTest(canonical_sdk=sdk):
-                    compatible = run('build', 'PackFixtures.slnx', *common, '-warnaserror',
-                                     '-p:HexalithEventStoreVersion=' + sdk)
                     self.assertEqual(compatible.returncode, 0, compatible.stdout + compatible.stderr)
             package_mode = ('UseHexalithProjectReferences=false', 'UseNuGetDeps=true')
             guards = []
@@ -318,27 +353,37 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     ('Configuration=Release', *package_mode, f'HexalithMcpCliVersion={selected_mcp}',
                      f'HexalithCatalogMcpCliVersion={catalog_mcp}'),
                     () if should_pass else ('Canonical Tenants packages require McpCli.Abstractions from the Builds catalog',)))
+            rejected_pack_cases = []
             for package in PACKAGES:
-                with self.subTest(old_mcpcli_current_package=package):
-                    output = parent / ('old-mcpcli-rejected-' + package)
-                    packed = run('pack', project(package), '--no-build', '--no-restore', *common,
-                                 '-p:HexalithMcpCliVersion=1.1.0', '--output', str(output))
-                    self.assertNotEqual(packed.returncode, 0, packed.stdout + packed.stderr)
-                    self.assertIn('Canonical Tenants packages require McpCli.Abstractions from the Builds catalog', packed.stdout + packed.stderr)
-                    self.assertFalse(list(output.glob('*.nupkg')))
+                rejected_pack_cases.append((
+                    {'old_mcpcli_current_package': package},
+                    package,
+                    parent / ('old-mcpcli-rejected-' + package),
+                    '-p:HexalithMcpCliVersion=1.1.0',
+                    'Canonical Tenants packages require McpCli.Abstractions from the Builds catalog',
+                ))
                 for sdk in ('3.128.4', '3.133.0', '4.0.4', '4.1.0', '4.2.0', '5.0.1', '5.1.1', '5.2.0'):
-                    with self.subTest(old_sdk_current_package=package, sdk=sdk):
-                        output = parent / ('old-sdk-rejected-' + package + '-' + sdk)
-                        # GenerateNuspec must refuse incompatible metadata even with a valid existing DLL.
-                        packed = run('pack', project(package), '--no-build', '--no-restore', *common,
-                                     '-p:HexalithEventStoreVersion=' + sdk, '--output', str(output))
-                        self.assertNotEqual(packed.returncode, 0, packed.stdout + packed.stderr)
-                        self.assertIn('Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0', packed.stdout + packed.stderr)
-                        self.assertFalse(list(output.glob('*.nupkg')))
-                        for entry in ('CollectPackageReferences', 'PrepareForBuild'):
-                            guards.append(GuardCase(project(package), entry,
-                                ('HexalithEventStoreFromSource=false', 'HexalithEventStoreVersion=' + sdk),
-                                ('Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0',)))
+                    rejected_pack_cases.append((
+                        {'old_sdk_current_package': package, 'sdk': sdk},
+                        package,
+                        parent / ('old-sdk-rejected-' + package + '-' + sdk),
+                        '-p:HexalithEventStoreVersion=' + sdk,
+                        'Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0',
+                    ))
+                    for entry in ('CollectPackageReferences', 'PrepareForBuild'):
+                        guards.append(GuardCase(project(package), entry,
+                            ('HexalithEventStoreFromSource=false', 'HexalithEventStoreVersion=' + sdk),
+                            ('Current Tenants packages require EventStore 5.3.0, 5.3.1, 5.4.0, 5.5.1, 5.5.2, 5.6.0, 5.7.1 or 5.8.0',)))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                rejected_packs = list(pool.map(
+                    lambda item: (item, run('pack', project(item[1]), '--no-build', '--no-restore', *common,
+                                            '-p:CatalogArtifactVerifierNoBuild=true', item[3], '--output', str(item[2]))),
+                    rejected_pack_cases))
+            for (subtest_kwargs, _, output, _, diagnostic), packed in rejected_packs:
+                with self.subTest(**subtest_kwargs):
+                    self.assertNotEqual(packed.returncode, 0, packed.stdout + packed.stderr)
+                    self.assertIn(diagnostic, packed.stdout + packed.stderr)
+                    self.assertFalse(list(output.glob('*.nupkg')))
             run_guards(self, fixture, environment, guards, timeout=120)
 
             for package, namespace, attribute, declaration, members in (
@@ -350,10 +395,14 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     f'namespace Hexalith.Tenants.{package}.Routing;\npublic static class {declaration} {{ {members} }}\n')
             built = run('build', 'PackFixtures.slnx', *common, '-warnaserror')
             self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
-            for package in PACKAGES:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                qualified_packs = list(pool.map(
+                    lambda package: (package, parent / ('qualified-' + package),
+                                     run('pack', project(package), '--no-build', '--no-restore', *common,
+                                         '-p:CatalogArtifactVerifierNoBuild=true', '--output', str(parent / ('qualified-' + package)))),
+                    PACKAGES))
+            for package, output, packed in qualified_packs:
                 with self.subTest(qualified_package=package):
-                    output = parent / ('qualified-' + package)
-                    packed = run('pack', project(package), '--no-build', '--no-restore', *common, '--output', str(output))
                     self.assertEqual(packed.returncode, 0, packed.stdout + packed.stderr)
                     self.assertIn('Actual pack-target catalog enrollment verified: Hexalith.Tenants.' + package,
                                   packed.stdout + packed.stderr)
@@ -361,17 +410,24 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     self.assertEqual(len(archives), 1)
                     with zipfile.ZipFile(archives[0]) as archive:
                         self.assertEqual(archive.read(f'lib/net11.0/Hexalith.Tenants.{package}.dll'), binary(package).read_bytes())
-            for package, assembly in (('Contracts', 'Contracts'), ('Server', 'Server'), ('Server', 'Contracts'),
-                                      ('Client', 'Contracts'), ('Testing', 'Contracts'), ('Testing', 'Server')):
+
+            stale_cases = (('Contracts', 'Contracts'), ('Server', 'Server'), ('Server', 'Contracts'),
+                           ('Client', 'Contracts'), ('Testing', 'Contracts'), ('Testing', 'Server'))
+
+            def run_stale_pack(pair):
+                package, assembly = pair
+                clone = parent / f'Hexalith.Tenants-stale-{package}-{assembly}'
+                shutil.copytree(fixture, clone)
+                (clone / f'src/Hexalith.Tenants.{package}/bin/Release/net11.0/Hexalith.Tenants.{assembly}.dll').write_bytes(stale[assembly])
+                output = parent / ('rejected-' + package + '-' + assembly)
+                packed = run('pack', project(package), '--no-build', '--no-restore', *common,
+                             '-p:CatalogArtifactVerifierNoBuild=true', '--output', str(output), cwd=clone)
+                return package, assembly, output, packed
+
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                stale_packs = list(pool.map(run_stale_pack, stale_cases))
+            for package, assembly, output, packed in stale_packs:
                 with self.subTest(package=package, stale_assembly=assembly):
-                    target = binary(package, assembly)
-                    qualified = target.read_bytes()
-                    target.write_bytes(stale[assembly])
-                    output = parent / ('rejected-' + package + '-' + assembly)
-                    try:
-                        packed = run('pack', project(package), '--no-build', '--no-restore', *common, '--output', str(output))
-                    finally:
-                        target.write_bytes(qualified)
                     self.assertNotEqual(packed.returncode, 0, packed.stdout + packed.stderr)
                     self.assertIn('Catalog artifact publication refused', packed.stdout + packed.stderr)
                     self.assertFalse(list(output.glob('*.nupkg')), 'A rejected stale DLL must not produce any archive.')
@@ -503,20 +559,24 @@ class CatalogArtifactPackTests(unittest.TestCase):
                     cwd=fixture, env=environment, capture_output=True, text=True, timeout=60)
 
             # ValidateCatalogSdkSelection and ValidatePublishedCatalogSdk retain alias normalization.
-            for alias, normalized in (
+            alias_cases = (
                     ('5.3.0.0', '5.3.0'),
                     ('5.6.0+sha', '5.6.0'),
                     ('5.6.0.0+sha', '5.6.0'),
                     ('5.1.0.0', '5.1.0'),
                     ('5.1.0+sha', '5.1.0'),
                     ('5.2.0.0', '5.2.0'),
-                    ('5.2.0+sha', '5.2.0')):
-                with self.subTest(normalized_alias=alias):
-                    result = evaluate(
+                    ('5.2.0+sha', '5.2.0'))
+            with ThreadPoolExecutor(max_workers=min(os.cpu_count() or 1, 4)) as pool:
+                alias_results = list(pool.map(
+                    lambda pair: (pair[0], pair[1], evaluate(
                         projects['Hexalith.Tenants.Contracts'],
                         'ValidateCatalogSdkSelection;ValidatePublishedCatalogSdk',
-                        alias,
-                        '-getProperty:HexalithTenantsCatalogSdkVersion,HexalithTenantsCatalogArtifactsAvailable')
+                        pair[0],
+                        '-getProperty:HexalithTenantsCatalogSdkVersion,HexalithTenantsCatalogArtifactsAvailable')),
+                    alias_cases))
+            for alias, normalized, result in alias_results:
+                with self.subTest(normalized_alias=alias):
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     properties = json.loads(result.stdout)['Properties']
                     self.assertEqual(properties['HexalithTenantsCatalogSdkVersion'], normalized)

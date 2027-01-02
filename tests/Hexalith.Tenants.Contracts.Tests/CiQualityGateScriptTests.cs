@@ -524,7 +524,10 @@ public class CiQualityGateScriptTests {
     [Fact]
     public async Task PackageValidatorQualifiesDependencyRangesAndFrameworkBoundaries()
     {
-        CommandResult result = await RunAsync(FindRepoRoot(), "python3", "tests/scripts/test_nuget_dependency_ranges.py");
+        CommandResult result = await RunAsync(
+            FindRepoRoot(),
+            "python3",
+            "tests/scripts/run_unittest_parallel.py tests/scripts/test_nuget_dependency_ranges.py");
         result.ExitCode.ShouldBe(0, result.Output + result.Error);
         result.Error.ShouldContain("OK");
     }

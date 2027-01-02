@@ -1,5 +1,6 @@
 """Compile real production Tenants projects against every advertised EventStore package cohort."""
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -150,42 +151,50 @@ class RealEventStoreCohortCompilationTests(unittest.TestCase):
 
         workspace_assets_before = _snapshot_workspace_assets()
         environment = _clean_environment()
+        workers = min(os.cpu_count() or 1, 4, len(advertised_cohorts))
         with tempfile.TemporaryDirectory(prefix='tenants-eventstore-cohort-compile-') as temporary:
             temp_root = Path(temporary)
-            for cohort in advertised_cohorts:
+
+            def build_cohort(cohort):
+                cohort_dir = temp_root / cohort
+                cohort_dir.mkdir()
+                artifacts_dir = cohort_dir / 'artifacts'
+                solution_path = cohort_dir / 'ProductionProjects.slnx'
+
+                solution = ET.Element('Solution')
+                for _, relative_project, _ in PRODUCTION_PROJECTS:
+                    ET.SubElement(solution, 'Project', Path=str(ROOT / relative_project))
+                ET.ElementTree(solution).write(solution_path, encoding='unicode')
+
+                result = subprocess.run(
+                    [
+                        'dotnet', 'build', str(solution_path),
+                        '-c', 'Release',
+                        '-m:1',
+                        '-nr:false',
+                        '-tl:off',
+                        '-warnaserror',
+                        '-p:UseHexalithProjectReferences=false',
+                        '-p:UseNuGetDeps=true',
+                        '-p:HexalithEventStoreFromSource=false',
+                        '-p:HexalithMcpCliFromSource=false',
+                        f'-p:HexalithEventStoreVersion={cohort}',
+                        '-p:UseArtifactsOutput=true',
+                        f'-p:ArtifactsPath={artifacts_dir}',
+                    ],
+                    cwd=ROOT,
+                    env=environment,
+                    capture_output=True,
+                    text=True,
+                    timeout=300,
+                )
+                return cohort, artifacts_dir, result
+
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                outcomes = list(pool.map(build_cohort, advertised_cohorts))
+
+            for cohort, artifacts_dir, result in outcomes:
                 with self.subTest(eventstore_cohort=cohort):
-                    cohort_dir = temp_root / cohort
-                    cohort_dir.mkdir()
-                    artifacts_dir = cohort_dir / 'artifacts'
-                    solution_path = cohort_dir / 'ProductionProjects.slnx'
-
-                    solution = ET.Element('Solution')
-                    for _, relative_project, _ in PRODUCTION_PROJECTS:
-                        ET.SubElement(solution, 'Project', Path=str(ROOT / relative_project))
-                    ET.ElementTree(solution).write(solution_path, encoding='unicode')
-
-                    result = subprocess.run(
-                        [
-                            'dotnet', 'build', str(solution_path),
-                            '-c', 'Release',
-                            '-m:1',
-                            '-nr:false',
-                            '-tl:off',
-                            '-warnaserror',
-                            '-p:UseHexalithProjectReferences=false',
-                            '-p:UseNuGetDeps=true',
-                            '-p:HexalithEventStoreFromSource=false',
-                            '-p:HexalithMcpCliFromSource=false',
-                            f'-p:HexalithEventStoreVersion={cohort}',
-                            '-p:UseArtifactsOutput=true',
-                            f'-p:ArtifactsPath={artifacts_dir}',
-                        ],
-                        cwd=ROOT,
-                        env=environment,
-                        capture_output=True,
-                        text=True,
-                        timeout=300,
-                    )
                     output = result.stdout + result.stderr
                     self.assertEqual(result.returncode, 0, f'EventStore {cohort} build failed:\n{output}')
                     self.assertIn('0 Error(s)', output)
@@ -268,82 +277,73 @@ class RealEventStoreCohortCompilationTests(unittest.TestCase):
         environment = _clean_environment()
         with tempfile.TemporaryDirectory(prefix='tenants-eventstore-cohort-reject-') as temporary:
             temp_root = Path(temporary)
+            cases = []
             for project_name, relative_project in representative_projects:
                 for version, expected_diagnostic in rejected_eventstore_cases:
-                    with self.subTest(project=project_name, rejected_eventstore_version=version):
-                        safe_version = re.sub(r'[^0-9A-Za-z._-]', '_', version)
-                        artifacts_dir = temp_root / f'{project_name}-es-{safe_version}' / 'artifacts'
-                        result = subprocess.run(
-                            [
-                                'dotnet', 'build', str(ROOT / relative_project),
-                                '-c', 'Release',
-                                '-m:1',
-                                '-nr:false',
-                                '-tl:off',
-                                '-warnaserror',
-                                '-p:UseHexalithProjectReferences=false',
-                                '-p:UseNuGetDeps=true',
-                                '-p:HexalithEventStoreFromSource=false',
-                                '-p:HexalithMcpCliFromSource=false',
-                                f'-p:HexalithEventStoreVersion={version}',
-                                '-p:UseArtifactsOutput=true',
-                                f'-p:ArtifactsPath={artifacts_dir}',
-                            ],
-                            cwd=ROOT,
-                            env=environment,
-                            capture_output=True,
-                            text=True,
-                            timeout=120,
-                        )
-                        output = result.stdout + result.stderr
-                        self.assertNotEqual(
-                            result.returncode,
-                            0,
-                            f'Expected {project_name} build with EventStore {version} to be rejected:\n{output}',
-                        )
-                        self.assertIn(expected_diagnostic, output)
-                        assembly_path = artifacts_dir / 'bin' / project_name / 'release' / f'{project_name}.dll'
-                        self.assertFalse(
-                            assembly_path.exists(),
-                            f'Rejected EventStore {version} must not emit {assembly_path}.',
-                        )
+                    safe_version = re.sub(r'[^0-9A-Za-z._-]', '_', version)
+                    artifacts_dir = temp_root / f'{project_name}-es-{safe_version}' / 'artifacts'
+                    cases.append((
+                        {'project': project_name, 'rejected_eventstore_version': version},
+                        project_name,
+                        relative_project,
+                        artifacts_dir,
+                        (f'-p:HexalithEventStoreVersion={version}',),
+                        expected_diagnostic,
+                        f'EventStore {version}',
+                    ))
+                cases.append((
+                    {'project': project_name, 'rejected_mcpcli_version': '2.0.1'},
+                    project_name,
+                    relative_project,
+                    temp_root / f'{project_name}-mcp-2.0.1' / 'artifacts',
+                    (f'-p:HexalithEventStoreVersion={advertised_cohorts[-1]}', '-p:HexalithMcpCliVersion=2.0.1'),
+                    mcpcli_diagnostic_prefix,
+                    'McpCli 2.0.1',
+                ))
 
-                with self.subTest(project=project_name, rejected_mcpcli_version='2.0.1'):
-                    artifacts_dir = temp_root / f'{project_name}-mcp-2.0.1' / 'artifacts'
-                    result = subprocess.run(
-                        [
-                            'dotnet', 'build', str(ROOT / relative_project),
-                            '-c', 'Release',
-                            '-m:1',
-                            '-nr:false',
-                            '-tl:off',
-                            '-warnaserror',
-                            '-p:UseHexalithProjectReferences=false',
-                            '-p:UseNuGetDeps=true',
-                            '-p:HexalithEventStoreFromSource=false',
-                            '-p:HexalithMcpCliFromSource=false',
-                            f'-p:HexalithEventStoreVersion={advertised_cohorts[-1]}',
-                            '-p:HexalithMcpCliVersion=2.0.1',
-                            '-p:UseArtifactsOutput=true',
-                            f'-p:ArtifactsPath={artifacts_dir}',
-                        ],
-                        cwd=ROOT,
-                        env=environment,
-                        capture_output=True,
-                        text=True,
-                        timeout=120,
-                    )
+            def run_rejected(entry):
+                subtest_kwargs, project_name, relative_project, artifacts_dir, version_flags, expected_diagnostic, label = entry
+                result = subprocess.run(
+                    [
+                        'dotnet', 'build', str(ROOT / relative_project),
+                        '-c', 'Release',
+                        '-m:1',
+                        '-nr:false',
+                        '-tl:off',
+                        '-warnaserror',
+                        '-p:UseHexalithProjectReferences=false',
+                        '-p:UseNuGetDeps=true',
+                        '-p:HexalithEventStoreFromSource=false',
+                        '-p:HexalithMcpCliFromSource=false',
+                        *version_flags,
+                        '-p:UseArtifactsOutput=true',
+                        f'-p:ArtifactsPath={artifacts_dir}',
+                    ],
+                    cwd=ROOT,
+                    env=environment,
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                )
+                return subtest_kwargs, project_name, artifacts_dir, expected_diagnostic, label, result
+
+            workers = min(os.cpu_count() or 1, 4, len(cases))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                outcomes = list(pool.map(run_rejected, cases))
+
+            for subtest_kwargs, project_name, artifacts_dir, expected_diagnostic, label, result in outcomes:
+                with self.subTest(**subtest_kwargs):
                     output = result.stdout + result.stderr
                     self.assertNotEqual(
                         result.returncode,
                         0,
-                        f'Expected {project_name} build with McpCli 2.0.1 to be rejected:\n{output}',
+                        f'Expected {project_name} build with {label} to be rejected:\n{output}',
                     )
-                    self.assertIn(mcpcli_diagnostic_prefix, output)
+                    self.assertIn(expected_diagnostic, output)
                     assembly_path = artifacts_dir / 'bin' / project_name / 'release' / f'{project_name}.dll'
                     self.assertFalse(
                         assembly_path.exists(),
-                        f'Rejected McpCli 2.0.1 must not emit {assembly_path}.',
+                        f'Rejected {label} must not emit {assembly_path}.',
                     )
 
         self._assert_workspace_assets_unchanged(workspace_assets_before)

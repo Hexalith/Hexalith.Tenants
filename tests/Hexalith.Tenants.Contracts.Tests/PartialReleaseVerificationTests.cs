@@ -9,7 +9,7 @@ namespace Hexalith.Tenants.Contracts.Tests;
 /// <summary>
 /// Exercises recovery verification against isolated destination metadata.
 /// </summary>
-public class PartialReleaseVerificationTests
+public class PartialReleaseVerificationTests(RecoveryExecutionTemplateFixture templateFixture) : IClassFixture<RecoveryExecutionTemplateFixture>
 {
     /// <summary>
     /// Final verification requires Boolean classification matching the reviewed version.
@@ -34,34 +34,12 @@ public class PartialReleaseVerificationTests
     public async Task FinalVerificationRequiresMatchingClassification(string version, string? classification, bool accepted)
     {
         string sourceSha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        DirectoryInfo? root = new(AppContext.BaseDirectory);
-        while (root is not null && !File.Exists(Path.Combine(root.FullName, "Hexalith.Tenants.slnx")))
-        {
-            root = root.Parent;
-        }
-
-        string repoRoot = root?.FullName ?? throw new DirectoryNotFoundException("Repository root not found.");
+        string repoRoot = templateFixture.RepoRoot;
         string temporaryRoot = Path.Combine(Path.GetTempPath(), $"tenants-verification-{Guid.NewGuid():N}");
         Directory.CreateDirectory(Path.Combine(temporaryRoot, "tools"));
         try
         {
-            using Process setup = new()
-            {
-                StartInfo = new ProcessStartInfo("python3")
-                {
-                    WorkingDirectory = temporaryRoot,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                },
-            };
-            setup.StartInfo.ArgumentList.Add(Path.Combine(repoRoot, "tests/scripts/recovery_execution_fixture.py"));
-            setup.StartInfo.ArgumentList.Add(temporaryRoot);
-            setup.Start();
-            string setupOutput = await setup.StandardOutput.ReadToEndAsync();
-            string setupError = await setup.StandardError.ReadToEndAsync();
-            await setup.WaitForExitAsync();
-            setup.ExitCode.ShouldBe(0, setupError);
+            string setupOutput = await templateFixture.CreateInstanceJsonAsync(temporaryRoot);
             using JsonDocument execution = JsonDocument.Parse(setupOutput);
             sourceSha = execution.RootElement.GetProperty("source_sha").GetString()!;
             string buildsSha = execution.RootElement.GetProperty("builds_sha").GetString()!;

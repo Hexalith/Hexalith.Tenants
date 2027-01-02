@@ -17,12 +17,29 @@ runs:
         --isolation-auth-target src/Hexalith.Tenants.Server/Validators/ChangeUserRoleValidator.cs
         --isolation-auth-target src/Hexalith.Tenants.Server/Projections/TenantAuditOwnership.cs
         --summary-file "$GITHUB_STEP_SUMMARY"
-    - name: Run the ordinary integration tier on DB0
+    - name: Run the ordinary integration tier on DB0 and Dapr HTTPS retry controls concurrently
       shell: bash
-      run: python3 scripts/run-product-integration.py --ordinary-only
-    - name: Require real Dapr HTTPS no-retry behavior and its four-call mutation control
-      shell: bash
-      run: python3 scripts/run-dapr-retry-qualification.py
+      run: |
+        set -euo pipefail
+        ordinary_log="${RUNNER_TEMP}/tenants-ordinary-integration.log"
+        dapr_log="${RUNNER_TEMP}/tenants-dapr-retry-qualification.log"
+        python3 scripts/run-product-integration.py --ordinary-only >"$ordinary_log" 2>&1 &
+        ordinary_pid="$!"
+        python3 scripts/run-dapr-retry-qualification.py >"$dapr_log" 2>&1 &
+        dapr_pid="$!"
+        ordinary_status=0
+        dapr_status=0
+        wait "$ordinary_pid" || ordinary_status=$?
+        wait "$dapr_pid" || dapr_status=$?
+        echo "=== Ordinary integration tier (exit ${ordinary_status}) ==="
+        cat "$ordinary_log"
+        echo "=== Dapr HTTPS retry qualification (exit ${dapr_status}) ==="
+        cat "$dapr_log"
+        rm -f "$ordinary_log" "$dapr_log"
+        if [[ "$ordinary_status" -ne 0 ]]; then
+          exit "$ordinary_status"
+        fi
+        exit "$dapr_status"
     - name: Retain ordinary integration results and support-safe receipts
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

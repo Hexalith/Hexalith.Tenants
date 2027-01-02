@@ -104,7 +104,12 @@ if __name__ == "__main__":
     root, version = Path(sys.argv[1]), sys.argv[2]
     state = {"container": True, "version": version, "created": os.environ.get("FIXTURE_CREATED", "2026-10-27T00:00:00Z")}
     (root / "destinations.json").write_text(json.dumps(state))
-    (root / "sitecustomize.py").write_text("from release_registry_fixture import install\ninstall()\n")
+    (root / "sitecustomize.py").write_text(
+        "import sys\n"
+        "if sys.argv and sys.argv[0].endswith('oci_registry_validator.py'):\n"
+        "    from release_registry_fixture import install\n"
+        "    install()\n"
+    )
     if sys.argv[3:] == ["no-receipt"]:
         sys.exit(0)
     directory = root / "state/oci-validated"
